@@ -62,7 +62,7 @@ See `CLAUDE.md` -> "How to publish the app".
 
 ---
 
-## Typed numbers cleared + Save buttons (build `b1797210000`, local, not published yet)
+## Typed numbers cleared + Save buttons — published 2026-12-13 (build `b1797210000`, artifact version `1797170383-400c`)
 - Bug (Yasser's screen recording, 2026-12-13): a number typed in the Numbers tab vanished after leaving the field.
 - Cause: the artifact database gives back **frozen** data ("`data()` ... is frozen, so edit a copy"). The app copied only the top level (`{...d.data()}`), so writing `e.stats.ig.views` into the frozen `stats` object failed silently, and `put()` saved the sketch without it. The stored sketch `sk01-ejrc` had only `stats.yt` (the old fetch error) after version 36. This also explains why fetching only ever saved YouTube.
 - Fix: every database listener now makes a full copy (`clean(d.data())`) for episodes, cast, other collections, account, roadmap, trends. Added a "Save <platform> numbers" button under each platform row (saves its 4 boxes, then re-renders so totals update). Leaving a field still saves too.
