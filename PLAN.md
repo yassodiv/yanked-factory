@@ -5,6 +5,50 @@ Last updated: 2026-12-13
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
 
+## CURRENT TASK: v2 upgrade (debug, fixes, redesign, new features) — WAITING FOR YASSER'S OK
+Asked 2026-12-13: fix what needs fixing, debug the app, add the features we need, redesign (he does not like the look), fix the reels workflow; goal is to grow the account and later sell the method. Never promise income or views.
+Decisions from Yasser (2026-12-13): design direction **"Clean studio"** (dark, calm, left sidebar instead of 11 top tabs, a "Today" page, simple cards, red only as the brand colour). App text stays **English**.
+
+### Debug results (2026-12-13)
+- App in the browser pane (offline mode): no JS errors; every tab and every workbench tab opens. The only console error is the Google font being blocked in the preview.
+- Engine: all 9 scripts compile; `design.py` test sheet rendered in 3.9 s. Latest reel `Yanked_Sketch01_ElevenAlarmsOn.mp4`: 36.2 s, 1080x1920, 30 fps, 2.2 Mbps, audio 24 kHz mono at **-24.8 LUFS** (about 10 dB quieter than normal reels).
+- Bugs found by reading the code (app = `app\index.html`, engine = `engine\`):
+  1. App: the workbench keeps an old copy of the sketch. If a render finishes while Yasser is typing in that sketch, his next edit saves the old copy and undoes the render (stage and file lost). Fix: every handler works on the live sketch (`eps[id]`).
+  2. App: "Render final again" on a sketch at Post or Numbers clears the approval but leaves it at Post, so an unapproved reel shows in "Ready to post". Fix: send it back to Approve.
+  3. App: Inbox "Approve → Post" skips the checklist completely. Fix: a short checklist in the Inbox.
+  4. App: Claude's brief still says the characters are "bean-shaped", and the script writer (`new_cast`), Cast & set "Design with Claude" and chat `add_character` still make old bean characters. Fix: brief describes designed characters; all three go through the design spec (`normDesign`).
+  5. App: beat `pause` is never sent to the engine (no way to hold before a punchline); the still frame index can land past the end; a broken `config.json` is ignored silently (videos would go to C:\Users\user1\Videos). Fix all three; show a warning for the config.
+  6. Engine: blinks fight the laugh/surprised eye keys; listener head turns drift across the whole previous line; same speaker + same shot twice makes the camera jump back; `hash(title)` changes every run (use `zlib.crc32`); ffmpeg errors lose the real message; a beat with no line counts its pause twice; blended voice names break "Hear voice"; `usage.py` prints no RESULT on a crash.
+- Reel quality (engine `sketch.py`, `blender_scene.py`):
+  1. Loudness: add `loudnorm=I=-14:TP=-1.5`, output 48 kHz stereo.
+  2. Ending: about 1.3 s of dead air after the punchline and the music is hard-cut. Cut to a 0.3-0.5 s tail with a short fade so the reel loops.
+  3. Captions reach under the TikTok/Reels side buttons (margins 70): use about 160. The @handle at the top sits under the app header: move it down or remove it.
+  4. First beat defaults to a wide shot (weak on a phone): default to medium/close. Warn when a reel is over 45 s.
+
+### Plan (each phase: edit, test in the browser pane with `_test.html`, ask Yasser before publishing, commit)
+**Phase A — App bug fixes** (bugs 1-5 above). Files: `app\index.html`.
+**Phase B — Engine fixes + reel quality** (bug 6, reel quality 1-4). Files: `engine\sketch.py`, `engine\blender_scene.py`, `engine\voice.py`, `engine\usage.py`. Check by rendering a preview of an existing sketch and measuring loudness/length.
+**Phase C — Redesign "Clean studio"**. Files: `app\index.html` (CSS + layout only, same features and ids).
+  - Left sidebar in groups: Today · Make (Board, Inbox, Magic) · Grow (Trends, Ideas, Numbers) · Studio (Cast, Video library) · Business · System (Claude usage, Roadmap, Updates).
+  - Board fits the window without sideways scrolling; workbench opens as its own page with a Back button.
+  - Inter for text, calmer headings, more space, one card style, red only for the main action and the brand.
+  - Keep the self-update section, approval steps, `yf-build` meta and manifest tag.
+**Phase D — Workflow and growth features**. Files: `app\index.html`.
+  1. Today page: what to do now (approve, post, numbers due, ideas running low), daily goal of one reel and a streak.
+  2. Number check-ins: each save keeps a dated snapshot; show views at 24 h and at 7 days so reels are compared fairly; reminders when a check-in is due.
+  3. Followers for all 3 platforms (not only Instagram) with history and a growth chart.
+  4. Hook lab: before rendering, Claude writes 3 first lines; Yasser picks one.
+  5. Comments → replies and part 2: Yasser pastes top comments; Claude drafts replies (Yasser posts them himself) and part-2 ideas for the idea bank.
+  6. Per-platform text: TikTok caption, Instagram caption, YouTube title + description.
+**Phase E — Business (to sell the method later)**. Files: `app\index.html`.
+  1. Build log: dated milestones with a numbers snapshot and notes (raw material for the course/case study).
+  2. Money log: income and costs typed by hand. No income promises anywhere.
+  3. Monetization checklist: Yasser types each program's current requirements (checked on the platform's own page); progress bars from his numbers.
+  4. Media kit: Claude writes a one-page kit from the real numbers; Yasser sends it himself.
+  5. "The method": a living write-up of the workflow and what the numbers taught, kept up to date by Claude, as the base for selling the method.
+
+Order: A → B → C → D → E. Next step: wait for Yasser's OK, then start Phase A.
+
 ## Where things are
 | What | Path |
 |---|---|
