@@ -20,7 +20,13 @@ def main():
     from kokoro_onnx import Kokoro
 
     k = Kokoro(os.path.join(MODELS, "kokoro-v1.0.onnx"), os.path.join(MODELS, "voices-v1.0.bin"))
-    s, sr = k.create(text[:300], voice=voice, speed=speed, lang="en-us")
+    # same voice handling as sketch.py: "am_puck" or a blend like "am_puck:0.6,am_echo:0.4"
+    style = None
+    for part in voice.split(","):
+        name, _, w = part.partition(":")
+        v = k.get_voice_style(name.strip()) * float(w or 1)
+        style = v if style is None else style + v
+    s, sr = k.create(text[:300], voice=style, speed=speed, lang="en-us")
     s = np.asarray(s, dtype=np.float32)
     if sr != SR:
         idx = np.linspace(0, len(s) - 1, int(len(s) * SR / sr))

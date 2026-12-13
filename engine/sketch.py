@@ -4,14 +4,14 @@ Usage: python sketch.py <job.json>
 
 job.json:
 {
-  "out": "C:/Users/user1/Videos/Yanked_Sk01_Title.mp4",
+  "out": "D:/Videos/Yanked Factory/Yanked_Sk01_Title.mp4",
   "title": "The Subscription",
   "set": "living" | "kitchen" | "office" | "street" | "park",
   "cast": [ {"id": "max", "name": "Max", "color": "#ff8c42", "body": "bean|round|tall|small",
              "hat": "none|cap|tophat|beanie|bow|hair", "hat_color": "#2b2d42", "glasses": false,
              "tie": "#c0392b" or null, "belly": "#ffd8b0" or null, "voice": "am_puck", "speed": 1.05} ],
   "beats": [ {"who": "max", "say": "line of dialogue", "action": "talk|wave|point|shrug|jump|surprised|laugh|angry|sad|facepalm|think|dance|walk_in|walk_out|idle",
-              "cam": "wide|medium|close|over|low", "pause": 0.0} ],
+              "cam": "wide|medium|close|over|low", "pause": 0.0 (extra silence after the line, seconds)} ],
   "caption": "optional caption saved next to the video",
   "quality": "preview" | "final"
 }
@@ -25,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zlib
 
 import numpy as np
 
@@ -43,6 +44,16 @@ SETS = {
     "park": {"sky": "#9fd8fb", "wall": "#9fd8fb", "floor": "#8fd16a"},
 }
 VOICES = ["am_puck", "af_bella", "am_echo", "af_nicole", "bm_george", "af_sky"]
+LONG_WARN = 45  # seconds: warn when a reel is longer than this
+
+
+def run_ff(ff, args, cwd=None):
+    """Run ffmpeg; on failure raise with ffmpeg's own last lines, not just the exit code."""
+    p = subprocess.run([ff, "-nostdin", "-y", "-loglevel", "error", *args], cwd=cwd,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if p.returncode != 0:
+        msg = " | ".join([l for l in (p.stderr or "").strip().splitlines() if l.strip()][-3:])
+        raise RuntimeError(f"ffmpeg failed ({p.returncode}): {msg or 'no message'}")
 
 
 def find_blender():
@@ -165,9 +176,9 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Arial Black,84,&H0000E5FF,&H00FFFFFF,&H00141414,&H64000000,1,0,0,0,100,100,0,0,1,7,3,2,70,70,560,1
-Style: Who,Arial Black,44,&H00FFFFFF,&H00FFFFFF,&H00141414,&H64000000,1,0,0,0,100,100,0,0,1,5,0,2,70,70,680,1
-Style: Tag,Arial Black,40,&H66FFFFFF,&H66FFFFFF,&H55141414,&H00000000,1,0,0,0,100,100,0,0,1,3,0,8,40,40,90,1
+Style: Cap,Arial Black,84,&H0000E5FF,&H00FFFFFF,&H00141414,&H64000000,1,0,0,0,100,100,0,0,1,7,3,2,160,160,560,1
+Style: Who,Arial Black,44,&H00FFFFFF,&H00FFFFFF,&H00141414,&H64000000,1,0,0,0,100,100,0,0,1,5,0,2,160,160,680,1
+Style: Tag,Arial Black,40,&H66FFFFFF,&H66FFFFFF,&H55141414,&H00000000,1,0,0,0,100,100,0,0,1,3,0,8,40,40,290,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -229,20 +240,27 @@ def main():
     clips = tts({"cast": cast, "beats": beats})
 
     # timeline
-    lead, gap, tail = 0.25, 0.28, 1.0
+    # short lead so the hook starts at once; no gap after the punchline and a short tail, so the reel loops
+    lead, gap, tail = 0.12, 0.28, 0.45
     cur = lead
     sbeats = []
+    last = len(beats) - 1
     for i, (b, c) in enumerate(zip(beats, clips)):
-        pause = float(b.get("pause") or 0)
-        dur = (len(c) / SR) if c is not None else max(0.8, pause or 1.2)
+        pause = min(1.5, max(0.0, float(b.get("pause") or 0)))
+        if c is not None:
+            dur = len(c) / SR
+        else:  # a silent beat lasts its pause (or 1.2 s); the pause is not added a second time
+            dur, pause = max(0.8, pause or 1.2), 0.0
         act_pad = (0.15 if i == 0 else 0.5) if b.get("action") in ("walk_in",) else 0
         s0t = cur + act_pad
         e = {"who": b["who"], "say": b.get("say", ""), "action": b.get("action") or "talk", "cam": b.get("cam"),
              "t0": cur, "s0t": s0t, "dur": dur, "clip": c}
-        cur = s0t + dur + gap + pause
+        cur = s0t + dur + (0 if i == last else gap) + pause
         e["t1"] = cur
         sbeats.append(e)
     total = cur + tail
+    if total > LONG_WARN:
+        say("STEP", f"Note: this reel is {total:.0f} s long. Under {LONG_WARN} s gets rewatched more; consider cutting a beat.")
     nfr = int(np.ceil(total * FPS))
     for i, e in enumerate(sbeats):
         e["f0"] = max(1, int(round(e["t0"] * FPS)) + 1)
@@ -264,20 +282,30 @@ def main():
             a = int((e["t0"] + (0.12 if e["action"] in ("jump", "surprised") else 0)) * SR)
             mix[a:a + len(fx)] += fx[: len(mix) - a]
     bed = music_bed(total)
+    fade = min(len(bed), int(0.3 * SR))  # fade the music out instead of a hard cut
+    if fade:
+        bed[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)
     mix[: len(bed)] += bed
     peak = np.max(np.abs(mix)) or 1
     mix = (mix / peak * 0.9)[: int(total * SR)]
+    click = min(len(mix), int(0.03 * SR))  # tiny fade so the loop point does not click
+    if click:
+        mix[-click:] *= np.linspace(1, 0, click, dtype=np.float32)
     raw = os.path.join(work, "mix_raw.wav")
     wav = os.path.join(work, "mix.wav")
     write_wav(raw, mix)
-    subprocess.run([ff, "-y", "-loglevel", "error", "-i", raw, "-af",
-                    "highpass=f=70,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=90,alimiter=limit=0.95", wav], check=True)
+    # loudness like other reels (about -14 LUFS), 48 kHz stereo
+    run_ff(ff, ["-i", raw, "-af",
+                "highpass=f=70,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=90,"
+                "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000",
+                "-ar", "48000", "-ac", "2", wav])
 
-    # scene for Blender
+    # scene for Blender (finals use PNG frames: JPEG rings around the black outlines)
     preview = job.get("quality") == "preview"
     setname = job.get("set") if job.get("set") in SETS else "living"
     scene = {
-        "fps": FPS, "frames": nfr, "seed": abs(hash(job.get("title", ""))) % 1000,
+        "fps": FPS, "frames": nfr, "seed": zlib.crc32(str(job.get("title", "")).encode("utf-8")) % 1000,
+        "frame_format": "JPEG" if preview else "PNG",
         "set": setname, "set_info": SETS[setname],
         "cast": cast,
         "beats": [{k: e[k] for k in ("who", "action", "cam", "f0", "f1", "s0", "env")} for e in sbeats],
@@ -285,7 +313,7 @@ def main():
         "samples": 8 if preview else 16,
     }
     if job.get("still"):
-        scene["still"] = int(job["still"])
+        scene["still"] = max(1, min(nfr, int(job["still"])))
     scp = os.path.join(work, "scene.json")
     json.dump(scene, open(scp, "w", encoding="utf-8"))
     fdir = os.path.join(work, "frames")
@@ -307,22 +335,30 @@ def main():
                 say("STEP", f"Rendering frame {done}/{nfr}")
         elif line:
             tailbuf = (tailbuf + [line])[-12:]
-    if proc.wait() != 0 or (not job.get("still") and not glob.glob(os.path.join(fdir, "f_*.jpg"))):
+    rc = proc.wait()
+    ext = "jpg" if scene["frame_format"] == "JPEG" else "png"
+    frames = sorted(glob.glob(os.path.join(fdir, f"f_*.{ext}")))
+    if rc != 0 or (not job.get("still") and not frames):
         raise RuntimeError("Blender failed: " + " | ".join(tailbuf[-6:]))
     if job.get("still"):
-        say("DONE", os.path.join(work, "still.jpg"))
+        still = os.path.join(work, "still.jpg")
+        if not os.path.exists(still):
+            raise RuntimeError("Blender did not write the still frame: " + " | ".join(tailbuf[-4:]))
+        say("DONE", still)
         return
 
     say("STEP", "Captions and final video")
     say("PROGRESS", 93)
     write_ass(os.path.join(work, "caps.ass"), sbeats, job.get("handle", "@yanked.x"))
-    first = sorted(glob.glob(os.path.join(fdir, "f_*.jpg")))[0]
-    digits = len(re.search(r"f_(\d+)", os.path.basename(first)).group(1))
-    vf = "scale=1080:1920:flags=lanczos,subtitles=caps.ass"
-    subprocess.run([ff, "-y", "-loglevel", "error", "-framerate", str(FPS), "-start_number", "1",
-                    "-i", os.path.join("frames", f"f_%0{digits}d.jpg"), "-i", "mix.wav", "-vf", vf,
-                    "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True, cwd=work)
+    digits = len(re.search(r"f_(\d+)", os.path.basename(frames[0])).group(1))
+    # captions are drawn on the RGB frames, then one conversion to bt709 video (tagged, so phones show the right colours)
+    vf = ("scale=1080:1920:flags=lanczos,subtitles=caps.ass,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,"
+          "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv")  # PNG frames say sRGB otherwise
+    run_ff(ff, ["-framerate", str(FPS), "-start_number", "1",
+                "-i", os.path.join("frames", f"f_%0{digits}d.{ext}"), "-i", "mix.wav", "-vf", vf,
+                "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-profile:v", "high", "-pix_fmt", "yuv420p",
+                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+                "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], cwd=work)
     if job.get("caption"):
         with open(os.path.splitext(out)[0] + "_caption.txt", "w", encoding="utf-8") as fh:
             fh.write(job["caption"])

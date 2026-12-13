@@ -51,8 +51,13 @@ def reset():
     s.render.resolution_percentage = pct
     s.render.fps = FPS
     s.frame_start, s.frame_end = 1, N
-    s.render.image_settings.file_format = "JPEG"
-    s.render.image_settings.quality = 92
+    fmt = "PNG" if SC.get("frame_format") == "PNG" and not SC.get("still") else "JPEG"
+    s.render.image_settings.file_format = fmt
+    if fmt == "PNG":  # finals: no JPEG ringing around the outlines
+        s.render.image_settings.color_mode = "RGB"
+        s.render.image_settings.compression = 15
+    else:
+        s.render.image_settings.quality = 92
     s.render.filepath = os.path.join(WORK, "frames", "f_")
     s.render.use_file_extension = True
     try:
@@ -606,14 +611,40 @@ def walk(t, x0, x1, f0, f1):
     keyi(t.root, "location", 2, f1 + 2, 0)
 
 
-def blinks(t):
+def blinks(t, busy=()):
+    """busy: (start, end) frame ranges where an action animates the eyes (laugh, surprised); no blink there."""
     f = RNG.randint(20, 70)
     while f < N - 6:
-        for e in t.eyes:
-            keyi(e, "scale", 2, f, 1)
-            keyi(e, "scale", 2, f + 2, 0.08)
-            keyi(e, "scale", 2, f + 4, 1)
+        if not any(a - 4 <= f <= b for a, b in busy):
+            for e in t.eyes:
+                keyi(e, "scale", 2, f, 1)
+                keyi(e, "scale", 2, f + 2, 0.08)
+                keyi(e, "scale", 2, f + 4, 1)
         f += RNG.randint(60, 130)
+
+
+def _fcurve(o, path, idx):
+    ad = o.animation_data
+    if not ad or not ad.action:
+        return None
+    try:
+        curves = ad.action.fcurves
+    except AttributeError:  # Blender 5 layered actions
+        curves = [fc for layer in ad.action.layers for strip in layer.strips for bag in strip.channelbags for fc in bag.fcurves]
+    for fc in curves:
+        if fc.data_path == path and fc.array_index == idx:
+            return fc
+    return None
+
+
+def hold(o, path, idx, f):
+    """Key the value the channel already has at frame f, so the next change starts there instead of drifting
+    across the whole previous line."""
+    if f < 2:
+        return
+    fc = _fcurve(o, path, idx)
+    if fc is not None:
+        keyi(o, path, idx, f, fc.evaluate(f))
 
 
 def lipsync(t, segs):
@@ -774,8 +805,12 @@ def main():
     for c in cast:
         toons[c["id"]] = make_char(c, c["x"])
     tl = list(toons.values())
+    busy = {cid: [] for cid in toons}
+    for b in SC["beats"]:
+        if b.get("action") in ("laugh", "surprised") and b["who"] in busy:
+            busy[b["who"]].append((b["f0"], b["f1"] + 8))
     for t in tl:
-        blinks(t)
+        blinks(t, busy.get(t.id, ()))
         rest_arms(t, 1)
         brows(t, 1, "none")
         look(t, 1, 0, 0)
@@ -790,6 +825,7 @@ def main():
             keyi(t.root, "location", 0, 1, off)
             keyi(t.root, "location", 0, max(1, b["f0"] - 1), off)
     cam, tgt = camera_setup()
+    prev_shot = None
     lips = {cid: [] for cid in toons}
     for i, b in enumerate(SC["beats"]):
         who = toons.get(b["who"])
@@ -808,7 +844,14 @@ def main():
                 act(who, a, f0, f1, other_x, who.home)
             if b.get("env"):
                 lips[who.id].append((b["s0"], b["env"]))
-            # listeners look at the speaker and turn a little toward them
+            # listeners look at the speaker and turn a little toward them; hold the old pose until just
+            # before this line so heads and eyes turn in ~4 frames instead of drifting over the previous line
+            for t in tl:
+                for p in t.pupils:
+                    hold(p, "location", 0, f0 - 4)
+                    hold(p, "location", 2, f0 - 4)
+                if a not in ("walk_in", "walk_out", "dance"):
+                    hold(t.root, "rotation_euler", 2, f0 - 4)
             for t in tl:
                 if t is who:
                     look(t, f0, 0.0)
@@ -819,10 +862,17 @@ def main():
                     keyi(t.root, "rotation_euler", 2, f0, D(14 * d))
             if a not in ("walk_in", "walk_out", "dance"):
                 keyi(who.root, "rotation_euler", 2, f0, 0)
-        # camera
-        kind = b.get("cam") or ("wide" if i == 0 else ("close" if i % 2 else "medium"))
+        # camera: the hook opens on a medium shot (a wide shot is weak on a phone)
+        kind = b.get("cam") or ("medium" if i == 0 else ("close" if i % 2 else "medium"))
         sx = who.home if who else 0
-        key_shot(cam, tgt, f0 if i else 1, f1, shot_pose(kind, sx, others, tl, who.head_z if who else 1.25))
+        pose = shot_pose(kind, sx, others, tl, who.head_z if who else 1.25)
+        if prev_shot and prev_shot[0] == (kind, sx):
+            # same speaker, same shot: keep moving from where the camera is instead of jumping back
+            pa, pb, pta, ptb = prev_shot[1]
+            step = lambda p, q, r: tuple(r[j] + (q[j] - p[j]) * 0.5 for j in range(3))
+            pose = (pb, step(pa, pb, pb), ptb, step(pta, ptb, ptb))
+        key_shot(cam, tgt, f0 if i else 1, f1, pose)
+        prev_shot = ((kind, sx), pose)
     for cid, segs in lips.items():
         lipsync(toons[cid], segs)
     linearize()
@@ -833,7 +883,7 @@ def main():
 
     bpy.app.handlers.render_post.append(post)
     if SC.get("still"):
-        scene.frame_set(SC["still"])
+        scene.frame_set(max(1, min(N, int(SC["still"]))))
         scene.render.filepath = os.path.join(WORK, "still.jpg")
         bpy.ops.render.render(write_still=True)
     else:

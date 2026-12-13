@@ -11,6 +11,14 @@ import sys
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
+
+def _fail(kind, err, _tb):
+    """Any crash still prints a RESULT line the app can show (exit code stays 1)."""
+    print("RESULT " + json.dumps({"error": f"{kind.__name__}: {err}"[:300]}), flush=True)
+
+
+sys.excepthook = _fail
+
 DAYS = int(sys.argv[1]) if len(sys.argv) > 1 else 30
 since = datetime.now(timezone.utc) - timedelta(days=DAYS)
 base = os.path.join(os.path.expanduser("~"), ".claude", "projects")

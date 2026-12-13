@@ -26,7 +26,7 @@ Every script prints lines the app reads:
 ## Sketch job.json
 ```json
 {
-  "out": "C:/Users/user1/Videos/Yanked_Sk01_Title.mp4",
+  "out": "D:/Videos/Yanked Factory/Yanked_Sk01_Title.mp4",
   "title": "The Subscription",
   "set": "living | kitchen | office | street | park",
   "quality": "preview | final",
@@ -36,9 +36,19 @@ Every script prints lines the app reads:
   "beats": [{"who": "max", "say": "line", "action": "talk", "cam": "close", "pause": 0.0}]
 }
 ```
+- `pause`: extra silence in seconds after the line (0-1.5). A beat with no line lasts its pause (or 1.2 s).
+- `still`: frame number for a single still (clamped to the last frame); writes `still.jpg`.
 - `action`: talk, wave, point, shrug, jump, surprised, laugh, angry, sad, facepalm, think, dance, walk_in, walk_out, idle
 - `cam`: wide, medium, close, over, low
 - A cast member **without** `design` uses the old bean look (`color`, `body`, `hat`, `hat_color`, `glasses`, `tie`).
+
+## Reel output (sketch.py)
+- 1080x1920, 30 fps, H.264 high profile, bt709 tagged; finals render PNG frames (previews JPEG).
+- Audio: loudness normalised to about -14 LUFS (`loudnorm`), 48 kHz stereo AAC 192k. Music bed fades out over 0.3 s.
+- Timing: 0.12 s lead, 0.28 s gap between lines, no gap after the last line, 0.45 s tail (so the reel loops). A STEP note warns when a reel is over 45 s.
+- Captions: 3-word groups, side margins 160 px (clear of the TikTok/Reels side buttons); @handle tag at the top, 290 px down (below the app headers).
+- Camera: first beat defaults to medium; the same speaker with the same shot twice in a row continues the move instead of jumping back. Listener head/eye turns are held until 4 frames before each line. No blinks during laugh/surprised.
+- ffmpeg errors are reported with ffmpeg's own message (`run_ff`).
 
 ## Character design spec (`design`)
 Written by Claude in the app's character studio, checked by `normDesign()` in the app, built by `figure.py`. All keys optional.
