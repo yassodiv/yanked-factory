@@ -23,6 +23,12 @@ A claude.ai artifact, installed as a Windows app. Capabilities: `artifact` (self
 2. Claude returns `{name, bio, voice, speed, design, note}`; `normDesign()` cleans the design.
 3. `design.py` renders the sheet in `jobs\_design\<take id>\`.
 4. Approve: the character is saved to `cast/` and `front.jpg` becomes `portraits\<id>.jpg`. Change it: Claude edits only what the feedback says (same `seed`). New take: a clearly different design.
+5. Cast & set "Design a character with Claude" opens this studio with the sketch's idea as the prompt; a new character approved there also joins that sketch (`studio.forEp`).
+6. The script writer (`new_cast`, also used by Magic) and the chat tool `add_character` also return a `design`, so no new character gets the old bean look.
+
+## Sketch data notes
+- Beats are `{who, say, action, cam, pause}`. `pause` is extra silence in seconds after the line (0-1.2), set in the Script tab; the engine adds it after the line.
+- Sketches from the database are updated in place (same object), so a screen that holds a sketch always sees newer saves (for example a render that finished while the workbench was open).
 
 ## Posting
 Assisted only. Post buttons copy the caption (or YouTube title), show the video in Explorer, and open the platform's upload page. Yasser pastes the reel link back and types the numbers in by hand in the sketch's Numbers tab. The app does not fetch numbers any more (removed 2026-12-13: Instagram hides views without a login and Yasser chose to type them).

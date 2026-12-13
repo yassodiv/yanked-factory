@@ -47,7 +47,18 @@ Decisions from Yasser (2026-12-13): design direction **"Clean studio"** (dark, c
   4. Media kit: Claude writes a one-page kit from the real numbers; Yasser sends it himself.
   5. "The method": a living write-up of the workflow and what the numbers taught, kept up to date by Claude, as the base for selling the method.
 
-Order: A → B → C → D → E. Next step: wait for Yasser's OK, then start Phase A.
+Order: A → B → C → D → E. Yasser said OK to start (2026-12-13).
+
+### Progress
+- **Phase A done in code, NOT published yet** (2026-12-14). In `app\index.html`:
+  - Bug 1: the episodes database listener now updates each sketch object in place (`Object.assign` on the existing object), so every screen's reference stays live. Chosen over "fetch the live sketch in every handler" because it fixes all handlers at once.
+  - Bug 2: a new final render sends the sketch back to Approve (approval and checklist cleared), unless it is already at Numbers or archived (then only the file changes).
+  - Bug 3: Inbox has the 8-item checklist (open when not all ticked); "Approve → Post" asks "Approve anyway" when items are missing, like the Approve station.
+  - Bug 4: brief no longer says "bean-shaped"; `castList()` describes each look (`lookShort`); script writer `new_cast` asks for a full `design`; `normCast` sets `color` from the design; Cast & set "Design a character with Claude" opens the studio with the sketch idea and adds the approved character to that sketch (`studio.forEp`, with a "Not for a sketch" button); chat `add_character` needs a `design`.
+  - Bug 5: beats have `pause` (Script tab select: none / 0.3 / 0.6 / 1 s, sent to the engine, counted in the length estimate, asked for in the script writer and notes prompts); `cfg()` warns (toast + Video library note) when `config.json` is missing or broken; "Hear voice" wav name is made safe. The still-frame clamp is left for Phase B (engine side).
+  - Tested in the browser pane with `app\_test.html` (fake deep-frozen database + fake Claude; copy deleted after): render finishing while typing keeps stage `approve` + file and the edit; pause saves 0.6; Inbox approve needs a second press with unticked items, then saves 8/8 and moves to Post; Cast & set opens the studio with the prompt and the sketch link; a script with `new_cast` makes "Nina" with a designed look and colour from the hoodie; app boots and every tab opens with no errors.
+  - Gotcha: the Edit tool turned `﻿` into a real invisible BOM character in the file; replaced it with the escape using PowerShell. Check for this after any edit that mentions BOMs.
+  - Next: Yasser decides whether to publish Phase A now (bump `yf-build`, update the seed summary in `loadSource`, publish, push) or after Phase B. Then Phase B (engine).
 
 ## Where things are
 | What | Path |
@@ -83,7 +94,7 @@ Order: A → B → C → D → E. Next step: wait for Yasser's OK, then start Ph
 - Post buttons opening the browser; Instagram link numbers.
 
 ## Known gaps / TODO
-- These still create old "bean" characters with no `design`: Magic's `new_cast`, Cast & set -> "Design with Claude", chat tool `add_character`. They should go through the design studio.
+- ~~Old "bean" characters from Magic's `new_cast`, Cast & set "Design with Claude", chat `add_character`~~: fixed in Phase A (not published yet).
 - Max, Juno and Ray still have the old look until Yasser redesigns them (button "✦ Give a real design").
 - Hands are mittens, clothes are simple shapes (stylised, not movie quality).
 

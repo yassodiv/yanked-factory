@@ -128,7 +128,7 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 .fld{margin-bottom:12px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .beats{display:grid;gap:8px}
-.bt{display:grid;grid-template-columns:28px 120px minmax(0,1fr) 130px 110px 36px;gap:6px;align-items:start}
+.bt{display:grid;grid-template-columns:28px 120px minmax(0,1fr) 130px 110px 120px 36px;gap:6px;align-items:start}
 .bt .nmb{font:400 18px/40px Anton,Impact,sans-serif;color:var(--dim);text-align:center}
 @media(max-width:760px){.bt{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 36px}.bt textarea{grid-column:2/4;grid-row:2}}
 .bt select,.bt input,.bt textarea{padding:8px;font-size:15px}
@@ -469,7 +469,7 @@ const PORDER=['tt','ig','yt'];
 const PLAYBOOK=[['Start mid-fight','Line one is already the conflict or a question. No hello, no setup shot.'],['20 to 35 seconds','Short enough to rewatch. The engine timing makes about 2.5 words a second.'],['Punchline last, then cut','End within a second of the last line; a long tail kills the replay.'],['Loop it','If the last line leads back into the first, people watch twice and the views count twice.'],['Same cast, same personalities','People follow characters, not one-off jokes. Reuse the ones that get comments.'],['One easy question in the caption','"Who is the Max in your group?" gets more comments than "thoughts?".'],['Same reel, all three apps, same hour','Then reply to every comment in the first hour.'],['Part 2 from the comments','When a comment asks "what happened next", that is your next sketch.'],['Type in the numbers after 24 hours','Compare shares per 1K views, not raw views; shares are what spreads a reel.']];
 const safeHex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:d;
 const BRIEF=`You are the production brain of "Yanked Factory" for @yanked.x on Instagram, TikTok and YouTube Shorts.
-Series: YANKED - 20-40 second animated cartoon sketches with a small recurring cast of original 3D cartoon characters (bean-shaped, toon-shaded, made in Blender on Yasser's laptop by the factory's engine). Each sketch is one relatable everyday situation (money, apps, subscriptions, phones, work, roommates, family, group chats), a fast setup, an escalation or twist, and a punchline in the last beat.
+Series: YANKED - 20-40 second animated cartoon sketches with a small recurring cast of original stylised 3D cartoon characters (people, animals or robots with toon shading and bold outlines, built in Blender on Yasser's laptop by the factory's engine). Each sketch is one relatable everyday situation (money, apps, subscriptions, phones, work, roommates, family, group chats), a fast setup, an escalation or twist, and a punchline in the last beat.
 Format: 5-10 beats. Each beat is one character saying one line (at most ~14 words, spoken naturally) while doing ONE action from: ${ACTIONS.join(', ')}. Cameras: wide, medium, close, over (over the shoulder), low, or auto. Sets: living, kitchen, office, street, park. Use walk_in for a character's entrance and walk_out for an exit. Characters can only stand, gesture, jump and walk; no props in hands, no costume changes, no extra locations within one sketch.
 Writing rules: the first line creates conflict or a question within one second, no greetings or intros. Short lines, about 2.5 words a second, 50-90 words total. Escalate with "but/therefore", never "and then". Write the punchline first. Specific beats generic. Keep each character's personality consistent.
 Captions: plain, specific, no "game-changer", "delve", "let that sink in", no em-dash piles, ask one easy comment question. 3-5 hashtags. YouTube titles under 70 characters ending with #Shorts.
@@ -590,7 +590,8 @@ async function delEp(id){delete eps[id];if(sel===id)sel=null;renderAll();renderB
 function bindFields(e,root,keys,after){keys.forEach(k=>{const el=root.querySelector('#f-'+CSS.escape(k));if(!el)return;el.addEventListener('change',()=>{const p=k.split('.');let o=e;for(let i=0;i<p.length-1;i++)o=o[p[i]]=o[p[i]]||{};o[p.at(-1)]=el.type==='number'?num(el.value):el.value;put(e);if(k==='title')renderBench();after&&after(k)})})}
 const fld=(k,lab,v,ta)=>`<div class="fld"><label for="f-${k}">${lab}</label>${ta?`<textarea id="f-${k}">${esc(v)}</textarea>`:`<input id="f-${k}" value="${esc(v)}">`}</div>`;
 const aiBtn=(id,t)=>sample?`<button class="b" id="${id}">${t}</button>`:'';
-const castList=()=>Object.values(castLib).map(c=>`${c.id}: ${c.name} - ${c.body}, ${c.bio||''}`).join('\n');
+const lookShort=c=>{const d=c.design;return d?[d.kind!=='human'&&d.kind,d.build+' build',d.hair&&!['none','bald'].includes(d.hair.style)&&d.hair.style.replace('_',' ')+' hair',d.top&&d.top.type!=='none'&&d.top.type,...(d.accessories||[]).slice(0,2)].filter(Boolean).join(', '):'old simple bean look'};
+const castList=()=>Object.values(castLib).map(c=>`${c.id}: ${c.name} (${lookShort(c)}) - ${c.bio||''}`).join('\n');
 const scriptText=e=>(e.beats||[]).map((b,i)=>`${i+1}. ${(castLib[b.who]||{}).name||b.who} [${b.action||'talk'}]: ${b.say}`).join('\n');
 
 /* idea */
@@ -609,14 +610,14 @@ Current: ${JSON.stringify({title:e.title,premise:e.premise,twist:e.twist,hook:e.
 /* script */
 function paneScript(e,P){e.beats=e.beats||[];if(!e.cast||!e.cast.length)e.cast=Object.keys(castLib).slice(0,2);
  const who=castOf(e);
- const rows=()=>e.beats.map((b,i)=>`<div class="bt" data-i="${i}"><span class="nmb">${i+1}</span><select aria-label="Who" data-k="who">${who.map(c=>opt(c.id,b.who,c.name)).join('')}${!castLib[b.who]?opt(b.who,b.who,b.who+' (unknown)'):''}</select><textarea aria-label="Line" data-k="say">${esc(b.say)}</textarea><select aria-label="Action" data-k="action">${ACTIONS.map(a=>opt(a,b.action||'talk',a.replace('_',' '))).join('')}</select><select aria-label="Camera" data-k="cam">${CAMS.map(a=>opt(a,b.cam||'auto',a==='auto'?'camera: auto':a)).join('')}</select><button class="x" data-rm="${i}" aria-label="Remove beat">✕</button></div>`).join('');
+ const rows=()=>e.beats.map((b,i)=>`<div class="bt" data-i="${i}"><span class="nmb">${i+1}</span><select aria-label="Who" data-k="who">${who.map(c=>opt(c.id,b.who,c.name)).join('')}${!castLib[b.who]?opt(b.who,b.who,b.who+' (unknown)'):''}</select><textarea aria-label="Line" data-k="say">${esc(b.say)}</textarea><select aria-label="Action" data-k="action">${ACTIONS.map(a=>opt(a,b.action||'talk',a.replace('_',' '))).join('')}</select><select aria-label="Camera" data-k="cam">${CAMS.map(a=>opt(a,b.cam||'auto',a==='auto'?'camera: auto':a)).join('')}</select><select aria-label="Pause after the line" data-k="pause">${[...new Set([...PAUSES,pauseOf(b.pause)])].sort((x,y)=>x-y).map(p=>opt(p,pauseOf(b.pause),p?'+'+p+' s pause':'no pause')).join('')}</select><button class="x" data-rm="${i}" aria-label="Remove beat">✕</button></div>`).join('');
  const words=e.beats.reduce((n,b)=>n+(b.say||'').split(/\s+/).filter(Boolean).length,0);
- P.innerHTML=`${notesBanner(e)}<div class="dim sm" style="margin-bottom:8px">Who · line · action · camera. ${words} words ≈ ${Math.round(words/2.5+e.beats.length*0.35)} s (goal 50-90 words, 20-40 s). Change the cast at Cast & set.</div>
+ P.innerHTML=`${notesBanner(e)}<div class="dim sm" style="margin-bottom:8px">Who · line · action · camera. ${words} words ≈ ${Math.round(words/2.5+e.beats.length*0.35+e.beats.reduce((n,b)=>n+pauseOf(b.pause),0))} s (goal 50-90 words, 20-40 s). Change the cast at Cast & set.</div>
  <div class="beats" id="beats">${rows()}</div>
  <div class="acts"><button class="b" id="addB">+ Beat</button>${aiBtn('aiWrite',e.beats.length?'Rewrite script':'Write script')}${aiBtn('aiPunch','Punch up the jokes')}${aiBtn('aiHook','Check the hook')}</div><div class="ai" id="aiOut"></div>`;
- P.querySelector('#beats').addEventListener('change',ev=>{const r=ev.target.closest('.bt');if(!r)return;e.beats[+r.dataset.i][ev.target.dataset.k]=ev.target.value;put(e)});
+ P.querySelector('#beats').addEventListener('change',ev=>{const r=ev.target.closest('.bt');if(!r)return;const k=ev.target.dataset.k;e.beats[+r.dataset.i][k]=k==='pause'?pauseOf(ev.target.value):ev.target.value;put(e)});
  P.querySelector('#beats').addEventListener('click',ev=>{const b=ev.target.closest('[data-rm]');if(b){e.beats.splice(+b.dataset.rm,1);put(e);renderBench()}});
- P.querySelector('#addB').onclick=()=>{const last=e.beats.at(-1);const ids=e.cast||[];const nx=ids.find(i=>!last||i!==last.who)||ids[0]||'max';e.beats.push({who:nx,say:'',action:'talk',cam:'auto'});put(e);renderBench()};
+ P.querySelector('#addB').onclick=()=>{const last=e.beats.at(-1);const ids=e.cast||[];const nx=ids.find(i=>!last||i!==last.who)||ids[0]||'max';e.beats.push({who:nx,say:'',action:'talk',cam:'auto',pause:0});put(e);renderBench()};
  P.querySelector('#aiWrite')?.addEventListener('click',()=>writeScript(e,'aiOut'));
  P.querySelector('#aiPunch')?.addEventListener('click',async()=>{const r=await ask(`Punch up this sketch. Keep the structure and cast, make lines shorter and funnier, sharpen the last beat. Same JSON shape as the input beats.
 Return JSON {"beats":[{"who":"","say":"","action":"","cam":""}],"changed":"one sentence"}.
@@ -626,15 +627,16 @@ Cast:\n${castList()}\nScript: ${JSON.stringify(e.beats)}`,'aiOut',true,'complex'
 }
 function notesBanner(e){const v=(e.reviews||[]).at(-1);if(!v||!e.render||e.render.status!=='changes')return '';
  return `<div class="appr" style="margin:0 0 14px"><b>Your notes from Approve</b><div style="white-space:pre-wrap;margin-top:4px">${esc(v.text)}</div><div class="dim sm" style="margin-top:4px">Make the changes, render the final again, and it goes back to Approve.</div></div>`}
-function fixBeats(beats,e){const ids=new Set(Object.keys(castLib));return (beats||[]).filter(b=>b&&b.say!=null).map(b=>({who:ids.has(b.who)?b.who:(e.cast||[])[0]||'max',say:String(b.say||''),action:ACTIONS.includes(b.action)?b.action:'talk',cam:CAMS.includes(b.cam)?b.cam:'auto'}))}
+const PAUSES=[0,0.3,0.6,1];const pauseOf=v=>{v=+v;return isFinite(v)&&v>0?Math.min(1.2,Math.round(v*10)/10):0};
+function fixBeats(beats,e){const ids=new Set(Object.keys(castLib));return (beats||[]).filter(b=>b&&b.say!=null).map(b=>({who:ids.has(b.who)?b.who:(e.cast||[])[0]||'max',say:String(b.say||''),action:ACTIONS.includes(b.action)?b.action:'talk',cam:CAMS.includes(b.cam)?b.cam:'auto',pause:pauseOf(b.pause)}))}
 async function writeScript(e,outId){
- const r=await ask(`Write the script for this animated sketch. 5-10 beats, 50-90 words total. Use cast ids from the list; you may add ONE new character in new_cast if the idea really needs it (id lowercase, body one of ${BODIES.join('/')}, hat one of ${HATS.join('/')}, voice one of ${VOICES.map(v=>v[0]).join(', ')}, a hex color).
-Return JSON {"title":"","set":"living|kitchen|office|street|park","cast":["ids in order of appearance"],"beats":[{"who":"id","say":"","action":"${ACTIONS.join('|')}","cam":"${CAMS.join('|')}"}],"caption":"under 40 words, ends with one easy comment question, then 3-5 hashtags on the last line","ytTitle":"under 70 characters, ends with #Shorts","new_cast":[],"why":"one sentence"}.
+ const r=await ask(`Write the script for this animated sketch. 5-10 beats, 50-90 words total. Use cast ids from the list; you may add ONE new character in new_cast only if the idea really needs it: {"id":"lowercase","name":"","bio":"one line personality","voice":"one of ${VOICES.map(v=>v[0]).join(', ')}","speed":1.0,${DESIGN_SPEC}} (original look, readable silhouette, distinct from the cast). "pause" is extra silence in seconds AFTER a line (0-1.2): use about 0.5 on the line before the punchline, otherwise 0. End on the punchline; no line after it.
+Return JSON {"title":"","set":"living|kitchen|office|street|park","cast":["ids in order of appearance"],"beats":[{"who":"id","say":"","action":"${ACTIONS.join('|')}","cam":"${CAMS.join('|')}","pause":0}],"caption":"under 40 words, ends with one easy comment question, then 3-5 hashtags on the last line","ytTitle":"under 70 characters, ends with #Shorts","new_cast":[],"why":"one sentence"}.
 Cast:\n${castList()}
 Sketch: ${JSON.stringify({title:e.title,premise:e.premise,twist:e.twist,hook:e.hook,notes:e.notes})}
 Earlier sketches (do not repeat): ${list().filter(x=>x.id!==e.id).map(x=>'#'+x.n+' '+x.title+': '+(x.premise||'')).join(' | ')||'none'}`,outId,true,'complex','write script');
  if(!r||!r.beats)return null;
- for(const c of (r.new_cast||[]).slice(0,1)){if(c&&c.id&&!castLib[c.id]){const o=normCast(c);await putCast(o,true)}}
+ for(const c of (r.new_cast||[]).slice(0,1)){if(c&&c.id&&!castLib[c.id]){const o=normCast({...c,design:c.design||{}});await putCast(o,true);toast(`${o.name} joined the cast for this sketch. Check the look in Characters.`)}}
  e=live(e);if(!e)return null;
  if(r.title&&(!e.title||e.title==='New sketch'))e.title=r.title;
  if(r.set&&SETS.some(s=>s[0]===r.set))e.set=r.set;
@@ -643,7 +645,8 @@ Earlier sketches (do not repeat): ${list().filter(x=>x.id!==e.id).map(x=>'#'+x.n
  if(r.caption&&!e.caption)e.caption=r.caption;if(r.ytTitle&&!e.ytTitle)e.ytTitle=r.ytTitle;
  await put(e);if(sel===e.id)renderBench();const o=$(outId);if(o)o.textContent=r.why||'Script written.';return e;
 }
-function normCast(c){return {id:String(c.id).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16)||uid('c'),name:String(c.name||c.id).slice(0,20),color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#6cc3ff',body:BODIES.includes(c.body)?c.body:'bean',hat:HATS.includes(c.hat)?c.hat:'none',hat_color:/^#[0-9a-f]{6}$/i.test(c.hat_color)?c.hat_color:'#2b2d42',glasses:!!c.glasses,tie:/^#[0-9a-f]{6}$/i.test(c.tie)?c.tie:null,voice:VOICES.some(v=>v[0]===c.voice)?c.voice:'am_echo',speed:Math.min(1.3,Math.max(0.8,+c.speed||1)),bio:String(c.bio||'').slice(0,160),created:Date.now(),...(c.design?{design:normDesign(c.design)}:{})}}
+function normCast(c){const o=normCastBase(c);if(o.design)o.color=o.design.top.type!=='none'&&o.design.top.color||o.design.skin;return o}
+function normCastBase(c){return {id:String(c.id).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16)||uid('c'),name:String(c.name||c.id).slice(0,20),color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#6cc3ff',body:BODIES.includes(c.body)?c.body:'bean',hat:HATS.includes(c.hat)?c.hat:'none',hat_color:/^#[0-9a-f]{6}$/i.test(c.hat_color)?c.hat_color:'#2b2d42',glasses:!!c.glasses,tie:/^#[0-9a-f]{6}$/i.test(c.tie)?c.tie:null,voice:VOICES.some(v=>v[0]===c.voice)?c.voice:'am_echo',speed:Math.min(1.3,Math.max(0.8,+c.speed||1)),bio:String(c.bio||'').slice(0,160),created:Date.now(),...(c.design?{design:normDesign(c.design)}:{})}}
 /* designed characters: Claude writes this spec from a prompt, engine\figure.py builds it in Blender */
 const DE={kind:['human','animal','robot'],build:['average','slim','stocky','round'],shape:['round','oval','square','long','pear','wide'],eyes:['round','almond','wide','sleepy','dots','led'],brows:['normal','thin','bushy','none'],nose:['button','none','round','long','pointy','big','snout'],ears:['human','none','cat','dog','bunny','bear','mouse','fox'],hair:['short','none','bald','buzz','messy','spiky','quiff','side_part','mohawk','bob','long','ponytail','pigtails','bun','afro','curly','mullet'],facial:['none','stubble','mustache','beard','goatee'],top:['tshirt','hoodie','shirt','suit','jacket','sweater','dress','tank','uniform','labcoat','none'],bottom:['pants','jeans','shorts','skirt','none'],shoes:['sneakers','boots','formal','none'],tail:['none','cat','dog','fox','bunny','devil'],acc:['glasses','sunglasses','tie','bowtie','cap','beanie','tophat','crown','headband','headphones','earrings','necklace','scarf','backpack','watch','freckles','blush','mole','lashes','antenna','badge']};
 const DESIGN_SPEC=`"design":{"kind":"${DE.kind.join('|')}","height":0.7-1.3,"build":"${DE.build.join('|')}","head":{"shape":"${DE.shape.join('|')}","size":0.8-1.4},"skin":"#hex (fur or metal colour for animals and robots)","skin2":"#hex muzzle or belly colour, animals only","eyes":{"style":"${DE.eyes.join('|')}","size":0.7-1.4,"spacing":0.8-1.25,"color":"#hex iris"},"brows":{"style":"${DE.brows.join('|')}","color":"#hex"},"nose":"${DE.nose.join('|')}","ears":"${DE.ears.join('|')}","mouth":{"width":0.7-1.4},"hair":{"style":"${DE.hair.join('|')}","color":"#hex"},"facial_hair":"${DE.facial.join('|')}","top":{"type":"${DE.top.join('|')}","color":"#hex","color2":"#hex shirt under a suit, collar, cuffs"},"bottom":{"type":"${DE.bottom.join('|')}","color":"#hex"},"shoes":{"type":"${DE.shoes.join('|')}","color":"#hex"},"hands":"#hex only for gloves or paws","tail":"${DE.tail.join('|')}","accessories":["any of: ${DE.acc.join(', ')}"],"acc_color":"#hex for hats, tie, scarf, headphones, earrings"}`;
@@ -725,9 +728,10 @@ function paneCast(e,P){e.cast=e.cast||[];
  P.querySelector('#casts').addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.incast){const id=t.dataset.incast;e.cast=t.checked?[...new Set([...(e.cast||[]),id])]:(e.cast||[]).filter(x=>x!==id);put(e);renderBench()}});
  P.querySelector('#newChar').onclick=()=>{const c=newChar();e.cast=[...(e.cast||[]),c.id];put(e);renderBench()};
- P.querySelector('#aiChar')?.addEventListener('click',async()=>{const r=await ask(`Design ONE new recurring character for this sketch series that would play well against the existing cast. Return JSON {"id":"lowercase","name":"","color":"#hex","body":"${BODIES.join('|')}","hat":"${HATS.join('|')}","hat_color":"#hex","glasses":false,"voice":"one of ${VOICES.map(v=>v[0]).join(', ')}","speed":1.0,"bio":"one line personality and their running joke"}.
-Existing cast:\n${castList()}\nThis sketch: ${e.title}: ${e.premise||''}`,'aiOut',true,'default','design character');
-  if(r&&r.id){const c=normCast(r);if(castLib[c.id])c.id+=Date.now().toString(36).slice(-3);await putCast(c);const cur=live(e);if(cur){cur.cast=[...(cur.cast||[]),c.id];put(cur)}renderBench();$('aiOut').textContent='Added '+c.name+'.'}});
+ /* new characters always go through the studio, so Yasser sees the 3D look before they join */
+ P.querySelector('#aiChar')?.addEventListener('click',()=>{go('chars');studio.forEp=e.id;$('dsFor').value='';
+  $('dsPrompt').value=`A new character for the sketch "${e.title||'Untitled'}"${e.premise?': '+e.premise:''}. Someone who plays well against ${castOf(e).map(c=>c.name).join(' and ')||'the cast'}.`;paintStudio();
+  setTimeout(()=>{$('studio').scrollIntoView({block:'start',behavior:'smooth'});$('dsPrompt').focus()},60)});
  P.querySelector('#stillGo')?.addEventListener('click',async ev=>{const b=ev.target;b.disabled=true;$('stillOut').innerHTML='<p class="dim sm">Rendering a still…</p>';
   try{const p=await renderLocal(e,'still');const bytes=await desktop.fs.readFile(p);const u=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));$('stillOut').innerHTML=`<img class="still" alt="Still frame of the sketch" src="${u}">`}
   catch(err){$('stillOut').innerHTML=`<p class="note">${esc(err.message||err)}</p>`}b.disabled=false});
@@ -737,7 +741,9 @@ Existing cast:\n${castList()}\nThis sketch: ${e.title}: ${e.premise||''}`,'aiOut
 async function home(){if(HOME)return HOME;HOME=await desktop.os.homedir();return HOME}
 async function cfg(){if(CFG)return CFG;const h=await home();
  CFG={python:h+'\\AppData\\Local\\Programs\\Python\\Python312\\python.exe',engine:h+'\\YankedFactory\\engine\\render.py',videos:h+'\\Videos',jobs:h+'\\YankedFactory\\jobs'};
- try{Object.assign(CFG,JSON.parse(await desktop.fs.readFile(h+'\\YankedFactory\\config.json','utf8')))}catch(e){}
+ let raw=null;try{raw=await desktop.fs.readFile(h+'\\YankedFactory\\config.json','utf8')}catch(e){CFG.warn='config.json was not found'}
+ if(raw!=null){try{Object.assign(CFG,JSON.parse(raw.replace(/^\uFEFF/,'')))}catch(e){CFG.warn='config.json could not be read ('+(e.message||e)+')'}}
+ if(CFG.warn){CFG.warn+=`, so videos go to ${CFG.videos}. Fix the file, then close and reopen the app.`;toast(CFG.warn)}
  CFG.dir=CFG.engine.replace(/\\[^\\]+$/,'');return CFG}
 const slug=s=>String(s||'Sketch').replace(/[^A-Za-z0-9]+/g,' ').trim().split(' ').slice(0,3).map(w=>w[0].toUpperCase()+w.slice(1)).join('')||'Sketch';
 function runPy(script,args,onLine,opts={}){return cfg().then(c=>new Promise((resolve,reject)=>{
@@ -759,7 +765,7 @@ async function renderLocal(e,quality){
   const c=await cfg(),fs=desktop.fs,dir=c.jobs+'\\'+e.id;await fs.mkdir(dir,{recursive:true});
   const name=`Yanked_Sketch${String(e.n).padStart(2,'0')}_${slug(e.title)}.mp4`;
   const out=quality==='final'?c.videos+'\\'+name:dir+'\\preview.mp4';
-  const beats=e.beats.map(b=>({who:b.who,say:b.say||'',action:b.action||'talk',cam:b.cam&&b.cam!=='auto'?b.cam:null}));
+  const beats=e.beats.map(b=>({who:b.who,say:b.say||'',action:b.action||'talk',cam:b.cam&&b.cam!=='auto'?b.cam:null,pause:pauseOf(b.pause)}));
   const job={out,title:e.title,set:e.set||'living',quality:quality==='final'?'final':'preview',handle:'@'+((acct.handles||{}).ig||'yanked.x'),caption:quality==='final'?(e.caption||''):'',
    cast:cast.map(castJob),beats};
   if(quality==='still')job.still=Math.max(20,Math.round(beats.length*45));
@@ -768,10 +774,11 @@ async function renderLocal(e,quality){
   await runPy('sketch.py',[dir+'\\job.json'],l=>{if(l.startsWith('PROGRESS ')){R.pct=+l.slice(9)||R.pct}else if(l.startsWith('STEP ')){R.step=l.slice(5);R.log+=l.slice(5)+'\n'}else if(l.startsWith('ERROR ')){R.log+='ERROR: '+l.slice(6)+'\n'}else if(l.startsWith('DONE ')){done=l.slice(5);R.log+='Saved '+done+'\n'}else R.log+=l+'\n';if(R.log.length>8000)R.log=R.log.slice(-8000);upd()},{cwd:dir,hold:p=>R.proc=p});
   if(quality==='still'){R.running=false;R.step='Still ready';upd();return dir+'\\still.jpg'}
   const cur=live(e);if(!cur){R.running=false;R.step='The sketch was deleted while rendering';upd();return out}e=cur;
-  if(quality==='final'){e.render={...(e.render||{}),status:'done',file:name,at:Date.now(),error:null};e.approved=null;e.qc={};if((SI[e.stage]??9)<=SI.render)e.stage='approve';}
+  /* a new final needs a new OK, unless the reel is already posted (Numbers or archive): then only the file changes */
+  if(quality==='final'){e.render={...(e.render||{}),status:'done',file:name,at:Date.now(),error:null};if(!['numbers','done'].includes(e.stage)){e.approved=null;e.qc={};e.stage='approve'}}
   else e.render={...(e.render||{}),preview:dir+'\\preview.mp4',previewAt:Date.now(),error:null};
   await put(e);
-  R.running=false;R.pct=100;R.step=quality==='final'?'Done: '+name+'. Now at Approve, waiting for your OK.':'Preview ready';upd();toast(quality==='final'?'Rendered '+name+'. Waiting for your approval.':'Preview ready');
+  R.running=false;R.pct=100;R.step=quality==='final'?'Done: '+name+(e.stage==='approve'?'. Now at Approve, waiting for your OK.':'.'):'Preview ready';upd();toast(quality==='final'?'Rendered '+name+(e.stage==='approve'?'. Waiting for your approval.':''):'Preview ready');
   try{await desktop.notification.show({body:quality==='final'?`Sketch ${e.n} rendered. Open Approve to watch it.`:`Preview of sketch ${e.n} is ready`})}catch(x){}
   return out;
  }catch(err){R.running=false;R.step='Failed';R.log+=(err.message||err)+'\n';upd();throw err}
@@ -962,7 +969,7 @@ $('qList').addEventListener('click',ev=>{const s=ev.target.closest('[data-qstop]
 /* ---------- APPROVAL INBOX ---------- */
 const waiting=()=>list().filter(e=>e.stage==='approve'&&!e.approved).sort((a,b)=>((a.render||{}).at||0)-((b.render||{}).at||0));
 async function applyNotes(e,note,outId){
- const r=await ask(`Yasser watched this sketch and wants changes. Apply his notes. Keep what he didn't mention. Return JSON {"beats":[{"who":"","say":"","action":"","cam":""}],"set":"living|kitchen|office|street|park or empty to keep","caption":"updated caption or empty","ytTitle":"updated or empty","changed":"one or two sentences on what you changed"}.
+ const r=await ask(`Yasser watched this sketch and wants changes. Apply his notes. Keep what he didn't mention. "pause" is extra silence in seconds after a line (0-1.2). Return JSON {"beats":[{"who":"","say":"","action":"","cam":"","pause":0}],"set":"living|kitchen|office|street|park or empty to keep","caption":"updated caption or empty","ytTitle":"updated or empty","changed":"one or two sentences on what you changed"}.
 His notes: """${note}"""
 Cast:\n${castList()}\nSet: ${e.set||'living'}\nScript: ${JSON.stringify(e.beats)}\nCaption: ${e.caption||''}`,outId,true,'complex','fix from notes');
  if(!r||!r.beats)return null;e=live(e);if(!e)return null;
@@ -985,11 +992,16 @@ function renderInbox(force){const W=waiting();renderReady();
  <div class="scr">${esc(scriptText(e))}</div>
  <div class="fld" style="margin-top:10px"><label for="inCap">Caption</label><textarea id="inCap" style="min-height:70px">${esc(e.caption||'')}</textarea></div>
  <div class="fld"><label for="inYt">YouTube title</label><input id="inYt" value="${esc(e.ytTitle||'')}"></div>
+ <details id="inQC" ${QC.every(([k])=>(e.qc||{})[k])?'':'open'}><summary class="dim sm" style="cursor:pointer">Checklist (${QC.filter(([k])=>(e.qc||{})[k]).length}/${QC.length})</summary><div style="margin-top:6px">${QC.map(([k,t])=>`<label class="chk"><input type="checkbox" data-iqc="${k}" ${(e.qc||{})[k]?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div></details>
+ <div class="sm" id="inMsg" style="color:#ff8a8a"></div>
  <div class="acts"><button class="b r" id="inOk">Approve → Post</button><button class="b" id="inSkip">Skip for now</button><button class="b" id="inOpen">Open full workbench</button><button class="b" id="inDel">Delete</button></div>
  <div class="appr" style="margin-top:14px"><b>Request changes</b><div class="fld" style="margin-top:6px"><textarea id="inNote" placeholder="e.g. Ending isn't funny, make Ray say it deadpan. Cut beat 4. Use the office."></textarea></div>
  <div class="acts" style="margin-top:0">${local()&&sample?'<button class="b r" id="inFix">Claude fixes it and re-renders</button>':''}<button class="b" id="inBack">Send back to Script (I'll edit)</button></div><div class="ai" id="inOut"></div></div></div></div>`;
  $('inCap').onchange=()=>{e.caption=$('inCap').value;put(e)};$('inYt').onchange=()=>{e.ytTitle=$('inYt').value;put(e)};
- $('inOk').onclick=()=>{e.caption=$('inCap').value;e.ytTitle=$('inYt').value;e.approved={at:Date.now(),file:(e.render||{}).file};e.stage='post';put(e);toast(`Sketch ${e.n} approved. It's in Ready to post below.`);inSel=null;renderInbox()};
+ M.querySelectorAll('[data-iqc]').forEach(c=>c.onchange=()=>{e.qc={...(e.qc||{}),[c.dataset.iqc]:c.checked};put(e)});
+ $('inOk').onclick=ev=>{const b=ev.target;const miss=QC.filter(([k])=>!M.querySelector(`[data-iqc="${k}"]`)?.checked);
+  if(miss.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Approve anyway';$('inQC').open=true;$('inMsg').textContent=`${miss.length} checklist item(s) not ticked: ${miss.map(m=>m[1]).join('; ')}. Press again to approve anyway.`;return}
+  e.qc=Object.fromEntries(QC.map(([k])=>[k,!!M.querySelector(`[data-iqc="${k}"]`)?.checked]));e.caption=$('inCap').value;e.ytTitle=$('inYt').value;e.approved={at:Date.now(),file:(e.render||{}).file};e.stage='post';put(e);toast(`Sketch ${e.n} approved. It's in Ready to post below.`);inSel=null;renderInbox()};
  $('inSkip').onclick=()=>{const i=W.findIndex(x=>x.id===e.id);inSel=W[(i+1)%W.length].id;if(W.length<2)toast('This is the only reel waiting');renderInbox()};
  $('inOpen').onclick=()=>openEp(e.id,'approve');
  $('inDel').onclick=ev=>{const b=ev.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},3000);return}delEp(e.id);inSel=null;renderInbox()};
@@ -1025,7 +1037,7 @@ function renderChars(){fillFor();const C=Object.values(castLib).map(c=>({c,s:cha
 $('chSort').onchange=renderChars;
 $('chNew').onclick=()=>{const c=newChar();setTimeout(()=>{const d=document.querySelector(`#chList details[data-open="ed-${CSS.escape(c.id)}"]`);if(d){d.open=true;d.scrollIntoView({block:'center'})}},50)};
 /* ---------- CHARACTER STUDIO: prompt -> Claude design -> Blender sheet -> review ---------- */
-const studio={takes:[],cur:-1,busy:false};
+const studio={takes:[],cur:-1,busy:false,forEp:null};
 function fillFor(){const s=$('dsFor');const v=s.value;s.innerHTML='<option value="">A new character</option>'+Object.values(castLib).map(c=>`<option value="${esc(c.id)}">New look for ${esc(c.name)}</option>`).join('');s.value=[...s.options].some(o=>o.value===v)?v:''}
 const castLooks=skip=>Object.values(castLib).filter(c=>c.id!==skip).map(c=>{const s=charStats(c.id),d=c.design;return `${c.name}: ${c.bio||''} | look: ${d?`${d.kind}, ${(d.hair||{}).style} ${(d.hair||{}).color||''} hair, ${(d.top||{}).type} ${(d.top||{}).color||''}`:'old simple bean, colour '+c.color} | ${s.S.length} sketches, ${s.views} views`}).join('\n')||'none yet';
 async function designAsk(mode,o){
@@ -1060,13 +1072,14 @@ async function studioRun(mode,o){
   $('dsOut').textContent='';studio.takes.push(t);studio.cur=studio.takes.length-1;studio.busy=false;await renderTake(t)}
  finally{studio.busy=false;paintStudio()}}
 function paintStudio(){const el=$('dsTake');const T=studio.takes;$('dsGo').disabled=$('chAi').disabled=studio.busy;
- if(!T.length){el.innerHTML='';return}
+ const fe=studio.forEp&&eps[studio.forEp];const forLine=fe?`<div class="st2">A new character approved here joins sketch ${esc(fe.n)} "${esc(fe.title)}". <button class="b s" data-ds="unfor">Not for a sketch</button></div>`:'';
+ if(!T.length){el.innerHTML=forLine;return}
  const i=Math.min(Math.max(studio.cur,0),T.length-1),t=T[i],d=t.spec.design,who=t.target&&castLib[t.target];
  const keep=$('dsFix')?$('dsFix').value:'';
  const chips=[d.kind!=='human'&&d.kind,d.build+' build',d.hair.style!=='none'&&d.hair.style.replace('_',' ')+' hair',d.facial_hair!=='none'&&d.facial_hair.replace('_',' '),d.top.type!=='none'&&d.top.type,d.bottom.type!=='none'&&d.bottom.type,...d.accessories].filter(Boolean);
  const pic=t.status==='ready'?`<img class="sheet" src="${t.sheet}" alt="${esc(t.spec.name)}: front, three-quarter and face">`:t.status==='error'?`<div class="sheetwait"><div>The 3D build failed: ${esc(t.err)}<br><br><button class="b s" data-ds="retry">Try again</button></div></div>`:`<div class="sheetwait"><div><b id="dsStep">${esc(t.step||'Building in Blender…')}</b><br><span class="sm">Usually under 10 seconds</span></div></div>`;
  const ready=t.status==='ready'&&!studio.busy;
- el.innerHTML=`<div class="takeinfo"><div>${pic}</div><div style="display:flex;flex-direction:column;gap:8px">
+ el.innerHTML=`${forLine}<div class="takeinfo"><div>${pic}</div><div style="display:flex;flex-direction:column;gap:8px">
   <h3 style="font-size:26px">${esc(t.spec.name)}</h3>${who?`<div class="st2">Proposed new look for ${esc(who.name)}</div>`:''}
   <p style="margin:0">${esc(t.spec.bio)}</p><div class="st2">Voice: ${esc(voiceName(t.spec.voice))} · take ${i+1} of ${T.length}</div>
   <div class="chips">${chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${t.note?`<p class="dim sm" style="margin:0">${esc(t.note)}</p>`:''}
@@ -1081,15 +1094,16 @@ async function approveTake(t){
  c.color=design.top.type!=='none'&&design.top.color||design.skin;
  await fs.copyFile(t.dir+'\\front.jpg',root+'\\portraits\\'+c.id+'.jpg');c.portrait={at:Date.now(),key:lookKey(c)};
  const was=!!t.target;studio.takes.forEach(x=>{URL.revokeObjectURL(x.sheet||'');URL.revokeObjectURL(x.front||'')});studio.takes=[];studio.cur=-1;$('dsPrompt').value='';
- await putCast(c,true);await loadPortraits();paintStudio();toast(was?`${c.name} has the new look. New renders will use it.`:`${c.name} joined the cast`);
+ await putCast(c,true);const fe=!was&&studio.forEp&&eps[studio.forEp];studio.forEp=null;if(fe){fe.cast=[...new Set([...(fe.cast||[]),c.id])];put(fe)}
+ await loadPortraits();paintStudio();toast(was?`${c.name} has the new look. New renders will use it.`:fe?`${c.name} joined the cast and sketch ${fe.n}`:`${c.name} joined the cast`);
  setTimeout(()=>{const h=document.querySelector(`#chList [data-cname="${CSS.escape(c.id)}"]`);if(h)h.scrollIntoView({block:'center',behavior:'smooth'})},80)}
 let voicePlayer=null;
-async function playVoice(voice,speed,line){const cc=await cfg();const f=cc.jobs+'\\_voice_'+voice+'.wav';await runPy('voice.py',[voice||'am_echo',String(speed||1),f,line]);
+async function playVoice(voice,speed,line){const cc=await cfg();const f=cc.jobs+'\\_voice_'+String(voice||'am_echo').replace(/[^A-Za-z0-9_]/g,'_')+'.wav';await runPy('voice.py',[voice||'am_echo',String(speed||1),f,line]);
  const bytes=await desktop.fs.readFile(f);if(voicePlayer){voicePlayer.pause();URL.revokeObjectURL(voicePlayer.src)}voicePlayer=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})));await voicePlayer.play()}
 $('dsGo').onclick=()=>{const p=$('dsPrompt').value.trim(),target=$('dsFor').value;if(!p&&!target){toast('Describe the character first');$('dsPrompt').focus();return}studio.takes=[];studio.cur=-1;studioRun('new',{prompt:p,target})};
 $('chAi').onclick=()=>{studio.takes=[];studio.cur=-1;$('dsFor').value='';studioRun('new',{prompt:'',target:''})};
 $('dsTake').addEventListener('click',async ev=>{const k=ev.target.closest('[data-take]');if(k){studio.cur=+k.dataset.take;paintStudio();return}
- const b=ev.target.closest('[data-ds]');if(!b)return;const t=studio.takes[studio.cur];if(!t)return;const a=b.dataset.ds;
+ const b=ev.target.closest('[data-ds]');if(!b)return;if(b.dataset.ds==='unfor'){studio.forEp=null;paintStudio();return}const t=studio.takes[studio.cur];if(!t)return;const a=b.dataset.ds;
  if(a==='retry')return renderTake(t);
  if(a==='discard'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to discard all takes';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Discard'}},3000);return}
   studio.takes.forEach(x=>{URL.revokeObjectURL(x.sheet||'');URL.revokeObjectURL(x.front||'')});studio.takes=[];studio.cur=-1;paintStudio();return}
@@ -1234,8 +1248,9 @@ async function renderLib(){const B=$('libBody');
 async function setupCard(){const c=await cfg();const fs=desktop.fs;const ex=p=>fs.exists(p).catch(()=>false);
  const okP=await ex(c.python),okE=await ex(c.dir+'\\sketch.py'),okM=await ex(c.dir.replace(/engine$/,'models\\kokoro-v1.0.onnx'));
  let okB=false;try{const ents=await fs.readdir(c.dir.replace(/engine$/,'blender'));okB=ents.some(x=>!x.isFile)}catch(e){}
- if(okP&&okE&&okM&&okB)return '';
- return `<div class="note" style="margin-bottom:14px">Engine setup is incomplete: ${[!okP&&'Python',!okE&&'sketch engine',!okM&&'Kokoro voice model',!okB&&'Blender (YankedFactory\\blender)'].filter(Boolean).join(', ')} missing. Ask the factory chat "check the render setup".</div>`}
+ const cw=c.warn?`<div class="note" style="margin-bottom:14px">${esc(c.warn)}</div>`:'';
+ if(okP&&okE&&okM&&okB)return cw;
+ return cw+`<div class="note" style="margin-bottom:14px">Engine setup is incomplete: ${[!okP&&'Python',!okE&&'sketch engine',!okM&&'Kokoro voice model',!okB&&'Blender (YankedFactory\\blender)'].filter(Boolean).join(', ')} missing. Ask the factory chat "check the render setup".</div>`}
 async function playPath(path,label){if(!local()){toast('Playing videos works in the installed app');return}
  go('lib');const P=$('libPlayer');P.innerHTML=`<div class="card player"><div class="dim">Loading ${esc(label)}…</div></div>`;
  try{const bytes=await desktop.fs.readFile(path);if(playing)URL.revokeObjectURL(playing);playing=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
@@ -1364,13 +1379,13 @@ const TOOLS=[
  {name:'list_sketches',description:'List all sketches with stage, premise, cast, approval, links and numbers.',inputSchema:{type:'object',properties:{}},execute:()=>list().map(slim)},
  {name:'get_sketch',description:'Full details of one sketch, including beats and caption.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:({id})=>need(eps,id,'sketch')},
  {name:'create_sketch',description:'Put a new sketch crate on the belt at the Idea station.',inputSchema:{type:'object',properties:{title:{type:'string'},premise:{type:'string'},twist:{type:'string'},hook:{type:'string'},set:{type:'string'},cast:{type:'array',items:{type:'string'}}},required:['title','premise']},execute:(f)=>{const e=newEp(f);return {created:e.id,n:e.n}}},
- {name:'update_sketch',description:'Change fields of a sketch: title, premise, twist, hook, set, cast [ids], beats [{who, say, action, cam}], caption, ytTitle, notes. Does not change stage or approval.',inputSchema:{type:'object',properties:{id:{type:'string'},fields:{type:'object'}},required:['id','fields']},execute:({id,fields})=>{const e=need(eps,id,'sketch');const ok=['title','premise','twist','hook','set','cast','beats','caption','ytTitle','notes'];Object.keys(fields||{}).forEach(k=>{if(ok.includes(k))e[k]=k==='beats'?fixBeats(fields[k],e):fields[k]});if(fields&&fields.beats&&e.approved)e.approved=null;put(e);if(sel===id)renderBench();return {updated:Object.keys(fields).filter(k=>ok.includes(k))}}},
+ {name:'update_sketch',description:'Change fields of a sketch: title, premise, twist, hook, set, cast [ids], beats [{who, say, action, cam, pause (seconds of silence after the line, 0-1.2)}], caption, ytTitle, notes. Does not change stage or approval.',inputSchema:{type:'object',properties:{id:{type:'string'},fields:{type:'object'}},required:['id','fields']},execute:({id,fields})=>{const e=need(eps,id,'sketch');const ok=['title','premise','twist','hook','set','cast','beats','caption','ytTitle','notes'];Object.keys(fields||{}).forEach(k=>{if(ok.includes(k))e[k]=k==='beats'?fixBeats(fields[k],e):fields[k]});if(fields&&fields.beats&&e.approved)e.approved=null;put(e);if(sel===id)renderBench();return {updated:Object.keys(fields).filter(k=>ok.includes(k))}}},
  {name:'write_script',description:'Have the script writer write or rewrite a sketch\'s beats from its idea.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:async({id})=>{const e=need(eps,id,'sketch');await writeScript(e,'none');return {beats:(eps[id].beats||[]).length}}},
  {name:'move_sketch',description:'Move a sketch to a station: idea, script, cast, render, approve, post, numbers, done. Moving past approve needs Yasser\'s approval first.',inputSchema:{type:'object',properties:{id:{type:'string'},stage:{type:'string'}},required:['id','stage']},execute:({id,stage})=>{const e=need(eps,id,'sketch');if(!(stage in SI)&&stage!=='done')throw new Error('Unknown station');if(SI[stage]>SI.approve&&!e.approved||stage==='done'&&!e.approved)throw new Error('Not approved by Yasser yet; it cannot move past Approve');e.stage=stage;put(e);if(sel===id){tab=stage==='done'?'numbers':stage;renderBench()}return {moved:id,to:stage}}},
  {name:'list_cast',description:'List the cast library (recurring characters) with how many sketches each is in, their lines and the views of those sketches.',inputSchema:{type:'object',properties:{}},execute:()=>Object.values(castLib).map(c=>{const s=charStats(c.id);return {...c,sketches:s.S.map(e=>e.n),lines:s.lines,views:s.views,best:s.best?s.best.title:null}})},
  {name:'get_trends',description:'Read the latest trend report: what is going viral, sketch ideas that ride it, tips, and the top Shorts of the week.',inputSchema:{type:'object',properties:{}},execute:()=>trendRep?{searched:new Date(trendRep.at).toISOString(),geo:trendRep.geo,focus:trendRep.focus,report:trendRep.report,top_shorts:(trendRep.shorts||[]).slice(0,15)}:{none:'No trend search yet. Use trend_search.'}},
  {name:'trend_search',description:'Run a fresh deep trend search (about 2 minutes, installed app only): reads this week\'s Shorts and trending searches, then writes a report with trends, ideas and tips.',inputSchema:{type:'object',properties:{focus:{type:'string'},geo:{type:'string'}}},execute:async({focus,geo})=>{const rep=await deepSearch(focus||'',/^[A-Z]{2}$/.test(geo||'')?geo:$('tGeo').value);return rep.report}},
- {name:'add_character',description:'Add a character to the cast library.',inputSchema:{type:'object',properties:{id:{type:'string'},name:{type:'string'},color:{type:'string'},body:{type:'string'},hat:{type:'string'},hat_color:{type:'string'},glasses:{type:'boolean'},voice:{type:'string'},speed:{type:'number'},bio:{type:'string'}},required:['id','name','bio']},execute:(f)=>{const c=normCast(f);if(castLib[c.id])throw new Error('That id exists');putIn('cast',castLib,c);return {added:c.id}}},
+ {name:'add_character',description:'Add a character to the cast library with a designed 3D look. Better: suggest Yasser uses the Characters studio, where he sees the 3D look before approving. design follows this spec: '+DESIGN_SPEC,inputSchema:{type:'object',properties:{id:{type:'string'},name:{type:'string'},voice:{type:'string'},speed:{type:'number'},bio:{type:'string'},design:{type:'object'}},required:['id','name','bio','design']},execute:(f)=>{const c=normCast({...f,design:f.design||{}});if(castLib[c.id])throw new Error('That id exists');putCast(c,true);return {added:c.id,note:'Yasser can check the look in Characters and press 3D portrait.'}}},
  {name:'render_sketch',description:'Render a sketch on the laptop (installed app only). quality: preview (half size, fast) or final. Yasser is asked to confirm first.',inputSchema:{type:'object',properties:{id:{type:'string'},quality:{type:'string'}},required:['id']},execute:async({id,quality})=>{const e=need(eps,id,'sketch');if(!local())throw new Error('Rendering works only in the installed Windows app');const q=quality==='final'?'final':'preview';
    if(!await confirmChat(`Start a ${q} render of sketch ${e.n} "${e.title}" on the laptop?`,'Yes, render'))return {started:false,reason:'Yasser said no'};renderLocal(e,q).catch(err=>toast(err.message||err));return {started:true}}},
  {name:'magic_make',description:'Make several reels end to end (ideas, scripts, captions, final animation) so they land in the Approval inbox. Yasser is asked to confirm first.',inputSchema:{type:'object',properties:{count:{type:'number'},steer:{type:'string'},new_ideas_only:{type:'boolean'}},required:['count']},execute:async({count,steer,new_ideas_only})=>{const n=Math.max(1,Math.min(10,count|0));
@@ -1409,7 +1424,8 @@ renderAll();
  const tm=setTimeout(()=>{if(!db){$('status').textContent='Offline mode: saved in this browser only';loadLocal();renderView()}},10000);
  use('db').then(d=>{clearTimeout(tm);db=d;if(!db){$('status').textContent='Offline mode: saved in this browser only';loadLocal();renderView();return}
   $('status').textContent='Machines running';
-  db.collection('episodes').onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...clean(d.data()),id:d.id}});eps=n;renderAll();if(sel&&eps[sel]&&!document.querySelector('#pane :focus'))renderBench();
+  /* update sketches in place: screens keep a reference to the sketch they show, so a newer save (e.g. a finished render) must reach that same object, or the next edit would save an old copy over it */
+  db.collection('episodes').onSnapshot(s=>{const n={};s.docs.forEach(d=>{const x={...clean(d.data()),id:d.id},cur=eps[d.id];if(cur){Object.keys(cur).forEach(k=>delete cur[k]);Object.assign(cur,x);n[d.id]=cur}else n[d.id]=x});eps=n;renderAll();if(sel&&eps[sel]&&!document.querySelector('#pane :focus'))renderBench();
    if(!epsLoaded){epsLoaded=true;restoreQueue()}if((view==='inbox'||view==='magic'||view==='chars')&&!document.querySelector('.view :focus'))renderView()},err=>{$('status').textContent='Could not load sketches'});
   db.doc('meta/trends').onSnapshot(s=>{if(s.exists){trendRep=clean(s.data());if(view==='trends'&&!trendBusy)renderTrends()}},()=>{});
   const sub=(c,set)=>db.collection(c).onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...clean(d.data()),id:d.id}});set(n);if(view!=='floor'&&!document.querySelector('.view :focus'))renderView();else renderTop()},()=>{});
