@@ -64,8 +64,9 @@ Done (2026-12-13):
 Next:
 1. [x] Installed Git 2.56.1 (`C:\Program Files\Git`) and GitHub CLI 2.106.1 (`C:\Program Files\GitHub CLI`) with winget (Yasser said yes).
    - [x] `git init -b main` done, `core.autocrlf false` (keep files byte-identical), 16 files staged (385 KB). **No commit yet.**
-2. Yasser signs in once: `gh auth login` (browser). **Waiting.**
-3. Set repo-local commit name + GitHub no-reply email (`<id>+<login>@users.noreply.github.com`, keeps his real email private), first commit.
-4. Create private repo `yanked-factory` with `gh repo create --private` and push — ask before pushing.
+2. [x] Yasser signed in: GitHub account `yassodiv` (token in Windows keyring). His first try from his own terminal did not save; running `gh auth login --web` in the app's Terminal panel worked.
+3. [x] Repo-local identity `yassodiv` / `224435478+yassodiv@users.noreply.github.com` (keeps his real email private). First commit `84cd3ba`.
+4. [x] Pushed to **private** repo https://github.com/yassodiv/yanked-factory (branch `main`). The repo already existed, empty and private (made a few minutes before), so nothing was overwritten. 16 files checked on GitHub.
+   - Note: in Windows PowerShell 5.1, `gh ... --jq '...'` with quotes inside breaks; pipe `gh api` output to `ConvertFrom-Json` instead.
 5. Yasser opens `C:\Users\user1\YankedFactory` as the folder of a new Claude Code session.
 6. Delete the old folder `C:\Users\user1\Claude Code\Reels project factory UI` (still has the old `factory\index.html`) — only with Yasser's OK.
