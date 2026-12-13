@@ -25,4 +25,4 @@ A claude.ai artifact, installed as a Windows app. Capabilities: `artifact` (self
 4. Approve: the character is saved to `cast/` and `front.jpg` becomes `portraits\<id>.jpg`. Change it: Claude edits only what the feedback says (same `seed`). New take: a clearly different design.
 
 ## Posting
-Assisted only. Post buttons copy the caption (or YouTube title), show the video in Explorer, and open the platform's upload page. Yasser pastes the reel link back; numbers are then fetched with `stats.py`.
+Assisted only. Post buttons copy the caption (or YouTube title), show the video in Explorer, and open the platform's upload page. Yasser pastes the reel link back and types the numbers in by hand in the sketch's Numbers tab. The app does not fetch numbers any more (removed 2026-12-13: Instagram hides views without a login and Yasser chose to type them).

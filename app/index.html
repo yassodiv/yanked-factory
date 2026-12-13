@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="yf-build" content="b1797190000">
+<meta name="yf-build" content="b1797200000">
 <title>Yanked Factory</title>
-<meta name="claude:search" content="A control room for an animated cartoon sketch series posted to Instagram, TikTok and YouTube Shorts. Sketches move along a conveyor of seven stations: idea, script, cast and set, animate (3D in Blender on the laptop), approve, post and numbers. It fetches views from all platforms, tracks Claude usage, keeps a video library, a roadmap with to-dos, an idea bank, and a Claude chat that can change the app itself with approval and undo. Dark industrial look with a red accent. Also called a content pipeline, production board or kanban.">
+<meta name="claude:search" content="A control room for an animated cartoon sketch series posted to Instagram, TikTok and YouTube Shorts. Sketches move along a conveyor of seven stations: idea, script, cast and set, animate (3D in Blender on the laptop), approve, post and numbers. It keeps the views you type in from all platforms, tracks Claude usage, keeps a video library, a roadmap with to-dos, an idea bank, and a Claude chat that can change the app itself with approval and undo. Dark industrial look with a red accent. Also called a content pipeline, production board or kanban.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -105,7 +105,7 @@ textarea{min-height:90px;resize:vertical}
 <section class="band floor"><div class="wrap">
   <div class="row">
     <div><h2>Factory floor</h2><div class="dim sm">Each crate is one animated sketch. Tap one to open its workbench. Nothing moves to Post until you approve it.</div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="newEp">+ New sketch</button><button class="b" id="ideaBtn">Idea machine</button><button class="b" id="fetchAll1">Fetch all numbers</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="newEp">+ New sketch</button><button class="b" id="ideaBtn">Idea machine</button></div>
   </div>
   <div class="line"><div class="stations" id="stations"></div></div>
   <div class="shelf" id="shelf"></div>
@@ -306,8 +306,6 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
     <div class="dim sm" style="margin-bottom:8px">Reels render one at a time on this laptop (about 5 minutes each). Keep the app open; you get a notification as each one lands in the inbox.</div>
     <div id="qList"></div><div id="qFailed"></div>
     <div class="acts"><button class="b" id="qWaiting">Queue every sketch waiting at Animate</button><button class="b" id="qClear">Clear the queue</button></div>
-    <h2 style="font-size:28px;margin:20px 0 8px">Autopilot</h2>
-    <div class="card"><div class="fld"><label for="autoF">Fetch numbers for every posted reel</label><select id="autoF"><option value="0">Off</option><option value="3">Every 3 hours</option><option value="6">Every 6 hours</option><option value="12">Every 12 hours</option><option value="24">Once a day</option></select></div><div class="dim sm" id="autoMsg">Runs while the installed app is open.</div></div>
    </div>
   </div>
 </div></section></div>
@@ -347,20 +345,13 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 </div></section></div>
 
 <div id="v-plat" class="hide"><section class="band view"><div class="wrap">
-  <div class="vhead"><div><h2>Platforms</h2><div class="dim sm">Your accounts on Instagram, TikTok and YouTube Shorts. Numbers are read from public pages on this laptop. Claude never posts; you post with the Post buttons in the Inbox or at each sketch's Post station.</div></div><button class="b r" id="fetchAll2">Fetch numbers for every reel</button></div>
+  <div class="vhead"><div><h2>Platforms</h2><div class="dim sm">Your accounts on Instagram, TikTok and YouTube Shorts. You type each reel's numbers in its Numbers tab. Claude never posts; you post with the Post buttons in the Inbox or at each sketch's Post station.</div></div></div>
   <div class="card" style="margin-bottom:16px"><div class="grid3">
     <div class="fld"><label for="hIg">Instagram handle</label><input id="hIg" placeholder="yanked.x"></div>
     <div class="fld"><label for="hTt">TikTok handle</label><input id="hTt" placeholder="yanked.x"></div>
     <div class="fld"><label for="hYt">YouTube handle</label><input id="hYt" placeholder="yanked.x"></div>
-  </div><div class="prog"><i id="fProg"></i></div><div class="log" id="fLog"></div></div>
+  </div></div>
   <div id="platTable"></div>
-  <h2 style="font-size:28px;margin:22px 0 6px">Numbers by reel link</h2>
-  <div class="dim sm" style="margin-bottom:10px">Paste one or more reel links (Instagram, TikTok or YouTube), one per line. The factory reads each one's numbers and saves them to the sketch it belongs to. Works for any public reel, competitors' too.</div>
-  <div class="card"><div class="fld"><label for="linkIn">Reel links</label><textarea id="linkIn" placeholder="https://www.tiktok.com/@yanked.x/video/…&#10;https://www.instagram.com/reel/…&#10;https://youtube.com/shorts/…"></textarea></div><div class="acts" style="margin-top:0"><button class="b r" id="linkGo">Fetch numbers</button></div><div id="linkOut" style="margin-top:12px"></div></div>
-  <h2 style="font-size:28px;margin:22px 0 6px">Find my posts</h2>
-  <div class="dim sm" style="margin-bottom:10px">Lists your recent posts with their numbers so you can link each one to its sketch. Instagram hides its post list without a login, so paste each Instagram reel link at the sketch's Post station instead.</div>
-  <div class="acts" style="margin:0 0 12px"><button class="b" data-find="tt">Recent TikToks</button><button class="b" data-find="yt">Recent Shorts</button></div>
-  <div id="findOut"></div>
 </div></section></div>
 
 <div id="v-lib" class="hide"><section class="band view"><div class="wrap">
@@ -455,7 +446,7 @@ const ST=[
  {id:'render',n:'Animate',d:'3D in Blender, voices, captions',w:'This laptop'},
  {id:'approve',n:'Approve',d:'You watch it and say yes',w:'You'},
  {id:'post',n:'Post',d:'IG, TikTok, Shorts by hand',w:'You'},
- {id:'numbers',n:'Numbers',d:'Views from all platforms',w:'Fetch button'}];
+ {id:'numbers',n:'Numbers',d:'Views from all platforms',w:'You type them'}];
 const SI=Object.fromEntries(ST.map((s,i)=>[s.id,i]));
 const PL=[['ig','Instagram','#e8262c'],['tt','TikTok','#f4f5f7'],['yt','YouTube Shorts','#8d93a0']];
 const SF=[['views','Views'],['likes','Likes'],['comments','Comments'],['shares','Shares']];
@@ -474,7 +465,7 @@ const UPLOAD={tt:['TikTok','https://www.tiktok.com/tiktokstudio/upload','Drop th
  ig:['Instagram','https://www.instagram.com/','Press + Create, then Post, drop the video in, paste the caption (already copied), turn on the AI label under Advanced settings, press Share.'],
  yt:['YouTube','https://www.youtube.com/upload','Drop the video in, paste the title (already copied) and the description. Answer "Altered or synthetic content: Yes". Vertical and under 3 minutes, so it becomes a Short.']};
 const PORDER=['tt','ig','yt'];
-const PLAYBOOK=[['Start mid-fight','Line one is already the conflict or a question. No hello, no setup shot.'],['20 to 35 seconds','Short enough to rewatch. The engine timing makes about 2.5 words a second.'],['Punchline last, then cut','End within a second of the last line; a long tail kills the replay.'],['Loop it','If the last line leads back into the first, people watch twice and the views count twice.'],['Same cast, same personalities','People follow characters, not one-off jokes. Reuse the ones that get comments.'],['One easy question in the caption','"Who is the Max in your group?" gets more comments than "thoughts?".'],['Same reel, all three apps, same hour','Then reply to every comment in the first hour.'],['Part 2 from the comments','When a comment asks "what happened next", that is your next sketch.'],['Fetch numbers after 24 hours','Compare shares per 1K views, not raw views; shares are what spreads a reel.']];
+const PLAYBOOK=[['Start mid-fight','Line one is already the conflict or a question. No hello, no setup shot.'],['20 to 35 seconds','Short enough to rewatch. The engine timing makes about 2.5 words a second.'],['Punchline last, then cut','End within a second of the last line; a long tail kills the replay.'],['Loop it','If the last line leads back into the first, people watch twice and the views count twice.'],['Same cast, same personalities','People follow characters, not one-off jokes. Reuse the ones that get comments.'],['One easy question in the caption','"Who is the Max in your group?" gets more comments than "thoughts?".'],['Same reel, all three apps, same hour','Then reply to every comment in the first hour.'],['Part 2 from the comments','When a comment asks "what happened next", that is your next sketch.'],['Type in the numbers after 24 hours','Compare shares per 1K views, not raw views; shares are what spreads a reel.']];
 const safeHex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:d;
 const BRIEF=`You are the production brain of "Yanked Factory" for @yanked.x on Instagram, TikTok and YouTube Shorts.
 Series: YANKED - 20-40 second animated cartoon sketches with a small recurring cast of original 3D cartoon characters (bean-shaped, toon-shaded, made in Blender on Yasser's laptop by the factory's engine). Each sketch is one relatable everyday situation (money, apps, subscriptions, phones, work, roommates, family, group chats), a fast setup, an escalation or twist, and a punchline in the last beat.
@@ -485,7 +476,7 @@ Hard rules: original characters only, no real people, no brands or logos, no cop
 Be blunt and concrete. Prefer one strong option over many weak ones.`;
 const DEF_STAGES=[
  {n:'First sketches',w:'This week',d:'Make 3 sketches with Max, Juno and Ray. Approve, then post each on Instagram, TikTok and Shorts.',p:'3 sketches live on all 3 platforms'},
- {n:'Find the funny',w:'Next 2 weeks',d:'One sketch a day. Fetch numbers daily; keep the situations and characters that get shares.',p:'One sketch past 1,000 views anywhere'},
+ {n:'Find the funny',w:'Next 2 weeks',d:'One sketch a day. Type in the numbers daily; keep the situations and characters that get shares.',p:'One sketch past 1,000 views anywhere'},
  {n:'Recurring cast',w:'January',d:'Lock the 2-3 characters people comment about. Running jokes, part 2s from comments.',p:'100 followers on one platform'},
  {n:'1,000 followers',w:'When it happens',d:'Keep the rhythm; cut weak sketch types every Friday.',p:'1,000 followers'},
  {n:'First product',w:'After 1,000',d:'Kit, English first, refund policy, never promise income.',p:'First paid order'}];
@@ -563,7 +554,7 @@ function crate(e){const R=renders[e.id];const v=views(e);
  return `<button class="crate ${sel===e.id?'sel':''} ${(R&&R.running)||(e.stage==='approve'&&!e.approved)?'q':''}" data-ep="${esc(e.id)}"><b>Sketch ${esc(e.n)} · ${esc(e.title||'Untitled')}</b><small>${sub}</small></button>`}
 function renderBars(){
  const rows=list().filter(e=>views(e)>0);const mx=Math.max(1,...rows.map(views));
- $('bars').innerHTML=rows.length?rows.map(e=>`<div class="bar"><span>Sketch ${esc(e.n)} · ${esc(e.title)}</span><div class="t">${PL.map(([p,,c])=>{const v=num(((e.stats||{})[p]||{}).views)||0;return v?`<i title="${esc(p)} ${v}" style="width:${100*v/mx}%;background:${c}"></i>`:''}).join('')}</div><b>${fmt(views(e))}</b></div>`).join(''):'<div class="dim">No numbers yet. Post a sketch, paste its links at the Post station, then press Fetch all numbers.</div>';
+ $('bars').innerHTML=rows.length?rows.map(e=>`<div class="bar"><span>Sketch ${esc(e.n)} · ${esc(e.title)}</span><div class="t">${PL.map(([p,,c])=>{const v=num(((e.stats||{})[p]||{}).views)||0;return v?`<i title="${esc(p)} ${v}" style="width:${100*v/mx}%;background:${c}"></i>`:''}).join('')}</div><b>${fmt(views(e))}</b></div>`).join(''):'<div class="dim">No numbers yet. Post a sketch, paste its links at the Post station, then type its numbers in its Numbers tab.</div>';
 }
 
 /* ---------- bench ---------- */
@@ -853,7 +844,7 @@ function panePost(e,P){e.postck=e.postck||{};e.links=e.links||{};e.posted=e.post
  <button class="b r" id="didPost">Done posting → Numbers</button></div></div>`;
  P.querySelector('#openV')?.addEventListener('click',()=>playFile(e.render.file));
  P.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{e.postck[c.dataset.k]=c.checked;put(e)});
- P.querySelector('#didPost').onclick=()=>{if(!PL.some(([p])=>e.links[p]||e.posted[p])){toast('Paste at least one post link first');return}e.stage='numbers';tab='numbers';put(e);renderBench();toast('Moved to Numbers. Press Fetch numbers any time.')};
+ P.querySelector('#didPost').onclick=()=>{if(!PL.some(([p])=>e.links[p]||e.posted[p])){toast('Paste at least one post link first');return}e.stage='numbers';tab='numbers';put(e);renderBench();toast('Moved to Numbers. Type the numbers in any time.')};
 }
 /* ---------- POSTING (Yasser presses Post in each app; nothing is uploaded by the factory or by Claude) ---------- */
 const ytTitleOf=e=>{const t=(e.ytTitle||e.title||'').trim();return /#shorts/i.test(t)?t:(t+' #Shorts').trim()};
@@ -877,50 +868,24 @@ document.addEventListener('change',ev=>{const t=ev.target.closest('[data-plink]'
  if(u&&(!/^https:\/\//i.test(u)||platOf(u)!==p)){toast(`That doesn't look like ${p==='ig'?'an':'a'} ${UPLOAD[p][0]} link`);t.value=(e.links||{})[p]||'';return}
  e.links={...(e.links||{}),[p]:u};if(u&&!(e.posted||{})[p])e.posted={...(e.posted||{}),[p]:today()};if(!u){const s={...(e.posted||{})};delete s[p];e.posted=s}
  const all=PORDER.every(q=>e.links[q]);if(all&&e.stage==='post'){e.stage='numbers';toast(`Sketch ${e.n} is live on all three. Moved to Numbers.`)}else if(u)toast('Link saved');
- put(e);if(u&&local())fetchNumbers([e]).then(()=>{if(view==='inbox')renderReady();else if(sel===e.id)renderBench()}).catch(()=>{});
+ put(e);
  if(view==='inbox')renderReady();else if(sel===e.id){if(all)tab='numbers';renderBench()}});
 /* numbers */
 function paneNum(e,P){e.stats=e.stats||{};e.links=e.links||{};e.ig=e.ig||{};
- const row=([p,n])=>{const s=e.stats[p]||{};return `<div class="plat"><b>${n}</b><span class="sm dim" style="word-break:break-all">${e.links[p]?`<a href="${/^https:\/\//.test(e.links[p])?esc(e.links[p]):'#'}" target="_blank" rel="noopener" style="color:inherit">${esc(e.links[p])}</a>`:'No link yet (add it at Post)'}${s.at?' · fetched '+esc(new Date(s.at).toLocaleString()):''}</span>${SF.map(([k,t])=>`<div><label for="f-stats.${p}.${k}" class="sm">${t}</label><input type="number" id="f-stats.${p}.${k}" value="${esc(s[k]??'')}"></div>`).join('')}${s.error?`<span class="err">Could not fetch: ${esc(s.error)}. Type the numbers in instead.</span>`:p==='ig'&&s.at&&s.views==null?`<span class="sm dim">Instagram hides views without a login. Type them from the Instagram app; fetching keeps what you type.</span>`:''}</div>`};
+ const row=([p,n])=>{const s=e.stats[p]||{};return `<div class="plat"><b>${n}</b><span class="sm dim" style="word-break:break-all">${e.links[p]?`<a href="${/^https:\/\//.test(e.links[p])?esc(e.links[p]):'#'}" target="_blank" rel="noopener" style="color:inherit">${esc(e.links[p])}</a>`:'No link yet (add it at Post)'}</span>${SF.map(([k,t])=>`<div><label for="f-stats.${p}.${k}" class="sm">${t}</label><input type="number" id="f-stats.${p}.${k}" value="${esc(s[k]??'')}"></div>`).join('')}</div>`};
  const tot=views(e),lk=PL.reduce((a,[p])=>a+(num((e.stats[p]||{}).likes)||0),0),sh=PL.reduce((a,[p])=>a+(num((e.stats[p]||{}).shares)||0),0);
  P.innerHTML=`<div class="tiles"><div class="tile"><b>${fmt(tot)}</b><small>views, all platforms</small></div><div class="tile"><b>${fmt(lk)}</b><small>likes</small></div><div class="tile"><b>${tot?(1000*sh/tot).toFixed(1):'–'}</b><small>shares per 1K views</small></div></div>
- <div class="acts" style="margin:0 0 10px">${local()?'<button class="b r" id="fetchOne">Fetch numbers from all platforms</button>':'<span class="dim sm">Fetching works in the installed app; you can type numbers in here.</span>'}</div><div class="sm dim" id="fetchMsg"></div>
+ 
  ${PL.map(row).join('')}
  <h3 style="font-size:20px;margin:16px 0 8px">Instagram insights (from the app, by hand)</h3><div class="mets"><div><label for="f-ig.skip">Skip rate %</label><input type="number" step="any" id="f-ig.skip" value="${esc(e.ig.skip??'')}"></div><div><label for="f-ig.watch">Avg watch (s)</label><input type="number" step="any" id="f-ig.watch" value="${esc(e.ig.watch??'')}"></div><div><label for="f-ig.follows">Follows</label><input type="number" id="f-ig.follows" value="${esc(e.ig.follows??'')}"></div><div><label for="f-ig.saves">Saves</label><input type="number" id="f-ig.saves" value="${esc(e.ig.saves??'')}"></div></div>
  <div class="acts">${aiBtn('aiDiag','Diagnose this sketch')}</div>${e.diag?`<div class="note" style="margin-top:12px;white-space:pre-wrap">${esc(e.diag)}</div>`:''}<div class="ai" id="aiOut"></div>`;
  bindFields(e,P,[...PL.flatMap(([p])=>SF.map(([k])=>`stats.${p}.${k}`)),'ig.skip','ig.watch','ig.follows','ig.saves']);
- P.querySelector('#fetchOne')?.addEventListener('click',async ev=>{ev.target.disabled=true;$('fetchMsg').textContent='Fetching…';try{const n=await fetchNumbers([e]);$('fetchMsg').textContent=n?'Updated.':'No links to fetch. Paste them at the Post station.';renderBench()}catch(err){$('fetchMsg').textContent='Could not fetch: '+(err.message||err)}ev.target.disabled=false});
- P.querySelector('#aiDiag')?.addEventListener('click',async()=>{const hist=list().filter(x=>views(x)).map(x=>({n:x.n,title:x.title,views:views(x),stats:x.stats,ig:x.ig}));
+  P.querySelector('#aiDiag')?.addEventListener('click',async()=>{const hist=list().filter(x=>views(x)).map(x=>({n:x.n,title:x.title,views:views(x),stats:x.stats,ig:x.ig}));
   const t=await ask(`Diagnose sketch #${e.n} "${e.title}". Its numbers: ${JSON.stringify({stats:e.stats,ig:e.ig})}. All sketches: ${JSON.stringify(hist)}. Script:\n${scriptText(e)}
 Plain text under 110 words: 1) which platform it worked best on and the number that shows it; 2) the weak spot (hook, middle, punchline, or spread) with evidence; 3) ONE change for the next sketch and the number that would prove it worked.`,'aiOut',false,'default','diagnose');
   if(t){e.diag=t;put(e)}});
 }
 
-/* ---------- NUMBERS FETCH ---------- */
-async function fetchNumbers(arr,log){if(!local())throw new Error('Fetching works in the installed app');
- const items=arr.filter(e=>e.links&&PL.some(([p])=>e.links[p])).map(e=>({id:e.id,urls:Object.fromEntries(PL.map(([p])=>[p,(e.links||{})[p]||'']).filter(x=>x[1]))}));
- if(!items.length)return 0;
- const c=await cfg();const dir=c.jobs+'\\_stats';await desktop.fs.mkdir(dir,{recursive:true});const f=dir+'\\req.json';
- await desktop.fs.writeFile(f,JSON.stringify({items}),'utf8');
- const res=await runPy('stats.py',['urls',f],l=>{if(l.startsWith('PROGRESS ')&&log)log(+l.slice(9))});
- let n=0;for(const [id,byP] of Object.entries(res||{})){const e=eps[id];if(!e)continue;e.stats=e.stats||{};
-  for(const [p,s] of Object.entries(byP)){e.stats[p]=mergeStat(e.stats[p],s);pushHist(e,p,s)}
-  await put(e);n++}
- return n}
-/* keep numbers typed by hand when a platform hides one (Instagram views, YouTube comments) */
-function mergeStat(old,s){const o={...(old||{}),at:Date.now()};if(s.error){o.error=s.error;return o}
- delete o.error;for(const [k] of SF)if(s[k]!=null)o[k]=s[k];if(s.title)o.title=s.title;return o}
-function pushHist(e,p,s){if(s.error||s.views==null)return;e.hist=e.hist||[];e.hist.push({p,at:Date.now(),views:s.views});if(e.hist.length>120)e.hist=e.hist.slice(-120)}
-async function fetchAll(btn,quiet){if(!local()){toast('Fetching works in the installed app');return}
- if(btn)btn.disabled=true;const L=list().filter(e=>e.links&&PL.some(([p])=>e.links[p]));
- if(view==='plat'){$('fLog').textContent=`Fetching ${L.length} reel(s)…\n`;$('fProg').style.width='0%'}else if(!quiet)toast(`Fetching numbers for ${L.length} reel(s)…`);
- try{const n=await fetchNumbers(L,pct=>{if($('fProg'))$('fProg').style.width=pct+'%'});const msg=n?`Updated ${n} reel(s).`:'No reels have links yet. Paste links at each sketch\'s Post station.';
-  if(n){acct.lastFetch=Date.now();putAcct()}
-  if(view==='plat'){$('fLog').textContent+=msg+'\n';renderPlatTable()}else if(!quiet)toast(msg);
-  try{if(n)await desktop.notification.show({body:'Numbers updated for '+n+' reel(s)'})}catch(x){}}
- catch(err){view==='plat'?$('fLog').textContent+='Stopped: '+(err.message||err)+'\n':toast('Could not fetch: '+(err.message||err))}
- if(btn)btn.disabled=false}
-$('fetchAll1').onclick=ev=>fetchAll(ev.target);$('fetchAll2').onclick=ev=>fetchAll(ev.target);
 
 /* ---------- RENDER QUEUE ---------- */
 function mlog(t){const l=$('mLog');if(l){l.textContent+=t+'\n';l.scrollTop=1e9}}
@@ -947,7 +912,6 @@ function perfDigest(){const P=list().filter(e=>views(e)>0).sort((a,b)=>views(b)-
  const row=e=>`"${e.title}" (${(e.cast||[]).join('+')}, ${e.set||''}): ${views(e)} views, ${PL.map(([p])=>p+' '+(((e.stats||{})[p]||{}).views??'-')).join(' ')}, shares ${PL.reduce((a,[p])=>a+(num(((e.stats||{})[p]||{}).shares)||0),0)}${e.ig&&e.ig.skip?', IG skip '+e.ig.skip+'%':''}`;
  return 'Best: '+P.slice(0,4).map(row).join(' | ')+(P.length>4?' || Weakest: '+P.slice(-3).map(row).join(' | '):'')}
 function renderMagic(){const s=$('mN');if(!s.options.length)s.innerHTML=[1,2,3,4,5,6,8,10].map(n=>opt(n,3,n+(n===1?' reel':' reels'))).join('');
- $('autoF').value=String(acct.autoFetch||0);$('autoMsg').textContent=acct.lastFetch?'Last fetched '+new Date(acct.lastFetch).toLocaleString()+'. Runs while the installed app is open.':'Runs while the installed app is open.';
  $('mGo').disabled=magicBusy;paintQueue()}
 const trendIdeas=()=>{const have=new Set(Object.values(ideas).map(i=>(i.title||'').toLowerCase()));return ((trendRep&&trendRep.report&&trendRep.report.ideas)||[]).filter(x=>x&&x.title&&!have.has(x.title.toLowerCase()))};
 async function magic(n,steer,from,learn,picked){
@@ -990,9 +954,6 @@ $('qFailed').addEventListener('click',ev=>{const b=ev.target.closest('[data-qret
 $('qWaiting').onclick=()=>{let n=0;list().filter(e=>e.stage==='render'&&(e.beats||[]).length).forEach(e=>{try{if(enqueue(e,'final'))n++}catch(err){toast(err.message)}});toast(n?`Queued ${n} sketch(es)`:'No sketches waiting at Animate')};
 $('qList').addEventListener('click',ev=>{const s=ev.target.closest('[data-qstop]');if(s){const R=renders[s.dataset.qstop];R&&R.proc&&R.proc.kill().catch(()=>{});return}
  const r=ev.target.closest('[data-qrm]');if(r){queue=queue.filter(j=>j.id!==r.dataset.qrm);saveQueue();paintQueue();renderTop()}});
-$('autoF').onchange=()=>{acct.autoFetch=+$('autoF').value;putAcct();toast(acct.autoFetch?'Numbers will be fetched every '+acct.autoFetch+' h while the app is open':'Auto-fetch off')};
-async function autoCheck(){const h=num(acct.autoFetch);if(!h||!local())return;if(Date.now()-(acct.lastFetch||0)<h*3600e3)return;
- if(!list().some(e=>e.links&&PL.some(([p])=>e.links[p])))return;await fetchAll(null,true)}
 
 /* ---------- APPROVAL INBOX ---------- */
 const waiting=()=>list().filter(e=>e.stage==='approve'&&!e.approved).sort((a,b)=>((a.render||{}).at||0)-((b.render||{}).at||0));
@@ -1039,26 +1000,6 @@ $('inList').addEventListener('click',ev=>{const b=ev.target.closest('[data-inbox
 
 /* ---------- NUMBERS BY LINK ---------- */
 const platOf=u=>/instagram\.com/i.test(u)?'ig':/tiktok\.com/i.test(u)?'tt':/youtube\.com|youtu\.be/i.test(u)?'yt':null;
-async function fetchLinks(urls,log){const c=await cfg();const dir=c.jobs+'\\_stats';await desktop.fs.mkdir(dir,{recursive:true});const f=dir+'\\links.json';
- const items=urls.map((u,i)=>({id:'L'+i,urls:{[platOf(u)]:u}}));await desktop.fs.writeFile(f,JSON.stringify({items}),'utf8');
- const res=await runPy('stats.py',['urls',f],l=>{if(l.startsWith('PROGRESS ')&&log)log(+l.slice(9))});
- return urls.map((u,i)=>({url:u,p:platOf(u),...(((res||{})['L'+i]||{})[platOf(u)]||{error:'no answer'})}))}
-function saveLinkStats(e,p,u,s){e.links={...(e.links||{}),[p]:u};e.posted={...(e.posted||{}),[p]:(e.posted||{})[p]||today()};
- e.stats={...(e.stats||{}),[p]:mergeStat((e.stats||{})[p],s)};pushHist(e,p,s);put(e)}
-$('linkGo').onclick=async ev=>{if(!local()){toast('Works in the installed app');return}
- const urls=[...new Set($('linkIn').value.split(/\s+/).map(s=>s.trim()).filter(s=>/^https?:\/\//i.test(s)))];const bad=urls.filter(u=>!platOf(u));const good=urls.filter(u=>platOf(u));
- if(!good.length){toast('Paste Instagram, TikTok or YouTube links');return}
- ev.target.disabled=true;$('linkOut').innerHTML=`<p class="dim">Reading ${good.length} link(s)…</p>`;
- try{const rows=await fetchLinks(good,pct=>{$('linkOut').innerHTML=`<p class="dim">Reading… ${pct}%</p>`});
-  const owner=r=>list().find(e=>(e.links||{})[r.p]===r.url);
-  rows.forEach(r=>{const e=owner(r);if(e)saveLinkStats(e,r.p,r.url,r)});
-  const name={ig:'Instagram',tt:'TikTok',yt:'YouTube'};
-  $('linkOut').innerHTML=rows.map((r,i)=>{const e=owner(r);return `<div class="post"><div><b>${esc(name[r.p])} · ${esc((r.title||r.url).slice(0,90))}</b><small>${r.error?'Could not read: '+esc(r.error):`${fmt(num(r.views))} views · ${fmt(num(r.likes))} likes · ${fmt(num(r.comments))} comments · ${fmt(num(r.shares))} shares`}${e?' · saved to sketch '+esc(e.n):''}</small></div>
-   <select data-lnk="${i}" aria-label="Save to a sketch"><option value="">${e?'Saved to sketch '+esc(e.n):'Save to a sketch…'}</option>${list().filter(x=>x!==e).map(x=>`<option value="${esc(x.id)}">Sketch ${esc(x.n)} · ${esc(x.title)}</option>`).join('')}</select></div>`}).join('')+(bad.length?`<p class="dim sm">Skipped (not Instagram, TikTok or YouTube): ${bad.map(esc).join(', ')}</p>`:'');
-  $('linkOut').onchange=ev2=>{const s=ev2.target.closest('[data-lnk]');if(!s||!s.value)return;const r=rows[+s.dataset.lnk],e=eps[s.value];if(!e)return;saveLinkStats(e,r.p,r.url,r);toast(`Saved to sketch ${e.n}`);renderPlatTable()};
-  renderPlatTable()}
- catch(err){$('linkOut').innerHTML=`<p class="note">Could not fetch: ${esc(err.message||err)}</p>`}
- ev.target.disabled=false};
 
 /* ---------- CHARACTERS ---------- */
 function charStats(id){const S=list().filter(e=>(e.cast||[]).includes(id)||(e.beats||[]).some(b=>b.who===id));
@@ -1222,16 +1163,7 @@ $('tBody').addEventListener('click',ev=>{const I=(trendRep&&trendRep.report&&tre
 function renderPlat(){const h=acct.handles||{};[['hIg','ig'],['hTt','tt'],['hYt','yt']].forEach(([i,p])=>{if(document.activeElement!==$(i))$(i).value=h[p]||''});renderPlatTable()}
 [['hIg','ig'],['hTt','tt'],['hYt','yt']].forEach(([i,p])=>$(i).addEventListener('change',()=>{acct.handles={...(acct.handles||{}),[p]:$(i).value.trim().replace(/^@/,'')};putAcct();toast('Saved')}));
 function renderPlatTable(){const L=list().filter(e=>['post','numbers','done'].includes(e.stage)||views(e));
- $('platTable').innerHTML=L.length?`<div class="card"><div class="plat" style="font-weight:700"><span>Reel</span><span></span>${PL.map(([,n])=>`<span class="sm">${esc(n.split(' ')[0])}</span>`).join('')}<span class="sm">Total</span></div>${L.map(e=>`<div class="plat"><button class="b s" data-ep="${esc(e.id)}" style="text-align:left">Sketch ${esc(e.n)}</button><span class="sm">${esc(e.title)}</span>${PL.map(([p])=>{const s=(e.stats||{})[p]||{};return `<span>${s.error&&s.views==null?'<span class="dim sm">error</span>':(e.links||{})[p]?fmt(num(s.views)):'<span class="dim sm">no link</span>'}</span>`}).join('')}<b>${fmt(views(e))}</b></div>`).join('')}</div>`:'<p class="dim">No posted sketches yet.</p>'}
-$('v-plat').addEventListener('click',async ev=>{const b=ev.target.closest('[data-find]');if(!b)return;const p=b.dataset.find;const h=(acct.handles||{})[p];
- if(!local()){toast('Works in the installed app');return}if(!h){toast('Add the handle first');return}
- b.disabled=true;$('findOut').innerHTML='<p class="dim">Reading @'+esc(h)+'…</p>';
- try{const r=await runPy('stats.py',['account',p,h,'15']);const posts=(r&&r.posts)||[];
-  const opts=u=>'<option value="">Link to sketch…</option>'+list().map(e=>opt(e.id,((e.links||{})[p]===u)?e.id:'','Sketch '+e.n+' · '+e.title)).join('');
-  $('findOut').innerHTML=(r&&r.note?`<p class="note">${esc(r.note)}</p>`:'')+(posts.map(x=>`<div class="post"><div><b>${esc(x.title||x.id)}</b><small>${fmt(num(x.views))} views · ${fmt(num(x.likes))} likes · ${fmt(num(x.comments))} comments${x.error?' · '+esc(x.error):''}</small></div><select data-linkpost="${esc(p)}" data-url="${esc(x.url||'')}" data-row="${esc(JSON.stringify(x))}" aria-label="Link this post to a sketch">${opts(x.url)}</select></div>`).join('')||'<p class="dim">No posts found.</p>')}
- catch(err){$('findOut').innerHTML=`<p class="note">Could not read the account: ${esc(err.message||err)}</p>`}b.disabled=false});
-$('v-plat').addEventListener('change',ev=>{const s=ev.target.closest('[data-linkpost]');if(!s||!s.value)return;const e=eps[s.value];if(!e)return;const p=s.dataset.linkpost;let x={};try{x=JSON.parse(s.dataset.row)}catch(z){}
- e.links={...(e.links||{}),[p]:s.dataset.url};e.posted={...(e.posted||{}),[p]:(e.posted||{})[p]||today()};e.stats={...(e.stats||{}),[p]:mergeStat((e.stats||{})[p],x)};pushHist(e,p,x);put(e);toast('Linked to sketch '+e.n);renderPlatTable()});
+ $('platTable').innerHTML=L.length?`<div class="card"><div class="plat" style="font-weight:700"><span>Reel</span><span></span>${PL.map(([,n])=>`<span class="sm">${esc(n.split(' ')[0])}</span>`).join('')}<span class="sm">Total</span></div>${L.map(e=>`<div class="plat"><button class="b s" data-ep="${esc(e.id)}" style="text-align:left">Sketch ${esc(e.n)}</button><span class="sm">${esc(e.title)}</span>${PL.map(([p])=>{const s=(e.stats||{})[p]||{};return `<span>${(e.links||{})[p]?fmt(num(s.views)):'<span class="dim sm">no link</span>'}</span>`}).join('')}<b>${fmt(views(e))}</b></div>`).join('')}</div>`:'<p class="dim">No posted sketches yet.</p>'}
 
 /* ---------- CLAUDE USAGE VIEW ---------- */
 let useCache=null;
@@ -1347,7 +1279,7 @@ const CHUNK=30000;
 async function loadSource(b){if(!db)throw new Error('The database is not connected');
  let m=(await db.doc('src/'+b).get());
  if(!m.exists&&b===BUILD&&local()){const h=await home();let f='';try{f=await desktop.fs.readFile(h+'\\YankedFactory\\app\\index.html','utf8')}catch(e){}
-  if(f.includes(`content="${BUILD}"`)){await saveSource(BUILD,f.replace(/\r\n/g,'\n'),{summary:'Fetching numbers keeps hand-typed numbers (Instagram views), shows Instagram likes'});m=await db.doc('src/'+b).get()}}
+  if(f.includes(`content="${BUILD}"`)){await saveSource(BUILD,f.replace(/\r\n/g,'\n'),{summary:'No more numbers fetching: numbers are typed by hand'});m=await db.doc('src/'+b).get()}}
  if(!m.exists)throw new Error('No saved copy of version '+b+'. Open the installed app once to seed it.');const meta=m.data();let s='';
  for(let i=0;i<meta.parts;i++){const c=await db.doc(`srcchunks/${b}_${i}`).get();if(!c.exists)throw new Error('A piece of version '+b+' is missing');s+=c.data().t}
  return {src:s,meta}}
@@ -1439,8 +1371,6 @@ const TOOLS=[
    if(!await confirmChat(`Start a ${q} render of sketch ${e.n} "${e.title}" on the laptop?`,'Yes, render'))return {started:false,reason:'Yasser said no'};renderLocal(e,q).catch(err=>toast(err.message||err));return {started:true}}},
  {name:'magic_make',description:'Make several reels end to end (ideas, scripts, captions, final animation) so they land in the Approval inbox. Yasser is asked to confirm first.',inputSchema:{type:'object',properties:{count:{type:'number'},steer:{type:'string'},new_ideas_only:{type:'boolean'}},required:['count']},execute:async({count,steer,new_ideas_only})=>{const n=Math.max(1,Math.min(10,count|0));
    if(!await confirmChat(`Make ${n} reel(s)${steer?' about "'+steer+'"':''} and queue them for animation?`,'Yes, make them'))return {started:false,reason:'Yasser said no'};magic(n,steer||'',new_ideas_only?'new':'bank',true);return {started:true,note:'Progress shows in the Magic tab; finished reels go to the Approval inbox.'}}},
- {name:'fetch_link',description:'Fetch views, likes, comments and shares for any public reel link (Instagram, TikTok or YouTube). If the link belongs to a sketch, the numbers are saved to it; pass id to save to a specific sketch.',inputSchema:{type:'object',properties:{url:{type:'string'},id:{type:'string'}},required:['url']},execute:async({url,id})=>{if(!local())throw new Error('Installed app only');if(!platOf(url))throw new Error('Not an Instagram, TikTok or YouTube link');const [r]=await fetchLinks([url]);const e=id?eps[id]:list().find(x=>(x.links||{})[r.p]===url);if(e)saveLinkStats(e,r.p,url,r);return {...r,saved_to:e?e.id:null}}},
- {name:'fetch_numbers',description:'Fetch views, likes, comments and shares from Instagram, TikTok and YouTube for one sketch (id) or all sketches with links (no id).',inputSchema:{type:'object',properties:{id:{type:'string'}}},execute:async({id})=>{const arr=id?[need(eps,id,'sketch')]:list();const n=await fetchNumbers(arr);return {updated:n,views:arr.map(e=>({n:e.n,title:e.title,views:views(eps[e.id]||e),stats:(eps[e.id]||e).stats}))}}},
  {name:'check_render_setup',description:'Check whether Python, the engine, Blender and the voice model are on the laptop.',inputSchema:{type:'object',properties:{}},execute:async()=>{if(!local())return {installed_app:false};const c=await cfg(),fs=desktop.fs;const r={python:await fs.exists(c.python).catch(()=>false),engine:await fs.exists(c.dir+'\\sketch.py').catch(()=>false),blender_folder:await fs.exists(c.dir.replace(/engine$/,'blender')).catch(()=>false)};try{const x=await desktop.childProcess.exec(`"${c.python}" -c "import kokoro_onnx,PIL,numpy,yt_dlp;print('ok')"`,{timeout:60000});r.packages=x.stdout.trim()==='ok'?'ok':x.stderr.slice(-300)}catch(e){r.packages=String(e.message||e)}return r}},
  {name:'list_videos',description:'List MP4 files in the Videos folder (installed app only).',inputSchema:{type:'object',properties:{}},execute:async()=>{if(!local())throw new Error('Installed app only');return (await scanLib()).slice(0,60).map(v=>({name:v.name,mb:+(v.size/1048576).toFixed(1),date:new Date(v.mtime).toISOString().slice(0,10)}))}},
  {name:'roadmap',description:'Read the roadmap stages, the current stage and all to-dos.',inputSchema:{type:'object',properties:{}},execute:()=>({current:road.current,stages:road.stages,todos:Object.values(todos)})},
@@ -1457,7 +1387,7 @@ $('chatF').addEventListener('submit',async ev=>{ev.preventDefault();const t=$('c
  if(!sample){bubble('a','Claude is not available in this view. Open the factory on claude.ai or as its installed app.');return}
  const a=bubble('a','Thinking…');$('send').disabled=true;
  const openTodos=Object.values(todos).filter(x=>x.status!=='done').map(x=>`${x.owner}: ${x.text}`).join('; ');
- const sys=BRIEF+`\nYou are talking with Yasser, the owner, inside the factory app. You can read and change sketches, the cast, the roadmap, to-dos, ideas and notes with your tools, fetch numbers, read and run trend searches (get_trends, trend_search), see which characters do best (list_cast), start renders and Magic batches (he confirms each one), and prepare changes to the app with change_app (he presses Publish). You cannot approve reels or post anything. Today is ${new Date().toDateString()}. IG followers: ${acct.followers}. Handles: ${JSON.stringify(acct.handles||{})}. Roadmap stage: ${(road.stages||[])[road.current||0]?.n}. Open to-dos: ${openTodos||'none'}. Running in the installed app: ${local()}. Keep answers short and concrete; when you change something, say what.`;
+ const sys=BRIEF+`\nYou are talking with Yasser, the owner, inside the factory app. You can read and change sketches, the cast, the roadmap, to-dos, ideas and notes with your tools, read and run trend searches (get_trends, trend_search), see which characters do best (list_cast), start renders and Magic batches (he confirms each one), and prepare changes to the app with change_app (he presses Publish). You cannot approve reels or post anything. Today is ${new Date().toDateString()}. IG followers: ${acct.followers}. Handles: ${JSON.stringify(acct.handles||{})}. Roadmap stage: ${(road.stages||[])[road.current||0]?.n}. Open to-dos: ${openTodos||'none'}. Running in the installed app: ${local()}. Keep answers short and concrete; when you change something, say what.`;
  try{const msgs=[{role:'user',content:sys+'\n\n(Conversation starts.)'},{role:'assistant',content:'Ready.'},...chat.slice(-12)];
   const r=await sample(msgs,{modelTier:'complex',cache:false,tools:TOOLS.map(x=>({...x,execute:async(i)=>{bubble('t','⚙ '+x.name.replace(/_/g,' '));return x.execute(i||{})}})),onText:({text})=>{a.textContent=text}});
   a.textContent=r.text;chat.push({role:'assistant',content:r.text});logUse('chat',JSON.stringify(msgs).length,(r.text||'').length);
@@ -1492,7 +1422,7 @@ renderAll();
  use('desktop').then(async d=>{desktop=d;
   if(d&&d.app){try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#e8262c';g.fillRect(0,0,256,256);g.fillStyle='#fff';g.font='bold 150px Impact,sans-serif';g.textAlign='center';g.fillText('Y',128,182);await d.app.dock.setIcon(c.toDataURL('image/png'))}catch(e){}}
   if(local()){$('status').textContent+=' · laptop engine connected';if(sel)renderBench();if(['lib','use','chars','trends','inbox','magic'].includes(view))renderView();restoreQueue();loadPortraits();
-   setTimeout(autoCheck,60000);setInterval(autoCheck,30*60000);return}
+   return}
   if(!d||!d.install)return;const st=await d.install.state().catch(()=>null);const b=$('install');
   if(st==='available'||(st==='installed'&&d.install.open)){b.hidden=false;b.textContent=st==='installed'?'Open app':'Install as app';b.onclick=()=>d.install[st==='installed'?'open':'request']().catch(()=>{})}
  });

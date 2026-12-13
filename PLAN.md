@@ -62,7 +62,24 @@ See `CLAUDE.md` -> "How to publish the app".
 
 ---
 
-## Current task: organize into one Claude Code project + GitHub
+## Done: remove numbers fetching
+**Done and published 2026-12-13** (Yasser said yes): build `b1797200000`, artifact version `1797169985-7194`. All steps below are done. Checked in the browser pane: no fetch button or section left, the number fields still save, an old stored fetch error no longer shows, no new console errors. `docs\app.md` and `docs\engine.md` updated. Not tested inside the installed app yet.
+
+Goal: Yasser said (2026-12-13) "no more fetching, it's not working, I'll just put the numbers myself". The app stops reading numbers from Instagram, TikTok and YouTube. He types views, likes, comments and shares in each sketch's Numbers tab.
+
+Steps (all in `app\index.html`):
+1. Remove the fetch buttons: Floor "Fetch all numbers", Platforms "Fetch numbers for every reel" (with its progress bar and log), Numbers tab "Fetch numbers from all platforms".
+2. Stop automatic fetching: the Autopilot setting "Fetch numbers for every posted reel" and its timer, and the fetch that runs when a link is pasted at the Post station.
+3. Remove the Platforms sections "Numbers by reel link" and "Find my posts", and the chat tools `fetch_link` and `fetch_numbers`.
+4. Fix texts that say "press Fetch" (Numbers stage card, playbook, "I posted it" toast, Platforms header) so they say to type the numbers in.
+5. Keep: post links at the Post station, the number fields and Instagram insights in the Numbers tab, totals, bars, Platforms table, handles, Diagnose.
+6. Bump the build, test in the browser pane, publish, commit, push.
+
+Not touched: `engine\stats.py` stays on disk unused (delete only if Yasser says so).
+
+---
+
+## Done: organize into one Claude Code project + GitHub
 Done (2026-12-13):
 - [x] Project folder is `C:\Users\user1\YankedFactory`; `app\index.html` is the single app source (checked identical to the old `factory\index.html`).
 - [x] Added `CLAUDE.md`, `docs\engine.md`, `docs\app.md`, `docs\character-lineup.jpg`, `.gitignore`; moved `PLAN.md` here.

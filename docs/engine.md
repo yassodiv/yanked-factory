@@ -19,7 +19,7 @@ Every script prints lines the app reads:
 | `design.py` | Character review sheet: front, three-quarter, face -> `front.jpg`, `three.jpg`, `face.jpg`, `sheet.jpg`. About 3 s. | `python design.py <job.json>` with `{"cast":[{id,name,design}]}` |
 | `voice.py` | One Kokoro line for "Hear voice". | `python voice.py <voice> <speed> <out.wav> <text...>` |
 | `trends.py` | YouTube Shorts from the last 7 days (search filter `sp=EgQIAxAB`) + Google Trends RSS. | `python trends.py <out.json> [geo] [extra topics...]` |
-| `stats.py` | Public numbers via yt-dlp (no login). | `python stats.py account <ig\|tt\|yt> <handle> [limit]` or `python stats.py urls <file.json>` |
+| `stats.py` | **Not used by the app any more** (numbers are typed by hand). Public numbers via yt-dlp (no login). | `python stats.py account <ig\|tt\|yt> <handle> [limit]` or `python stats.py urls <file.json>` |
 | `usage.py` | Sums Claude Code token usage from `~/.claude/projects/**/*.jsonl`. | `python usage.py [days]` |
 | `render.py` | Old news-format renderer. Kept because the other scripts import its helpers (`MODELS`, `say`, `write_wav`, `find_ffmpeg`). | |
 
