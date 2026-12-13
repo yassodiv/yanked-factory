@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="yf-build" content="b1797200000">
+<meta name="yf-build" content="b1797210000">
 <title>Yanked Factory</title>
 <meta name="claude:search" content="A control room for an animated cartoon sketch series posted to Instagram, TikTok and YouTube Shorts. Sketches move along a conveyor of seven stations: idea, script, cast and set, animate (3D in Blender on the laptop), approve, post and numbers. It keeps the views you type in from all platforms, tracks Claude usage, keeps a video library, a roadmap with to-dos, an idea bank, and a Claude chat that can change the app itself with approval and undo. Dark industrial look with a red accent. Also called a content pipeline, production board or kanban.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
@@ -162,6 +162,7 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 .plat input{padding:7px 8px;font-size:14px}
 @media(max-width:820px){.plat{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .plat .err{grid-column:1/-1;font-size:12px;color:#ff8a8a}
+.plat .savep{grid-column:1/-1;justify-self:end}
 </style>
 <section class="band bench"><div class="wrap"><div class="card" id="bench"><p class="dim">Pick a crate on the factory floor to open its workbench.</p></div></div></section>
 
@@ -872,7 +873,7 @@ document.addEventListener('change',ev=>{const t=ev.target.closest('[data-plink]'
  if(view==='inbox')renderReady();else if(sel===e.id){if(all)tab='numbers';renderBench()}});
 /* numbers */
 function paneNum(e,P){e.stats=e.stats||{};e.links=e.links||{};e.ig=e.ig||{};
- const row=([p,n])=>{const s=e.stats[p]||{};return `<div class="plat"><b>${n}</b><span class="sm dim" style="word-break:break-all">${e.links[p]?`<a href="${/^https:\/\//.test(e.links[p])?esc(e.links[p]):'#'}" target="_blank" rel="noopener" style="color:inherit">${esc(e.links[p])}</a>`:'No link yet (add it at Post)'}</span>${SF.map(([k,t])=>`<div><label for="f-stats.${p}.${k}" class="sm">${t}</label><input type="number" id="f-stats.${p}.${k}" value="${esc(s[k]??'')}"></div>`).join('')}</div>`};
+ const row=([p,n])=>{const s=e.stats[p]||{};return `<div class="plat"><b>${n}</b><span class="sm dim" style="word-break:break-all">${e.links[p]?`<a href="${/^https:\/\//.test(e.links[p])?esc(e.links[p]):'#'}" target="_blank" rel="noopener" style="color:inherit">${esc(e.links[p])}</a>`:'No link yet (add it at Post)'}</span>${SF.map(([k,t])=>`<div><label for="f-stats.${p}.${k}" class="sm">${t}</label><input type="number" min="0" id="f-stats.${p}.${k}" value="${esc(s[k]??'')}"></div>`).join('')}<button class="b s r savep" data-savestat="${p}">Save ${esc(n.split(' ')[0])} numbers</button></div>`};
  const tot=views(e),lk=PL.reduce((a,[p])=>a+(num((e.stats[p]||{}).likes)||0),0),sh=PL.reduce((a,[p])=>a+(num((e.stats[p]||{}).shares)||0),0);
  P.innerHTML=`<div class="tiles"><div class="tile"><b>${fmt(tot)}</b><small>views, all platforms</small></div><div class="tile"><b>${fmt(lk)}</b><small>likes</small></div><div class="tile"><b>${tot?(1000*sh/tot).toFixed(1):'–'}</b><small>shares per 1K views</small></div></div>
  
@@ -880,6 +881,9 @@ function paneNum(e,P){e.stats=e.stats||{};e.links=e.links||{};e.ig=e.ig||{};
  <h3 style="font-size:20px;margin:16px 0 8px">Instagram insights (from the app, by hand)</h3><div class="mets"><div><label for="f-ig.skip">Skip rate %</label><input type="number" step="any" id="f-ig.skip" value="${esc(e.ig.skip??'')}"></div><div><label for="f-ig.watch">Avg watch (s)</label><input type="number" step="any" id="f-ig.watch" value="${esc(e.ig.watch??'')}"></div><div><label for="f-ig.follows">Follows</label><input type="number" id="f-ig.follows" value="${esc(e.ig.follows??'')}"></div><div><label for="f-ig.saves">Saves</label><input type="number" id="f-ig.saves" value="${esc(e.ig.saves??'')}"></div></div>
  <div class="acts">${aiBtn('aiDiag','Diagnose this sketch')}</div>${e.diag?`<div class="note" style="margin-top:12px;white-space:pre-wrap">${esc(e.diag)}</div>`:''}<div class="ai" id="aiOut"></div>`;
  bindFields(e,P,[...PL.flatMap(([p])=>SF.map(([k])=>`stats.${p}.${k}`)),'ig.skip','ig.watch','ig.follows','ig.saves']);
+ P.querySelectorAll('[data-savestat]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.savestat;const cur=eps[e.id]||e;const s={...((cur.stats||{})[p]||{})};
+  SF.forEach(([k])=>{const el=P.querySelector('#'+CSS.escape('f-stats.'+p+'.'+k));if(el)s[k]=num(el.value)});delete s.error;s.at=Date.now();
+  cur.stats={...(cur.stats||{}),[p]:s};put(cur);renderBench();toast((PL.find(x=>x[0]===p)||[,p])[1]+' numbers saved')}));
   P.querySelector('#aiDiag')?.addEventListener('click',async()=>{const hist=list().filter(x=>views(x)).map(x=>({n:x.n,title:x.title,views:views(x),stats:x.stats,ig:x.ig}));
   const t=await ask(`Diagnose sketch #${e.n} "${e.title}". Its numbers: ${JSON.stringify({stats:e.stats,ig:e.ig})}. All sketches: ${JSON.stringify(hist)}. Script:\n${scriptText(e)}
 Plain text under 110 words: 1) which platform it worked best on and the number that shows it; 2) the weak spot (hook, middle, punchline, or spread) with evidence; 3) ONE change for the next sketch and the number that would prove it worked.`,'aiOut',false,'default','diagnose');
@@ -1279,7 +1283,7 @@ const CHUNK=30000;
 async function loadSource(b){if(!db)throw new Error('The database is not connected');
  let m=(await db.doc('src/'+b).get());
  if(!m.exists&&b===BUILD&&local()){const h=await home();let f='';try{f=await desktop.fs.readFile(h+'\\YankedFactory\\app\\index.html','utf8')}catch(e){}
-  if(f.includes(`content="${BUILD}"`)){await saveSource(BUILD,f.replace(/\r\n/g,'\n'),{summary:'No more numbers fetching: numbers are typed by hand'});m=await db.doc('src/'+b).get()}}
+  if(f.includes(`content="${BUILD}"`)){await saveSource(BUILD,f.replace(/\r\n/g,'\n'),{summary:'Typed numbers no longer get cleared; Save button for each platform'});m=await db.doc('src/'+b).get()}}
  if(!m.exists)throw new Error('No saved copy of version '+b+'. Open the installed app once to seed it.');const meta=m.data();let s='';
  for(let i=0;i<meta.parts;i++){const c=await db.doc(`srcchunks/${b}_${i}`).get();if(!c.exists)throw new Error('A piece of version '+b+' is missing');s+=c.data().t}
  return {src:s,meta}}
@@ -1405,16 +1409,16 @@ renderAll();
  const tm=setTimeout(()=>{if(!db){$('status').textContent='Offline mode: saved in this browser only';loadLocal();renderView()}},10000);
  use('db').then(d=>{clearTimeout(tm);db=d;if(!db){$('status').textContent='Offline mode: saved in this browser only';loadLocal();renderView();return}
   $('status').textContent='Machines running';
-  db.collection('episodes').onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...d.data(),id:d.id}});eps=n;renderAll();if(sel&&eps[sel]&&!document.querySelector('#pane :focus'))renderBench();
+  db.collection('episodes').onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...clean(d.data()),id:d.id}});eps=n;renderAll();if(sel&&eps[sel]&&!document.querySelector('#pane :focus'))renderBench();
    if(!epsLoaded){epsLoaded=true;restoreQueue()}if((view==='inbox'||view==='magic'||view==='chars')&&!document.querySelector('.view :focus'))renderView()},err=>{$('status').textContent='Could not load sketches'});
-  db.doc('meta/trends').onSnapshot(s=>{if(s.exists){trendRep=s.data();if(view==='trends'&&!trendBusy)renderTrends()}},()=>{});
-  const sub=(c,set)=>db.collection(c).onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...d.data(),id:d.id}});set(n);if(view!=='floor'&&!document.querySelector('.view :focus'))renderView();else renderTop()},()=>{});
+  db.doc('meta/trends').onSnapshot(s=>{if(s.exists){trendRep=clean(s.data());if(view==='trends'&&!trendBusy)renderTrends()}},()=>{});
+  const sub=(c,set)=>db.collection(c).onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...clean(d.data()),id:d.id}});set(n);if(view!=='floor'&&!document.querySelector('.view :focus'))renderView();else renderTop()},()=>{});
   sub('todos',n=>todos=n);sub('ideas',n=>ideas=n);sub('notes',n=>notes=n);sub('usage',n=>useDays=n);
-  let seeded=false;db.collection('cast').onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...d.data(),id:d.id}});
+  let seeded=false;db.collection('cast').onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...clean(d.data()),id:d.id}});
    if(!s.docs.length&&!seeded){seeded=true;DEF_CAST.forEach(c=>db.doc('cast/'+c.id).set({...c,created:Date.now()}).catch(()=>{}));DEF_CAST.forEach(c=>n[c.id]={...c})}
    castLib=n;if(sel&&tab==='cast'&&!document.querySelector('#pane :focus'))renderBench();if(view==='chars'&&!document.querySelector('.view :focus'))renderChars();if(local())loadPortraits()},()=>{});
-  db.doc('meta/account').onSnapshot(s=>{if(s.exists){const d=s.data();acct={...acct,...d,handles:{...acct.handles,...(d.handles||{})}};renderTop();if(view==='plat')renderPlat()}});
-  db.doc('meta/roadmap').onSnapshot(s=>{if(s.exists){road={stages:DEF_STAGES,current:0,...s.data()};if(view==='road')renderRoad()}});
+  db.doc('meta/account').onSnapshot(s=>{if(s.exists){const d=clean(s.data());acct={...acct,...d,handles:{...acct.handles,...(d.handles||{})}};renderTop();if(view==='plat')renderPlat()}});
+  db.doc('meta/roadmap').onSnapshot(s=>{if(s.exists){road={stages:DEF_STAGES,current:0,...clean(s.data())};if(view==='road')renderRoad()}});
  });
  use('assets').then(a=>{assets=a});
  use('sample').then(s=>{sample=s;if(sel)renderBench()});

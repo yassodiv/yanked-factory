@@ -62,6 +62,13 @@ See `CLAUDE.md` -> "How to publish the app".
 
 ---
 
+## Typed numbers cleared + Save buttons (build `b1797210000`, local, not published yet)
+- Bug (Yasser's screen recording, 2026-12-13): a number typed in the Numbers tab vanished after leaving the field.
+- Cause: the artifact database gives back **frozen** data ("`data()` ... is frozen, so edit a copy"). The app copied only the top level (`{...d.data()}`), so writing `e.stats.ig.views` into the frozen `stats` object failed silently, and `put()` saved the sketch without it. The stored sketch `sk01-ejrc` had only `stats.yt` (the old fetch error) after version 36. This also explains why fetching only ever saved YouTube.
+- Fix: every database listener now makes a full copy (`clean(d.data())`) for episodes, cast, other collections, account, roadmap, trends. Added a "Save <platform> numbers" button under each platform row (saves its 4 boxes, then re-renders so totals update). Leaving a field still saves too.
+- Checked in the browser pane with deep-frozen test data: old way loses the number (bug reproduced), new way keeps 555/5 after leaving the fields, Save button stores TikTok 341/3, totals show 896. Not tested inside the installed app yet.
+- Rule for later code: never change objects that come straight from the database; copy first.
+
 ## Done: remove numbers fetching
 **Done and published 2026-12-13** (Yasser said yes): build `b1797200000`, artifact version `1797169985-7194`. All steps below are done. Checked in the browser pane: no fetch button or section left, the number fields still save, an old stored fetch error no longer shows, no new console errors. `docs\app.md` and `docs\engine.md` updated. Not tested inside the installed app yet.
 
