@@ -2,18 +2,20 @@
 
 A claude.ai artifact, installed as a Windows app. Capabilities: `artifact` (self-update), `assets`, `db`, `desktop` (files, child processes, dock badge, shell), `sample` (asks Claude). Without the installed app (plain browser) it runs in offline mode and saves to the browser only; rendering needs the installed app.
 
-## Tabs
-| Tab | What |
-|---|---|
-| Floor | Conveyor of sketches through 7 stations: Idea, Script, Cast & set, Animate, Approve, Post, Numbers |
-| ✦ Magic | Autopilot: makes N reels (from new ideas, the idea bank or trends) up to the Approve station; render queue |
-| Trends | Deep search of what is going viral this week, ideas to pick, tips, playbook |
-| Inbox | Reels waiting for Yasser's OK, and reels ready to post (Post buttons) |
-| Characters | Character library with stats, and the studio: create a character by prompt, review the sheet, approve / change / new take |
-| Platforms | Handles and numbers for Instagram, TikTok, YouTube |
-| Video library | Rendered videos on the laptop |
-| Claude usage | Token use from local Claude Code logs |
-| Roadmap, Ideas, Updates | Plan with to-dos, idea bank, app self-update with Publish button |
+## Sections (left sidebar; view id in brackets)
+Look: "Clean studio" (dark, Inter, red only for the brand and the main action). Under 860 px wide the sidebar becomes a top row.
+
+| Group | Section | What |
+|---|---|---|
+| Make | Board (`floor`) | 7 station columns: Idea, Script, Cast & set, Animate, Approve, Post, Numbers. Opening a sketch shows its workbench as its own page with a "← Board" button (`benchMode()`) |
+| Make | Inbox (`inbox`) | Reels waiting for Yasser's OK, and reels ready to post (Post buttons) |
+| Make | Magic (`magic`) | Autopilot: makes N reels (from new ideas, the idea bank or trends) up to the Approve station; render queue |
+| Grow | Trends (`trends`) | Deep search of what is going viral this week, ideas to pick, tips, playbook |
+| Grow | Ideas (`ideas`) | Idea bank and competitor notes |
+| Grow | Numbers (`plat`) | Handles and numbers for Instagram, TikTok, YouTube |
+| Studio | Cast (`chars`) | Character library with stats, and the studio: create a character by prompt, review the sheet, approve / change / new take |
+| Studio | Video library (`lib`) | Rendered videos on the laptop |
+| System | Claude usage (`use`), Roadmap (`road`), Updates (`upd`) | Token use, plan with to-dos, app self-update with Publish button |
 
 ## Database (artifact db)
 `episodes/` (sketches: `kind:'sketch'`; older docs without it are the retired news format), `cast/` (characters; `design` for designed looks, `portrait {at,key}`), `todos/`, `ideas/`, `notes/`, `usage/`, `meta/account` (handles), `meta/roadmap`, `meta/trends` (last trend report), `src/<build>` + `srcchunks/` (self-update source copies).

@@ -8,22 +8,23 @@
 <meta name="claude:search" content="A control room for an animated cartoon sketch series posted to Instagram, TikTok and YouTube Shorts. Sketches move along a conveyor of seven stations: idea, script, cast and set, animate (3D in Blender on the laptop), approve, post and numbers. It keeps the views you type in from all platforms, tracks Claude usage, keeps a video library, a roadmap with to-dos, an idea bank, and a Claude chat that can change the app itself with approval and undo. Dark industrial look with a red accent. Also called a content pipeline, production board or kanban.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0c0d10;--p:#15171c;--p2:#1c1f26;--ln:#2a2e37;--ink:#eceef2;--dim:#8d93a0;--red:#e8262c;--ok:#f4f5f7}
+:root{color-scheme:dark;--bg:#0e0f12;--side:#121317;--p:#16171c;--p2:#1e2026;--p3:#272a31;--ln:#272a31;--ln2:#3c404a;--ink:#eceef2;--dim:#9097a3;--hi:#d6d9df;--red:#e8262c;--ok:#f4f5f7;--link:#9ec5ff}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:700;line-height:1.2;margin:0;letter-spacing:-.01em}
 button,input,textarea,select{font:inherit;color:inherit}
-input,textarea,select{background:#0f1115;border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font-size:16px;width:100%}
-input[type=checkbox]{width:auto}
+input,textarea,select{background:#0f1014;border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font-size:16px;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--ln2)}
+input[type=checkbox]{width:auto;accent-color:var(--hi)}
 textarea{min-height:90px;resize:vertical}
-.b{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px}
-.b:hover{border-color:var(--red)}.b.r{background:var(--red);border-color:var(--red)}.b:disabled{opacity:.45;cursor:default}
+.b{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px;transition:background .15s,border-color .15s}
+.b:hover{border-color:var(--ln2);background:var(--p3)}.b.r{background:var(--red);border-color:var(--red);color:#fff}.b.r:hover{background:#f03a40}.b:disabled{opacity:.45;cursor:default}
 .b.s{min-height:36px;padding:6px 12px;font-size:14px}
-:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .dim{color:var(--dim)}.sm{font-size:13px}
-.band{padding-inline:max(3vw,16px)}
+.band{padding-inline:clamp(16px,3vw,36px)}
 .wrap{max-width:1320px;margin:0 auto}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -32,79 +33,100 @@ textarea{min-height:90px;resize:vertical}
 <body>
 
 <style>
-.top{padding-block:14px 0;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--bg);z-index:20}
-.top .row1{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
-.logo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.logo h1{font-size:clamp(28px,4vw,40px)}
-.logo h1 span{background:var(--red);padding:0 8px}
-.kp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.k{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:6px 12px;min-width:84px}
-.k b{display:block;font:400 22px/1.15 Anton,Impact,sans-serif}
-.k small{color:var(--dim);font-size:12px}
-#fol{background:none;border:0;padding:0;font:400 22px/1.15 Anton,Impact,sans-serif;width:70px}
+.shell{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--ln);display:flex;flex-direction:column;padding:18px 12px}
+.logo{display:flex;align-items:baseline;gap:6px;padding:4px 10px 14px;font-weight:800;font-size:20px;letter-spacing:-.02em;white-space:nowrap}
+.logo span{background:var(--red);color:#fff;padding:0 7px;border-radius:4px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav .grp{font-size:12px;color:var(--dim);font-weight:600;padding:14px 10px 4px}
+.nav button{display:flex;align-items:center;justify-content:space-between;gap:8px;background:none;border:0;border-radius:8px;padding:8px 10px;min-height:40px;cursor:pointer;color:var(--dim);font-weight:500;font-size:15px;text-align:left}
+.nav button:hover{background:var(--p);color:var(--ink)}
+.nav button[aria-current=page]{background:var(--p3);color:#fff;font-weight:600}
+.nav .cnt{min-width:22px;padding:0 7px;border-radius:999px;background:var(--hi);color:#111;font-size:12px;font-weight:700;text-align:center;line-height:20px}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--ln);padding-block:10px}
+.top .row1{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.kp{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline;margin-right:auto}
+.k{display:flex;align-items:baseline;gap:6px}
+.k b{font-weight:700;font-size:18px}
+.k small{color:var(--dim);font-size:13px}
+#fol{background:none;border:0;border-bottom:1px dashed var(--ln2);border-radius:0;padding:0;font-weight:700;font-size:18px;width:64px}
 #status{font-size:13px;color:var(--dim)}
-.nav{display:flex;gap:4px;overflow-x:auto;margin-top:12px}
-.nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;color:var(--dim);font-weight:700;font-size:15px}
-.nav button[aria-current=page]{color:#fff;border-bottom-color:var(--red)}
-.nav .cnt{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;text-align:center}
+@media(max-width:860px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ .side{height:auto;flex-direction:row;align-items:center;gap:8px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--ln);z-index:30}
+ .logo{padding:0 4px;font-size:16px;flex:none}
+ .nav{flex-direction:row;overflow-x:auto;gap:2px}
+ .nav .grp{display:none}
+ .nav button{flex:none;font-size:14px}
+ .top{position:static}
+}
 </style>
+<div class="shell">
+<aside class="side">
+  <div class="logo">Yanked <span>Factory</span></div>
+  <nav class="nav" aria-label="Sections">
+    <div class="grp">Make</div>
+    <button data-view="floor" aria-current="page">Board</button>
+    <button data-view="inbox">Inbox<span class="cnt hide" id="cntAppr"></span></button>
+    <button data-view="magic">Magic<span class="cnt hide" id="cntQ"></span></button>
+    <div class="grp">Grow</div>
+    <button data-view="trends">Trends</button>
+    <button data-view="ideas">Ideas</button>
+    <button data-view="plat">Numbers</button>
+    <div class="grp">Studio</div>
+    <button data-view="chars">Cast</button>
+    <button data-view="lib">Video library</button>
+    <div class="grp">System</div>
+    <button data-view="use">Claude usage</button>
+    <button data-view="road">Roadmap<span class="cnt hide" id="cntYou"></span></button>
+    <button data-view="upd">Updates</button>
+  </nav>
+</aside>
+<main class="main">
 <header class="band top"><div class="wrap">
   <div class="row1">
-    <div class="logo"><h1>Yanked <span>Factory</span></h1><span id="status">Starting the machines…</span></div>
     <div class="kp">
       <div class="k"><input id="fol" type="number" min="0" value="1" aria-label="Instagram followers"><small>IG followers</small></div>
       <div class="k"><b id="kPosted">0</b><small>reels posted</small></div>
       <div class="k"><b id="kViews">0</b><small>views, all platforms</small></div>
       <div class="k"><b id="kBest">0</b><small>best reel</small></div>
-      <button class="b s" id="install" hidden>Install as app</button>
-      <button class="b r" id="askBtn">Ask the factory</button>
     </div>
+    <span id="status">Starting the machines…</span>
+    <button class="b s" id="install" hidden>Install as app</button>
+    <button class="b r s" id="askBtn">Ask the factory</button>
   </div>
-  <nav class="nav" aria-label="Sections">
-    <button data-view="floor" aria-current="page">Floor</button>
-    <button data-view="magic">✦ Magic<span class="cnt hide" id="cntQ"></span></button>
-    <button data-view="trends">Trends</button>
-    <button data-view="inbox">Inbox<span class="cnt hide" id="cntAppr"></span></button>
-    <button data-view="chars">Characters</button>
-    <button data-view="plat">Platforms</button>
-    <button data-view="lib">Video library</button>
-    <button data-view="use">Claude usage</button>
-    <button data-view="road">Roadmap<span class="cnt hide" id="cntYou"></span></button>
-    <button data-view="ideas">Ideas</button>
-    <button data-view="upd">Updates</button>
-  </nav>
 </div></header>
 
 <!-- ================= FLOOR ================= -->
 <style>
-.floor{padding-block:22px 10px}
-.floor h2{font-size:clamp(26px,3vw,34px)}
-.floor .row{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.line{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
-.stations{display:grid;grid-template-columns:repeat(7,minmax(170px,1fr));gap:10px;min-width:1230px;position:relative}
-.st{scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}
-.mach{background:linear-gradient(#20232b,#16181e);border:1px solid var(--ln);border-radius:12px 12px 4px 4px;padding:12px;position:relative}
-.mach h3{font-size:20px}
-.mach p{margin:2px 0 0;font-size:13px;color:var(--dim)}
-.lamp{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter;background:#2a2d35;color:var(--dim)}
-.lamp.on{background:var(--red);color:#fff;box-shadow:0 0 14px #e8262c88}
-.who{display:inline-block;margin-top:6px;font-size:12px;border:1px solid var(--ln);border-radius:999px;padding:1px 8px;color:var(--dim)}
-.belt{grid-column:1/-1;height:16px;border-radius:8px;background:repeating-linear-gradient(90deg,#24272f 0 22px,#1a1c22 22px 44px);border:1px solid var(--ln);animation:belt 2.4s linear infinite;margin:-2px 0 2px}
-@keyframes belt{to{background-position:44px 0}}
-.crates{display:flex;flex-direction:column;gap:8px;min-height:60px}
-.crate{background:var(--p);border:1px solid var(--ln);border-left:4px solid #3a3d46;border-radius:8px;padding:10px 12px;cursor:pointer;text-align:left;width:100%}
-.crate:hover,.crate.sel{border-color:var(--red)}
-.crate.sel{border-left-color:var(--red);background:#1d1416}
-.crate b{display:block;font-size:14px}
-.crate small{color:var(--dim);font-size:12px}
-.crate.q{border-left-color:var(--red)}
-.empty{font-size:13px;color:#555b67;padding:8px 4px}
-.shelf{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.floor{padding-block:24px 10px}
+.floor h2,.view h2{font-size:clamp(24px,2.6vw,30px)}
+.floor .row{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.line{container-type:inline-size}
+.stations{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+@container (max-width:1000px){.stations{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+.st{display:flex;flex-direction:column;gap:8px;background:var(--side);border:1px solid var(--ln);border-radius:12px;padding:8px;min-height:200px}
+.mach{padding:6px 6px 2px}
+.mach h3{font-size:15px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.mach p{margin:2px 0 0;font-size:13px;color:var(--dim);line-height:1.35}
+.lamp{min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;font-size:12px;font-weight:700;background:var(--p3);color:var(--dim)}
+.lamp.on{background:var(--hi);color:#111}
+.who{display:inline-block;margin-top:6px;font-size:12px;color:var(--dim)}
+.crates{display:flex;flex-direction:column;gap:6px}
+.crate{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:10px 11px;cursor:pointer;text-align:left;width:100%;transition:border-color .15s}
+.crate:hover{border-color:var(--ln2)}
+.crate.sel{border-color:var(--hi)}
+.crate b{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.crate small{display:block;margin-top:2px;color:var(--dim);font-size:12px;line-height:1.4}
+.crate.q small{color:var(--ink);font-weight:600}
+.crate.q small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hi);margin-right:6px;vertical-align:1px}
+.empty{font-size:13px;color:#5d636f;padding:4px 6px}
+.shelf{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 </style>
 <div id="v-floor">
-<section class="band floor"><div class="wrap">
+<section class="band floor" id="boardSec"><div class="wrap">
   <div class="row">
-    <div><h2>Factory floor</h2><div class="dim sm">Each crate is one animated sketch. Tap one to open its workbench. Nothing moves to Post until you approve it.</div></div>
+    <div><h2>Board</h2><div class="dim sm">Each card is one animated sketch, in the station it has reached. Open one to work on it. Nothing moves to Post until you approve it.</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="newEp">+ New sketch</button><button class="b" id="ideaBtn">Idea machine</button></div>
   </div>
   <div class="line"><div class="stations" id="stations"></div></div>
@@ -112,13 +134,13 @@ textarea{min-height:90px;resize:vertical}
 </div></section>
 
 <style>
-.bench{padding-block:14px 30px}
-.card{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:clamp(14px,2vw,22px)}
+.bench{padding-block:22px 40px}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:clamp(14px,2vw,22px)}
 .bh{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:start;margin-bottom:12px}
-.bh h2{font-size:clamp(26px,3.2vw,36px)}
+.bh h2{font-size:clamp(24px,2.8vw,32px)}
 .tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--ln);margin:0 0 16px;padding-bottom:8px}
 .tabs button{flex:none;background:none;border:1px solid transparent;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;color:var(--dim);font-weight:600;font-size:14px}
-.tabs button[aria-selected=true]{color:#fff;border-color:var(--red);background:#1d1416}
+.tabs button[aria-selected=true]{color:#fff;border-color:var(--ln2);background:var(--p3)}
 .tabs button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3a3d46;margin-right:6px}
 .tabs button .dot.ok{background:var(--ok)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
@@ -129,34 +151,34 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .beats{display:grid;gap:8px}
 .bt{display:grid;grid-template-columns:28px 120px minmax(0,1fr) 130px 110px 120px 36px;gap:6px;align-items:start}
-.bt .nmb{font:400 18px/40px Anton,Impact,sans-serif;color:var(--dim);text-align:center}
+.bt .nmb{font:600 15px/40px Inter,system-ui,sans-serif;color:var(--dim);text-align:center}
 @media(max-width:760px){.bt{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 36px}.bt textarea{grid-column:2/4;grid-row:2}}
 .bt select,.bt input,.bt textarea{padding:8px;font-size:15px}
 .bt textarea{min-height:44px}
 .x{background:none;border:1px solid var(--ln);border-radius:8px;height:40px;cursor:pointer;color:var(--dim)}
-.ai{border:1px dashed #5a2a2c;background:#170f10;border-radius:10px;padding:12px;margin-top:12px;white-space:pre-wrap;font-size:15px}
+.ai{border:1px solid var(--ln);background:#121419;border-radius:10px;padding:12px;margin-top:12px;white-space:pre-wrap;font-size:15px}
 .ai:empty{display:none}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--ln);border-radius:10px;margin-bottom:6px;cursor:pointer}
-.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--red)}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--hi)}
 .prompt{background:#0f1115;border:1px solid var(--ln);border-radius:8px;padding:10px;margin-bottom:8px;font-size:14px}
 .prompt b{display:block;font-size:12px;color:var(--dim)}
 .mets{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--p2);border:1px solid var(--ln)}
-.badge.r{background:var(--red);border-color:var(--red)}
-.note{border-left:3px solid var(--red);background:var(--p2);padding:10px 12px;border-radius:0 8px 8px 0;font-size:15px}
+.badge.r{background:var(--hi);border-color:var(--hi);color:#111}
+.note{border:1px solid var(--ln);background:var(--p2);padding:10px 12px;border-radius:10px;font-size:15px}
 .prog{height:14px;background:#0f1115;border:1px solid var(--ln);border-radius:7px;overflow:hidden;margin:12px 0 6px}
-.prog i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.prog i{display:block;height:100%;background:var(--hi);width:0;transition:width .3s}
 .log{background:#0a0b0d;border:1px solid var(--ln);border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,Consolas,monospace;max-height:180px;overflow:auto;white-space:pre-wrap;color:#b8bcc6}
 .log:empty{display:none}
 .casts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .castc{background:#101216;border:1px solid var(--ln);border-radius:12px;padding:12px}
-.castc.on{border-color:var(--red)}
+.castc.on{border-color:var(--hi)}
 .castc .sw{display:inline-block;width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:8px;border:2px solid #000}
 .castc b{font-size:16px}
 .castc p{margin:6px 0;font-size:13px;color:var(--dim)}
 .castc label.inl{display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:6px}
 .still{max-width:280px;border-radius:10px;border:1px solid var(--ln);display:block;margin-top:10px}
-.appr{border:2px solid var(--red);border-radius:14px;padding:16px;margin-top:14px;background:#1a1012}
+.appr{border:1px solid var(--ln2);border-radius:12px;padding:16px;margin-top:14px;background:var(--p2)}
 .appr.ok{border-color:#3fb37f;background:#0f1a14}
 .plat{display:grid;grid-template-columns:110px minmax(0,1fr) repeat(4,90px);gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
 .plat input{padding:7px 8px;font-size:14px}
@@ -164,11 +186,11 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 .plat .err{grid-column:1/-1;font-size:12px;color:#ff8a8a}
 .plat .savep{grid-column:1/-1;justify-self:end}
 </style>
-<section class="band bench"><div class="wrap"><div class="card" id="bench"><p class="dim">Pick a crate on the factory floor to open its workbench.</p></div></div></section>
+<section class="band bench hide" id="benchSec"><div class="wrap"><button class="b s" id="benchBack" style="margin-bottom:14px">← Board</button><div class="card" id="bench"><p class="dim">Pick a sketch on the board to open it.</p></div></div></section>
 
 <style>
-.perf{padding-block:10px 40px}
-.perf h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+.perf{padding-block:18px 48px}
+.perf h2{font-size:20px;margin-bottom:10px}
 .bars{display:grid;gap:8px}
 .bar{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:14px}
 .bar .t{height:22px;background:#0f1115;border:1px solid var(--ln);border-radius:6px;position:relative;overflow:hidden;display:flex}
@@ -177,17 +199,16 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-bottom:10px}
 .lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
 </style>
-<section class="band perf"><div class="wrap">
+<section class="band perf" id="perfSec"><div class="wrap">
   <h2>Views by reel</h2>
-  <div class="lg"><span style="--c:#e8262c">Instagram</span><span style="--c:#f4f5f7">TikTok</span><span style="--c:#8d93a0">YouTube Shorts</span></div>
+  <div class="lg"><span style="--c:#ff7aa2">Instagram</span><span style="--c:#63d8e0">TikTok</span><span style="--c:#f2f3f5">YouTube Shorts</span></div>
   <div class="bars" id="bars"></div>
 </div></section>
 </div>
 
 <!-- ================= OTHER VIEWS ================= -->
 <style>
-.view{padding-block:22px 40px}
-.view h2{font-size:clamp(26px,3vw,34px)}
+.view{padding-block:24px 48px}
 .vhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .vid{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
@@ -200,16 +221,16 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 .stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:22px}
 @media(max-width:760px){.stages{grid-template-columns:minmax(0,1fr)}}
 .stg{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px;text-align:left;cursor:pointer}
-.stg.now{border-color:var(--red);box-shadow:inset 0 4px 0 var(--red)}
+.stg.now{border-color:var(--hi)}
 .stg.done{opacity:.6}
-.stg h3{font-size:20px}
+.stg h3{font-size:17px}
 .stg small{color:var(--dim);display:block;font-size:13px}
 .stg p{margin:6px 0 0;font-size:14px}
 .stg .pass{color:var(--dim);font-size:13px;margin-top:8px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 .todo{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-bottom:6px}
-.todo input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--red)}
+.todo input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--hi)}
 .todo.done .tt{text-decoration:line-through;color:var(--dim)}
 .todo small{display:block;color:var(--dim);font-size:12px}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:8px;margin:10px 0 16px}
@@ -220,15 +241,15 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 .idea.used{opacity:.55}
 .hist{display:grid;gap:8px}
 .hrow{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
-.hrow.cur{border-color:var(--red)}
+.hrow.cur{border-color:var(--hi)}
 .hrow small{display:block;color:var(--dim);font-size:12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
 .tile{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
-.tile b{display:block;font:400 30px/1.1 Anton,Impact,sans-serif}
+.tile b{display:block;font-weight:700;font-size:26px;line-height:1.2}
 .tile small{color:var(--dim);font-size:13px}
 .ubar{display:grid;grid-template-columns:110px minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:14px;margin-bottom:6px}
 .ubar .t{height:18px;background:#0f1115;border:1px solid var(--ln);border-radius:5px;overflow:hidden}
-.ubar .t i{display:block;height:100%;background:var(--red)}
+.ubar .t i{display:block;height:100%;background:var(--hi)}
 .ubar b{text-align:right;font-weight:600}
 .post{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-bottom:6px;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:10px;align-items:center}
 @media(max-width:640px){.post{grid-template-columns:minmax(0,1fr)}}
@@ -244,16 +265,16 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 .inlist{display:flex;flex-direction:column;gap:6px}
 .inlist button{text-align:left}
 .chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
-.chc{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.chc{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .chc .top2{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start}
 .ava{width:110px;height:130px;border-radius:12px;background:radial-gradient(circle at 50% 30%,#2a2e37,#121418);display:grid;place-items:center;overflow:hidden;border:1px solid var(--ln)}
 .ava img{width:100%;height:100%;object-fit:cover}
 .ava.sm{width:44px;height:52px;border-radius:8px;flex:none}
-.chc h3{font-size:24px}
+.chc h3{font-size:19px}
 .chc p{margin:0;font-size:14px}
 .chc .st2{font-size:13px;color:var(--dim)}
-.studio{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
-.sthead h3{font-size:22px;margin-bottom:2px}
+.studio{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
+.sthead h3{font-size:18px;margin-bottom:2px}
 .stform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:12px;align-items:end}
 .stform textarea{min-height:84px}
 .stside{display:flex;flex-direction:column;gap:10px}
@@ -266,19 +287,19 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 .chip{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--ln);color:var(--dim)}
 .takes{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .takes button{flex:none;width:92px;padding:0;border-radius:10px;overflow:hidden;border:2px solid var(--ln);background:#eef1f6;aspect-ratio:3/4;cursor:pointer;color:#333;font-size:11px}
-.takes button.on{border-color:var(--red)}
+.takes button.on{border-color:var(--hi)}
 .takes img{width:100%;height:100%;object-fit:cover;display:block}
 .tcard{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:10px}
-.tcard h3{font-size:22px;margin-bottom:4px}
+.tcard h3{font-size:18px;margin-bottom:4px}
 .tcard p{margin:4px 0;font-size:14px}
-.tcard a,.tlist a{color:#ffb3b5}
+.tcard a,.tlist a{color:var(--link)}
 .tidea{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:8px}
-.tidea input{width:22px;height:22px;accent-color:var(--red);margin-top:2px}
+.tidea input{width:22px;height:22px;accent-color:var(--hi);margin-top:2px}
 .tidea.inbank{opacity:.6}
 .tlist{display:grid;gap:4px;font-size:14px}
 .tlist div{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,160px);gap:10px;padding:6px 0;border-bottom:1px solid var(--ln)}
 .tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
-.tip{background:var(--p);border:1px solid var(--ln);border-left:4px solid var(--red);border-radius:10px;padding:12px}
+.tip{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:12px}
 .tip b{display:block;margin-bottom:4px}
 .pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:900px){.pcards{grid-template-columns:minmax(0,1fr)}}
@@ -286,14 +307,14 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 .pcard.done{border-color:#3fb37f}
 .pcard a.b{text-decoration:none;text-align:center;display:block}
 .pcard input{padding:8px;font-size:14px}
-.ready{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+.ready{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:12px}
 .inmain{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px}
 @media(max-width:760px){.inmain{grid-template-columns:minmax(0,1fr)}}
 .inmain video{width:100%;max-height:72vh;background:#000;border-radius:12px;aspect-ratio:9/16}
 .scr{background:#0f1115;border:1px solid var(--ln);border-radius:8px;padding:10px;font-size:14px;max-height:240px;overflow:auto;white-space:pre-wrap}
 </style>
 <div id="v-magic" class="hide"><section class="band view"><div class="wrap">
-  <div class="vhead"><div><h2>✦ Magic</h2><div class="dim sm">One click makes several reels end to end: idea, script, cast, caption, YouTube title and the final animation. They land in the Approval inbox. Nothing is posted; you approve each one.</div></div></div>
+  <div class="vhead"><div><h2>Magic</h2><div class="dim sm">One click makes several reels end to end: idea, script, cast, caption, YouTube title and the final animation. They land in the Approval inbox. Nothing is posted; you approve each one.</div></div></div>
   <div class="cols">
    <div class="card">
     <div class="grid2"><div class="fld"><label for="mN">How many reels</label><select id="mN"></select></div><div class="fld"><label for="mFrom">Ideas from</label><select id="mFrom"><option value="bank">Idea bank first, then new ideas</option><option value="trends">Latest trends first</option><option value="new">Brand-new ideas only</option></select></div></div>
@@ -303,7 +324,7 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
     <div class="log" id="mLog"></div><div class="ai" id="mOut"></div>
    </div>
    <div>
-    <h2 style="font-size:28px;margin-bottom:8px">Render queue</h2>
+    <h2 style="font-size:20px;margin-bottom:8px">Render queue</h2>
     <div class="dim sm" style="margin-bottom:8px">Reels render one at a time on this laptop (about 5 minutes each). Keep the app open; you get a notification as each one lands in the inbox.</div>
     <div id="qList"></div><div id="qFailed"></div>
     <div class="acts"><button class="b" id="qWaiting">Queue every sketch waiting at Animate</button><button class="b" id="qClear">Clear the queue</button></div>
@@ -329,10 +350,10 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 </div></section></div>
 
 <div id="v-chars" class="hide"><section class="band view"><div class="wrap">
-  <div class="vhead"><div><h2>Characters</h2><div class="dim sm">Every character you have made, ready to reuse. Each card shows how many sketches they're in and the views those sketches got, so you can keep the ones people like.</div></div>
+  <div class="vhead"><div><h2>Cast</h2><div class="dim sm">Every character you have made, ready to reuse. Each card shows how many sketches they're in and the views those sketches got, so you can keep the ones people like.</div></div>
    <div class="acts" style="margin:0"><select id="chSort" style="width:auto" aria-label="Sort characters"><option value="views">Most views</option><option value="used">Most used</option><option value="new">Newest</option><option value="name">Name</option></select><button class="b" id="chNew">+ Blank character</button><button class="b" id="chPortraits">Render missing portraits</button></div></div>
   <div class="studio" id="studio">
-   <div class="sthead"><h3>✦ Create a character by prompt</h3><span class="dim sm">Describe anyone: a person, an animal, a robot. Claude designs them, your laptop builds them in 3D, and you review the result before they join the cast.</span></div>
+   <div class="sthead"><h3>Create a character by prompt</h3><span class="dim sm">Describe anyone: a person, an animal, a robot. Claude designs them, your laptop builds them in 3D, and you review the result before they join the cast.</span></div>
    <div class="stform">
     <div class="fld" style="margin:0"><label for="dsPrompt">Describe the character</label><textarea id="dsPrompt" placeholder="e.g. a tired night-shift nurse in her 40s with a messy bun, purple scrubs and big glasses, sarcastic but kind"></textarea></div>
     <div class="stside"><div class="fld" style="margin:0"><label for="dsFor">This is for</label><select id="dsFor"></select></div>
@@ -346,7 +367,7 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 </div></section></div>
 
 <div id="v-plat" class="hide"><section class="band view"><div class="wrap">
-  <div class="vhead"><div><h2>Platforms</h2><div class="dim sm">Your accounts on Instagram, TikTok and YouTube Shorts. You type each reel's numbers in its Numbers tab. Claude never posts; you post with the Post buttons in the Inbox or at each sketch's Post station.</div></div></div>
+  <div class="vhead"><div><h2>Numbers</h2><div class="dim sm">Your accounts on Instagram, TikTok and YouTube Shorts. You type each reel's numbers in its Numbers tab. Claude never posts; you post with the Post buttons in the Inbox or at each sketch's Post station.</div></div></div>
   <div class="card" style="margin-bottom:16px"><div class="grid3">
     <div class="fld"><label for="hIg">Instagram handle</label><input id="hIg" placeholder="yanked.x"></div>
     <div class="fld"><label for="hTt">TikTok handle</label><input id="hTt" placeholder="yanked.x"></div>
@@ -365,7 +386,7 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
   <div class="vhead"><div><h2>Claude usage</h2><div class="dim sm">Tokens used by Claude Code on this laptop (read from its own logs) and Claude calls made inside the factory. Your plan's limits are shown at claude.ai under Settings, Usage.</div></div>
    <div class="acts" style="margin:0"><select id="useDays" aria-label="Period" style="width:auto"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button class="b" id="useRefresh">Refresh</button></div></div>
   <div id="useBody"><p class="dim">Open this tab in the installed app to read the laptop's Claude Code logs.</p></div>
-  <h2 style="font-size:28px;margin:22px 0 10px">Inside the factory</h2>
+  <h2 style="font-size:20px;margin:22px 0 10px">Inside the factory</h2>
   <div id="useApp"></div>
 </div></section></div>
 
@@ -373,10 +394,10 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
   <div class="vhead"><div><h2>Road to 1,000 followers</h2><div class="dim sm">Tap a stage to mark it as the current one.</div></div></div>
   <div class="stages" id="stages"></div>
   <div class="cols">
-    <div><h2 style="font-size:28px">Waiting on you</h2><div id="todoYou"></div></div>
-    <div><h2 style="font-size:28px">Claude and shared work</h2><div id="todoClaude"></div></div>
+    <div><h2 style="font-size:20px">Waiting on you</h2><div id="todoYou"></div></div>
+    <div><h2 style="font-size:20px">Claude and shared work</h2><div id="todoClaude"></div></div>
   </div>
-  <h3 style="font-size:22px;margin-top:18px">Add a to-do</h3>
+  <h3 style="font-size:17px;margin-top:18px">Add a to-do</h3>
   <form class="addrow" id="todoForm"><input id="todoText" placeholder="e.g. Approve sketch 2" aria-label="To-do"><select id="todoOwner" aria-label="Owner"><option value="you">You</option><option value="claude">Claude</option><option value="both">Both</option></select><button class="b r">Add</button></form>
   <details><summary class="dim" style="cursor:pointer">Done (<span id="doneCnt">0</span>)</summary><div id="todoDone" style="margin-top:8px"></div></details>
 </div></section></div>
@@ -390,7 +411,7 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
       <div id="ideaList"></div>
     </div>
     <div>
-      <h2 style="font-size:28px;margin-bottom:8px">Competitor notes</h2>
+      <h2 style="font-size:20px;margin-bottom:8px">Competitor notes</h2>
       <form id="noteForm" class="card" style="margin-bottom:12px"><div class="grid2"><div class="fld"><label for="nName">Account</label><input id="nName" placeholder="@account"></div><div class="fld"><label for="nFol">Followers</label><input id="nFol" placeholder="e.g. 78K"></div></div><div class="fld"><label for="nLesson">What works for them</label><textarea id="nLesson" style="min-height:60px"></textarea></div><button class="b r">Save note</button></form>
       <div id="noteList"></div>
     </div>
@@ -405,22 +426,23 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
     <div class="log" id="updLog"></div>
     <div id="updConfirm"></div>
   </div>
-  <h2 style="font-size:28px;margin:22px 0 10px">Version history</h2>
+  <h2 style="font-size:20px;margin:22px 0 10px">Version history</h2>
   <div class="hist" id="hist"><p class="dim">Loading…</p></div>
 </div></section></div>
+</main></div>
 
 <!-- ================= CHAT ================= -->
 <style>
-#drawer{position:fixed;inset:0 0 0 auto;width:min(460px,100%);background:#111317;border-left:1px solid var(--ln);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .2s;z-index:50}
+#drawer{position:fixed;inset:0 0 0 auto;width:min(460px,100%);background:var(--side);border-left:1px solid var(--ln);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .2s;z-index:50}
 #drawer.open{transform:none}
 #drawer header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--ln)}
-#drawer h2{font-size:26px}
+#drawer h2{font-size:20px}
 #msgs{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .m{max-width:92%;padding:10px 12px;border-radius:12px;white-space:pre-wrap;font-size:15px}
-.m.u{align-self:flex-end;background:var(--red)}
+.m.u{align-self:flex-end;background:var(--p3)}
 .m.a{align-self:flex-start;background:var(--p2);border:1px solid var(--ln)}
 .m.t{align-self:flex-start;font-size:12px;color:var(--dim);padding:0 4px}
-.m.c{align-self:stretch;background:#1a1012;border:1px solid var(--red)}
+.m.c{align-self:stretch;background:var(--p2);border:1px solid var(--ln2)}
 .m.c .acts{margin-top:8px}
 #chatF{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--ln)}
 #chatF textarea{min-height:48px;max-height:140px}
@@ -449,7 +471,7 @@ const ST=[
  {id:'post',n:'Post',d:'IG, TikTok, Shorts by hand',w:'You'},
  {id:'numbers',n:'Numbers',d:'Views from all platforms',w:'You type them'}];
 const SI=Object.fromEntries(ST.map((s,i)=>[s.id,i]));
-const PL=[['ig','Instagram','#e8262c'],['tt','TikTok','#f4f5f7'],['yt','YouTube Shorts','#8d93a0']];
+const PL=[['ig','Instagram','#ff7aa2'],['tt','TikTok','#63d8e0'],['yt','YouTube Shorts','#f2f3f5']];
 const SF=[['views','Views'],['likes','Likes'],['comments','Comments'],['shares','Shares']];
 const ACTIONS=['talk','wave','point','shrug','jump','surprised','laugh','angry','sad','facepalm','think','dance','walk_in','walk_out','idle'];
 const CAMS=['auto','wide','medium','close','over','low'];
@@ -536,16 +558,16 @@ $('fol').addEventListener('change',()=>{acct.followers=num($('fol').value)??0;pu
 const VIEWS=['floor','magic','trends','inbox','chars','plat','lib','use','road','ideas','upd'];
 function go(v){view=v;document.querySelectorAll('.nav button').forEach(b=>b.dataset.view===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));renderView();window.scrollTo({top:0})}
-document.querySelector('.nav').addEventListener('click',ev=>{const b=ev.target.closest('[data-view]');if(b)go(b.dataset.view)});
+document.querySelector('.nav').addEventListener('click',ev=>{const b=ev.target.closest('[data-view]');if(!b)return;if(b.dataset.view==='floor'){sel=null;benchMode(false)}go(b.dataset.view)});
+function benchMode(on){$('boardSec').classList.toggle('hide',on);$('perfSec').classList.toggle('hide',on);$('benchSec').classList.toggle('hide',!on)}
+$('benchBack').onclick=()=>{sel=null;benchMode(false);renderFloor();window.scrollTo({top:0})};
 function renderView(){renderTop();({floor:()=>{renderFloor();renderBars()},magic:renderMagic,trends:renderTrends,inbox:renderInbox,chars:renderChars,plat:renderPlat,lib:renderLib,use:renderUse,road:renderRoad,ideas:renderIdeas,upd:renderHist})[view]()}
 
 /* ---------- floor ---------- */
 function renderFloor(){
  const L=list();
- $('stations').innerHTML=ST.map(s=>{const wait=L.filter(e=>e.stage===s.id).length;
-  return `<div class="st"><div class="mach"><h3>${s.n}</h3><p>${s.d}</p><span class="who">${s.w}</span><span class="lamp ${wait?'on':''}">${wait}</span></div></div>`}).join('')+
-  '<div class="belt" aria-hidden="true"></div>'+
-  ST.map(s=>{const here=L.filter(e=>e.stage===s.id);return `<div class="crates">${here.length?here.map(crate).join(''):'<div class="empty">Empty</div>'}</div>`}).join('');
+ $('stations').innerHTML=ST.map(s=>{const here=L.filter(e=>e.stage===s.id);
+  return `<div class="st"><div class="mach"><h3>${s.n}<span class="lamp ${here.length?'on':''}">${here.length}</span></h3><p>${s.d}</p><span class="who">${s.w}</span></div><div class="crates">${here.length?here.map(crate).join(''):'<div class="empty">Empty</div>'}</div></div>`}).join('');
  const done=L.filter(e=>e.stage==='done'),old=legacy();
  $('shelf').innerHTML=(done.length?'<span class="dim sm">Archive:</span>'+done.map(e=>`<button class="b s" data-ep="${esc(e.id)}">Sketch ${esc(e.n)} · ${esc(e.title)}</button>`).join(''):'')+
   (old.length?`<details style="width:100%;margin-top:6px"><summary class="dim sm" style="cursor:pointer">Old Yanked News episodes (${old.length}, retired)</summary><div class="dim sm" style="margin-top:6px">${old.map(e=>'Ep '+esc(e.n)+' · '+esc(e.title)).join(' &nbsp;·&nbsp; ')}</div></details>`:'');
@@ -560,10 +582,10 @@ function renderBars(){
 
 /* ---------- bench ---------- */
 function openEp(id,t){if(view!=='floor')go('floor');sel=id;const e=eps[id];if(!e)return;tab=t||(e.stage==='done'?'numbers':e.stage);renderFloor();renderBench();
- $('bench').scrollIntoView({behavior:'smooth',block:'start'})}
+ benchMode(true);window.scrollTo({top:0})}
 function filled(e,s){return s==='idea'?!!e.premise:s==='script'?!!(e.beats&&e.beats.length):s==='cast'?castOf(e).length>0:s==='render'?!!(e.render&&e.render.status==='done'):s==='approve'?!!e.approved:s==='post'?!!(e.posted&&Object.values(e.posted).some(Boolean)):s==='numbers'?views(e)>0:false}
 function renderBench(){
- const e=eps[sel],B=$('bench');if(!e||e.kind!=='sketch'){B.innerHTML='<p class="dim">Pick a crate on the factory floor to open its workbench.</p>';return}
+ const e=eps[sel],B=$('bench');if(!e||e.kind!=='sketch'){B.innerHTML='<p class="dim">Pick a sketch on the board to open it.</p>';benchMode(false);return}
  const at=SI[e.stage]??7;const openD=new Set([...B.querySelectorAll('details[data-open][open]')].map(d=>d.dataset.open));
  B.innerHTML=`<div class="bh"><div><div class="dim sm">Sketch ${esc(e.n)} · at ${esc(e.stage==='done'?'archive':ST[at].n)}</div><h2>${esc(e.title||'Untitled')}</h2></div>
  <div class="acts" style="margin:0">${at>0&&e.stage!=='done'?'<button class="b s" id="back">← Back a station</button>':''}${e.stage!=='done'?`<button class="b s r" id="fwd">${at<6?'Send to '+ST[at+1].n+' →':'Archive sketch'}</button>`:'<button class="b s" id="reopen">Reopen</button>'}<button class="b s" id="del">Delete</button></div></div>
@@ -721,7 +743,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rmcast]'
 function paneCast(e,P){e.cast=e.cast||[];
  P.innerHTML=`<div class="grid2"><div class="fld"><label for="f-set">Set</label><select id="f-set">${SETS.map(([v,l])=>opt(v,e.set||'living',l)).join('')}</select></div>
  <div><label>Preview</label>${local()?'<button class="b" id="stillGo">Render a still frame</button> <span class="dim sm">about 30 s, shows the set and cast before the full render</span>':'<span class="dim sm">Still previews work in the installed app.</span>'}<div id="stillOut"></div></div></div>
- <h3 style="font-size:22px;margin:10px 0 8px">Cast library <button class="b s" data-view-go="chars" style="margin-left:8px;vertical-align:middle">Open Characters</button></h3>
+ <h3 style="font-size:22px;margin:10px 0 8px">Cast library <button class="b s" data-view-go="chars" style="margin-left:8px;vertical-align:middle">Open Cast</button></h3>
  <div class="casts" id="casts">${Object.values(castLib).map(c=>castCard(c,e)).join('')}</div>
  <div class="acts"><button class="b" id="newChar">+ New character</button>${aiBtn('aiChar','Design a character with Claude')}</div><div class="ai" id="aiOut"></div>`;
  bindFields(e,P,['set']);
@@ -985,10 +1007,10 @@ function renderInbox(force){const W=waiting();renderReady();
  $('inList').innerHTML=(W.map(e=>`<button class="crate ${e.id===inSel?'sel':''}" data-inbox="${esc(e.id)}"><b>Sketch ${esc(e.n)} · ${esc(e.title)}</b><small>${(e.reviews||[]).length?'Re-done after your notes':'New'} · ${e.render&&e.render.at?esc(new Date(e.render.at).toLocaleString()):''}</small></button>`).join('')||'<p class="dim">Nothing waiting for approval.</p>')
   +(rendering.length?`<p class="dim sm" style="margin-top:8px">Still animating: ${rendering.map(e=>'sketch '+esc(e.n)).join(', ')}</p>`:'');
  const e=eps[inSel];const M=$('inMain');
- if(!e){inShown='';M.innerHTML=`<div class="card"><p>All clear. ${rendering.length?'More reels are animating and will show up here.':'Press ✦ Magic to make more reels.'}</p></div>`;return}
+ if(!e){inShown='';M.innerHTML=`<div class="card"><p>All clear. ${rendering.length?'More reels are animating and will show up here.':'Open Magic to make more reels.'}</p></div>`;return}
  const key=e.id+'|'+((e.render||{}).at||'');if(!force&&key===inShown&&$('inVidBox'))return;inShown=key;
  M.innerHTML=`<div class="card inmain"><div id="inVidBox">${local()?'<p class="dim">Loading the video…</p>':'<p class="note">Watching works in the installed app.</p>'}</div>
- <div><div class="dim sm">Sketch ${esc(e.n)} · ${esc((SETS.find(s=>s[0]===e.set)||['',''])[1])} · ${castOf(e).map(c=>esc(c.name)).join(', ')} · ${W.length} waiting</div><h2 style="font-size:30px;margin:4px 0 10px">${esc(e.title)}</h2>
+ <div><div class="dim sm">Sketch ${esc(e.n)} · ${esc((SETS.find(s=>s[0]===e.set)||['',''])[1])} · ${castOf(e).map(c=>esc(c.name)).join(', ')} · ${W.length} waiting</div><h2 style="font-size:24px;margin:4px 0 10px">${esc(e.title)}</h2>
  <div class="scr">${esc(scriptText(e))}</div>
  <div class="fld" style="margin-top:10px"><label for="inCap">Caption</label><textarea id="inCap" style="min-height:70px">${esc(e.caption||'')}</textarea></div>
  <div class="fld"><label for="inYt">YouTube title</label><input id="inYt" value="${esc(e.ytTitle||'')}"></div>
@@ -1160,7 +1182,7 @@ function renderTrends(){const B=$('tBody');$('tGo').disabled=trendBusy;
  const rep=R.report||{},S=R.shorts||[];const have=new Map(Object.values(ideas).map(i=>[(i.title||'').toLowerCase(),i]));
  const ex=i=>{const s=S[i];return s&&s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title.slice(0,70))}</a> <span class="dim">(${fmt(s.views)})</span>`:''};
  B.innerHTML=`<p class="dim sm" style="margin:14px 0">Searched ${esc(new Date(R.at).toLocaleString())} · ${esc(R.count||S.length)} Shorts from the last 7 days · trending searches in ${esc(R.geo||'')}${R.focus?' · focus: '+esc(R.focus):''}</p>
- <div class="cols"><div><h2 style="font-size:28px;margin-bottom:10px">Going viral right now</h2>${(rep.trends||[]).map(t=>`<div class="tcard"><h3>${esc(t.name)}</h3><p>${esc(t.what)}</p><p class="dim">Why now: ${esc(t.why)}</p>${(t.evidence||[]).length?`<p class="sm">Examples: ${(t.evidence||[]).slice(0,3).map(ex).filter(Boolean).join(' · ')}</p>`:''}<p style="border-left:3px solid var(--red);padding-left:8px"><b>For Yanked:</b> ${esc(t.use)}</p></div>`).join('')}</div>
+ <div class="cols"><div><h2 style="font-size:28px;margin-bottom:10px">Going viral right now</h2>${(rep.trends||[]).map(t=>`<div class="tcard"><h3>${esc(t.name)}</h3><p>${esc(t.what)}</p><p class="dim">Why now: ${esc(t.why)}</p>${(t.evidence||[]).length?`<p class="sm">Examples: ${(t.evidence||[]).slice(0,3).map(ex).filter(Boolean).join(' · ')}</p>`:''}<p style="border-left:2px solid var(--ln2);padding-left:8px"><b>For Yanked:</b> ${esc(t.use)}</p></div>`).join('')}</div>
  <div><h2 style="font-size:28px;margin-bottom:10px">Sketch ideas from the trends</h2>
   <div class="acts" style="margin:0 0 10px"><button class="b r" id="tMagic">✦ Make the ticked ones</button><button class="b" id="tSave">Save ticked to the idea bank</button></div>
   ${(rep.ideas||[]).map((x,i)=>{const inb=have.get((x.title||'').toLowerCase());return `<div class="tidea ${inb?'inbank':''}"><input type="checkbox" data-ti="${i}" aria-label="Pick ${esc(x.title)}" ${inb?'disabled':''}><div><b>${esc(x.title)}</b><div class="sm">${esc(x.premise)}</div><div class="dim sm">${x.twist?'Twist: '+esc(x.twist)+'<br>':''}${x.hook?'Hook: '+esc(x.hook)+'<br>':''}Rides: ${esc(x.rides||'')} · ${esc((x.cast||[]).map(id=>(castLib[id]||{}).name||id).join(', '))}${x.why?' · '+esc(x.why):''}</div>
@@ -1254,7 +1276,7 @@ async function setupCard(){const c=await cfg();const fs=desktop.fs;const ex=p=>f
 async function playPath(path,label){if(!local()){toast('Playing videos works in the installed app');return}
  go('lib');const P=$('libPlayer');P.innerHTML=`<div class="card player"><div class="dim">Loading ${esc(label)}…</div></div>`;
  try{const bytes=await desktop.fs.readFile(path);if(playing)URL.revokeObjectURL(playing);playing=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
-  P.innerHTML=`<div class="card player"><video controls autoplay playsinline src="${playing}"></video><div><h3 style="font-size:24px;word-break:break-all">${esc(label)}</h3><div class="acts"><button class="b" id="closeP">Close player</button>${sel?'<button class="b" id="backBench">Back to the workbench</button>':''}</div></div></div>`;
+  P.innerHTML=`<div class="card player"><video controls autoplay playsinline src="${playing}"></video><div><h3 style="font-size:18px;word-break:break-all">${esc(label)}</h3><div class="acts"><button class="b" id="closeP">Close player</button>${sel?'<button class="b" id="backBench">Back to the workbench</button>':''}</div></div></div>`;
   $('closeP').onclick=()=>{P.innerHTML='';URL.revokeObjectURL(playing);playing=null};$('backBench')?.addEventListener('click',()=>openEp(sel))}
  catch(err){P.innerHTML=`<p class="note">Could not open the video: ${esc(err.message||err)}</p>`}}
 async function playFile(name){const c=await cfg();return playPath(c.videos+'\\'+name,name)}
@@ -1385,7 +1407,7 @@ const TOOLS=[
  {name:'list_cast',description:'List the cast library (recurring characters) with how many sketches each is in, their lines and the views of those sketches.',inputSchema:{type:'object',properties:{}},execute:()=>Object.values(castLib).map(c=>{const s=charStats(c.id);return {...c,sketches:s.S.map(e=>e.n),lines:s.lines,views:s.views,best:s.best?s.best.title:null}})},
  {name:'get_trends',description:'Read the latest trend report: what is going viral, sketch ideas that ride it, tips, and the top Shorts of the week.',inputSchema:{type:'object',properties:{}},execute:()=>trendRep?{searched:new Date(trendRep.at).toISOString(),geo:trendRep.geo,focus:trendRep.focus,report:trendRep.report,top_shorts:(trendRep.shorts||[]).slice(0,15)}:{none:'No trend search yet. Use trend_search.'}},
  {name:'trend_search',description:'Run a fresh deep trend search (about 2 minutes, installed app only): reads this week\'s Shorts and trending searches, then writes a report with trends, ideas and tips.',inputSchema:{type:'object',properties:{focus:{type:'string'},geo:{type:'string'}}},execute:async({focus,geo})=>{const rep=await deepSearch(focus||'',/^[A-Z]{2}$/.test(geo||'')?geo:$('tGeo').value);return rep.report}},
- {name:'add_character',description:'Add a character to the cast library with a designed 3D look. Better: suggest Yasser uses the Characters studio, where he sees the 3D look before approving. design follows this spec: '+DESIGN_SPEC,inputSchema:{type:'object',properties:{id:{type:'string'},name:{type:'string'},voice:{type:'string'},speed:{type:'number'},bio:{type:'string'},design:{type:'object'}},required:['id','name','bio','design']},execute:(f)=>{const c=normCast({...f,design:f.design||{}});if(castLib[c.id])throw new Error('That id exists');putCast(c,true);return {added:c.id,note:'Yasser can check the look in Characters and press 3D portrait.'}}},
+ {name:'add_character',description:'Add a character to the cast library with a designed 3D look. Better: suggest Yasser uses the character studio on the Cast page, where he sees the 3D look before approving. design follows this spec: '+DESIGN_SPEC,inputSchema:{type:'object',properties:{id:{type:'string'},name:{type:'string'},voice:{type:'string'},speed:{type:'number'},bio:{type:'string'},design:{type:'object'}},required:['id','name','bio','design']},execute:(f)=>{const c=normCast({...f,design:f.design||{}});if(castLib[c.id])throw new Error('That id exists');putCast(c,true);return {added:c.id,note:'Yasser can check the look in Characters and press 3D portrait.'}}},
  {name:'render_sketch',description:'Render a sketch on the laptop (installed app only). quality: preview (half size, fast) or final. Yasser is asked to confirm first.',inputSchema:{type:'object',properties:{id:{type:'string'},quality:{type:'string'}},required:['id']},execute:async({id,quality})=>{const e=need(eps,id,'sketch');if(!local())throw new Error('Rendering works only in the installed Windows app');const q=quality==='final'?'final':'preview';
    if(!await confirmChat(`Start a ${q} render of sketch ${e.n} "${e.title}" on the laptop?`,'Yes, render'))return {started:false,reason:'Yasser said no'};renderLocal(e,q).catch(err=>toast(err.message||err));return {started:true}}},
  {name:'magic_make',description:'Make several reels end to end (ideas, scripts, captions, final animation) so they land in the Approval inbox. Yasser is asked to confirm first.',inputSchema:{type:'object',properties:{count:{type:'number'},steer:{type:'string'},new_ideas_only:{type:'boolean'}},required:['count']},execute:async({count,steer,new_ideas_only})=>{const n=Math.max(1,Math.min(10,count|0));

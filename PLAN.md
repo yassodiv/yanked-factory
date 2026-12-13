@@ -1,6 +1,6 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-13
+Last updated: 2026-12-14
 
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
@@ -67,7 +67,16 @@ Order: A → B → C → D → E. Yasser said OK to start (2026-12-13).
   - Render took 670 s for 1073 frames on this laptop (the app says "about 5 minutes"); not compared with the old engine on the same job, so PNG frames may or may not be the cause. Check next time.
   - Seen in the test frames, not fixed: the default wide shot cuts off the 4th character when a sketch has 4 cast members (`shot_pose` wide distance `3.9 + span*0.55`). Dex's beard renders as a flat brown square.
 - **Published 2026-12-14**: build `b1797220000`, artifact version `1797200417-82d8` (Phase A + B; Yasser said "publish the final version"). Capabilities kept (artifact, assets, db, desktop, sample). Not tested inside the installed app yet. Not pushed to GitHub yet (ask first).
-- Next: Phase C (redesign "Clean studio").
+- **Phase C done in code, NOT published yet** (2026-12-14). In `app\index.html` (CSS + layout; JS only for the board and the workbench page):
+  - Left sidebar (`.side` > `.nav`, same `data-view` ids) in groups: Make (Board, Inbox, Magic) · Grow (Trends, Ideas, Numbers) · Studio (Cast, Video library) · System (Claude usage, Roadmap, Updates). Renamed labels only: Floor → Board, Characters → Cast, Platforms → Numbers (view ids `floor`, `chars`, `plat` unchanged). Under 860 px the sidebar is a top row that scrolls sideways.
+  - Slim sticky top bar: followers / posted / views / best, status, Install, "Ask the factory".
+  - Board: each station is one column (header with count + its cards), 7 columns with no sideways scroll; a container query wraps them under 1000 px. Conveyor belt and machine look removed (`renderFloor` builds one `.st` per station).
+  - Workbench is its own page: `benchMode(on)` hides the board and "Views by reel", shows `#benchSec` with a "← Board" button. Clicking Board in the sidebar, Back, or deleting the open sketch returns to the board.
+  - Inter for everything (Anton dropped), smaller calmer headings, radius 12 for every card, red only for the logo and main buttons (`.b.r`); selections, counters, progress bars and ticks use a light grey (`--hi`). Platform colours: Instagram pink `#ff7aa2`, TikTok cyan `#63d8e0`, YouTube white.
+  - "Today" and "Business" sidebar entries come with Phases D and E.
+  - Tested with `app\_test.html` (hook + 10 sample sketches; copy deleted): at 1366 px each column is 145 px and the page has no sideways scroll; at 400 px no sideways scroll on any section; open card → workbench page, Back → board, sidebar Board closes the workbench; every section opens, no JS errors (only the blocked Google font). localStorage is blocked in the file preview, so sample data was injected through the hook.
+  - `docs\app.md` updated with the new sections.
+- Next: ask Yasser to publish Phase C (or keep going), then Phase D.
 
 ## Where things are
 | What | Path |
