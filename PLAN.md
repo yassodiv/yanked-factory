@@ -25,6 +25,12 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 - [x] Caption overlap fix in `engine\sketch.py`.
 - [x] **Published** 2026-12-13: build `b1797180000`, artifact version `1797134100-3baf`.
 
+## Laptop cleanup (2026-12-13)
+- Yasser ran `organize.bat` (moves only, has undo). All Yanked videos moved from `Videos` to `C:\Users\user1\Videos\Yanked Factory`.
+- `config.json` -> `"videos"` changed to `C:\Users\user1\Videos\Yanked Factory` (the app reads/saves videos there by file name only, and the Video library does not look in subfolders). The app caches config: close and reopen it after a change.
+- Checked: every sketch's saved video file is in the new folder, except `YankedNews_Ep03_Landlord_LIVE.mp4` (old news format), which is not anywhere on the laptop and was missing before the cleanup.
+- If the cleanup is undone, set `"videos"` back to `C:\Users\user1\Videos`.
+
 ## Not tested yet inside the installed app
 - Create a character by prompt end to end (Claude + Blender from the app).
 - Magic autopilot, render queue, portraits, "Hear voice" button.
