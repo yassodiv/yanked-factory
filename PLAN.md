@@ -1,0 +1,71 @@
+# PLAN — Yanked Factory (@yanked.x reels)
+
+Last updated: 2026-12-13
+
+## Goal
+One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
+
+## Where things are
+| What | Path |
+|---|---|
+| Project folder (open this in Claude Code) | `C:\Users\user1\YankedFactory` (see `CLAUDE.md`, `docs\`) |
+| App source (single source of truth) | `C:\Users\user1\YankedFactory\app\index.html` |
+| Engine (Python + Blender) | `C:\Users\user1\YankedFactory\engine\` |
+| Render jobs / portraits / config | `C:\Users\user1\YankedFactory\jobs\`, `portraits\`, `config.json` |
+| Portable Blender 5.3.1 | `C:\Users\user1\YankedFactory\blender\blender-5.3.1-windows-x64\blender.exe` |
+| Python 3.12 | `C:\Users\user1\AppData\Local\Programs\Python\Python312\python.exe` |
+| Live artifact | https://claude.ai/artifact/BjChozLDfT3wKs5n5YbMCL (slug `56dfd669-ef9e-464b-a4cd-aa30c1733f61`) |
+
+## Status
+- [x] Animated 3D sketches in Blender (EEVEE, toon shading, outlines), Kokoro voices, captions.
+- [x] Claude usage tab, handles (@yanked.x on all 3), numbers fetching, bug fixes.
+- [x] Magic autopilot, render queue, Inbox for approvals, numbers by reel link.
+- [x] Character library, Trends deep search (YouTube Shorts last 7 days + Google Trends), tips playbook, Post buttons (assisted posting), review-pass fixes.
+- [x] Real character designs: prompt -> Claude design spec -> `engine\figure.py` builds it in Blender -> `engine\design.py` renders a review sheet (front, 3/4, face) -> Approve / Change it / New take / Hear voice / Discard.
+- [x] Caption overlap fix in `engine\sketch.py`.
+- [x] **Published** 2026-12-13: build `b1797180000`, artifact version `1797134100-3baf`.
+
+## Not tested yet inside the installed app
+- Create a character by prompt end to end (Claude + Blender from the app).
+- Magic autopilot, render queue, portraits, "Hear voice" button.
+- Post buttons opening the browser; Instagram link numbers.
+
+## Known gaps / TODO
+- These still create old "bean" characters with no `design`: Magic's `new_cast`, Cast & set -> "Design with Claude", chat tool `add_character`. They should go through the design studio.
+- Max, Juno and Ray still have the old look until Yasser redesigns them (button "✦ Give a real design").
+- Hands are mittens, clothes are simple shapes (stylised, not movie quality).
+
+## Decisions (and why)
+- Characters are procedural Blender models, not AI 3D/image models: the laptop (RTX 2050 4 GB, 7.7 GB RAM) is too weak for local AI generation. Yasser chose "Blender-built by prompt".
+- Posting is assisted only (copy caption, open upload page, show file). API uploads from unaudited apps stay private on YouTube/TikTok.
+- Character random details use `design.seed` (fallback crc32 of id), because Python `hash()` changes every run.
+- `confirm()` is blocked in the artifact: use tap-again buttons.
+- Always ask Yasser before publishing the app or posting anything.
+
+## Approaches that failed
+- YouTube filter `sp=EgIIAw%3D%3D` returned 0 results -> use `sp=EgQIAxAB`.
+- TikTok hashtag pages in yt-dlp need login ("No working app info is available") -> TikTok left out of trends.
+- winget user-scope Blender install failed -> portable Blender.
+- Browser JS tool cannot see the page's `let`/`const` (the app code sits inside a `{ }` block) -> for tests, copy to `factory\_test.html` with a hook inside the block, then delete the copy.
+
+## How to publish (only after Yasser says yes)
+See `CLAUDE.md` -> "How to publish the app".
+
+---
+
+## Current task: organize into one Claude Code project + GitHub
+Done (2026-12-13):
+- [x] Project folder is `C:\Users\user1\YankedFactory`; `app\index.html` is the single app source (checked identical to the old `factory\index.html`).
+- [x] Added `CLAUDE.md`, `docs\engine.md`, `docs\app.md`, `docs\character-lineup.jpg`, `.gitignore`; moved `PLAN.md` here.
+- [x] Copied project memory to `~\.claude\projects\C--Users-user1-YankedFactory\memory\` and fixed the app path in it.
+- [x] Deleted test render folders `jobs\_test`, `_sk_test`, `_designtest`, `_design`.
+- [x] Added a "GitHub" section to the global `~\.claude\CLAUDE.md`: every project gets a private GitHub repo; ask before creating a repo and before pushing.
+
+Next:
+1. [x] Installed Git 2.56.1 (`C:\Program Files\Git`) and GitHub CLI 2.106.1 (`C:\Program Files\GitHub CLI`) with winget (Yasser said yes).
+   - [x] `git init -b main` done, `core.autocrlf false` (keep files byte-identical), 16 files staged (385 KB). **No commit yet.**
+2. Yasser signs in once: `gh auth login` (browser). **Waiting.**
+3. Set repo-local commit name + GitHub no-reply email (`<id>+<login>@users.noreply.github.com`, keeps his real email private), first commit.
+4. Create private repo `yanked-factory` with `gh repo create --private` and push — ask before pushing.
+5. Yasser opens `C:\Users\user1\YankedFactory` as the folder of a new Claude Code session.
+6. Delete the old folder `C:\Users\user1\Claude Code\Reels project factory UI` (still has the old `factory\index.html`) — only with Yasser's OK.

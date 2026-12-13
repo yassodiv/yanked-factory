@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="yf-build" content="b1797180000">
+<title>Yanked Factory</title>
+<meta name="claude:search" content="A control room for an animated cartoon sketch series posted to Instagram, TikTok and YouTube Shorts. Sketches move along a conveyor of seven stations: idea, script, cast and set, animate (3D in Blender on the laptop), approve, post and numbers. It fetches views from all platforms, tracks Claude usage, keeps a video library, a roadmap with to-dos, an idea bank, and a Claude chat that can change the app itself with approval and undo. Dark industrial look with a red accent. Also called a content pipeline, production board or kanban.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--p:#15171c;--p2:#1c1f26;--ln:#2a2e37;--ink:#eceef2;--dim:#8d93a0;--red:#e8262c;--ok:#f4f5f7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{background:#0f1115;border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font-size:16px;width:100%}
+input[type=checkbox]{width:auto}
+textarea{min-height:90px;resize:vertical}
+.b{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px}
+.b:hover{border-color:var(--red)}.b.r{background:var(--red);border-color:var(--red)}.b:disabled{opacity:.45;cursor:default}
+.b.s{min-height:36px;padding:6px 12px;font-size:14px}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.dim{color:var(--dim)}.sm{font-size:13px}
+.band{padding-inline:max(3vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-block:14px 0;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--bg);z-index:20}
+.top .row1{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo h1{font-size:clamp(28px,4vw,40px)}
+.logo h1 span{background:var(--red);padding:0 8px}
+.kp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.k{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:6px 12px;min-width:84px}
+.k b{display:block;font:400 22px/1.15 Anton,Impact,sans-serif}
+.k small{color:var(--dim);font-size:12px}
+#fol{background:none;border:0;padding:0;font:400 22px/1.15 Anton,Impact,sans-serif;width:70px}
+#status{font-size:13px;color:var(--dim)}
+.nav{display:flex;gap:4px;overflow-x:auto;margin-top:12px}
+.nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;color:var(--dim);font-weight:700;font-size:15px}
+.nav button[aria-current=page]{color:#fff;border-bottom-color:var(--red)}
+.nav .cnt{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;text-align:center}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="row1">
+    <div class="logo"><h1>Yanked <span>Factory</span></h1><span id="status">Starting the machines…</span></div>
+    <div class="kp">
+      <div class="k"><input id="fol" type="number" min="0" value="1" aria-label="Instagram followers"><small>IG followers</small></div>
+      <div class="k"><b id="kPosted">0</b><small>reels posted</small></div>
+      <div class="k"><b id="kViews">0</b><small>views, all platforms</small></div>
+      <div class="k"><b id="kBest">0</b><small>best reel</small></div>
+      <button class="b s" id="install" hidden>Install as app</button>
+      <button class="b r" id="askBtn">Ask the factory</button>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Sections">
+    <button data-view="floor" aria-current="page">Floor</button>
+    <button data-view="magic">✦ Magic<span class="cnt hide" id="cntQ"></span></button>
+    <button data-view="trends">Trends</button>
+    <button data-view="inbox">Inbox<span class="cnt hide" id="cntAppr"></span></button>
+    <button data-view="chars">Characters</button>
+    <button data-view="plat">Platforms</button>
+    <button data-view="lib">Video library</button>
+    <button data-view="use">Claude usage</button>
+    <button data-view="road">Roadmap<span class="cnt hide" id="cntYou"></span></button>
+    <button data-view="ideas">Ideas</button>
+    <button data-view="upd">Updates</button>
+  </nav>
+</div></header>
+
+<!-- ================= FLOOR ================= -->
+<style>
+.floor{padding-block:22px 10px}
+.floor h2{font-size:clamp(26px,3vw,34px)}
+.floor .row{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.line{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.stations{display:grid;grid-template-columns:repeat(7,minmax(170px,1fr));gap:10px;min-width:1230px;position:relative}
+.st{scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}
+.mach{background:linear-gradient(#20232b,#16181e);border:1px solid var(--ln);border-radius:12px 12px 4px 4px;padding:12px;position:relative}
+.mach h3{font-size:20px}
+.mach p{margin:2px 0 0;font-size:13px;color:var(--dim)}
+.lamp{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter;background:#2a2d35;color:var(--dim)}
+.lamp.on{background:var(--red);color:#fff;box-shadow:0 0 14px #e8262c88}
+.who{display:inline-block;margin-top:6px;font-size:12px;border:1px solid var(--ln);border-radius:999px;padding:1px 8px;color:var(--dim)}
+.belt{grid-column:1/-1;height:16px;border-radius:8px;background:repeating-linear-gradient(90deg,#24272f 0 22px,#1a1c22 22px 44px);border:1px solid var(--ln);animation:belt 2.4s linear infinite;margin:-2px 0 2px}
+@keyframes belt{to{background-position:44px 0}}
+.crates{display:flex;flex-direction:column;gap:8px;min-height:60px}
+.crate{background:var(--p);border:1px solid var(--ln);border-left:4px solid #3a3d46;border-radius:8px;padding:10px 12px;cursor:pointer;text-align:left;width:100%}
+.crate:hover,.crate.sel{border-color:var(--red)}
+.crate.sel{border-left-color:var(--red);background:#1d1416}
+.crate b{display:block;font-size:14px}
+.crate small{color:var(--dim);font-size:12px}
+.crate.q{border-left-color:var(--red)}
+.empty{font-size:13px;color:#555b67;padding:8px 4px}
+.shelf{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+<div id="v-floor">
+<section class="band floor"><div class="wrap">
+  <div class="row">
+    <div><h2>Factory floor</h2><div class="dim sm">Each crate is one animated sketch. Tap one to open its workbench. Nothing moves to Post until you approve it.</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="newEp">+ New sketch</button><button class="b" id="ideaBtn">Idea machine</button><button class="b" id="fetchAll1">Fetch all numbers</button></div>
+  </div>
+  <div class="line"><div class="stations" id="stations"></div></div>
+  <div class="shelf" id="shelf"></div>
+</div></section>
+
+<style>
+.bench{padding-block:14px 30px}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:clamp(14px,2vw,22px)}
+.bh{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:start;margin-bottom:12px}
+.bh h2{font-size:clamp(26px,3.2vw,36px)}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--ln);margin:0 0 16px;padding-bottom:8px}
+.tabs button{flex:none;background:none;border:1px solid transparent;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;color:var(--dim);font-weight:600;font-size:14px}
+.tabs button[aria-selected=true]{color:#fff;border-color:var(--red);background:#1d1416}
+.tabs button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3a3d46;margin-right:6px}
+.tabs button .dot.ok{background:var(--ok)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:600}
+.fld{margin-bottom:12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.beats{display:grid;gap:8px}
+.bt{display:grid;grid-template-columns:28px 120px minmax(0,1fr) 130px 110px 36px;gap:6px;align-items:start}
+.bt .nmb{font:400 18px/40px Anton,Impact,sans-serif;color:var(--dim);text-align:center}
+@media(max-width:760px){.bt{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 36px}.bt textarea{grid-column:2/4;grid-row:2}}
+.bt select,.bt input,.bt textarea{padding:8px;font-size:15px}
+.bt textarea{min-height:44px}
+.x{background:none;border:1px solid var(--ln);border-radius:8px;height:40px;cursor:pointer;color:var(--dim)}
+.ai{border:1px dashed #5a2a2c;background:#170f10;border-radius:10px;padding:12px;margin-top:12px;white-space:pre-wrap;font-size:15px}
+.ai:empty{display:none}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--ln);border-radius:10px;margin-bottom:6px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--red)}
+.prompt{background:#0f1115;border:1px solid var(--ln);border-radius:8px;padding:10px;margin-bottom:8px;font-size:14px}
+.prompt b{display:block;font-size:12px;color:var(--dim)}
+.mets{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--p2);border:1px solid var(--ln)}
+.badge.r{background:var(--red);border-color:var(--red)}
+.note{border-left:3px solid var(--red);background:var(--p2);padding:10px 12px;border-radius:0 8px 8px 0;font-size:15px}
+.prog{height:14px;background:#0f1115;border:1px solid var(--ln);border-radius:7px;overflow:hidden;margin:12px 0 6px}
+.prog i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.log{background:#0a0b0d;border:1px solid var(--ln);border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,Consolas,monospace;max-height:180px;overflow:auto;white-space:pre-wrap;color:#b8bcc6}
+.log:empty{display:none}
+.casts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.castc{background:#101216;border:1px solid var(--ln);border-radius:12px;padding:12px}
+.castc.on{border-color:var(--red)}
+.castc .sw{display:inline-block;width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:8px;border:2px solid #000}
+.castc b{font-size:16px}
+.castc p{margin:6px 0;font-size:13px;color:var(--dim)}
+.castc label.inl{display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:6px}
+.still{max-width:280px;border-radius:10px;border:1px solid var(--ln);display:block;margin-top:10px}
+.appr{border:2px solid var(--red);border-radius:14px;padding:16px;margin-top:14px;background:#1a1012}
+.appr.ok{border-color:#3fb37f;background:#0f1a14}
+.plat{display:grid;grid-template-columns:110px minmax(0,1fr) repeat(4,90px);gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
+.plat input{padding:7px 8px;font-size:14px}
+@media(max-width:820px){.plat{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.plat .err{grid-column:1/-1;font-size:12px;color:#ff8a8a}
+</style>
+<section class="band bench"><div class="wrap"><div class="card" id="bench"><p class="dim">Pick a crate on the factory floor to open its workbench.</p></div></div></section>
+
+<style>
+.perf{padding-block:10px 40px}
+.perf h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:22px;background:#0f1115;border:1px solid var(--ln);border-radius:6px;position:relative;overflow:hidden;display:flex}
+.bar .t i{display:block;height:100%}
+.bar b{text-align:right}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-bottom:10px}
+.lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+</style>
+<section class="band perf"><div class="wrap">
+  <h2>Views by reel</h2>
+  <div class="lg"><span style="--c:#e8262c">Instagram</span><span style="--c:#f4f5f7">TikTok</span><span style="--c:#8d93a0">YouTube Shorts</span></div>
+  <div class="bars" id="bars"></div>
+</div></section>
+</div>
+
+<!-- ================= OTHER VIEWS ================= -->
+<style>
+.view{padding-block:22px 40px}
+.view h2{font-size:clamp(26px,3vw,34px)}
+.vhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.vid{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.vid b{font-size:14px;word-break:break-all}
+.vid .meta{font-size:12px;color:var(--dim)}
+.vid select{padding:6px 8px;font-size:14px}
+.player{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media(max-width:760px){.player{grid-template-columns:minmax(0,1fr)}}
+.player video{width:100%;max-height:70vh;background:#000;border-radius:12px;aspect-ratio:9/16}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:22px}
+@media(max-width:760px){.stages{grid-template-columns:minmax(0,1fr)}}
+.stg{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px;text-align:left;cursor:pointer}
+.stg.now{border-color:var(--red);box-shadow:inset 0 4px 0 var(--red)}
+.stg.done{opacity:.6}
+.stg h3{font-size:20px}
+.stg small{color:var(--dim);display:block;font-size:13px}
+.stg p{margin:6px 0 0;font-size:14px}
+.stg .pass{color:var(--dim);font-size:13px;margin-top:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.todo{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.todo input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--red)}
+.todo.done .tt{text-decoration:line-through;color:var(--dim)}
+.todo small{display:block;color:var(--dim);font-size:12px}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:8px;margin:10px 0 16px}
+@media(max-width:560px){.addrow{grid-template-columns:minmax(0,1fr)}}
+.idea{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:8px}
+.idea b{display:block}
+.idea .acts{margin-top:8px}
+.idea.used{opacity:.55}
+.hist{display:grid;gap:8px}
+.hrow{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.hrow.cur{border-color:var(--red)}
+.hrow small{display:block;color:var(--dim);font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font:400 30px/1.1 Anton,Impact,sans-serif}
+.tile small{color:var(--dim);font-size:13px}
+.ubar{display:grid;grid-template-columns:110px minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:14px;margin-bottom:6px}
+.ubar .t{height:18px;background:#0f1115;border:1px solid var(--ln);border-radius:5px;overflow:hidden}
+.ubar .t i{display:block;height:100%;background:var(--red)}
+.ubar b{text-align:right;font-weight:600}
+.post{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-bottom:6px;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:10px;align-items:center}
+@media(max-width:640px){.post{grid-template-columns:minmax(0,1fr)}}
+.post small{color:var(--dim);display:block}
+.post select{padding:6px 8px;font-size:14px}
+</style>
+
+<style>
+.qrow{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-bottom:6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.qrow small{display:block;color:var(--dim)}
+.inbox{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.inbox{grid-template-columns:minmax(0,1fr)}}
+.inlist{display:flex;flex-direction:column;gap:6px}
+.inlist button{text-align:left}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.chc{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.chc .top2{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start}
+.ava{width:110px;height:130px;border-radius:12px;background:radial-gradient(circle at 50% 30%,#2a2e37,#121418);display:grid;place-items:center;overflow:hidden;border:1px solid var(--ln)}
+.ava img{width:100%;height:100%;object-fit:cover}
+.ava.sm{width:44px;height:52px;border-radius:8px;flex:none}
+.chc h3{font-size:24px}
+.chc p{margin:0;font-size:14px}
+.chc .st2{font-size:13px;color:var(--dim)}
+.studio{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
+.sthead h3{font-size:22px;margin-bottom:2px}
+.stform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:12px;align-items:end}
+.stform textarea{min-height:84px}
+.stside{display:flex;flex-direction:column;gap:10px}
+@media(max-width:760px){.stform{grid-template-columns:minmax(0,1fr)}}
+.sheet{width:100%;border-radius:12px;border:1px solid var(--ln);display:block;background:#eef1f6;aspect-ratio:1620/1080;object-fit:contain}
+.sheetwait{width:100%;aspect-ratio:1620/1080;border-radius:12px;border:1px dashed var(--ln);display:grid;place-items:center;color:var(--dim);text-align:center;padding:20px}
+.takeinfo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:14px;align-items:start}
+@media(max-width:760px){.takeinfo{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--ln);color:var(--dim)}
+.takes{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.takes button{flex:none;width:92px;padding:0;border-radius:10px;overflow:hidden;border:2px solid var(--ln);background:#eef1f6;aspect-ratio:3/4;cursor:pointer;color:#333;font-size:11px}
+.takes button.on{border-color:var(--red)}
+.takes img{width:100%;height:100%;object-fit:cover;display:block}
+.tcard{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:10px}
+.tcard h3{font-size:22px;margin-bottom:4px}
+.tcard p{margin:4px 0;font-size:14px}
+.tcard a,.tlist a{color:#ffb3b5}
+.tidea{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:8px}
+.tidea input{width:22px;height:22px;accent-color:var(--red);margin-top:2px}
+.tidea.inbank{opacity:.6}
+.tlist{display:grid;gap:4px;font-size:14px}
+.tlist div{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,160px);gap:10px;padding:6px 0;border-bottom:1px solid var(--ln)}
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.tip{background:var(--p);border:1px solid var(--ln);border-left:4px solid var(--red);border-radius:10px;padding:12px}
+.tip b{display:block;margin-bottom:4px}
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.pcards{grid-template-columns:minmax(0,1fr)}}
+.pcard{background:#101216;border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.pcard.done{border-color:#3fb37f}
+.pcard a.b{text-decoration:none;text-align:center;display:block}
+.pcard input{padding:8px;font-size:14px}
+.ready{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+.inmain{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.inmain{grid-template-columns:minmax(0,1fr)}}
+.inmain video{width:100%;max-height:72vh;background:#000;border-radius:12px;aspect-ratio:9/16}
+.scr{background:#0f1115;border:1px solid var(--ln);border-radius:8px;padding:10px;font-size:14px;max-height:240px;overflow:auto;white-space:pre-wrap}
+</style>
+<div id="v-magic" class="hide"><section class="band view"><div class="wrap">
+  <div class="vhead"><div><h2>✦ Magic</h2><div class="dim sm">One click makes several reels end to end: idea, script, cast, caption, YouTube title and the final animation. They land in the Approval inbox. Nothing is posted; you approve each one.</div></div></div>
+  <div class="cols">
+   <div class="card">
+    <div class="grid2"><div class="fld"><label for="mN">How many reels</label><select id="mN"></select></div><div class="fld"><label for="mFrom">Ideas from</label><select id="mFrom"><option value="bank">Idea bank first, then new ideas</option><option value="trends">Latest trends first</option><option value="new">Brand-new ideas only</option></select></div></div>
+    <div class="fld"><label for="mSteer">Steer (optional)</label><input id="mSteer" placeholder="e.g. office life this week, more Juno, a 3-part story"></div>
+    <label class="chk"><input type="checkbox" id="mLearn" checked><span>Learn from my numbers (repeat what got views and shares, avoid what flopped)</span></label>
+    <div class="acts"><button class="b r" id="mGo">Make the reels</button><button class="b" id="mStop">Stop after this step</button></div>
+    <div class="log" id="mLog"></div><div class="ai" id="mOut"></div>
+   </div>
+   <div>
+    <h2 style="font-size:28px;margin-bottom:8px">Render queue</h2>
+    <div class="dim sm" style="margin-bottom:8px">Reels render one at a time on this laptop (about 5 minutes each). Keep the app open; you get a notification as each one lands in the inbox.</div>
+    <div id="qList"></div><div id="qFailed"></div>
+    <div class="acts"><button class="b" id="qWaiting">Queue every sketch waiting at Animate</button><button class="b" id="qClear">Clear the queue</button></div>
+    <h2 style="font-size:28px;margin:20px 0 8px">Autopilot</h2>
+    <div class="card"><div class="fld"><label for="autoF">Fetch numbers for every posted reel</label><select id="autoF"><option value="0">Off</option><option value="3">Every 3 hours</option><option value="6">Every 6 hours</option><option value="12">Every 12 hours</option><option value="24">Once a day</option></select></div><div class="dim sm" id="autoMsg">Runs while the installed app is open.</div></div>
+   </div>
+  </div>
+</div></section></div>
+
+<div id="v-inbox" class="hide"><section class="band view"><div class="wrap">
+  <div class="vhead"><div><h2>Waiting for your OK</h2><div class="dim sm">Every finished reel waits here for you. Watch it, then approve it or write what to change. Claude can fix the script from your notes and re-render it, and it comes back here.</div></div></div>
+  <div class="inbox"><div class="inlist" id="inList"></div><div id="inMain"></div></div>
+  <div class="vhead" style="margin-top:30px"><div><h2>Ready to post <span class="dim" id="rpCnt" style="font-size:22px"></span></h2><div class="dim sm">Approved reels. Each Post button copies the caption (or YouTube title), shows the video file and opens that app's upload page. You drop the file in and press Post yourself. Paste the link afterwards and the factory starts tracking its numbers.</div></div></div>
+  <div id="readyList"></div>
+</div></section></div>
+
+<div id="v-trends" class="hide"><section class="band view"><div class="wrap">
+  <div class="vhead"><div><h2>Trends</h2><div class="dim sm">Deep search reads what got views this week: YouTube Shorts uploaded in the last 7 days across about 16 searches (skits, animation, relatable comedy, plus your focus) and Google's trending searches. Claude then sums up what's going viral, writes sketch ideas for your cast that ride it, and gives tips from the data. Tick the ideas you like.</div></div></div>
+  <div class="card"><div class="grid3">
+    <div class="fld"><label for="tFocus">Focus (optional)</label><input id="tFocus" placeholder="e.g. office, school, gym, Ramadan"></div>
+    <div class="fld"><label for="tGeo">Country for trending searches</label><select id="tGeo"><option value="US">United States</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="EG">Egypt</option><option value="SA">Saudi Arabia</option><option value="AE">UAE</option><option value="IN">India</option></select></div>
+    <div class="fld"><label>&nbsp;</label><button class="b r" id="tGo" style="width:100%">Deep search now</button></div>
+  </div><div class="prog"><i id="tProg"></i></div><div class="log" id="tLog"></div><div class="ai" id="tOut"></div></div>
+  <div id="tBody"></div>
+</div></section></div>
+
+<div id="v-chars" class="hide"><section class="band view"><div class="wrap">
+  <div class="vhead"><div><h2>Characters</h2><div class="dim sm">Every character you have made, ready to reuse. Each card shows how many sketches they're in and the views those sketches got, so you can keep the ones people like.</div></div>
+   <div class="acts" style="margin:0"><select id="chSort" style="width:auto" aria-label="Sort characters"><option value="views">Most views</option><option value="used">Most used</option><option value="new">Newest</option><option value="name">Name</option></select><button class="b" id="chNew">+ Blank character</button><button class="b" id="chPortraits">Render missing portraits</button></div></div>
+  <div class="studio" id="studio">
+   <div class="sthead"><h3>✦ Create a character by prompt</h3><span class="dim sm">Describe anyone: a person, an animal, a robot. Claude designs them, your laptop builds them in 3D, and you review the result before they join the cast.</span></div>
+   <div class="stform">
+    <div class="fld" style="margin:0"><label for="dsPrompt">Describe the character</label><textarea id="dsPrompt" placeholder="e.g. a tired night-shift nurse in her 40s with a messy bun, purple scrubs and big glasses, sarcastic but kind"></textarea></div>
+    <div class="stside"><div class="fld" style="margin:0"><label for="dsFor">This is for</label><select id="dsFor"></select></div>
+     <div class="acts" style="margin:0"><button class="b r" id="dsGo">Design it</button><button class="b" id="chAi">Surprise me</button></div></div>
+   </div>
+   <div class="ai" id="dsOut"></div>
+   <div id="dsTake"></div>
+  </div>
+  <div class="ai" id="chOut"></div>
+  <div class="chars" id="chList"></div>
+</div></section></div>
+
+<div id="v-plat" class="hide"><section class="band view"><div class="wrap">
+  <div class="vhead"><div><h2>Platforms</h2><div class="dim sm">Your accounts on Instagram, TikTok and YouTube Shorts. Numbers are read from public pages on this laptop. Claude never posts; you post with the Post buttons in the Inbox or at each sketch's Post station.</div></div><button class="b r" id="fetchAll2">Fetch numbers for every reel</button></div>
+  <div class="card" style="margin-bottom:16px"><div class="grid3">
+    <div class="fld"><label for="hIg">Instagram handle</label><input id="hIg" placeholder="yanked.x"></div>
+    <div class="fld"><label for="hTt">TikTok handle</label><input id="hTt" placeholder="yanked.x"></div>
+    <div class="fld"><label for="hYt">YouTube handle</label><input id="hYt" placeholder="yanked.x"></div>
+  </div><div class="prog"><i id="fProg"></i></div><div class="log" id="fLog"></div></div>
+  <div id="platTable"></div>
+  <h2 style="font-size:28px;margin:22px 0 6px">Numbers by reel link</h2>
+  <div class="dim sm" style="margin-bottom:10px">Paste one or more reel links (Instagram, TikTok or YouTube), one per line. The factory reads each one's numbers and saves them to the sketch it belongs to. Works for any public reel, competitors' too.</div>
+  <div class="card"><div class="fld"><label for="linkIn">Reel links</label><textarea id="linkIn" placeholder="https://www.tiktok.com/@yanked.x/video/…&#10;https://www.instagram.com/reel/…&#10;https://youtube.com/shorts/…"></textarea></div><div class="acts" style="margin-top:0"><button class="b r" id="linkGo">Fetch numbers</button></div><div id="linkOut" style="margin-top:12px"></div></div>
+  <h2 style="font-size:28px;margin:22px 0 6px">Find my posts</h2>
+  <div class="dim sm" style="margin-bottom:10px">Lists your recent posts with their numbers so you can link each one to its sketch. Instagram hides its post list without a login, so paste each Instagram reel link at the sketch's Post station instead.</div>
+  <div class="acts" style="margin:0 0 12px"><button class="b" data-find="tt">Recent TikToks</button><button class="b" data-find="yt">Recent Shorts</button></div>
+  <div id="findOut"></div>
+</div></section></div>
+
+<div id="v-lib" class="hide"><section class="band view"><div class="wrap">
+  <div class="vhead"><div><h2>Video library</h2><div class="dim sm">Every MP4 in your Videos folder, newest first. Play one, link it to a sketch, or open its folder.</div></div><button class="b" id="libRefresh">Refresh</button></div>
+  <div id="libPlayer"></div>
+  <div id="libBody"></div>
+</div></section></div>
+
+<div id="v-use" class="hide"><section class="band view"><div class="wrap">
+  <div class="vhead"><div><h2>Claude usage</h2><div class="dim sm">Tokens used by Claude Code on this laptop (read from its own logs) and Claude calls made inside the factory. Your plan's limits are shown at claude.ai under Settings, Usage.</div></div>
+   <div class="acts" style="margin:0"><select id="useDays" aria-label="Period" style="width:auto"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button class="b" id="useRefresh">Refresh</button></div></div>
+  <div id="useBody"><p class="dim">Open this tab in the installed app to read the laptop's Claude Code logs.</p></div>
+  <h2 style="font-size:28px;margin:22px 0 10px">Inside the factory</h2>
+  <div id="useApp"></div>
+</div></section></div>
+
+<div id="v-road" class="hide"><section class="band view"><div class="wrap">
+  <div class="vhead"><div><h2>Road to 1,000 followers</h2><div class="dim sm">Tap a stage to mark it as the current one.</div></div></div>
+  <div class="stages" id="stages"></div>
+  <div class="cols">
+    <div><h2 style="font-size:28px">Waiting on you</h2><div id="todoYou"></div></div>
+    <div><h2 style="font-size:28px">Claude and shared work</h2><div id="todoClaude"></div></div>
+  </div>
+  <h3 style="font-size:22px;margin-top:18px">Add a to-do</h3>
+  <form class="addrow" id="todoForm"><input id="todoText" placeholder="e.g. Approve sketch 2" aria-label="To-do"><select id="todoOwner" aria-label="Owner"><option value="you">You</option><option value="claude">Claude</option><option value="both">Both</option></select><button class="b r">Add</button></form>
+  <details><summary class="dim" style="cursor:pointer">Done (<span id="doneCnt">0</span>)</summary><div id="todoDone" style="margin-top:8px"></div></details>
+</div></section></div>
+
+<div id="v-ideas" class="hide"><section class="band view"><div class="wrap">
+  <div class="vhead"><div><h2>Idea bank</h2><div class="dim sm">Sketch ideas wait here until you put them on the belt. The idea machine reads the competitor notes.</div></div><button class="b" id="ideaBtn2">Make 5 ideas</button></div>
+  <div class="cols">
+    <div>
+      <form class="addrow" id="ideaForm" style="grid-template-columns:minmax(0,1fr) auto"><input id="ideaText" placeholder="Quick idea: what everyday situation goes wrong?" aria-label="New idea"><button class="b r">Save idea</button></form>
+      <div class="ai" id="ideaOut"></div>
+      <div id="ideaList"></div>
+    </div>
+    <div>
+      <h2 style="font-size:28px;margin-bottom:8px">Competitor notes</h2>
+      <form id="noteForm" class="card" style="margin-bottom:12px"><div class="grid2"><div class="fld"><label for="nName">Account</label><input id="nName" placeholder="@account"></div><div class="fld"><label for="nFol">Followers</label><input id="nFol" placeholder="e.g. 78K"></div></div><div class="fld"><label for="nLesson">What works for them</label><textarea id="nLesson" style="min-height:60px"></textarea></div><button class="b r">Save note</button></form>
+      <div id="noteList"></div>
+    </div>
+  </div>
+</div></section></div>
+
+<div id="v-upd" class="hide"><section class="band view"><div class="wrap" id="yf-selfupdate">
+  <div class="vhead"><div><h2>Change the factory</h2><div class="dim sm">Describe what you want changed in this app. Claude edits a copy of the app's code and shows you what it did. Nothing is published until you press Publish. Every change can be undone below.</div></div></div>
+  <div class="card">
+    <div class="fld"><label for="updReq">What should change?</label><textarea id="updReq" placeholder="e.g. Add a 'Running joke' field to the Idea station and show it on each crate"></textarea></div>
+    <div class="acts"><button class="b r" id="updGo">Prepare this change</button></div>
+    <div class="log" id="updLog"></div>
+    <div id="updConfirm"></div>
+  </div>
+  <h2 style="font-size:28px;margin:22px 0 10px">Version history</h2>
+  <div class="hist" id="hist"><p class="dim">Loading…</p></div>
+</div></section></div>
+
+<!-- ================= CHAT ================= -->
+<style>
+#drawer{position:fixed;inset:0 0 0 auto;width:min(460px,100%);background:#111317;border-left:1px solid var(--ln);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .2s;z-index:50}
+#drawer.open{transform:none}
+#drawer header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--ln)}
+#drawer h2{font-size:26px}
+#msgs{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:92%;padding:10px 12px;border-radius:12px;white-space:pre-wrap;font-size:15px}
+.m.u{align-self:flex-end;background:var(--red)}
+.m.a{align-self:flex-start;background:var(--p2);border:1px solid var(--ln)}
+.m.t{align-self:flex-start;font-size:12px;color:var(--dim);padding:0 4px}
+.m.c{align-self:stretch;background:#1a1012;border:1px solid var(--red)}
+.m.c .acts{margin-top:8px}
+#chatF{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--ln)}
+#chatF textarea{min-height:48px;max-height:140px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.chips button{background:none;border:1px solid var(--ln);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--dim)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;border:1px solid var(--ln);border-radius:10px;padding:10px 16px;font-size:14px;z-index:60;display:none}
+</style>
+<aside id="drawer" aria-label="Ask the factory">
+  <header><h2>Ask the factory</h2><button class="b s" id="closeD">Close</button></header>
+  <div id="msgs"><div class="m a">I can see every sketch, the cast, the numbers, the roadmap and the idea bank. Ask me to write, fix, cast, render or judge anything, or to change the app. Before I render or change the app, I ask you here first. I never post or message anyone.</div></div>
+  <div class="chips" id="chips"></div>
+  <form id="chatF"><textarea id="chatIn" placeholder="e.g. Write a sketch about a group chat that never ends" aria-label="Message"></textarea><button class="b r" id="send">Send</button></form>
+</aside>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- constants ---------- */
+const BUILD=document.querySelector('meta[name="yf-build"]').content;
+const ST=[
+ {id:'idea',n:'Idea',d:'Situation, twist, hook',w:'You + Claude'},
+ {id:'script',n:'Script',d:'Beats: who says and does what',w:'Claude'},
+ {id:'cast',n:'Cast & set',d:'Characters, voices, location',w:'You + Claude'},
+ {id:'render',n:'Animate',d:'3D in Blender, voices, captions',w:'This laptop'},
+ {id:'approve',n:'Approve',d:'You watch it and say yes',w:'You'},
+ {id:'post',n:'Post',d:'IG, TikTok, Shorts by hand',w:'You'},
+ {id:'numbers',n:'Numbers',d:'Views from all platforms',w:'Fetch button'}];
+const SI=Object.fromEntries(ST.map((s,i)=>[s.id,i]));
+const PL=[['ig','Instagram','#e8262c'],['tt','TikTok','#f4f5f7'],['yt','YouTube Shorts','#8d93a0']];
+const SF=[['views','Views'],['likes','Likes'],['comments','Comments'],['shares','Shares']];
+const ACTIONS=['talk','wave','point','shrug','jump','surprised','laugh','angry','sad','facepalm','think','dance','walk_in','walk_out','idle'];
+const CAMS=['auto','wide','medium','close','over','low'];
+const SETS=[['living','Living room'],['kitchen','Kitchen'],['office','Office'],['street','Street'],['park','Park']];
+const BODIES=['bean','round','tall','small'],HATS=['none','cap','tophat','beanie','bow','hair'];
+const VOICES=[['am_puck','Puck (m, bright)'],['am_echo','Echo (m)'],['am_adam','Adam (m)'],['am_liam','Liam (m)'],['am_eric','Eric (m)'],['am_michael','Michael (m)'],['am_fenrir','Fenrir (m, deep)'],['am_onyx','Onyx (m, deep)'],['af_bella','Bella (f)'],['af_nicole','Nicole (f, soft)'],['af_sky','Sky (f)'],['af_heart','Heart (f)'],['af_sarah','Sarah (f)'],['af_nova','Nova (f)'],['af_jessica','Jessica (f)'],['bf_emma','Emma (f, British)'],['bf_lily','Lily (f, British)'],['bm_george','George (m, British)'],['bm_lewis','Lewis (m, British)'],['bm_fable','Fable (m, British)']];
+const DEF_CAST=[
+ {id:'max',name:'Max',color:'#ff8c42',body:'bean',hat:'cap',hat_color:'#2b59c3',voice:'am_puck',speed:1.05,bio:'Overconfident, signs up for everything, zero follow-through.'},
+ {id:'juno',name:'Juno',color:'#7b6cf6',body:'round',hat:'bow',hat_color:'#ff4f79',glasses:true,voice:'af_bella',speed:1,bio:'Calm, reads the fine print, roasts Max gently.'},
+ {id:'ray',name:'Ray',color:'#9aa5b1',body:'tall',hat:'none',tie:'#c0392b',voice:'am_onyx',speed:0.95,bio:'The boss, landlord or any authority. Deadpan, says the worst thing calmly.'}];
+const QC=[['hook','First line lands in the first second, no greeting'],['clear','You understand the situation by beat 2'],['twist','There is a twist or escalation'],['punch','The last beat is a real punchline'],['look','Animation looks right (no glitches, faces visible)'],['caps','Captions readable and in sync'],['safe','No real people, brands or copied characters'],['caption','Caption written']];
+const POSTCK=[['reply','Reply to comments in the first hour'],['pin','Pin a comment that asks the easy question']];
+const UPLOAD={tt:['TikTok','https://www.tiktok.com/tiktokstudio/upload','Drop the video in, paste the caption (already copied), turn on "AI-generated content", press Post.'],
+ ig:['Instagram','https://www.instagram.com/','Press + Create, then Post, drop the video in, paste the caption (already copied), turn on the AI label under Advanced settings, press Share.'],
+ yt:['YouTube','https://www.youtube.com/upload','Drop the video in, paste the title (already copied) and the description. Answer "Altered or synthetic content: Yes". Vertical and under 3 minutes, so it becomes a Short.']};
+const PORDER=['tt','ig','yt'];
+const PLAYBOOK=[['Start mid-fight','Line one is already the conflict or a question. No hello, no setup shot.'],['20 to 35 seconds','Short enough to rewatch. The engine timing makes about 2.5 words a second.'],['Punchline last, then cut','End within a second of the last line; a long tail kills the replay.'],['Loop it','If the last line leads back into the first, people watch twice and the views count twice.'],['Same cast, same personalities','People follow characters, not one-off jokes. Reuse the ones that get comments.'],['One easy question in the caption','"Who is the Max in your group?" gets more comments than "thoughts?".'],['Same reel, all three apps, same hour','Then reply to every comment in the first hour.'],['Part 2 from the comments','When a comment asks "what happened next", that is your next sketch.'],['Fetch numbers after 24 hours','Compare shares per 1K views, not raw views; shares are what spreads a reel.']];
+const safeHex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:d;
+const BRIEF=`You are the production brain of "Yanked Factory" for @yanked.x on Instagram, TikTok and YouTube Shorts.
+Series: YANKED - 20-40 second animated cartoon sketches with a small recurring cast of original 3D cartoon characters (bean-shaped, toon-shaded, made in Blender on Yasser's laptop by the factory's engine). Each sketch is one relatable everyday situation (money, apps, subscriptions, phones, work, roommates, family, group chats), a fast setup, an escalation or twist, and a punchline in the last beat.
+Format: 5-10 beats. Each beat is one character saying one line (at most ~14 words, spoken naturally) while doing ONE action from: ${ACTIONS.join(', ')}. Cameras: wide, medium, close, over (over the shoulder), low, or auto. Sets: living, kitchen, office, street, park. Use walk_in for a character's entrance and walk_out for an exit. Characters can only stand, gesture, jump and walk; no props in hands, no costume changes, no extra locations within one sketch.
+Writing rules: the first line creates conflict or a question within one second, no greetings or intros. Short lines, about 2.5 words a second, 50-90 words total. Escalate with "but/therefore", never "and then". Write the punchline first. Specific beats generic. Keep each character's personality consistent.
+Captions: plain, specific, no "game-changer", "delve", "let that sink in", no em-dash piles, ask one easy comment question. 3-5 hashtags. YouTube titles under 70 characters ending with #Shorts.
+Hard rules: original characters only, no real people, no brands or logos, no copyrighted characters, no fake statistics, never promise income. Claude never posts, comments or DMs, and cannot approve reels: Yasser approves every reel himself and presses Post himself.
+Be blunt and concrete. Prefer one strong option over many weak ones.`;
+const DEF_STAGES=[
+ {n:'First sketches',w:'This week',d:'Make 3 sketches with Max, Juno and Ray. Approve, then post each on Instagram, TikTok and Shorts.',p:'3 sketches live on all 3 platforms'},
+ {n:'Find the funny',w:'Next 2 weeks',d:'One sketch a day. Fetch numbers daily; keep the situations and characters that get shares.',p:'One sketch past 1,000 views anywhere'},
+ {n:'Recurring cast',w:'January',d:'Lock the 2-3 characters people comment about. Running jokes, part 2s from comments.',p:'100 followers on one platform'},
+ {n:'1,000 followers',w:'When it happens',d:'Keep the rhythm; cut weak sketch types every Friday.',p:'1,000 followers'},
+ {n:'First product',w:'After 1,000',d:'Kit, English first, refund policy, never promise income.',p:'First paid order'}];
+
+/* ---------- state ---------- */
+let db=null,assets=null,sample=null,desktop=null,art=null,eps={},acct={followers:1,handles:{ig:'yanked.x',tt:'yanked.x',yt:'yanked.x'}},sel=null,tab=null,view='floor';
+let todos={},ideas={},notes={},castLib={},useDays={},road={stages:DEF_STAGES,current:0},srcList={};
+let HOME=null,CFG=null;const renders={};let queue=[],qBusy=false,magicBusy=false,magicStop=false,inSel=null,inVid=null,inShown='';
+let trendRep=null,trendBusy=false,epsLoaded=false,qRestored=false;const portraitURL={},portraitBusy=new Set();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3200)}
+const allEps=()=>Object.values(eps).sort((a,b)=>(a.n||0)-(b.n||0));
+const list=()=>allEps().filter(e=>e.kind==='sketch');
+const legacy=()=>allEps().filter(e=>e.kind!=='sketch');
+const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const local=()=>!!(desktop&&desktop.fs&&desktop.childProcess);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fmt=n=>n==null?'–':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(n/1e3).toFixed(1)+'K':String(n);
+const views=e=>PL.reduce((s,[p])=>s+(num(((e.stats||{})[p]||{}).views)||0),0);
+const castOf=e=>(e.cast||[]).map(id=>castLib[id]).filter(Boolean);
+const opt=(v,cur,lab)=>`<option value="${esc(v)}" ${String(cur)===String(v)?'selected':''}>${esc(lab??v)}</option>`;
+const live=e=>eps[e.id]||null;
+const waitingN=()=>list().filter(e=>e.stage==='approve'&&!e.approved).length;
+const readyN=()=>list().filter(e=>e.stage==='post').length;
+
+/* ---------- persistence ---------- */
+const LOCAL='yf-local';
+function saveLocal(){try{localStorage.setItem(LOCAL,JSON.stringify({eps,acct,todos,ideas,notes,road,castLib,trendRep}))}catch(e){}}
+const clean=o=>JSON.parse(JSON.stringify(o));
+async function put(e){e.updated=Date.now();eps[e.id]=e;renderAll();
+ if(db){try{await db.doc('episodes/'+e.id).set(clean(e))}catch(err){toast('Save failed: '+(err.message||err))}}else saveLocal()}
+async function putAcct(){if(db){try{await db.doc('meta/account').set(clean(acct))}catch(e){}}else saveLocal();renderTop()}
+async function putIn(coll,store,o){o.updated=Date.now();store[o.id]=o;renderView();if(db){try{await db.doc(coll+'/'+o.id).set(clean(o))}catch(err){toast('Save failed: '+(err.message||err))}}else saveLocal()}
+async function delIn(coll,store,id){delete store[id];renderView();if(db){try{await db.doc(coll+'/'+id).delete()}catch(e){}}else saveLocal()}
+async function putRoad(){if(db){try{await db.doc('meta/roadmap').set(clean(road))}catch(e){}}else saveLocal();renderView()}
+async function logUse(feature,inC,outC){const d=today();const u=useDays[d]||{id:d,day:d,calls:0,inC:0,outC:0,feat:{}};
+ u.calls++;u.inC+=inC||0;u.outC+=outC||0;u.feat[feature]=(u.feat[feature]||0)+1;useDays[d]=u;
+ if(db){try{await db.doc('usage/'+d).set(clean(u))}catch(e){}}if(view==='use')renderAppUse()}
+
+/* ---------- top + nav ---------- */
+function renderTop(){
+ const L=list(),posted=L.filter(e=>e.posted&&Object.values(e.posted).some(Boolean)).length;
+ $('kPosted').textContent=posted;
+ const vs=L.map(views);$('kViews').textContent=fmt(vs.reduce((a,b)=>a+b,0));$('kBest').textContent=fmt(Math.max(0,...vs));
+ if(document.activeElement!==$('fol'))$('fol').value=acct.followers??1;
+ const you=Object.values(todos).filter(t=>t.owner==='you'&&t.status!=='done').length;
+ $('cntYou').textContent=you;$('cntYou').classList.toggle('hide',!you);
+ const ap=waitingN()+readyN();$('cntAppr').textContent=ap;$('cntAppr').classList.toggle('hide',!ap);
+ const qn=queue.length;$('cntQ').textContent=qn;$('cntQ').classList.toggle('hide',!qn);
+ if(desktop&&desktop.app&&renderTop.badge!==ap){renderTop.badge=ap;desktop.app.dock.setBadge(ap?String(ap):'').catch(()=>{})}
+}
+$('fol').addEventListener('change',()=>{acct.followers=num($('fol').value)??0;putAcct()});
+const VIEWS=['floor','magic','trends','inbox','chars','plat','lib','use','road','ideas','upd'];
+function go(v){view=v;document.querySelectorAll('.nav button').forEach(b=>b.dataset.view===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));renderView();window.scrollTo({top:0})}
+document.querySelector('.nav').addEventListener('click',ev=>{const b=ev.target.closest('[data-view]');if(b)go(b.dataset.view)});
+function renderView(){renderTop();({floor:()=>{renderFloor();renderBars()},magic:renderMagic,trends:renderTrends,inbox:renderInbox,chars:renderChars,plat:renderPlat,lib:renderLib,use:renderUse,road:renderRoad,ideas:renderIdeas,upd:renderHist})[view]()}
+
+/* ---------- floor ---------- */
+function renderFloor(){
+ const L=list();
+ $('stations').innerHTML=ST.map(s=>{const wait=L.filter(e=>e.stage===s.id).length;
+  return `<div class="st"><div class="mach"><h3>${s.n}</h3><p>${s.d}</p><span class="who">${s.w}</span><span class="lamp ${wait?'on':''}">${wait}</span></div></div>`}).join('')+
+  '<div class="belt" aria-hidden="true"></div>'+
+  ST.map(s=>{const here=L.filter(e=>e.stage===s.id);return `<div class="crates">${here.length?here.map(crate).join(''):'<div class="empty">Empty</div>'}</div>`}).join('');
+ const done=L.filter(e=>e.stage==='done'),old=legacy();
+ $('shelf').innerHTML=(done.length?'<span class="dim sm">Archive:</span>'+done.map(e=>`<button class="b s" data-ep="${esc(e.id)}">Sketch ${esc(e.n)} · ${esc(e.title)}</button>`).join(''):'')+
+  (old.length?`<details style="width:100%;margin-top:6px"><summary class="dim sm" style="cursor:pointer">Old Yanked News episodes (${old.length}, retired)</summary><div class="dim sm" style="margin-top:6px">${old.map(e=>'Ep '+esc(e.n)+' · '+esc(e.title)).join(' &nbsp;·&nbsp; ')}</div></details>`:'');
+}
+function crate(e){const R=renders[e.id];const v=views(e);
+ const sub=R&&R.running?'Rendering '+R.pct+'%':queue.some(j=>j.id===e.id)?'Queued for rendering':e.stage==='render'&&e.render&&e.render.error?'⚠ Render failed. Open to retry':e.stage==='approve'?(e.approved?'Approved':'Waiting for your OK'):v?fmt(v)+' views':esc((e.premise||'').slice(0,60));
+ return `<button class="crate ${sel===e.id?'sel':''} ${(R&&R.running)||(e.stage==='approve'&&!e.approved)?'q':''}" data-ep="${esc(e.id)}"><b>Sketch ${esc(e.n)} · ${esc(e.title||'Untitled')}</b><small>${sub}</small></button>`}
+function renderBars(){
+ const rows=list().filter(e=>views(e)>0);const mx=Math.max(1,...rows.map(views));
+ $('bars').innerHTML=rows.length?rows.map(e=>`<div class="bar"><span>Sketch ${esc(e.n)} · ${esc(e.title)}</span><div class="t">${PL.map(([p,,c])=>{const v=num(((e.stats||{})[p]||{}).views)||0;return v?`<i title="${esc(p)} ${v}" style="width:${100*v/mx}%;background:${c}"></i>`:''}).join('')}</div><b>${fmt(views(e))}</b></div>`).join(''):'<div class="dim">No numbers yet. Post a sketch, paste its links at the Post station, then press Fetch all numbers.</div>';
+}
+
+/* ---------- bench ---------- */
+function openEp(id,t){if(view!=='floor')go('floor');sel=id;const e=eps[id];if(!e)return;tab=t||(e.stage==='done'?'numbers':e.stage);renderFloor();renderBench();
+ $('bench').scrollIntoView({behavior:'smooth',block:'start'})}
+function filled(e,s){return s==='idea'?!!e.premise:s==='script'?!!(e.beats&&e.beats.length):s==='cast'?castOf(e).length>0:s==='render'?!!(e.render&&e.render.status==='done'):s==='approve'?!!e.approved:s==='post'?!!(e.posted&&Object.values(e.posted).some(Boolean)):s==='numbers'?views(e)>0:false}
+function renderBench(){
+ const e=eps[sel],B=$('bench');if(!e||e.kind!=='sketch'){B.innerHTML='<p class="dim">Pick a crate on the factory floor to open its workbench.</p>';return}
+ const at=SI[e.stage]??7;const openD=new Set([...B.querySelectorAll('details[data-open][open]')].map(d=>d.dataset.open));
+ B.innerHTML=`<div class="bh"><div><div class="dim sm">Sketch ${esc(e.n)} · at ${esc(e.stage==='done'?'archive':ST[at].n)}</div><h2>${esc(e.title||'Untitled')}</h2></div>
+ <div class="acts" style="margin:0">${at>0&&e.stage!=='done'?'<button class="b s" id="back">← Back a station</button>':''}${e.stage!=='done'?`<button class="b s r" id="fwd">${at<6?'Send to '+ST[at+1].n+' →':'Archive sketch'}</button>`:'<button class="b s" id="reopen">Reopen</button>'}<button class="b s" id="del">Delete</button></div></div>
+ <div class="tabs" role="tablist">${ST.map(s=>`<button role="tab" data-tab="${s.id}" aria-selected="${tab===s.id}"><span class="dot ${filled(e,s.id)?'ok':''}"></span>${s.n}</button>`).join('')}</div>
+ <div id="pane"></div>`;
+ ({idea:paneIdea,script:paneScript,cast:paneCast,render:paneRender,approve:paneApprove,post:panePost,numbers:paneNum})[tab](e,$('pane'));
+ B.querySelectorAll('details[data-open]').forEach(d=>{if(openD.has(d.dataset.open))d.open=true});
+}
+function moveFwd(e){const at=SI[e.stage];
+ if(e.stage==='approve'&&!e.approved){toast('Approve the reel first. It only moves to Post after your OK.');return false}
+ if(e.stage==='render'&&!(e.render&&e.render.status==='done')){toast('Render the final video first');return false}
+ e.stage=at<6?ST[at+1].id:'done';put(e);tab=e.stage==='done'?'numbers':e.stage;renderBench();toast(e.stage==='done'?'Archived':'Moved to '+ST[SI[e.stage]].n);return true}
+document.addEventListener('click',ev=>{
+ const c=ev.target.closest('[data-ep]');if(c){openEp(c.dataset.ep);return}
+ const t=ev.target.closest('[data-tab]');if(t){tab=t.dataset.tab;renderBench();return}
+ const id=ev.target.id,e=eps[sel];
+ if(id==='fwd'&&e)moveFwd(e);
+ if(id==='back'&&e){e.stage=ST[Math.max(0,SI[e.stage]-1)].id;tab=e.stage;put(e);renderBench()}
+ if(id==='reopen'&&e){e.stage='numbers';tab='numbers';put(e);renderBench()}
+ if(id==='del'&&e){const b=ev.target;if(b.dataset.sure){delEp(e.id)}else{b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},3000)}}
+});
+async function delEp(id){delete eps[id];if(sel===id)sel=null;renderAll();renderBench();if(db){try{await db.doc('episodes/'+id).delete()}catch(e){}}else saveLocal();toast('Deleted')}
+
+function bindFields(e,root,keys,after){keys.forEach(k=>{const el=root.querySelector('#f-'+CSS.escape(k));if(!el)return;el.addEventListener('change',()=>{const p=k.split('.');let o=e;for(let i=0;i<p.length-1;i++)o=o[p[i]]=o[p[i]]||{};o[p.at(-1)]=el.type==='number'?num(el.value):el.value;put(e);if(k==='title')renderBench();after&&after(k)})})}
+const fld=(k,lab,v,ta)=>`<div class="fld"><label for="f-${k}">${lab}</label>${ta?`<textarea id="f-${k}">${esc(v)}</textarea>`:`<input id="f-${k}" value="${esc(v)}">`}</div>`;
+const aiBtn=(id,t)=>sample?`<button class="b" id="${id}">${t}</button>`:'';
+const castList=()=>Object.values(castLib).map(c=>`${c.id}: ${c.name} - ${c.body}, ${c.bio||''}`).join('\n');
+const scriptText=e=>(e.beats||[]).map((b,i)=>`${i+1}. ${(castLib[b.who]||{}).name||b.who} [${b.action||'talk'}]: ${b.say}`).join('\n');
+
+/* idea */
+function paneIdea(e,P){
+ P.innerHTML=`<div class="grid2"><div>${fld('title','Title',e.title)}${fld('premise','Situation (the everyday thing that goes wrong)',e.premise,1)}</div>
+ <div>${fld('twist','Twist and punchline',e.twist,1)}${fld('hook','First line (the hook)',e.hook)}${fld('notes','Notes',e.notes,1)}</div></div>
+ <div class="acts">${aiBtn('aiSharpen','Sharpen this idea')}</div><div class="ai" id="aiOut"></div>`;
+ bindFields(e,P,['title','premise','twist','hook','notes']);
+ P.querySelector('#aiSharpen')?.addEventListener('click',async()=>{const r=await ask(`Sharpen this sketch idea. Return JSON {"title":"","premise":"","twist":"","hook":"","why":"one sentence on why people will share it"}.
+Cast available:\n${castList()}
+Earlier sketches: ${list().map(x=>'#'+x.n+' '+x.title).join('; ')||'none'}
+Competitor lessons: ${noteDigest()}
+Current: ${JSON.stringify({title:e.title,premise:e.premise,twist:e.twist,hook:e.hook})}`,'aiOut',true,'default','sharpen idea');
+  if(r){['title','premise','twist','hook'].forEach(k=>{if(r[k])e[k]=r[k]});put(e);renderBench();$('aiOut').textContent=r.why||'Updated.'}});
+}
+/* script */
+function paneScript(e,P){e.beats=e.beats||[];if(!e.cast||!e.cast.length)e.cast=Object.keys(castLib).slice(0,2);
+ const who=castOf(e);
+ const rows=()=>e.beats.map((b,i)=>`<div class="bt" data-i="${i}"><span class="nmb">${i+1}</span><select aria-label="Who" data-k="who">${who.map(c=>opt(c.id,b.who,c.name)).join('')}${!castLib[b.who]?opt(b.who,b.who,b.who+' (unknown)'):''}</select><textarea aria-label="Line" data-k="say">${esc(b.say)}</textarea><select aria-label="Action" data-k="action">${ACTIONS.map(a=>opt(a,b.action||'talk',a.replace('_',' '))).join('')}</select><select aria-label="Camera" data-k="cam">${CAMS.map(a=>opt(a,b.cam||'auto',a==='auto'?'camera: auto':a)).join('')}</select><button class="x" data-rm="${i}" aria-label="Remove beat">✕</button></div>`).join('');
+ const words=e.beats.reduce((n,b)=>n+(b.say||'').split(/\s+/).filter(Boolean).length,0);
+ P.innerHTML=`${notesBanner(e)}<div class="dim sm" style="margin-bottom:8px">Who · line · action · camera. ${words} words ≈ ${Math.round(words/2.5+e.beats.length*0.35)} s (goal 50-90 words, 20-40 s). Change the cast at Cast & set.</div>
+ <div class="beats" id="beats">${rows()}</div>
+ <div class="acts"><button class="b" id="addB">+ Beat</button>${aiBtn('aiWrite',e.beats.length?'Rewrite script':'Write script')}${aiBtn('aiPunch','Punch up the jokes')}${aiBtn('aiHook','Check the hook')}</div><div class="ai" id="aiOut"></div>`;
+ P.querySelector('#beats').addEventListener('change',ev=>{const r=ev.target.closest('.bt');if(!r)return;e.beats[+r.dataset.i][ev.target.dataset.k]=ev.target.value;put(e)});
+ P.querySelector('#beats').addEventListener('click',ev=>{const b=ev.target.closest('[data-rm]');if(b){e.beats.splice(+b.dataset.rm,1);put(e);renderBench()}});
+ P.querySelector('#addB').onclick=()=>{const last=e.beats.at(-1);const ids=e.cast||[];const nx=ids.find(i=>!last||i!==last.who)||ids[0]||'max';e.beats.push({who:nx,say:'',action:'talk',cam:'auto'});put(e);renderBench()};
+ P.querySelector('#aiWrite')?.addEventListener('click',()=>writeScript(e,'aiOut'));
+ P.querySelector('#aiPunch')?.addEventListener('click',async()=>{const r=await ask(`Punch up this sketch. Keep the structure and cast, make lines shorter and funnier, sharpen the last beat. Same JSON shape as the input beats.
+Return JSON {"beats":[{"who":"","say":"","action":"","cam":""}],"changed":"one sentence"}.
+Cast:\n${castList()}\nScript: ${JSON.stringify(e.beats)}`,'aiOut',true,'complex','punch up');
+  if(r&&r.beats){e.beats=fixBeats(r.beats,e);put(e);renderBench();$('aiOut').textContent=r.changed||'Updated.'}});
+ P.querySelector('#aiHook')?.addEventListener('click',()=>ask(`Audit the first second of this reel. Does line 1 create conflict or a question right away, with no greeting? Is the situation clear by beat 2? Score out of 10, then one rewritten first beat. Plain text, under 80 words.\n${scriptText(e)}`,'aiOut',false,'default','hook check'));
+}
+function notesBanner(e){const v=(e.reviews||[]).at(-1);if(!v||!e.render||e.render.status!=='changes')return '';
+ return `<div class="appr" style="margin:0 0 14px"><b>Your notes from Approve</b><div style="white-space:pre-wrap;margin-top:4px">${esc(v.text)}</div><div class="dim sm" style="margin-top:4px">Make the changes, render the final again, and it goes back to Approve.</div></div>`}
+function fixBeats(beats,e){const ids=new Set(Object.keys(castLib));return (beats||[]).filter(b=>b&&b.say!=null).map(b=>({who:ids.has(b.who)?b.who:(e.cast||[])[0]||'max',say:String(b.say||''),action:ACTIONS.includes(b.action)?b.action:'talk',cam:CAMS.includes(b.cam)?b.cam:'auto'}))}
+async function writeScript(e,outId){
+ const r=await ask(`Write the script for this animated sketch. 5-10 beats, 50-90 words total. Use cast ids from the list; you may add ONE new character in new_cast if the idea really needs it (id lowercase, body one of ${BODIES.join('/')}, hat one of ${HATS.join('/')}, voice one of ${VOICES.map(v=>v[0]).join(', ')}, a hex color).
+Return JSON {"title":"","set":"living|kitchen|office|street|park","cast":["ids in order of appearance"],"beats":[{"who":"id","say":"","action":"${ACTIONS.join('|')}","cam":"${CAMS.join('|')}"}],"caption":"under 40 words, ends with one easy comment question, then 3-5 hashtags on the last line","ytTitle":"under 70 characters, ends with #Shorts","new_cast":[],"why":"one sentence"}.
+Cast:\n${castList()}
+Sketch: ${JSON.stringify({title:e.title,premise:e.premise,twist:e.twist,hook:e.hook,notes:e.notes})}
+Earlier sketches (do not repeat): ${list().filter(x=>x.id!==e.id).map(x=>'#'+x.n+' '+x.title+': '+(x.premise||'')).join(' | ')||'none'}`,outId,true,'complex','write script');
+ if(!r||!r.beats)return null;
+ for(const c of (r.new_cast||[]).slice(0,1)){if(c&&c.id&&!castLib[c.id]){const o=normCast(c);await putCast(o,true)}}
+ e=live(e);if(!e)return null;
+ if(r.title&&(!e.title||e.title==='New sketch'))e.title=r.title;
+ if(r.set&&SETS.some(s=>s[0]===r.set))e.set=r.set;
+ if(Array.isArray(r.cast)&&r.cast.length)e.cast=r.cast.filter(id=>castLib[id]);
+ e.beats=fixBeats(r.beats,e);e.beats.forEach(b=>{if(!e.cast.includes(b.who))e.cast.push(b.who)});
+ if(r.caption&&!e.caption)e.caption=r.caption;if(r.ytTitle&&!e.ytTitle)e.ytTitle=r.ytTitle;
+ await put(e);if(sel===e.id)renderBench();const o=$(outId);if(o)o.textContent=r.why||'Script written.';return e;
+}
+function normCast(c){return {id:String(c.id).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16)||uid('c'),name:String(c.name||c.id).slice(0,20),color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#6cc3ff',body:BODIES.includes(c.body)?c.body:'bean',hat:HATS.includes(c.hat)?c.hat:'none',hat_color:/^#[0-9a-f]{6}$/i.test(c.hat_color)?c.hat_color:'#2b2d42',glasses:!!c.glasses,tie:/^#[0-9a-f]{6}$/i.test(c.tie)?c.tie:null,voice:VOICES.some(v=>v[0]===c.voice)?c.voice:'am_echo',speed:Math.min(1.3,Math.max(0.8,+c.speed||1)),bio:String(c.bio||'').slice(0,160),created:Date.now(),...(c.design?{design:normDesign(c.design)}:{})}}
+/* designed characters: Claude writes this spec from a prompt, engine\figure.py builds it in Blender */
+const DE={kind:['human','animal','robot'],build:['average','slim','stocky','round'],shape:['round','oval','square','long','pear','wide'],eyes:['round','almond','wide','sleepy','dots','led'],brows:['normal','thin','bushy','none'],nose:['button','none','round','long','pointy','big','snout'],ears:['human','none','cat','dog','bunny','bear','mouse','fox'],hair:['short','none','bald','buzz','messy','spiky','quiff','side_part','mohawk','bob','long','ponytail','pigtails','bun','afro','curly','mullet'],facial:['none','stubble','mustache','beard','goatee'],top:['tshirt','hoodie','shirt','suit','jacket','sweater','dress','tank','uniform','labcoat','none'],bottom:['pants','jeans','shorts','skirt','none'],shoes:['sneakers','boots','formal','none'],tail:['none','cat','dog','fox','bunny','devil'],acc:['glasses','sunglasses','tie','bowtie','cap','beanie','tophat','crown','headband','headphones','earrings','necklace','scarf','backpack','watch','freckles','blush','mole','lashes','antenna','badge']};
+const DESIGN_SPEC=`"design":{"kind":"${DE.kind.join('|')}","height":0.7-1.3,"build":"${DE.build.join('|')}","head":{"shape":"${DE.shape.join('|')}","size":0.8-1.4},"skin":"#hex (fur or metal colour for animals and robots)","skin2":"#hex muzzle or belly colour, animals only","eyes":{"style":"${DE.eyes.join('|')}","size":0.7-1.4,"spacing":0.8-1.25,"color":"#hex iris"},"brows":{"style":"${DE.brows.join('|')}","color":"#hex"},"nose":"${DE.nose.join('|')}","ears":"${DE.ears.join('|')}","mouth":{"width":0.7-1.4},"hair":{"style":"${DE.hair.join('|')}","color":"#hex"},"facial_hair":"${DE.facial.join('|')}","top":{"type":"${DE.top.join('|')}","color":"#hex","color2":"#hex shirt under a suit, collar, cuffs"},"bottom":{"type":"${DE.bottom.join('|')}","color":"#hex"},"shoes":{"type":"${DE.shoes.join('|')}","color":"#hex"},"hands":"#hex only for gloves or paws","tail":"${DE.tail.join('|')}","accessories":["any of: ${DE.acc.join(', ')}"],"acc_color":"#hex for hats, tie, scarf, headphones, earrings"}`;
+function normDesign(d){d=d&&typeof d==='object'?d:{};const o=x=>x&&typeof x==='object'?x:{};const pk=(v,a)=>a.includes(v)?v:a[0];const hx=v=>/^#[0-9a-f]{6}$/i.test(v)?v:undefined;
+ const cl=(v,a,b)=>{v=+v;return isFinite(v)&&v?Math.min(b,Math.max(a,v)):1};const H=o(d.head),E=o(d.eyes),B=o(d.brows),HR=o(d.hair),T=o(d.top),BO=o(d.bottom),S=o(d.shoes);
+ const kind=pk(d.kind,DE.kind),beast=kind!=='human';
+ const r={kind,height:cl(d.height,0.7,1.3),build:pk(d.build,DE.build),head:{shape:DE.shape.includes(H.shape)?H.shape:kind==='robot'?'square':'round',size:cl(H.size,0.8,1.4)},skin:hx(d.skin)||(kind==='robot'?'#b8c2cc':kind==='animal'?'#d9a066':'#f1c27d'),skin2:hx(d.skin2),
+  eyes:{style:DE.eyes.includes(E.style)?E.style:kind==='robot'?'led':'round',size:cl(E.size,0.7,1.4),spacing:cl(E.spacing,0.8,1.25),color:hx(E.color)},brows:{style:DE.brows.includes(B.style)?B.style:kind==='robot'?'none':'normal',color:hx(B.color)},
+  nose:DE.nose.includes(d.nose)?d.nose:kind==='animal'?'snout':kind==='robot'?'none':'button',ears:DE.ears.includes(d.ears)?d.ears:kind==='animal'?'bear':kind==='robot'?'none':'human',mouth:{width:cl(o(d.mouth).width,0.7,1.4)},
+  hair:{style:DE.hair.includes(HR.style)?HR.style:beast?'none':'short',color:hx(HR.color)},facial_hair:pk(d.facial_hair,DE.facial),
+  top:{type:DE.top.includes(T.type)?T.type:beast?'none':'tshirt',color:hx(T.color),color2:hx(T.color2)},bottom:{type:DE.bottom.includes(BO.type)?BO.type:beast?'none':'pants',color:hx(BO.color)},shoes:{type:DE.shoes.includes(S.type)?S.type:kind==='animal'?'none':'sneakers',color:hx(S.color)},
+  hands:hx(d.hands),tail:pk(d.tail,DE.tail),accessories:[...new Set((Array.isArray(d.accessories)?d.accessories:[]).filter(a=>DE.acc.includes(a)))].slice(0,6),acc_color:hx(d.acc_color),seed:Number.isInteger(d.seed)?d.seed:Math.floor(Math.random()*1e6)};
+ return JSON.parse(JSON.stringify(r))}
+function designSVG(c){const d=c.design,sk=safeHex(d.skin,'#f1c27d'),hc=safeHex(d.hair&&d.hair.color,'#3b2a20'),tc=d.top&&d.top.type!=='none'?safeHex(d.top.color,'#4a7bd0'):sk,bc=d.bottom&&d.bottom.type!=='none'?safeHex(d.bottom.color,'#3b4252'):sk;
+ const sq=d.head&&d.head.shape==='square',hair=d.hair&&!['none','bald'].includes(d.hair.style)?`<path d="M33 52 Q33 18 60 18 Q87 18 87 52 Q80 34 60 34 Q40 34 33 52Z" fill="${hc}" stroke="#000" stroke-width="2.5"/>`:'';
+ return `<svg viewBox="0 0 120 140" width="100%" height="100%" aria-hidden="true"><ellipse cx="60" cy="134" rx="30" ry="5" fill="#000" opacity=".35"/><rect x="47" y="104" width="11" height="28" rx="5" fill="${bc}" stroke="#000" stroke-width="2.5"/><rect x="62" y="104" width="11" height="28" rx="5" fill="${bc}" stroke="#000" stroke-width="2.5"/>
+ <rect x="36" y="72" width="48" height="40" rx="16" fill="${tc}" stroke="#000" stroke-width="3"/>${sq?`<rect x="34" y="20" width="52" height="54" rx="12" fill="${sk}" stroke="#000" stroke-width="3"/>`:`<ellipse cx="60" cy="47" rx="27" ry="28" fill="${sk}" stroke="#000" stroke-width="3"/>`}${hair}
+ <circle cx="50" cy="48" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="70" cy="48" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="50" cy="49" r="3.5" fill="#111"/><circle cx="70" cy="49" r="3.5" fill="#111"/><path d="M53 62 q7 5 14 0" fill="none" stroke="#3a0d12" stroke-width="3" stroke-linecap="round"/></svg>`}
+/* cast & set */
+/* character look: a drawn avatar that works everywhere, and a Blender portrait when the laptop has made one */
+function avatarSVG(c){if(c.design)return designSVG(c);const col=safeHex(c.color,'#6cc3ff'),hc=safeHex(c.hat_color,'#2b2d42');
+ const [w,h]={bean:[62,84],round:[76,70],tall:[52,98],small:[52,62]}[c.body]||[62,84];const top=132-h,L=60-w/2,R=60+w/2,ey=top+h*0.36;
+ let hat='';
+ if(c.hat==='cap')hat=`<path d="M${L+3} ${top+16} Q60 ${top-14} ${R-3} ${top+16} Z" fill="${hc}" stroke="#000" stroke-width="2.5"/><rect x="${L+2}" y="${top+12}" width="${w-4}" height="6" rx="3" fill="${hc}" stroke="#000" stroke-width="2"/>`;
+ else if(c.hat==='tophat')hat=`<rect x="42" y="${top-30}" width="36" height="34" fill="${hc}" stroke="#000" stroke-width="2.5"/><rect x="31" y="${top+1}" width="58" height="7" rx="3" fill="${hc}" stroke="#000" stroke-width="2.5"/>`;
+ else if(c.hat==='beanie')hat=`<path d="M${L+4} ${top+18} Q60 ${top-18} ${R-4} ${top+18} Z" fill="${hc}" stroke="#000" stroke-width="2.5"/><circle cx="60" cy="${top-5}" r="6" fill="${hc}" stroke="#000" stroke-width="2"/>`;
+ else if(c.hat==='bow')hat=`<path d="M${R-20} ${top+6} l-13 -9 v18 z M${R-20} ${top+6} l13 -9 v18 z" fill="${hc}" stroke="#000" stroke-width="2"/><circle cx="${R-20}" cy="${top+6}" r="4" fill="${hc}" stroke="#000" stroke-width="2"/>`;
+ else if(c.hat==='hair')hat=`<path d="M${L+6} ${top+14} l6 -16 l7 11 l6 -15 l7 13 l7 -14 l6 14 l6 -9 l2 16 z" fill="${hc}" stroke="#000" stroke-width="2"/>`;
+ const glasses=c.glasses?`<g fill="none" stroke="#111" stroke-width="2.5"><circle cx="49" cy="${ey}" r="11"/><circle cx="71" cy="${ey}" r="11"/><path d="M58 ${ey} h4"/></g>`:'';
+ const tie=c.tie&&safeHex(c.tie,'')?`<path d="M60 ${top+h*0.66} l-5 6 l5 18 l5 -18 z" fill="${safeHex(c.tie,'#c0392b')}" stroke="#000" stroke-width="1.5"/>`:'';
+ return `<svg viewBox="0 0 120 140" width="100%" height="100%" aria-hidden="true"><ellipse cx="60" cy="134" rx="${w/2+6}" ry="5" fill="#000" opacity=".35"/><rect x="${L}" y="${top}" width="${w}" height="${h}" rx="${w/2}" fill="${col}" stroke="#000" stroke-width="3"/>
+ <circle cx="49" cy="${ey}" r="8" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="71" cy="${ey}" r="8" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="50" cy="${ey+1}" r="4" fill="#111"/><circle cx="72" cy="${ey+1}" r="4" fill="#111"/>
+ <circle cx="44" cy="${ey+13}" r="4" fill="#ff8fa3" opacity=".7"/><circle cx="76" cy="${ey+13}" r="4" fill="#ff8fa3" opacity=".7"/><path d="M52 ${ey+15} q8 7 16 0" fill="none" stroke="#3a0d12" stroke-width="3" stroke-linecap="round"/>${glasses}${tie}${hat}</svg>`}
+const lookKey=c=>[c.color,c.body,c.hat,c.hat_color,!!c.glasses,c.tie||''].join('|')+(c.design?'|'+JSON.stringify(c.design):'');
+function avatar(c,cls){const u=portraitURL[c.id];const fresh=u&&c.portrait&&c.portrait.key===lookKey(c);
+ return `<div class="ava ${cls||''}" data-ava="${esc(c.id)}">${fresh?`<img alt="${esc(c.name)}, 3D portrait" src="${u.url}" style="object-position:50% 35%">`:avatarSVG(c)}</div>`}
+async function loadPortraits(){if(!local())return;const cc=await cfg();const root=cc.dir.replace(/\\engine$/,'');let changed=false;
+ for(const c of Object.values(castLib)){if(!c.portrait||(portraitURL[c.id]&&portraitURL[c.id].at===c.portrait.at))continue;
+  try{const bytes=await desktop.fs.readFile(root+'\\portraits\\'+c.id+'.jpg');if(portraitURL[c.id])URL.revokeObjectURL(portraitURL[c.id].url);portraitURL[c.id]={at:c.portrait.at,url:URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}))};changed=true}catch(e){}}
+ if(changed){if(view==='chars')renderChars();else if(sel&&tab==='cast')renderBench()}}
+const castJob=x=>({id:x.id,name:x.name,color:x.color,body:x.body,hat:x.hat,hat_color:x.hat_color,glasses:!!x.glasses,tie:x.tie||null,voice:x.voice,speed:x.speed||1,...(x.design?{design:x.design}:{})});
+let portraitChain=Promise.resolve();
+function renderPortrait(c){if(!local())return Promise.reject(new Error('Portraits render in the installed app'));if(portraitBusy.has(c.id))return Promise.resolve();portraitBusy.add(c.id);if(view==='chars')renderChars();
+ const run=async()=>{try{const cc=await cfg(),fs=desktop.fs,root=cc.dir.replace(/\\engine$/,''),dir=cc.jobs+'\\_portrait_'+c.id;await fs.mkdir(dir,{recursive:true});await fs.mkdir(root+'\\portraits',{recursive:true});
+  const job={out:dir+'\\unused.mp4',title:'portrait '+c.id,set:'living',quality:'preview',handle:'',caption:'',still:34,cast:[castJob(c)],beats:[{who:c.id,say:'Hey, I am '+c.name+'.',action:'wave',cam:'close'}]};
+  await fs.writeFile(dir+'\\job.json',JSON.stringify(job),'utf8');await runPy('sketch.py',[dir+'\\job.json'],null,{cwd:dir});
+  await fs.copyFile(dir+'\\still.jpg',root+'\\portraits\\'+c.id+'.jpg');const cur=castLib[c.id];if(cur){cur.portrait={at:Date.now(),key:lookKey(cur)};await putCast(cur)}}
+  finally{portraitBusy.delete(c.id);if(view==='chars')renderChars()}await loadPortraits();if(view==='chars')renderChars()};
+ const p=portraitChain.then(run);portraitChain=p.catch(()=>{});return p}
+async function putCast(c,rerender){c.updated=Date.now();castLib[c.id]=c;if(rerender)renderView();if(db){try{await db.doc('cast/'+c.id).set(clean(c))}catch(err){toast('Save failed: '+(err.message||err))}}else saveLocal()}
+function castEditor(c){return `<details data-open="ed-${esc(c.id)}"><summary class="dim sm" style="cursor:pointer;margin-top:6px">Edit look and voice</summary><div style="margin-top:8px" data-cid="${esc(c.id)}">
+  <div class="grid2"><div class="fld"><label>Name</label><input data-ck="name" value="${esc(c.name)}"></div><div class="fld"><label>Color</label><input type="color" data-ck="color" value="${esc(c.color)}" style="height:44px;padding:4px"></div></div>
+  ${c.design?`<p class="dim sm" style="margin:0 0 8px">Designed look. To change it, use <button type="button" class="b s" data-chredesign="${esc(c.id)}">Redesign by prompt</button></p>`:`<div class="grid2"><div class="fld"><label>Body</label><select data-ck="body">${BODIES.map(b=>opt(b,c.body)).join('')}</select></div><div class="fld"><label>Hat</label><select data-ck="hat">${HATS.map(b=>opt(b,c.hat)).join('')}</select></div></div>
+  <div class="grid2"><div class="fld"><label>Hat color</label><input type="color" data-ck="hat_color" value="${esc(c.hat_color||'#2b2d42')}" style="height:44px;padding:4px"></div><div class="fld"><label class="inl" style="margin-top:28px"><input type="checkbox" data-ck="glasses" ${c.glasses?'checked':''}> Glasses</label></div></div>`}
+  <div class="grid2"><div class="fld"><label>Voice</label><select data-ck="voice">${VOICES.map(([v,l])=>opt(v,c.voice,l)).join('')}</select></div><div class="fld"><label>Talk speed</label><input type="number" step="0.05" min="0.8" max="1.3" data-ck="speed" value="${esc(c.speed||1)}"></div></div>
+  <div class="fld"><label>Personality</label><textarea data-ck="bio" style="min-height:50px">${esc(c.bio||'')}</textarea></div>
+  <button type="button" class="b s" data-rmcast="${esc(c.id)}">Delete character</button>
+ </div></details>`}
+function castCard(c,e){const on=(e.cast||[]).includes(c.id);
+ return `<div class="castc ${on?'on':''}"><div style="display:flex;gap:10px;align-items:center">${avatar(c,'sm')}<b>${esc(c.name)}</b></div><p>${esc(c.bio||'')}</p>
+ <label class="inl"><input type="checkbox" data-incast="${esc(c.id)}" ${on?'checked':''}> In this sketch</label>${castEditor(c)}</div>`}
+/* edits to a character from any screen (Cast & set, Characters) */
+document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.ck)return;const box=t.closest('[data-cid]');if(!box)return;const c=castLib[box.dataset.cid];if(!c)return;
+ c[t.dataset.ck]=t.type==='checkbox'?t.checked:t.type==='number'?(Math.min(1.3,Math.max(0.8,num(t.value)||1))):t.value;putCast(c);
+ document.querySelectorAll(`[data-ava="${CSS.escape(c.id)}"]`).forEach(a=>{a.outerHTML=avatar(c,a.classList.contains('sm')?'sm':'')});
+ if(t.dataset.ck==='name')document.querySelectorAll(`[data-cname="${CSS.escape(c.id)}"]`).forEach(n=>n.textContent=c.name)});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rmcast]');if(!b)return;const id=b.dataset.rmcast,c=castLib[id];if(!c)return;
+ const usedIn=list().filter(x=>x.stage!=='done'&&(x.beats||[]).some(bt=>bt.who===id));
+ if(usedIn.length){toast(`${c.name} speaks in ${usedIn.map(x=>'sketch '+x.n).join(', ')}. Change those lines first.`);return}
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete '+c.name;setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete character'}},3000);return}
+ list().forEach(x=>{if((x.cast||[]).includes(id)){x.cast=x.cast.filter(y=>y!==id);put(x)}});delIn('cast',castLib,id);toast(c.name+' deleted');if(sel)renderBench()});
+function paneCast(e,P){e.cast=e.cast||[];
+ P.innerHTML=`<div class="grid2"><div class="fld"><label for="f-set">Set</label><select id="f-set">${SETS.map(([v,l])=>opt(v,e.set||'living',l)).join('')}</select></div>
+ <div><label>Preview</label>${local()?'<button class="b" id="stillGo">Render a still frame</button> <span class="dim sm">about 30 s, shows the set and cast before the full render</span>':'<span class="dim sm">Still previews work in the installed app.</span>'}<div id="stillOut"></div></div></div>
+ <h3 style="font-size:22px;margin:10px 0 8px">Cast library <button class="b s" data-view-go="chars" style="margin-left:8px;vertical-align:middle">Open Characters</button></h3>
+ <div class="casts" id="casts">${Object.values(castLib).map(c=>castCard(c,e)).join('')}</div>
+ <div class="acts"><button class="b" id="newChar">+ New character</button>${aiBtn('aiChar','Design a character with Claude')}</div><div class="ai" id="aiOut"></div>`;
+ bindFields(e,P,['set']);
+ P.querySelector('#casts').addEventListener('change',ev=>{const t=ev.target;
+  if(t.dataset.incast){const id=t.dataset.incast;e.cast=t.checked?[...new Set([...(e.cast||[]),id])]:(e.cast||[]).filter(x=>x!==id);put(e);renderBench()}});
+ P.querySelector('#newChar').onclick=()=>{const c=newChar();e.cast=[...(e.cast||[]),c.id];put(e);renderBench()};
+ P.querySelector('#aiChar')?.addEventListener('click',async()=>{const r=await ask(`Design ONE new recurring character for this sketch series that would play well against the existing cast. Return JSON {"id":"lowercase","name":"","color":"#hex","body":"${BODIES.join('|')}","hat":"${HATS.join('|')}","hat_color":"#hex","glasses":false,"voice":"one of ${VOICES.map(v=>v[0]).join(', ')}","speed":1.0,"bio":"one line personality and their running joke"}.
+Existing cast:\n${castList()}\nThis sketch: ${e.title}: ${e.premise||''}`,'aiOut',true,'default','design character');
+  if(r&&r.id){const c=normCast(r);if(castLib[c.id])c.id+=Date.now().toString(36).slice(-3);await putCast(c);const cur=live(e);if(cur){cur.cast=[...(cur.cast||[]),c.id];put(cur)}renderBench();$('aiOut').textContent='Added '+c.name+'.'}});
+ P.querySelector('#stillGo')?.addEventListener('click',async ev=>{const b=ev.target;b.disabled=true;$('stillOut').innerHTML='<p class="dim sm">Rendering a still…</p>';
+  try{const p=await renderLocal(e,'still');const bytes=await desktop.fs.readFile(p);const u=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));$('stillOut').innerHTML=`<img class="still" alt="Still frame of the sketch" src="${u}">`}
+  catch(err){$('stillOut').innerHTML=`<p class="note">${esc(err.message||err)}</p>`}b.disabled=false});
+}
+
+/* ---------- LOCAL ENGINE ---------- */
+async function home(){if(HOME)return HOME;HOME=await desktop.os.homedir();return HOME}
+async function cfg(){if(CFG)return CFG;const h=await home();
+ CFG={python:h+'\\AppData\\Local\\Programs\\Python\\Python312\\python.exe',engine:h+'\\YankedFactory\\engine\\render.py',videos:h+'\\Videos',jobs:h+'\\YankedFactory\\jobs'};
+ try{Object.assign(CFG,JSON.parse(await desktop.fs.readFile(h+'\\YankedFactory\\config.json','utf8')))}catch(e){}
+ CFG.dir=CFG.engine.replace(/\\[^\\]+$/,'');return CFG}
+const slug=s=>String(s||'Sketch').replace(/[^A-Za-z0-9]+/g,' ').trim().split(' ').slice(0,3).map(w=>w[0].toUpperCase()+w.slice(1)).join('')||'Sketch';
+function runPy(script,args,onLine,opts={}){return cfg().then(c=>new Promise((resolve,reject)=>{
+ const p=desktop.childProcess.spawn(c.python,['-u',c.dir+'\\'+script,...args],{cwd:opts.cwd||c.dir});if(opts.hold)opts.hold(p);let buf='',err='',result=null,errLine='';
+ const line=l=>{l=l.trim();if(!l)return;if(l.startsWith('RESULT ')){try{result=JSON.parse(l.slice(7))}catch(x){}}else{if(l.startsWith('ERROR '))errLine=l.slice(6);onLine&&onLine(l)}};
+ p.stdout.on('data',ch=>{buf+=ch;const parts=buf.split(/\r?\n/);buf=parts.pop();parts.forEach(line)});
+ p.stderr.on('data',ch=>{err+=ch;if(err.length>6000)err=err.slice(-6000)});
+ p.on('error',er=>reject(new Error(String(er.message||er).startsWith('ENOENT')?'Python was not found. Check the setup in the Video library tab.':er.message||er)));
+ p.on('exit',code=>{if(buf)line(buf);if(result&&!result.error)resolve(result);else if(code===0&&!result)resolve(null);else reject(new Error(errLine||(result&&result.error)||(err.trim().split('\n').pop())||('Stopped with code '+code)))});
+}))}
+async function renderLocal(e,quality){
+ if(!local())throw new Error('Rendering runs in the installed app');
+ if(renders[e.id]&&renders[e.id].running)throw new Error('Already rendering');
+ if(!(e.beats||[]).filter(b=>(b.say||'').trim()||b.action!=='talk').length)throw new Error('This sketch has no script yet');
+ const cast=castOf(e);e.beats.forEach(b=>{if(castLib[b.who]&&!cast.includes(castLib[b.who]))cast.push(castLib[b.who])});
+ if(!cast.length)throw new Error('Pick the cast at Cast & set first');
+ const R=renders[e.id]={running:true,pct:0,step:'Preparing',log:'',quality};const upd=()=>{if(sel===e.id&&tab==='render')paintRender(e);renderFloor()};upd();
+ try{
+  const c=await cfg(),fs=desktop.fs,dir=c.jobs+'\\'+e.id;await fs.mkdir(dir,{recursive:true});
+  const name=`Yanked_Sketch${String(e.n).padStart(2,'0')}_${slug(e.title)}.mp4`;
+  const out=quality==='final'?c.videos+'\\'+name:dir+'\\preview.mp4';
+  const beats=e.beats.map(b=>({who:b.who,say:b.say||'',action:b.action||'talk',cam:b.cam&&b.cam!=='auto'?b.cam:null}));
+  const job={out,title:e.title,set:e.set||'living',quality:quality==='final'?'final':'preview',handle:'@'+((acct.handles||{}).ig||'yanked.x'),caption:quality==='final'?(e.caption||''):'',
+   cast:cast.map(castJob),beats};
+  if(quality==='still')job.still=Math.max(20,Math.round(beats.length*45));
+  await fs.writeFile(dir+'\\job.json',JSON.stringify(job,null,1),'utf8');
+  let done=null;
+  await runPy('sketch.py',[dir+'\\job.json'],l=>{if(l.startsWith('PROGRESS ')){R.pct=+l.slice(9)||R.pct}else if(l.startsWith('STEP ')){R.step=l.slice(5);R.log+=l.slice(5)+'\n'}else if(l.startsWith('ERROR ')){R.log+='ERROR: '+l.slice(6)+'\n'}else if(l.startsWith('DONE ')){done=l.slice(5);R.log+='Saved '+done+'\n'}else R.log+=l+'\n';if(R.log.length>8000)R.log=R.log.slice(-8000);upd()},{cwd:dir,hold:p=>R.proc=p});
+  if(quality==='still'){R.running=false;R.step='Still ready';upd();return dir+'\\still.jpg'}
+  const cur=live(e);if(!cur){R.running=false;R.step='The sketch was deleted while rendering';upd();return out}e=cur;
+  if(quality==='final'){e.render={...(e.render||{}),status:'done',file:name,at:Date.now(),error:null};e.approved=null;e.qc={};if((SI[e.stage]??9)<=SI.render)e.stage='approve';}
+  else e.render={...(e.render||{}),preview:dir+'\\preview.mp4',previewAt:Date.now(),error:null};
+  await put(e);
+  R.running=false;R.pct=100;R.step=quality==='final'?'Done: '+name+'. Now at Approve, waiting for your OK.':'Preview ready';upd();toast(quality==='final'?'Rendered '+name+'. Waiting for your approval.':'Preview ready');
+  try{await desktop.notification.show({body:quality==='final'?`Sketch ${e.n} rendered. Open Approve to watch it.`:`Preview of sketch ${e.n} is ready`})}catch(x){}
+  return out;
+ }catch(err){R.running=false;R.step='Failed';R.log+=(err.message||err)+'\n';upd();throw err}
+}
+function paintRender(e){const R=renders[e.id];const b=$('rProg'),s=$('rStep'),l=$('rLog');if(!b)return;
+ b.style.width=(R?R.pct:0)+'%';s.textContent=R?R.step:'';l.textContent=R?R.log:'';l.scrollTop=1e9;document.querySelectorAll('.rGo').forEach(q=>q.disabled=!!(R&&R.running))}
+function paneRender(e,P){const r=e.render||{};const R=renders[e.id];
+ const st=R&&R.running?`<span class="badge r">Rendering ${R.quality==='final'?'final':'preview'}</span>`:r.error&&e.stage==='render'?`<span class="badge r">Last render failed</span> <span class="sm dim">${esc(r.error)}</span>`:r.status==='done'?`<span class="badge">Final rendered</span>`:r.status==='changes'?'<span class="badge r">Needs a new render (changes requested)</span>':'<span class="badge">Not rendered</span>';
+ const ok=(e.beats||[]).length>0&&castOf(e).length>0;
+ P.innerHTML=`${notesBanner(e)}<p>${st}</p>
+ ${local()?`<div class="note">Animates the sketch in Blender on this laptop: 3D cartoon characters that walk, gesture and lip-sync, voices for each character, music, sound effects and word-by-word captions. Start with a quick half-size preview, then render the final. The final goes to your Videos folder and waits at Approve for your OK.</div>
+ <div class="acts"><button class="b rGo" id="rPrev" ${ok?'':'disabled'}>Quick preview (half size)</button><button class="b r rGo" id="rGo" ${ok?'':'disabled'}>${r.status==='done'?'Render final again':'Render final'}</button>${R&&R.running?'<button class="b" id="rStop">Stop</button>':''}${r.preview?'<button class="b" id="playPrev">Play preview</button>':''}${r.file?'<button class="b" id="openV">Play final</button><button class="b" id="showV">Show in folder</button>':''}</div>
+ ${!ok?'<p class="dim sm">Needs a script and a cast first.</p>':''}
+ <div class="prog"><i id="rProg"></i></div><div class="sm dim" id="rStep"></div><div class="log" id="rLog"></div>`
+ :`<div class="note">Animating runs in the installed Windows app, which uses Blender on your laptop.</div><div class="acts" id="instHere"></div>`}
+ ${fld('render.note','Notes',r.note,1)}
+ ${r.file?`<p class="dim sm">File: Videos\\${esc(r.file)}</p>`:''}`;
+ bindFields(e,P,['render.note']);paintRender(e);
+ P.querySelector('#rPrev')?.addEventListener('click',()=>renderLocal(e,'preview').catch(err=>toast(err.message||err)));
+ P.querySelector('#rGo')?.addEventListener('click',()=>renderLocal(e,'final').catch(err=>toast(err.message||err)));
+ P.querySelector('#rStop')?.addEventListener('click',()=>{R&&R.proc&&R.proc.kill().catch(()=>{})});
+ P.querySelector('#playPrev')?.addEventListener('click',()=>playPath(r.preview,'Preview of sketch '+e.n));
+ P.querySelector('#openV')?.addEventListener('click',()=>playFile(r.file));
+ P.querySelector('#showV')?.addEventListener('click',async()=>{const c=await cfg();desktop.shell.showItemInFolder(c.videos+'\\'+r.file).catch(err=>toast(err.message))});
+ if($('instHere'))installButton($('instHere'));
+}
+/* approve */
+function paneApprove(e,P){e.qc=e.qc||{};const r=e.render||{};
+ P.innerHTML=`<div class="grid2"><div>
+ ${r.file?`<div class="acts" style="margin-top:0">${local()?'<button class="b r" id="openV">Watch the reel</button>':''}</div><p class="dim sm">File: Videos\\${esc(r.file)}</p>`:'<p class="note">No final render yet. Render it at Animate first.</p>'}
+ <h3 style="font-size:20px;margin:10px 0 8px">Checklist</h3>
+ ${QC.map(([k,t])=>`<label class="chk"><input type="checkbox" data-k="${k}" ${e.qc[k]?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div>
+ <div>${fld('caption','Caption (Instagram and TikTok)',e.caption,1)}${fld('ytTitle','YouTube Shorts title',e.ytTitle)}
+ <div class="acts">${aiBtn('aiCap','Write caption and title')}${aiBtn('aiQC','Ask Claude to review the script')}</div><div class="ai" id="aiOut"></div>
+ <div class="appr ${e.approved?'ok':''}">${e.approved?`<b>Approved by you</b> on ${esc(new Date(e.approved.at).toLocaleString())}.<div class="acts"><button class="b r" id="toPost">Send to Post →</button><button class="b" id="unappr">Withdraw approval</button></div>`
+  :`<b>Nothing is posted without your OK.</b><div class="dim sm">Watch the reel, tick the checklist, then approve it or send it back with notes. Claude cannot approve for you.</div><div class="acts"><button class="b r" id="appr" ${r.file?'':'disabled'}>I watched it. Approve for posting</button></div><div class="sm" id="apprMsg" style="color:#ff8a8a"></div>`}</div>
+ ${e.approved?'':`<div class="card" style="margin-top:14px"><h3 style="font-size:20px;margin-bottom:6px">Not ready? Request changes</h3>
+  <div class="fld"><label for="rvNote">What should change?</label><textarea id="rvNote" placeholder="e.g. Beat 3 is too long, make Ray angrier, ending isn't funny, use the kitchen set"></textarea></div>
+  <div class="acts">${aiBtn('rvFix','Claude fixes the script from my notes')}<button class="b" data-rv="script">Send back to Script</button><button class="b" data-rv="cast">Send back to Cast & set</button><button class="b" data-rv="render">Re-render only</button><button class="b" data-rv="idea">Rethink the idea</button></div>
+  <div class="ai" id="rvOut"></div>
+  ${(e.reviews||[]).length?`<h3 style="font-size:16px;margin:12px 0 6px">Your earlier notes</h3>${e.reviews.slice().reverse().map(v=>`<div class="prompt"><b>${esc(new Date(v.at).toLocaleString())} · sent back to ${esc(v.to||'')}</b>${esc(v.text)}</div>`).join('')}`:''}</div>`}
+ </div></div>`;
+ P.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{e.qc[c.dataset.k]=c.checked;put(e)});
+ bindFields(e,P,['caption','ytTitle']);
+ P.querySelector('#openV')?.addEventListener('click',()=>playFile(r.file));
+ P.querySelector('#appr')?.addEventListener('click',ev=>{const b=ev.target;const miss=QC.filter(([k])=>!P.querySelector(`[data-k="${k}"]`)?.checked);
+  if(miss.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Approve anyway';$('apprMsg').textContent=`${miss.length} checklist item(s) not ticked: ${miss.map(m=>m[1]).join('; ')}. Press again to approve anyway.`;return}
+  QC.forEach(([k])=>e.qc[k]=!!P.querySelector(`[data-k="${k}"]`)?.checked);e.approved={at:Date.now(),file:r.file};put(e);renderBench();toast('Approved. Send it to Post when ready.')});
+ const sendBack=(to,note)=>{e.reviews=e.reviews||[];if(note)e.reviews.push({at:Date.now(),text:note,to});e.approved=null;e.feedback=note||e.feedback||'';
+  e.render={...(e.render||{}),status:'changes'};e.stage=to;tab=to;put(e);renderBench();toast('Sent back to '+ST[SI[to]].n+(note?' with your notes':''))};
+ P.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>sendBack(b.dataset.rv,$('rvNote').value.trim()));
+ P.querySelector('#rvFix')?.addEventListener('click',async()=>{const note=$('rvNote').value.trim();if(!note){toast('Write what should change first');return}
+  const ch=await applyNotes(e,note,'rvOut');if(!ch)return;e=live(e)||e;
+  sendBack('script',note+'\n→ Claude: '+ch);toast('Script updated from your notes. Check it, then re-render at Animate.')});
+ P.querySelector('#unappr')?.addEventListener('click',()=>{e.approved=null;put(e);renderBench()});
+ P.querySelector('#toPost')?.addEventListener('click',()=>moveFwd(e));
+ P.querySelector('#aiCap')?.addEventListener('click',async()=>{const r2=await ask(`Write the posting text for this sketch. Return JSON {"caption":"under 40 words before hashtags, plain, funny, ends with one easy comment question, then 3-5 hashtags on the last line","ytTitle":"under 70 characters, ends with #Shorts"}.
+Title: ${e.title}\nScript:\n${scriptText(e)}`,'aiOut',true,'default','caption');
+  if(r2&&r2.caption){e.caption=r2.caption;if(r2.ytTitle)e.ytTitle=r2.ytTitle;put(e);renderBench()}});
+ P.querySelector('#aiQC')?.addEventListener('click',()=>ask(`Review this sketch before posting. Check: ${QC.map(q=>q[1]).join('; ')}. Short list: item - pass/fail - fix. Under 140 words.\nScript:\n${scriptText(e)}\nCaption: ${e.caption||'(none)'}`,'aiOut',false,'default','review'));
+}
+/* post */
+function panePost(e,P){e.postck=e.postck||{};e.links=e.links||{};e.posted=e.posted||{};
+ if(!e.approved){P.innerHTML='<p class="note">This reel is not approved yet. Approve it at the Approve station first.</p>';return}
+ P.innerHTML=`<p class="note">Each Post button copies the text, shows the video file and opens that app's upload page. You drop the file in and press Post yourself. Claude never posts.</p>
+ ${postCards(e)}
+ <div class="grid2" style="margin-top:14px"><div><label>Caption</label><div class="prompt" style="white-space:pre-wrap">${esc(e.caption||'(write it at Approve)')}</div>
+ <div class="acts" style="margin-top:0">${e.render&&e.render.file&&local()?'<button class="b" id="openV">Watch the reel</button>':''}</div>
+ ${e.render&&e.render.file?`<p class="dim sm">Video: Videos\\${esc(e.render.file)}</p>`:''}</div>
+ <div>${POSTCK.map(([k,t])=>`<label class="chk"><input type="checkbox" data-k="${k}" ${e.postck[k]?'checked':''}><span>${esc(t)}</span></label>`).join('')}
+ <button class="b r" id="didPost">Done posting → Numbers</button></div></div>`;
+ P.querySelector('#openV')?.addEventListener('click',()=>playFile(e.render.file));
+ P.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{e.postck[c.dataset.k]=c.checked;put(e)});
+ P.querySelector('#didPost').onclick=()=>{if(!PL.some(([p])=>e.links[p]||e.posted[p])){toast('Paste at least one post link first');return}e.stage='numbers';tab='numbers';put(e);renderBench();toast('Moved to Numbers. Press Fetch numbers any time.')};
+}
+/* ---------- POSTING (Yasser presses Post in each app; nothing is uploaded by the factory or by Claude) ---------- */
+const ytTitleOf=e=>{const t=(e.ytTitle||e.title||'').trim();return /#shorts/i.test(t)?t:(t+' #Shorts').trim()};
+function postCards(e){e.links=e.links||{};e.posted=e.posted||{};
+ return `<div class="pcards">${PORDER.map(p=>{const [n,url,hint]=UPLOAD[p];const done=!!e.links[p];
+  return `<div class="pcard ${done?'done':''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${n}</b><span class="sm ${done?'':'dim'}">${done?'✓ Posted '+esc(e.posted[p]||''):'Not posted'}</span></div>
+  <a class="b ${done?'':'r'} s" href="${url}" target="_blank" rel="noopener" data-post="${p}" data-eid="${esc(e.id)}">${done?'Open '+n+' again':'Post on '+n}</a>
+  <div class="dim sm">${esc(hint)}</div>${p==='yt'?`<button class="b s" data-copydesc="${esc(e.id)}">Copy description</button>`:''}
+  <input data-plink="${p}" data-eid="${esc(e.id)}" value="${esc(e.links[p]||'')}" placeholder="Paste the ${n} link after posting" aria-label="${n} link">
+  ${(e.stats||{})[p]&&(e.stats||{})[p].views!=null?`<div class="sm">${fmt(num(e.stats[p].views))} views · ${fmt(num(e.stats[p].likes))} likes</div>`:''}</div>`}).join('')}</div>`}
+document.addEventListener('click',ev=>{
+ const a=ev.target.closest('[data-post]');
+ if(a){const e=eps[a.dataset.eid];if(!e)return;const p=a.dataset.post;const txt=p==='yt'?ytTitleOf(e):(e.caption||'');
+  if(txt)navigator.clipboard.writeText(txt).then(()=>toast((p==='yt'?'Title':'Caption')+' copied. Drop the video in and paste.'),()=>toast('Could not copy; copy the text by hand'));
+  if(local()&&e.render&&e.render.file)cfg().then(c=>desktop.shell.showItemInFolder(c.videos+'\\'+e.render.file)).catch(()=>{});
+  return}
+ const d=ev.target.closest('[data-copydesc]');if(d){const e=eps[d.dataset.copydesc];if(e)navigator.clipboard.writeText(e.caption||'').then(()=>toast('Description copied'),()=>toast('Could not copy'));return}
+ const vg=ev.target.closest('[data-view-go]');if(vg){go(vg.dataset.viewGo);return}
+});
+document.addEventListener('change',ev=>{const t=ev.target.closest('[data-plink]');if(!t)return;const e=eps[t.dataset.eid];if(!e)return;const p=t.dataset.plink,u=t.value.trim();
+ if(u&&(!/^https:\/\//i.test(u)||platOf(u)!==p)){toast(`That doesn't look like ${p==='ig'?'an':'a'} ${UPLOAD[p][0]} link`);t.value=(e.links||{})[p]||'';return}
+ e.links={...(e.links||{}),[p]:u};if(u&&!(e.posted||{})[p])e.posted={...(e.posted||{}),[p]:today()};if(!u){const s={...(e.posted||{})};delete s[p];e.posted=s}
+ const all=PORDER.every(q=>e.links[q]);if(all&&e.stage==='post'){e.stage='numbers';toast(`Sketch ${e.n} is live on all three. Moved to Numbers.`)}else if(u)toast('Link saved');
+ put(e);if(u&&local())fetchNumbers([e]).then(()=>{if(view==='inbox')renderReady();else if(sel===e.id)renderBench()}).catch(()=>{});
+ if(view==='inbox')renderReady();else if(sel===e.id){if(all)tab='numbers';renderBench()}});
+/* numbers */
+function paneNum(e,P){e.stats=e.stats||{};e.links=e.links||{};e.ig=e.ig||{};
+ const row=([p,n])=>{const s=e.stats[p]||{};return `<div class="plat"><b>${n}</b><span class="sm dim" style="word-break:break-all">${e.links[p]?`<a href="${/^https:\/\//.test(e.links[p])?esc(e.links[p]):'#'}" target="_blank" rel="noopener" style="color:inherit">${esc(e.links[p])}</a>`:'No link yet (add it at Post)'}${s.at?' · fetched '+esc(new Date(s.at).toLocaleString()):''}</span>${SF.map(([k,t])=>`<div><label for="f-stats.${p}.${k}" class="sm">${t}</label><input type="number" id="f-stats.${p}.${k}" value="${esc(s[k]??'')}"></div>`).join('')}${s.error?`<span class="err">Could not fetch: ${esc(s.error)}. Type the numbers in instead.</span>`:''}</div>`};
+ const tot=views(e),lk=PL.reduce((a,[p])=>a+(num((e.stats[p]||{}).likes)||0),0),sh=PL.reduce((a,[p])=>a+(num((e.stats[p]||{}).shares)||0),0);
+ P.innerHTML=`<div class="tiles"><div class="tile"><b>${fmt(tot)}</b><small>views, all platforms</small></div><div class="tile"><b>${fmt(lk)}</b><small>likes</small></div><div class="tile"><b>${tot?(1000*sh/tot).toFixed(1):'–'}</b><small>shares per 1K views</small></div></div>
+ <div class="acts" style="margin:0 0 10px">${local()?'<button class="b r" id="fetchOne">Fetch numbers from all platforms</button>':'<span class="dim sm">Fetching works in the installed app; you can type numbers in here.</span>'}</div><div class="sm dim" id="fetchMsg"></div>
+ ${PL.map(row).join('')}
+ <h3 style="font-size:20px;margin:16px 0 8px">Instagram insights (from the app, by hand)</h3><div class="mets"><div><label for="f-ig.skip">Skip rate %</label><input type="number" step="any" id="f-ig.skip" value="${esc(e.ig.skip??'')}"></div><div><label for="f-ig.watch">Avg watch (s)</label><input type="number" step="any" id="f-ig.watch" value="${esc(e.ig.watch??'')}"></div><div><label for="f-ig.follows">Follows</label><input type="number" id="f-ig.follows" value="${esc(e.ig.follows??'')}"></div><div><label for="f-ig.saves">Saves</label><input type="number" id="f-ig.saves" value="${esc(e.ig.saves??'')}"></div></div>
+ <div class="acts">${aiBtn('aiDiag','Diagnose this sketch')}</div>${e.diag?`<div class="note" style="margin-top:12px;white-space:pre-wrap">${esc(e.diag)}</div>`:''}<div class="ai" id="aiOut"></div>`;
+ bindFields(e,P,[...PL.flatMap(([p])=>SF.map(([k])=>`stats.${p}.${k}`)),'ig.skip','ig.watch','ig.follows','ig.saves']);
+ P.querySelector('#fetchOne')?.addEventListener('click',async ev=>{ev.target.disabled=true;$('fetchMsg').textContent='Fetching…';try{const n=await fetchNumbers([e]);$('fetchMsg').textContent=n?'Updated.':'No links to fetch. Paste them at the Post station.';renderBench()}catch(err){$('fetchMsg').textContent='Could not fetch: '+(err.message||err)}ev.target.disabled=false});
+ P.querySelector('#aiDiag')?.addEventListener('click',async()=>{const hist=list().filter(x=>views(x)).map(x=>({n:x.n,title:x.title,views:views(x),stats:x.stats,ig:x.ig}));
+  const t=await ask(`Diagnose sketch #${e.n} "${e.title}". Its numbers: ${JSON.stringify({stats:e.stats,ig:e.ig})}. All sketches: ${JSON.stringify(hist)}. Script:\n${scriptText(e)}
+Plain text under 110 words: 1) which platform it worked best on and the number that shows it; 2) the weak spot (hook, middle, punchline, or spread) with evidence; 3) ONE change for the next sketch and the number that would prove it worked.`,'aiOut',false,'default','diagnose');
+  if(t){e.diag=t;put(e)}});
+}
+
+/* ---------- NUMBERS FETCH ---------- */
+async function fetchNumbers(arr,log){if(!local())throw new Error('Fetching works in the installed app');
+ const items=arr.filter(e=>e.links&&PL.some(([p])=>e.links[p])).map(e=>({id:e.id,urls:Object.fromEntries(PL.map(([p])=>[p,(e.links||{})[p]||'']).filter(x=>x[1]))}));
+ if(!items.length)return 0;
+ const c=await cfg();const dir=c.jobs+'\\_stats';await desktop.fs.mkdir(dir,{recursive:true});const f=dir+'\\req.json';
+ await desktop.fs.writeFile(f,JSON.stringify({items}),'utf8');
+ const res=await runPy('stats.py',['urls',f],l=>{if(l.startsWith('PROGRESS ')&&log)log(+l.slice(9))});
+ let n=0;for(const [id,byP] of Object.entries(res||{})){const e=eps[id];if(!e)continue;e.stats=e.stats||{};
+  for(const [p,s] of Object.entries(byP)){const old=e.stats[p]||{};e.stats[p]=s.error?{...old,error:s.error,at:Date.now()}:{views:s.views,likes:s.likes,comments:s.comments,shares:s.shares,title:s.title,at:Date.now()};
+   e.hist=e.hist||[];if(!s.error)e.hist.push({p,at:Date.now(),views:s.views});if(e.hist.length>120)e.hist=e.hist.slice(-120)}
+  await put(e);n++}
+ return n}
+async function fetchAll(btn,quiet){if(!local()){toast('Fetching works in the installed app');return}
+ if(btn)btn.disabled=true;const L=list().filter(e=>e.links&&PL.some(([p])=>e.links[p]));
+ if(view==='plat'){$('fLog').textContent=`Fetching ${L.length} reel(s)…\n`;$('fProg').style.width='0%'}else if(!quiet)toast(`Fetching numbers for ${L.length} reel(s)…`);
+ try{const n=await fetchNumbers(L,pct=>{if($('fProg'))$('fProg').style.width=pct+'%'});const msg=n?`Updated ${n} reel(s).`:'No reels have links yet. Paste links at each sketch\'s Post station.';
+  if(n){acct.lastFetch=Date.now();putAcct()}
+  if(view==='plat'){$('fLog').textContent+=msg+'\n';renderPlatTable()}else if(!quiet)toast(msg);
+  try{if(n)await desktop.notification.show({body:'Numbers updated for '+n+' reel(s)'})}catch(x){}}
+ catch(err){view==='plat'?$('fLog').textContent+='Stopped: '+(err.message||err)+'\n':toast('Could not fetch: '+(err.message||err))}
+ if(btn)btn.disabled=false}
+$('fetchAll1').onclick=ev=>fetchAll(ev.target);$('fetchAll2').onclick=ev=>fetchAll(ev.target);
+
+/* ---------- RENDER QUEUE ---------- */
+function mlog(t){const l=$('mLog');if(l){l.textContent+=t+'\n';l.scrollTop=1e9}}
+function enqueue(e,q){if(!local())throw new Error('Rendering works in the installed app');if(queue.some(j=>j.id===e.id)||(renders[e.id]&&renders[e.id].running))return false;
+ queue.push({id:e.id,q:q||'final',at:Date.now()});saveQueue();paintQueue();renderTop();if(view==='floor')renderFloor();runQueue();return true}
+function saveQueue(){try{localStorage.setItem('yf-queue',JSON.stringify(queue.map(j=>({id:j.id,q:j.q}))))}catch(e){}}
+function restoreQueue(){if(qRestored||!local()||!epsLoaded)return;qRestored=true;let saved=[];try{saved=JSON.parse(localStorage.getItem('yf-queue')||'[]')}catch(e){}
+ let n=0;saved.forEach(j=>{const e=eps[j.id];if(e&&e.stage==='render'){try{if(enqueue(e,j.q))n++}catch(x){}}});if(n)toast(`Picked up ${n} render(s) left in the queue last time`)}
+async function runQueue(){if(qBusy||!local())return;qBusy=true;
+ while(queue.length){const j=queue[0];const e=eps[j.id];paintQueue();
+  if(e){try{mlog(`▶ Rendering sketch ${e.n} "${e.title}"…`);await renderLocal(e,j.q);mlog(`✓ Sketch ${e.n} is ready in the Inbox`)}
+   catch(err){mlog(`✗ Sketch ${e.n}: ${err.message||err}`);const cur=live(e);if(cur){cur.render={...(cur.render||{}),error:String(err.message||err).slice(0,300),errorAt:Date.now()};put(cur)}}}
+  queue.shift();saveQueue();paintQueue();renderTop();if(view==='inbox')renderInbox()}
+ qBusy=false;paintQueue()}
+function paintQueue(){const Q=$('qList');if(!Q)return;
+ Q.innerHTML=queue.length?queue.map((j,i)=>{const e=eps[j.id]||{};const R=renders[j.id];return `<div class="qrow"><div><b>Sketch ${esc(e.n)} · ${esc(e.title)}</b><small>${i===0&&R&&R.running?`Rendering ${R.pct}% · ${esc(R.step||'')}`:'Waiting · '+(j.q==='final'?'final':'preview')}</small></div>${i===0&&R&&R.running?`<button class="b s" data-qstop="${esc(j.id)}">Stop</button>`:`<button class="b s" data-qrm="${esc(j.id)}">Remove</button>`}</div>`}).join(''):'<p class="dim">Nothing in the queue.</p>';
+ $('cntQ').textContent=queue.length;$('cntQ').classList.toggle('hide',!queue.length);
+ const F=list().filter(e=>e.stage==='render'&&e.render&&e.render.error&&!queue.some(j=>j.id===e.id));
+ $('qFailed').innerHTML=F.length?`<h3 style="font-size:18px;margin:12px 0 6px">Failed renders</h3>`+F.map(e=>`<div class="qrow"><div><b>Sketch ${esc(e.n)} · ${esc(e.title)}</b><small>${esc(e.render.error)}</small></div><button class="b s r" data-qretry="${esc(e.id)}">Retry</button></div>`).join(''):''}
+setInterval(()=>{if(view==='magic'&&qBusy)paintQueue()},1500);
+
+/* ---------- MAGIC ---------- */
+function perfDigest(){const P=list().filter(e=>views(e)>0).sort((a,b)=>views(b)-views(a));if(!P.length)return 'No numbers yet.';
+ const row=e=>`"${e.title}" (${(e.cast||[]).join('+')}, ${e.set||''}): ${views(e)} views, ${PL.map(([p])=>p+' '+(((e.stats||{})[p]||{}).views??'-')).join(' ')}, shares ${PL.reduce((a,[p])=>a+(num(((e.stats||{})[p]||{}).shares)||0),0)}${e.ig&&e.ig.skip?', IG skip '+e.ig.skip+'%':''}`;
+ return 'Best: '+P.slice(0,4).map(row).join(' | ')+(P.length>4?' || Weakest: '+P.slice(-3).map(row).join(' | '):'')}
+function renderMagic(){const s=$('mN');if(!s.options.length)s.innerHTML=[1,2,3,4,5,6,8,10].map(n=>opt(n,3,n+(n===1?' reel':' reels'))).join('');
+ $('autoF').value=String(acct.autoFetch||0);$('autoMsg').textContent=acct.lastFetch?'Last fetched '+new Date(acct.lastFetch).toLocaleString()+'. Runs while the installed app is open.':'Runs while the installed app is open.';
+ $('mGo').disabled=magicBusy;paintQueue()}
+const trendIdeas=()=>{const have=new Set(Object.values(ideas).map(i=>(i.title||'').toLowerCase()));return ((trendRep&&trendRep.report&&trendRep.report.ideas)||[]).filter(x=>x&&x.title&&!have.has(x.title.toLowerCase()))};
+async function magic(n,steer,from,learn,picked){
+ if(magicBusy){toast('Magic is already running');return}
+ if(!sample){toast('Claude is not available in this view');return}
+ if(picked)n=picked.length;
+ magicBusy=true;magicStop=false;$('mGo').disabled=true;$('mLog').textContent='';mlog(`✦ Making ${n} reel(s)…`);
+ try{
+  let pool=picked?picked.slice():from==='bank'?Object.values(ideas).filter(i=>i.status==='new').sort((a,b)=>(a.created||0)-(b.created||0)):from==='trends'?trendIdeas():[];
+  if(from==='trends'&&!pool.length)mlog('No unused trend ideas. Run a deep search in the Trends tab; making new ideas instead.');
+  for(let i=0;i<n&&!magicStop;i++){
+   let idea=pool.shift();
+   if(idea){if(!idea.id)idea={...idea,id:uid('i'),source:'trends',created:Date.now()};idea.status='used';putIn('ideas',ideas,idea);mlog(`Idea ${i+1}: "${idea.title}"${idea.source==='trends'?' (from the trends'+(idea.rides?': '+idea.rides:'')+')':' (from your bank)'}`)}
+   else{mlog(`Idea ${i+1}: thinking of new ones…`);
+    const r=await ask(`Generate ${Math.min(5,n-i)} new animated sketch ideas for this cast, ranked best first by how shareable they are ("that's so me" / "send this to a friend"). Steer: ${steer||'none'}.
+Cast:\n${castList()}
+${learn?'What the numbers say so far: '+perfDigest()+'\nLean into what worked; avoid what flopped.':''}
+Earlier sketches (do not repeat): ${list().map(x=>x.title).join('; ')||'none'}
+Ideas already in the bank (do not repeat): ${Object.values(ideas).map(x=>x.title).join('; ')||'none'}
+Competitor lessons: ${noteDigest()}
+Return JSON {"ideas":[{"title":"","premise":"","twist":"","hook":"first line","cast":["ids"],"set":"living|kitchen|office|street|park","why":""}]}`,'mOut',true,'complex','magic ideas');
+    $('mOut').textContent='';
+    if(!r||!r.ideas||!r.ideas.length){mlog('✗ Claude could not come up with ideas. Stopping.');break}
+    pool=r.ideas.map(x=>({...x,id:uid('i'),status:'used',source:'magic',created:Date.now()}));pool.forEach(x=>putIn('ideas',ideas,x));idea=pool.shift();mlog(`Idea ${i+1}: "${idea.title}"`)}
+   let e=newEp({title:idea.title,premise:idea.premise,twist:idea.twist,hook:idea.hook,set:idea.set,cast:idea.cast},true);e.magic=true;
+   mlog(`  ✎ writing the script for sketch ${e.n}…`);
+   const done=await writeScript(e,'mOut');$('mOut').textContent='';
+   if(!done||!(done.beats||[]).length){mlog('  ✗ script failed; left at the Idea station');continue}
+   e=done;e.stage='render';await put(e);
+   if(local()){enqueue(e,'final');mlog(`  ⏳ sketch ${e.n} queued for animation`)}else mlog(`  sketch ${e.n} is scripted. Open the installed app to animate it.`)
+  }
+  mlog(magicStop?'Stopped. Reels already queued keep rendering.':'✦ Done writing. Renders continue in the queue; each finished reel goes to the Approval inbox.');
+ }catch(err){mlog('Stopped: '+(err.message||err))}
+ finally{magicBusy=false;$('mGo').disabled=false;renderTop()}
+}
+$('mGo').onclick=()=>magic(+$('mN').value||1,$('mSteer').value.trim(),$('mFrom').value,$('mLearn').checked);
+$('mStop').onclick=()=>{magicStop=true;mlog('Stopping after the current step…')};
+$('qClear').onclick=()=>{queue=queue.filter((j,i)=>i===0&&qBusy);saveQueue();paintQueue();renderTop()};
+$('qFailed').addEventListener('click',ev=>{const b=ev.target.closest('[data-qretry]');if(!b)return;const e=eps[b.dataset.qretry];if(!e)return;try{enqueue(e,'final');toast('Queued again')}catch(err){toast(err.message)}});
+$('qWaiting').onclick=()=>{let n=0;list().filter(e=>e.stage==='render'&&(e.beats||[]).length).forEach(e=>{try{if(enqueue(e,'final'))n++}catch(err){toast(err.message)}});toast(n?`Queued ${n} sketch(es)`:'No sketches waiting at Animate')};
+$('qList').addEventListener('click',ev=>{const s=ev.target.closest('[data-qstop]');if(s){const R=renders[s.dataset.qstop];R&&R.proc&&R.proc.kill().catch(()=>{});return}
+ const r=ev.target.closest('[data-qrm]');if(r){queue=queue.filter(j=>j.id!==r.dataset.qrm);saveQueue();paintQueue();renderTop()}});
+$('autoF').onchange=()=>{acct.autoFetch=+$('autoF').value;putAcct();toast(acct.autoFetch?'Numbers will be fetched every '+acct.autoFetch+' h while the app is open':'Auto-fetch off')};
+async function autoCheck(){const h=num(acct.autoFetch);if(!h||!local())return;if(Date.now()-(acct.lastFetch||0)<h*3600e3)return;
+ if(!list().some(e=>e.links&&PL.some(([p])=>e.links[p])))return;await fetchAll(null,true)}
+
+/* ---------- APPROVAL INBOX ---------- */
+const waiting=()=>list().filter(e=>e.stage==='approve'&&!e.approved).sort((a,b)=>((a.render||{}).at||0)-((b.render||{}).at||0));
+async function applyNotes(e,note,outId){
+ const r=await ask(`Yasser watched this sketch and wants changes. Apply his notes. Keep what he didn't mention. Return JSON {"beats":[{"who":"","say":"","action":"","cam":""}],"set":"living|kitchen|office|street|park or empty to keep","caption":"updated caption or empty","ytTitle":"updated or empty","changed":"one or two sentences on what you changed"}.
+His notes: """${note}"""
+Cast:\n${castList()}\nSet: ${e.set||'living'}\nScript: ${JSON.stringify(e.beats)}\nCaption: ${e.caption||''}`,outId,true,'complex','fix from notes');
+ if(!r||!r.beats)return null;e=live(e);if(!e)return null;
+ e.beats=fixBeats(r.beats,e);e.beats.forEach(b=>{if(!(e.cast||[]).includes(b.who))e.cast=[...(e.cast||[]),b.who]});
+ if(r.set&&SETS.some(s=>s[0]===r.set))e.set=r.set;if(r.caption)e.caption=r.caption;if(r.ytTitle)e.ytTitle=r.ytTitle;return r.changed||'Updated.'}
+function renderReady(){const R=list().filter(e=>e.stage==='post');$('rpCnt').textContent=R.length?'('+R.length+')':'';
+ $('readyList').innerHTML=R.map(e=>`<div class="ready"><div class="bh" style="margin-bottom:8px"><div><div class="dim sm">Sketch ${esc(e.n)} · approved ${e.approved&&e.approved.at?esc(new Date(e.approved.at).toLocaleDateString()):''}</div><h3 style="font-size:24px">${esc(e.title)}</h3></div>
+  <div class="acts" style="margin:0">${local()&&e.render&&e.render.file?`<button class="b s" data-rwatch="${esc(e.id)}">Watch</button>`:''}<button class="b s" data-ep="${esc(e.id)}">Open workbench</button></div></div>${postCards(e)}</div>`).join('')||'<p class="dim">Nothing approved and waiting to be posted.</p>'}
+$('readyList').addEventListener('click',ev=>{const w=ev.target.closest('[data-rwatch]');if(w){const e=eps[w.dataset.rwatch];if(e)playFile(e.render.file)}});
+function renderInbox(force){const W=waiting();renderReady();
+ if(!W.find(x=>x.id===inSel))inSel=W[0]?W[0].id:null;
+ const rendering=list().filter(e=>queue.some(j=>j.id===e.id)||(renders[e.id]&&renders[e.id].running));
+ $('inList').innerHTML=(W.map(e=>`<button class="crate ${e.id===inSel?'sel':''}" data-inbox="${esc(e.id)}"><b>Sketch ${esc(e.n)} · ${esc(e.title)}</b><small>${(e.reviews||[]).length?'Re-done after your notes':'New'} · ${e.render&&e.render.at?esc(new Date(e.render.at).toLocaleString()):''}</small></button>`).join('')||'<p class="dim">Nothing waiting for approval.</p>')
+  +(rendering.length?`<p class="dim sm" style="margin-top:8px">Still animating: ${rendering.map(e=>'sketch '+esc(e.n)).join(', ')}</p>`:'');
+ const e=eps[inSel];const M=$('inMain');
+ if(!e){inShown='';M.innerHTML=`<div class="card"><p>All clear. ${rendering.length?'More reels are animating and will show up here.':'Press ✦ Magic to make more reels.'}</p></div>`;return}
+ const key=e.id+'|'+((e.render||{}).at||'');if(!force&&key===inShown&&$('inVidBox'))return;inShown=key;
+ M.innerHTML=`<div class="card inmain"><div id="inVidBox">${local()?'<p class="dim">Loading the video…</p>':'<p class="note">Watching works in the installed app.</p>'}</div>
+ <div><div class="dim sm">Sketch ${esc(e.n)} · ${esc((SETS.find(s=>s[0]===e.set)||['',''])[1])} · ${castOf(e).map(c=>esc(c.name)).join(', ')} · ${W.length} waiting</div><h2 style="font-size:30px;margin:4px 0 10px">${esc(e.title)}</h2>
+ <div class="scr">${esc(scriptText(e))}</div>
+ <div class="fld" style="margin-top:10px"><label for="inCap">Caption</label><textarea id="inCap" style="min-height:70px">${esc(e.caption||'')}</textarea></div>
+ <div class="fld"><label for="inYt">YouTube title</label><input id="inYt" value="${esc(e.ytTitle||'')}"></div>
+ <div class="acts"><button class="b r" id="inOk">Approve → Post</button><button class="b" id="inSkip">Skip for now</button><button class="b" id="inOpen">Open full workbench</button><button class="b" id="inDel">Delete</button></div>
+ <div class="appr" style="margin-top:14px"><b>Request changes</b><div class="fld" style="margin-top:6px"><textarea id="inNote" placeholder="e.g. Ending isn't funny, make Ray say it deadpan. Cut beat 4. Use the office."></textarea></div>
+ <div class="acts" style="margin-top:0">${local()&&sample?'<button class="b r" id="inFix">Claude fixes it and re-renders</button>':''}<button class="b" id="inBack">Send back to Script (I'll edit)</button></div><div class="ai" id="inOut"></div></div></div></div>`;
+ $('inCap').onchange=()=>{e.caption=$('inCap').value;put(e)};$('inYt').onchange=()=>{e.ytTitle=$('inYt').value;put(e)};
+ $('inOk').onclick=()=>{e.caption=$('inCap').value;e.ytTitle=$('inYt').value;e.approved={at:Date.now(),file:(e.render||{}).file};e.stage='post';put(e);toast(`Sketch ${e.n} approved. It's in Ready to post below.`);inSel=null;renderInbox()};
+ $('inSkip').onclick=()=>{const i=W.findIndex(x=>x.id===e.id);inSel=W[(i+1)%W.length].id;if(W.length<2)toast('This is the only reel waiting');renderInbox()};
+ $('inOpen').onclick=()=>openEp(e.id,'approve');
+ $('inDel').onclick=ev=>{const b=ev.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},3000);return}delEp(e.id);inSel=null;renderInbox()};
+ const back=(x,note,to)=>{x.reviews=x.reviews||[];x.reviews.push({at:Date.now(),text:note,to});x.approved=null;x.render={...(x.render||{}),status:'changes'};x.stage=to};
+ $('inBack').onclick=()=>{const note=$('inNote').value.trim();back(e,note||'(no notes)','script');put(e);toast('Sent back to Script');inSel=null;renderInbox()};
+ $('inFix')?.addEventListener('click',async ev=>{const note=$('inNote').value.trim();if(!note){toast('Write what should change first');return}ev.target.disabled=true;
+  const ch=await applyNotes(e,note,'inOut');const x=live(e);if(!ch||!x){ev.target.disabled=false;return}
+  back(x,note+'\n→ Claude: '+ch,'render');await put(x);enqueue(x,'final');toast(`Sketch ${x.n} fixed and queued. It comes back here when it's re-rendered.`);inSel=null;renderInbox()});
+ if(local()&&e.render&&e.render.file){const want=e.id;cfg().then(c=>desktop.fs.readFile(c.videos+'\\'+e.render.file)).then(bytes=>{if(inSel!==want||!$('inVidBox'))return;if(inVid)URL.revokeObjectURL(inVid);inVid=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));$('inVidBox').innerHTML=`<video controls autoplay playsinline src="${inVid}"></video>`}).catch(err=>{if($('inVidBox'))$('inVidBox').innerHTML=`<p class="note">Could not open the video: ${esc(err.message||err)}</p>`})}
+}
+$('inList').addEventListener('click',ev=>{const b=ev.target.closest('[data-inbox]');if(b){inSel=b.dataset.inbox;renderInbox()}});
+
+/* ---------- NUMBERS BY LINK ---------- */
+const platOf=u=>/instagram\.com/i.test(u)?'ig':/tiktok\.com/i.test(u)?'tt':/youtube\.com|youtu\.be/i.test(u)?'yt':null;
+async function fetchLinks(urls,log){const c=await cfg();const dir=c.jobs+'\\_stats';await desktop.fs.mkdir(dir,{recursive:true});const f=dir+'\\links.json';
+ const items=urls.map((u,i)=>({id:'L'+i,urls:{[platOf(u)]:u}}));await desktop.fs.writeFile(f,JSON.stringify({items}),'utf8');
+ const res=await runPy('stats.py',['urls',f],l=>{if(l.startsWith('PROGRESS ')&&log)log(+l.slice(9))});
+ return urls.map((u,i)=>({url:u,p:platOf(u),...(((res||{})['L'+i]||{})[platOf(u)]||{error:'no answer'})}))}
+function saveLinkStats(e,p,u,s){e.links={...(e.links||{}),[p]:u};e.posted={...(e.posted||{}),[p]:(e.posted||{})[p]||today()};
+ e.stats={...(e.stats||{}),[p]:s.error?{...((e.stats||{})[p]||{}),error:s.error,at:Date.now()}:{views:s.views,likes:s.likes,comments:s.comments,shares:s.shares,title:s.title,at:Date.now()}};
+ if(!s.error){e.hist=e.hist||[];e.hist.push({p,at:Date.now(),views:s.views});if(e.hist.length>120)e.hist=e.hist.slice(-120)}put(e)}
+$('linkGo').onclick=async ev=>{if(!local()){toast('Works in the installed app');return}
+ const urls=[...new Set($('linkIn').value.split(/\s+/).map(s=>s.trim()).filter(s=>/^https?:\/\//i.test(s)))];const bad=urls.filter(u=>!platOf(u));const good=urls.filter(u=>platOf(u));
+ if(!good.length){toast('Paste Instagram, TikTok or YouTube links');return}
+ ev.target.disabled=true;$('linkOut').innerHTML=`<p class="dim">Reading ${good.length} link(s)…</p>`;
+ try{const rows=await fetchLinks(good,pct=>{$('linkOut').innerHTML=`<p class="dim">Reading… ${pct}%</p>`});
+  const owner=r=>list().find(e=>(e.links||{})[r.p]===r.url);
+  rows.forEach(r=>{const e=owner(r);if(e)saveLinkStats(e,r.p,r.url,r)});
+  const name={ig:'Instagram',tt:'TikTok',yt:'YouTube'};
+  $('linkOut').innerHTML=rows.map((r,i)=>{const e=owner(r);return `<div class="post"><div><b>${esc(name[r.p])} · ${esc((r.title||r.url).slice(0,90))}</b><small>${r.error?'Could not read: '+esc(r.error):`${fmt(num(r.views))} views · ${fmt(num(r.likes))} likes · ${fmt(num(r.comments))} comments · ${fmt(num(r.shares))} shares`}${e?' · saved to sketch '+esc(e.n):''}</small></div>
+   <select data-lnk="${i}" aria-label="Save to a sketch"><option value="">${e?'Saved to sketch '+esc(e.n):'Save to a sketch…'}</option>${list().filter(x=>x!==e).map(x=>`<option value="${esc(x.id)}">Sketch ${esc(x.n)} · ${esc(x.title)}</option>`).join('')}</select></div>`}).join('')+(bad.length?`<p class="dim sm">Skipped (not Instagram, TikTok or YouTube): ${bad.map(esc).join(', ')}</p>`:'');
+  $('linkOut').onchange=ev2=>{const s=ev2.target.closest('[data-lnk]');if(!s||!s.value)return;const r=rows[+s.dataset.lnk],e=eps[s.value];if(!e)return;saveLinkStats(e,r.p,r.url,r);toast(`Saved to sketch ${e.n}`);renderPlatTable()};
+  renderPlatTable()}
+ catch(err){$('linkOut').innerHTML=`<p class="note">Could not fetch: ${esc(err.message||err)}</p>`}
+ ev.target.disabled=false};
+
+/* ---------- CHARACTERS ---------- */
+function charStats(id){const S=list().filter(e=>(e.cast||[]).includes(id)||(e.beats||[]).some(b=>b.who===id));
+ const best=S.filter(e=>views(e)).sort((a,b)=>views(b)-views(a))[0];
+ return {S,views:S.reduce((a,e)=>a+views(e),0),best,lines:S.reduce((a,e)=>a+(e.beats||[]).filter(b=>b.who===id).length,0)}}
+function newChar(f){const c=normCast({id:'c'+Date.now().toString(36).slice(-4),name:'New',color:'#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'),voice:'am_echo',...(f||{})});putCast(c,true);return c}
+const voiceName=v=>(VOICES.find(x=>x[0]===v)||[v,v])[1];
+function renderChars(){fillFor();const C=Object.values(castLib).map(c=>({c,s:charStats(c.id)}));const by=$('chSort').value;
+ C.sort((a,b)=>by==='used'?b.s.S.length-a.s.S.length:by==='new'?(b.c.created||0)-(a.c.created||0):by==='name'?String(a.c.name).localeCompare(b.c.name):b.s.views-a.s.views||b.s.S.length-a.s.S.length);
+ const L=$('chList');const openD=new Set([...L.querySelectorAll('details[data-open][open]')].map(d=>d.dataset.open));
+ L.innerHTML=C.map(({c,s})=>{const stale=c.portrait&&c.portrait.key!==lookKey(c);const busy=portraitBusy.has(c.id);
+  return `<div class="chc"><div class="top2">${avatar(c)}<div><h3 data-cname="${esc(c.id)}">${esc(c.name)}</h3><div class="st2">${c.design?esc(c.design.kind==="human"?"designed":c.design.kind):"old look ("+esc(c.body)+")"} · ${esc(voiceName(c.voice))}</div><p style="margin-top:6px">${esc(c.bio||'No personality written yet.')}</p></div></div>
+  <div class="st2">${s.S.length?`In ${s.S.length} sketch${s.S.length>1?'es':''} · ${s.lines} line${s.lines===1?'':'s'} · <b style="color:var(--ink)">${fmt(s.views)}</b> views${s.best?' · best: '+esc(s.best.title):''}`:'Not in any sketch yet'}</div>
+  ${s.S.length?`<div class="sm" style="display:flex;flex-wrap:wrap;gap:6px">${s.S.slice(-4).map(e=>`<button class="b s" data-ep="${esc(e.id)}">#${esc(e.n)} ${esc((e.title||'').slice(0,22))}</button>`).join('')}</div>`:''}
+  <div class="acts" style="margin-top:2px"><button class="b s r" data-chuse="${esc(c.id)}">Use in a new sketch</button>${sample?`<button class="b s" data-chmagic="${esc(c.id)}">✦ Make a reel with ${esc(c.name)}</button>`:''}${local()?`<button class="b s" data-chredesign="${esc(c.id)}">${c.design?"Redesign by prompt":"✦ Give a real design"}</button><button class="b s" data-chvoice="${esc(c.id)}">Hear voice</button><button class="b s" data-chpor="${esc(c.id)}" ${busy?'disabled':''}>${busy?'Rendering portrait…':c.portrait?(stale?'Look changed: new portrait':'New portrait'):'3D portrait'}</button>`:''}</div>
+  ${castEditor(c)}</div>`}).join('')||'<p class="dim">No characters yet.</p>';
+ L.querySelectorAll('details[data-open]').forEach(d=>{if(openD.has(d.dataset.open))d.open=true});
+ if(local())loadPortraits()}
+$('chSort').onchange=renderChars;
+$('chNew').onclick=()=>{const c=newChar();setTimeout(()=>{const d=document.querySelector(`#chList details[data-open="ed-${CSS.escape(c.id)}"]`);if(d){d.open=true;d.scrollIntoView({block:'center'})}},50)};
+/* ---------- CHARACTER STUDIO: prompt -> Claude design -> Blender sheet -> review ---------- */
+const studio={takes:[],cur:-1,busy:false};
+function fillFor(){const s=$('dsFor');const v=s.value;s.innerHTML='<option value="">A new character</option>'+Object.values(castLib).map(c=>`<option value="${esc(c.id)}">New look for ${esc(c.name)}</option>`).join('');s.value=[...s.options].some(o=>o.value===v)?v:''}
+const castLooks=skip=>Object.values(castLib).filter(c=>c.id!==skip).map(c=>{const s=charStats(c.id),d=c.design;return `${c.name}: ${c.bio||''} | look: ${d?`${d.kind}, ${(d.hair||{}).style} ${(d.hair||{}).color||''} hair, ${(d.top||{}).type} ${(d.top||{}).color||''}`:'old simple bean, colour '+c.color} | ${s.S.length} sketches, ${s.views} views`}).join('\n')||'none yet';
+async function designAsk(mode,o){
+ const who=o.target&&castLib[o.target];const t=o.base;
+ let job;
+ if(mode==='fix')job=`Here is the character design Yasser is reviewing:\n${JSON.stringify(t.spec)}\nHis feedback: "${o.feedback}"\nApply exactly that feedback and return the full spec. Keep everything he did not mention (including "seed").`;
+ else if(who)job=`Give the existing character ${who.name} a new look. Keep their name, personality and voice the same unless the brief asks otherwise.\nTheir personality: ${who.bio||'not written'}\nBrief from Yasser: ${o.prompt||'make them look great, readable and distinct from the rest of the cast'}`;
+ else job=o.prompt?`Design an original character from this brief by Yasser: "${o.prompt}"`:`Invent ONE new recurring character who would play well against the existing cast and open new kinds of jokes.`;
+ if(mode==='again'&&o.others&&o.others.length)job+=`\nEarlier takes he did not pick (make this one clearly different in silhouette, hair, clothes and colours):\n${o.others.map(x=>JSON.stringify(x.spec.design)).join('\n')}`;
+ const r=await ask(`You are the character designer for this animated cartoon sketch series (stylised 3D, toon shading, bold outlines, vertical phone video).
+${job}
+Rules for a look that stops the scroll: a strong, readable silhouette; two or three bold colours that contrast with each other and with the other cast members; one signature detail people remember (hair, accessory, glasses, a colour). Match the look to the personality. Use real skin tones for humans.
+If the brief names a real or famous person, a brand, or a known cartoon/game/movie character, do not copy them: make an original character with only the general vibe, and say so in "note".
+Other cast members (stay distinct from them):\n${castLooks(o.target)}
+Return JSON {"name":"short first name, not a famous person","bio":"one line: personality and their running joke","voice":"one of ${VOICES.map(v=>v[0]+' ('+v[1]+')').join(', ')}","speed":0.85-1.2,${DESIGN_SPEC},"note":"one short line on what you went for"}`,'dsOut',true,'complex','design character');
+ if(!r||!r.design)return null;
+ const spec={name:String(r.name||(who&&who.name)||'New').slice(0,20),bio:String(r.bio||(who&&who.bio)||'').slice(0,160),voice:VOICES.some(v=>v[0]===r.voice)?r.voice:(who&&who.voice)||'am_echo',speed:Math.min(1.3,Math.max(0.8,+r.speed||1)),design:normDesign({...r.design,seed:mode==='fix'&&t?t.spec.design.seed:undefined})};
+ if(who&&mode!=='fix'){spec.name=who.name;spec.voice=who.voice;spec.speed=who.speed||1;spec.bio=who.bio||spec.bio}
+ return {id:uid('t'),target:o.target||'',prompt:o.prompt||'',spec,note:String(r.note||'').slice(0,200),status:'rendering',step:'Starting Blender…'}}
+async function renderTake(t){t.status='rendering';t.err='';paintStudio();
+ try{const cc=await cfg(),fs=desktop.fs,dir=cc.jobs+'\\_design\\'+t.id;await fs.mkdir(dir,{recursive:true});
+  await fs.writeFile(dir+'\\job.json',JSON.stringify({cast:[{id:'look',name:t.spec.name,design:t.spec.design}]}),'utf8');
+  await runPy('design.py',[dir+'\\job.json'],l=>{if(l.startsWith('STEP ')){t.step=l.slice(5);const s=$('dsStep');if(s)s.textContent=t.step}},{cwd:dir});
+  const rd=async n=>URL.createObjectURL(new Blob([await fs.readFile(dir+'\\'+n)],{type:'image/jpeg'}));
+  t.sheet=await rd('sheet.jpg');t.front=await rd('front.jpg');t.dir=dir;t.status='ready'}
+ catch(err){t.status='error';t.err=err.message||String(err)}
+ paintStudio()}
+async function studioRun(mode,o){
+ if(!local()){toast('Characters are built by Blender on your laptop: open the installed app');return}
+ if(studio.busy)return;studio.busy=true;paintStudio();
+ try{const t=await designAsk(mode,o);if(!t){if(!$('dsOut').textContent)$('dsOut').textContent='Claude did not return a design. Try again.';return}
+  $('dsOut').textContent='';studio.takes.push(t);studio.cur=studio.takes.length-1;studio.busy=false;await renderTake(t)}
+ finally{studio.busy=false;paintStudio()}}
+function paintStudio(){const el=$('dsTake');const T=studio.takes;$('dsGo').disabled=$('chAi').disabled=studio.busy;
+ if(!T.length){el.innerHTML='';return}
+ const i=Math.min(Math.max(studio.cur,0),T.length-1),t=T[i],d=t.spec.design,who=t.target&&castLib[t.target];
+ const keep=$('dsFix')?$('dsFix').value:'';
+ const chips=[d.kind!=='human'&&d.kind,d.build+' build',d.hair.style!=='none'&&d.hair.style.replace('_',' ')+' hair',d.facial_hair!=='none'&&d.facial_hair.replace('_',' '),d.top.type!=='none'&&d.top.type,d.bottom.type!=='none'&&d.bottom.type,...d.accessories].filter(Boolean);
+ const pic=t.status==='ready'?`<img class="sheet" src="${t.sheet}" alt="${esc(t.spec.name)}: front, three-quarter and face">`:t.status==='error'?`<div class="sheetwait"><div>The 3D build failed: ${esc(t.err)}<br><br><button class="b s" data-ds="retry">Try again</button></div></div>`:`<div class="sheetwait"><div><b id="dsStep">${esc(t.step||'Building in Blender…')}</b><br><span class="sm">Usually under 10 seconds</span></div></div>`;
+ const ready=t.status==='ready'&&!studio.busy;
+ el.innerHTML=`<div class="takeinfo"><div>${pic}</div><div style="display:flex;flex-direction:column;gap:8px">
+  <h3 style="font-size:26px">${esc(t.spec.name)}</h3>${who?`<div class="st2">Proposed new look for ${esc(who.name)}</div>`:''}
+  <p style="margin:0">${esc(t.spec.bio)}</p><div class="st2">Voice: ${esc(voiceName(t.spec.voice))} · take ${i+1} of ${T.length}</div>
+  <div class="chips">${chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${t.note?`<p class="dim sm" style="margin:0">${esc(t.note)}</p>`:''}
+  <div class="acts" style="margin:0"><button class="b r" data-ds="approve" ${ready?'':'disabled'}>${who?'Use this new look':'Approve: add to cast'}</button><button class="b s" data-ds="voice">Hear voice</button></div>
+  <div class="fld" style="margin:0"><label for="dsFix">Not right? Say what to change</label><textarea id="dsFix" style="min-height:60px" placeholder="e.g. make him older, shorter hair, green hoodie, add a beard">${esc(keep)}</textarea></div>
+  <div class="acts" style="margin:0"><button class="b" data-ds="fix" ${studio.busy?'disabled':''}>Change it</button><button class="b" data-ds="again" ${studio.busy?'disabled':''}>New take</button><button class="b s" data-ds="discard">Discard</button></div>
+ </div></div>${T.length>1?`<div class="takes" aria-label="Takes">${T.map((x,k)=>`<button data-take="${k}" class="${k===i?'on':''}" title="Take ${k+1}: ${esc(x.spec.name)}">${x.front?`<img src="${x.front}" alt="Take ${k+1}">`:'Take '+(k+1)}</button>`).join('')}</div>`:''}`}
+async function approveTake(t){
+ const cc=await cfg(),fs=desktop.fs,root=cc.dir.replace(/\\engine$/,'');await fs.mkdir(root+'\\portraits',{recursive:true});
+ const design=normDesign(t.spec.design);let c=t.target&&castLib[t.target];
+ if(c){c.design=design}else{c=normCast({...t.spec,id:t.spec.name,design});if(castLib[c.id])c.id+=Date.now().toString(36).slice(-3)}
+ c.color=design.top.type!=='none'&&design.top.color||design.skin;
+ await fs.copyFile(t.dir+'\\front.jpg',root+'\\portraits\\'+c.id+'.jpg');c.portrait={at:Date.now(),key:lookKey(c)};
+ const was=!!t.target;studio.takes.forEach(x=>{URL.revokeObjectURL(x.sheet||'');URL.revokeObjectURL(x.front||'')});studio.takes=[];studio.cur=-1;$('dsPrompt').value='';
+ await putCast(c,true);await loadPortraits();paintStudio();toast(was?`${c.name} has the new look. New renders will use it.`:`${c.name} joined the cast`);
+ setTimeout(()=>{const h=document.querySelector(`#chList [data-cname="${CSS.escape(c.id)}"]`);if(h)h.scrollIntoView({block:'center',behavior:'smooth'})},80)}
+let voicePlayer=null;
+async function playVoice(voice,speed,line){const cc=await cfg();const f=cc.jobs+'\\_voice_'+voice+'.wav';await runPy('voice.py',[voice||'am_echo',String(speed||1),f,line]);
+ const bytes=await desktop.fs.readFile(f);if(voicePlayer){voicePlayer.pause();URL.revokeObjectURL(voicePlayer.src)}voicePlayer=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})));await voicePlayer.play()}
+$('dsGo').onclick=()=>{const p=$('dsPrompt').value.trim(),target=$('dsFor').value;if(!p&&!target){toast('Describe the character first');$('dsPrompt').focus();return}studio.takes=[];studio.cur=-1;studioRun('new',{prompt:p,target})};
+$('chAi').onclick=()=>{studio.takes=[];studio.cur=-1;$('dsFor').value='';studioRun('new',{prompt:'',target:''})};
+$('dsTake').addEventListener('click',async ev=>{const k=ev.target.closest('[data-take]');if(k){studio.cur=+k.dataset.take;paintStudio();return}
+ const b=ev.target.closest('[data-ds]');if(!b)return;const t=studio.takes[studio.cur];if(!t)return;const a=b.dataset.ds;
+ if(a==='retry')return renderTake(t);
+ if(a==='discard'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to discard all takes';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Discard'}},3000);return}
+  studio.takes.forEach(x=>{URL.revokeObjectURL(x.sheet||'');URL.revokeObjectURL(x.front||'')});studio.takes=[];studio.cur=-1;paintStudio();return}
+ if(a==='voice'){b.disabled=true;b.textContent='Loading voice…';try{await playVoice(t.spec.voice,t.spec.speed,`Hi, I'm ${t.spec.name}. ${String(t.spec.bio||'').split(/[.;]/)[0]}.`)}catch(err){toast('Could not play the voice: '+(err.message||err))}b.disabled=false;b.textContent='Hear voice';return}
+ if(a==='approve'){b.disabled=true;b.textContent='Saving…';try{await approveTake(t)}catch(err){toast('Could not save: '+(err.message||err));b.disabled=false;b.textContent='Try again'}return}
+ if(a==='fix'){const f=$('dsFix').value.trim();if(!f){toast('Write what to change first');$('dsFix').focus();return}await studioRun('fix',{base:t,feedback:f,target:t.target,prompt:t.prompt});const n=$('dsFix');if(n&&studio.takes[studio.cur]!==t)n.value='';return}
+ if(a==='again')return studioRun('again',{prompt:t.prompt,target:t.target,others:studio.takes})});
+document.addEventListener('click',ev=>{const r=ev.target.closest('[data-chredesign]');if(!r)return;const c=castLib[r.dataset.chredesign];if(!c)return;
+ if(view!=='chars')go('chars');fillFor();$('dsFor').value=c.id;$('dsPrompt').value='';$('dsPrompt').placeholder=`Describe ${c.name}'s new look, or leave empty and Claude will design one that fits ${c.name}'s personality`;
+ setTimeout(()=>{$('studio').scrollIntoView({block:'start',behavior:'smooth'});$('dsPrompt').focus()},60)});
+$('chPortraits').onclick=()=>{if(!local()){toast('Portraits render in the installed app');return}const M=Object.values(castLib).filter(c=>!c.portrait||c.portrait.key!==lookKey(c));if(!M.length){toast('Every character has an up-to-date portrait');return}
+ toast(`Rendering ${M.length} portrait(s), a few seconds each`);M.forEach(c=>renderPortrait(c).catch(err=>toast(c.name+': '+(err.message||err))))};
+$('chList').addEventListener('click',async ev=>{
+ const u=ev.target.closest('[data-chuse]');if(u){const c=castLib[u.dataset.chuse];if(!c)return;const others=Object.keys(castLib).filter(x=>x!==c.id).sort((a,b)=>charStats(b).S.length-charStats(a).S.length);newEp({title:'New sketch with '+c.name,cast:[c.id,...others.slice(0,1)]});toast(c.name+' is in a new sketch at the Idea station');return}
+ const m=ev.target.closest('[data-chmagic]');if(m){const c=castLib[m.dataset.chmagic];if(!c)return;go('magic');magic(1,`Starring ${c.name} (${c.id}): ${c.bio||''}`,'new',true);return}
+ const p=ev.target.closest('[data-chpor]');if(p){const c=castLib[p.dataset.chpor];if(c)renderPortrait(c).catch(err=>toast('Portrait failed: '+(err.message||err)));return}
+ const v=ev.target.closest('[data-chvoice]');if(v){const c=castLib[v.dataset.chvoice];if(!c)return;v.disabled=true;const was=v.textContent;v.textContent='Loading voice…';
+  try{const line=list().flatMap(e=>(e.beats||[]).filter(b=>b.who===c.id&&(b.say||'').trim()).map(b=>b.say)).pop()||`Hi, I'm ${c.name}. Nice to meet you.`;await playVoice(c.voice,c.speed,line)}
+  catch(err){toast('Could not play the voice: '+(err.message||err))}v.disabled=false;v.textContent=was}});
+
+/* ---------- TRENDS ---------- */
+const GEO_DEF='US';
+async function deepSearch(focus,geo){
+ if(trendBusy)throw new Error('A search is already running');if(!local())throw new Error('Deep search runs in the installed app (it reads the web from your laptop)');if(!sample)throw new Error('Claude is not available in this view');
+ trendBusy=true;$('tGo').disabled=true;const lg=t=>{const l=$('tLog');l.textContent+=t+'\n';l.scrollTop=1e9};$('tLog').textContent='';$('tProg').style.width='2%';
+ try{
+  const c=await cfg();const dir=c.jobs+'\\_trends';await desktop.fs.mkdir(dir,{recursive:true});const f=dir+'\\trends.json';
+  const extra=focus?[focus+' skit',focus+' animation',focus+' funny']:[];
+  lg('Reading this week\'s Shorts and trending searches (about a minute)…');
+  const res=await runPy('trends.py',[f,geo||GEO_DEF,...extra],l=>{if(l.startsWith('PROGRESS '))$('tProg').style.width=Math.round(+l.slice(9)*0.7)+'%'});
+  const raw=JSON.parse(await desktop.fs.readFile(f,'utf8'));const shorts=(raw.shorts||[]).filter(s=>s.views).slice(0,60);
+  if(!shorts.length)throw new Error('No Shorts came back'+((res&&res.errors&&res.errors.length)?': '+res.errors[0]:'. Check the internet connection.'));
+  lg(`Found ${raw.shorts.length} Shorts from this week and ${(raw.searches||[]).length} trending searches. Claude is reading them…`);$('tProg').style.width='75%';
+  const rows=shorts.map((s,i)=>`${i} | ${s.views} views | ${s.duration||'?'}s | ${String(s.channel||'').slice(0,30)} | ${String(s.title||'').replace(/\s+/g,' ').slice(0,110)} | search: ${s.query}`).join('\n');
+  const r=await ask(`Deep trend research for the next Yanked sketches. Below is what got views on YouTube Shorts in the last 7 days for searches about skits, animation and relatable comedy, sorted by views. Row format: index | views | length | channel | title | search.
+${rows}
+Google trending searches today (${geo}): ${(raw.searches||[]).map(s=>s.topic+(s.traffic?' ('+s.traffic+')':'')).join('; ')||'none'}
+Yasser's focus: ${focus||'none'}
+Our cast:\n${castList()}
+Our own numbers so far: ${perfDigest()}
+Return JSON {"trends":[{"name":"short label for the format or topic","what":"what these videos do, concretely","why":"why it is getting views now","evidence":[row indexes],"use":"how a Yanked sketch can ride it with our own characters"}],"ideas":[{"title":"","premise":"","twist":"","hook":"first line","cast":["ids"],"set":"living|kitchen|office|street|park","rides":"the trend name it rides","why":"one line"}],"tips":[{"tip":"short imperative","why":"evidence from this data"}]}
+Rules: 4-7 trends, 8 ideas ranked best first, 6-8 tips. Describe formats and topics only: never use other creators' characters, names, fandoms, games, songs or brands in ideas or tips. Use trending searches only as general topics, never about real people. Ideas must work with our engine (standing, gesturing, walking, one set) and our cast ids.`,'tOut',true,'complex','trends');
+  $('tOut').textContent='';if(!r||!Array.isArray(r.trends))throw new Error('Claude could not read the data. Try again.');
+  const rep={at:Date.now(),geo,focus,count:(raw.shorts||[]).length,shorts:shorts.map(s=>({title:String(s.title||'').slice(0,140),views:s.views,channel:String(s.channel||'').slice(0,60),duration:s.duration,url:/^https:\/\//.test(s.url||'')?s.url:'',query:s.query})),searches:(raw.searches||[]).slice(0,20).map(s=>({topic:s.topic,traffic:s.traffic})),
+   report:{trends:(r.trends||[]).slice(0,8),ideas:(r.ideas||[]).slice(0,10).map(x=>({...x,cast:(x.cast||[]).filter(id=>castLib[id])})),tips:(r.tips||[]).slice(0,10)}};
+  trendRep=rep;$('tProg').style.width='100%';lg('Done. Pick the ideas you like below.');
+  if(db){try{await db.doc('meta/trends').set(clean(rep))}catch(e){lg('Could not save the report: '+(e.message||e))}}else saveLocal();
+  renderTrends();try{await desktop.notification.show({body:'Trend report ready: '+rep.report.trends.length+' trends, '+rep.report.ideas.length+' sketch ideas'})}catch(x){}
+  return rep}
+ finally{trendBusy=false;$('tGo').disabled=false}}
+function renderTrends(){const B=$('tBody');$('tGo').disabled=trendBusy;
+ const PB=`<h2 style="font-size:28px;margin:26px 0 10px">Playbook (always true)</h2><div class="tips">${PLAYBOOK.map(([t,w])=>`<div class="tip"><b>${esc(t)}</b><span class="sm dim">${esc(w)}</span></div>`).join('')}</div>`;
+ const R=trendRep;if(!R){B.innerHTML=`<div class="card" style="margin-top:14px"><p>No search yet. ${local()?'Press Deep search now. It takes about 2 minutes.':'Deep search runs in the installed app, because it reads the web from your laptop.'}</p></div>`+PB;return}
+ const rep=R.report||{},S=R.shorts||[];const have=new Map(Object.values(ideas).map(i=>[(i.title||'').toLowerCase(),i]));
+ const ex=i=>{const s=S[i];return s&&s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title.slice(0,70))}</a> <span class="dim">(${fmt(s.views)})</span>`:''};
+ B.innerHTML=`<p class="dim sm" style="margin:14px 0">Searched ${esc(new Date(R.at).toLocaleString())} · ${esc(R.count||S.length)} Shorts from the last 7 days · trending searches in ${esc(R.geo||'')}${R.focus?' · focus: '+esc(R.focus):''}</p>
+ <div class="cols"><div><h2 style="font-size:28px;margin-bottom:10px">Going viral right now</h2>${(rep.trends||[]).map(t=>`<div class="tcard"><h3>${esc(t.name)}</h3><p>${esc(t.what)}</p><p class="dim">Why now: ${esc(t.why)}</p>${(t.evidence||[]).length?`<p class="sm">Examples: ${(t.evidence||[]).slice(0,3).map(ex).filter(Boolean).join(' · ')}</p>`:''}<p style="border-left:3px solid var(--red);padding-left:8px"><b>For Yanked:</b> ${esc(t.use)}</p></div>`).join('')}</div>
+ <div><h2 style="font-size:28px;margin-bottom:10px">Sketch ideas from the trends</h2>
+  <div class="acts" style="margin:0 0 10px"><button class="b r" id="tMagic">✦ Make the ticked ones</button><button class="b" id="tSave">Save ticked to the idea bank</button></div>
+  ${(rep.ideas||[]).map((x,i)=>{const inb=have.get((x.title||'').toLowerCase());return `<div class="tidea ${inb?'inbank':''}"><input type="checkbox" data-ti="${i}" aria-label="Pick ${esc(x.title)}" ${inb?'disabled':''}><div><b>${esc(x.title)}</b><div class="sm">${esc(x.premise)}</div><div class="dim sm">${x.twist?'Twist: '+esc(x.twist)+'<br>':''}${x.hook?'Hook: '+esc(x.hook)+'<br>':''}Rides: ${esc(x.rides||'')} · ${esc((x.cast||[]).map(id=>(castLib[id]||{}).name||id).join(', '))}${x.why?' · '+esc(x.why):''}</div>
+   <div class="acts" style="margin-top:6px">${inb?`<span class="dim sm">${inb.status==='used'?'Already made into a sketch':'In your idea bank'}</span>`:`<button class="b s r" data-tbelt="${i}">Put on the belt</button><button class="b s" data-tsave="${i}">Save idea</button>`}</div></div></div>`}).join('')}</div></div>
+ <h2 style="font-size:28px;margin:22px 0 10px">Tips from this week's data</h2><div class="tips">${(rep.tips||[]).map(t=>`<div class="tip"><b>${esc(t.tip)}</b><span class="sm dim">${esc(t.why)}</span></div>`).join('')}</div>
+ <details style="margin-top:18px"><summary class="dim" style="cursor:pointer">Top Shorts this week (${S.length})</summary><div class="tlist" style="margin-top:8px">${S.map(s=>`<div><b>${fmt(s.views)}</b><span>${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`:esc(s.title)}</span><span class="dim sm">${esc(s.channel)} · ${esc(s.query)}</span></div>`).join('')}</div></details>
+ ${(R.searches||[]).length?`<details style="margin-top:10px"><summary class="dim" style="cursor:pointer">Trending searches in ${esc(R.geo)}</summary><p class="sm">${R.searches.map(s=>esc(s.topic)+(s.traffic?' <span class="dim">('+esc(s.traffic)+')</span>':'')).join(' · ')}</p></details>`:''}`+PB}
+const trendToIdea=x=>({id:uid('i'),title:x.title,premise:x.premise,twist:x.twist,hook:x.hook,cast:x.cast,set:x.set,why:x.why,rides:x.rides,status:'new',source:'trends',created:Date.now()});
+$('tGo').onclick=()=>deepSearch($('tFocus').value.trim(),$('tGeo').value).catch(err=>{$('tLog').textContent+='Stopped: '+(err.message||err)+'\n';toast(err.message||err)});
+$('tBody').addEventListener('click',ev=>{const I=(trendRep&&trendRep.report&&trendRep.report.ideas)||[];
+ const s=ev.target.closest('[data-tsave]');if(s){const x=I[+s.dataset.tsave];if(x){putIn('ideas',ideas,trendToIdea(x));toast('Saved to the idea bank')}return}
+ const b=ev.target.closest('[data-tbelt]');if(b){const x=I[+b.dataset.tbelt];if(x){const o=trendToIdea(x);o.status='used';putIn('ideas',ideas,o);newEp(o)}return}
+ const ticked=()=>[...$('tBody').querySelectorAll('[data-ti]:checked')].map(c=>I[+c.dataset.ti]).filter(Boolean);
+ if(ev.target.id==='tSave'){const T=ticked();if(!T.length){toast('Tick some ideas first');return}T.forEach(x=>putIn('ideas',ideas,trendToIdea(x)));toast(`Saved ${T.length} idea(s)`)}
+ if(ev.target.id==='tMagic'){const T=ticked();if(!T.length){toast('Tick some ideas first');return}if(!local()){toast('Making reels needs the installed app for the animation');return}go('magic');magic(T.length,'','picked',true,T.map(trendToIdea))}});
+
+/* ---------- PLATFORMS VIEW ---------- */
+function renderPlat(){const h=acct.handles||{};[['hIg','ig'],['hTt','tt'],['hYt','yt']].forEach(([i,p])=>{if(document.activeElement!==$(i))$(i).value=h[p]||''});renderPlatTable()}
+[['hIg','ig'],['hTt','tt'],['hYt','yt']].forEach(([i,p])=>$(i).addEventListener('change',()=>{acct.handles={...(acct.handles||{}),[p]:$(i).value.trim().replace(/^@/,'')};putAcct();toast('Saved')}));
+function renderPlatTable(){const L=list().filter(e=>['post','numbers','done'].includes(e.stage)||views(e));
+ $('platTable').innerHTML=L.length?`<div class="card"><div class="plat" style="font-weight:700"><span>Reel</span><span></span>${PL.map(([,n])=>`<span class="sm">${esc(n.split(' ')[0])}</span>`).join('')}<span class="sm">Total</span></div>${L.map(e=>`<div class="plat"><button class="b s" data-ep="${esc(e.id)}" style="text-align:left">Sketch ${esc(e.n)}</button><span class="sm">${esc(e.title)}</span>${PL.map(([p])=>{const s=(e.stats||{})[p]||{};return `<span>${s.error&&s.views==null?'<span class="dim sm">error</span>':(e.links||{})[p]?fmt(num(s.views)):'<span class="dim sm">no link</span>'}</span>`}).join('')}<b>${fmt(views(e))}</b></div>`).join('')}</div>`:'<p class="dim">No posted sketches yet.</p>'}
+$('v-plat').addEventListener('click',async ev=>{const b=ev.target.closest('[data-find]');if(!b)return;const p=b.dataset.find;const h=(acct.handles||{})[p];
+ if(!local()){toast('Works in the installed app');return}if(!h){toast('Add the handle first');return}
+ b.disabled=true;$('findOut').innerHTML='<p class="dim">Reading @'+esc(h)+'…</p>';
+ try{const r=await runPy('stats.py',['account',p,h,'15']);const posts=(r&&r.posts)||[];
+  const opts=u=>'<option value="">Link to sketch…</option>'+list().map(e=>opt(e.id,((e.links||{})[p]===u)?e.id:'','Sketch '+e.n+' · '+e.title)).join('');
+  $('findOut').innerHTML=(r&&r.note?`<p class="note">${esc(r.note)}</p>`:'')+(posts.map(x=>`<div class="post"><div><b>${esc(x.title||x.id)}</b><small>${fmt(num(x.views))} views · ${fmt(num(x.likes))} likes · ${fmt(num(x.comments))} comments${x.error?' · '+esc(x.error):''}</small></div><select data-linkpost="${esc(p)}" data-url="${esc(x.url||'')}" data-row="${esc(JSON.stringify(x))}" aria-label="Link this post to a sketch">${opts(x.url)}</select></div>`).join('')||'<p class="dim">No posts found.</p>')}
+ catch(err){$('findOut').innerHTML=`<p class="note">Could not read the account: ${esc(err.message||err)}</p>`}b.disabled=false});
+$('v-plat').addEventListener('change',ev=>{const s=ev.target.closest('[data-linkpost]');if(!s||!s.value)return;const e=eps[s.value];if(!e)return;const p=s.dataset.linkpost;let x={};try{x=JSON.parse(s.dataset.row)}catch(z){}
+ e.links={...(e.links||{}),[p]:s.dataset.url};e.posted={...(e.posted||{}),[p]:(e.posted||{})[p]||today()};e.stats={...(e.stats||{}),[p]:{views:x.views,likes:x.likes,comments:x.comments,shares:x.shares,at:Date.now()}};put(e);toast('Linked to sketch '+e.n);renderPlatTable()});
+
+/* ---------- CLAUDE USAGE VIEW ---------- */
+let useCache=null;
+function renderUse(){renderAppUse();if(!local()){return}if(useCache)paintUse(useCache);else loadUse()}
+async function loadUse(){$('useBody').innerHTML='<p class="dim">Reading Claude Code logs…</p>';
+ try{useCache=await runPy('usage.py',[$('useDays').value]);paintUse(useCache)}catch(err){$('useBody').innerHTML=`<p class="note">Could not read the logs: ${esc(err.message||err)}</p>`}}
+function paintUse(u){if(!u){$('useBody').innerHTML='<p class="dim">No data.</p>';return}const T=u.total||{};
+ const days=Object.entries(u.days||{});const mx=Math.max(1,...days.map(([,d])=>d.output));
+ const projs=Object.entries(u.projects||{});const pm=Math.max(1,...projs.map(([,d])=>d.output));
+ $('useBody').innerHTML=`<div class="tiles"><div class="tile"><b>${fmt(T.output)}</b><small>output tokens (Claude writing)</small></div><div class="tile"><b>${fmt((T.input||0)+(T.cache_write||0))}</b><small>new input tokens</small></div><div class="tile"><b>${fmt(T.cache_read)}</b><small>cached context re-read</small></div><div class="tile"><b>${fmt(T.messages)}</b><small>Claude replies</small></div><div class="tile"><b>${fmt(u.sessions)}</b><small>sessions since ${esc(u.since)}</small></div></div>
+ <div class="cols"><div><h3 style="font-size:20px;margin-bottom:8px">Output tokens per day</h3>${days.map(([d,v])=>`<div class="ubar"><span>${esc(d.slice(5))}</span><div class="t"><i style="width:${100*v.output/mx}%"></i></div><b>${fmt(v.output)}</b></div>`).join('')||'<p class="dim">Nothing in this period.</p>'}</div>
+ <div><h3 style="font-size:20px;margin-bottom:8px">By project folder</h3>${projs.map(([n,v])=>`<div class="ubar" style="grid-template-columns:minmax(0,180px) minmax(0,1fr) 90px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(n)}">${esc(n.replace(/^user1-?/,'')||'home')}</span><div class="t"><i style="width:${100*v.output/pm}%"></i></div><b>${fmt(v.output)}</b></div>`).join('')}
+ <h3 style="font-size:20px;margin:14px 0 8px">By model</h3>${Object.entries(u.models||{}).map(([m,v])=>`<div class="dim sm">${esc(m)}: ${fmt(v.output)} out · ${fmt(v.messages)} replies</div>`).join('')}</div></div>`}
+function renderAppUse(){const D=Object.values(useDays).sort((a,b)=>a.day<b.day?1:-1).slice(0,30);
+ const tot=D.reduce((a,d)=>({calls:a.calls+d.calls,tok:a.tok+Math.round((d.inC+d.outC)/4)}),{calls:0,tok:0});const feat={};D.forEach(d=>Object.entries(d.feat||{}).forEach(([k,v])=>feat[k]=(feat[k]||0)+v));
+ const mx=Math.max(1,...D.map(d=>d.calls));
+ $('useApp').innerHTML=D.length?`<div class="tiles"><div class="tile"><b>${fmt(tot.calls)}</b><small>Claude calls from the app</small></div><div class="tile"><b>~${fmt(tot.tok)}</b><small>tokens (estimated from text size)</small></div></div>
+ <div class="cols"><div>${D.map(d=>`<div class="ubar"><span>${esc(d.day.slice(5))}</span><div class="t"><i style="width:${100*d.calls/mx}%"></i></div><b>${d.calls} calls</b></div>`).join('')}</div><div>${Object.entries(feat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="dim sm">${esc(k)}: ${v}</div>`).join('')}</div></div>`:'<p class="dim">No Claude calls from the app yet.</p>'}
+$('useRefresh').onclick=()=>{useCache=null;renderUse()};$('useDays').onchange=()=>{useCache=null;renderUse()};
+
+/* ---------- Claude ---------- */
+async function ask(prompt,outId,json,tier,feature,images){
+ const out=$(outId);if(!sample){toast('Claude is not available in this view');return null}
+ if(out)out.textContent='Thinking…';const full=BRIEF+'\n\n'+prompt;
+ try{
+  if(json){const v=await sample.json(full+'\nReply with the JSON only.',{modelTier:tier||'default',images,cache:false});if(out)out.textContent='';logUse(feature||'ask',full.length,JSON.stringify(v||'').length);return v}
+  const r=await sample(full,{modelTier:tier||'default',cache:false,onText:({text})=>{if(out)out.textContent=text}});if(out)out.textContent=r.text;logUse(feature||'ask',full.length,(r.text||'').length);return r.text;
+ }catch(err){if(out)out.textContent=err.code==='rate_limited'?'Claude is busy. Try again in a minute.':err.code==='not_granted'?'Claude was not allowed for this page.':'Claude could not answer: '+(err.message||err.code||err);return null}
+}
+
+/* new sketch + idea machine */
+function nextN(){return Math.max(0,...list().map(e=>+e.n||0))+1}
+function newEp(f,quiet){const n=nextN(),id='sk'+String(n).padStart(2,'0')+'-'+Date.now().toString(36).slice(-4);
+ const e={id,n,kind:'sketch',title:f.title||'New sketch',premise:f.premise||'',twist:f.twist||'',hook:f.hook||'',set:f.set||'living',cast:(f.cast||Object.keys(castLib).slice(0,2)).filter(x=>castLib[x]),beats:[],stage:'idea',created:Date.now()};put(e);if(!quiet)openEp(id,'idea');return e}
+$('newEp').onclick=()=>newEp({});
+const noteDigest=()=>Object.values(notes).map(n=>`${n.name} (${n.followers||'?'}): ${n.lesson}`).join(' | ')||'none yet';
+async function makeIdeas(steer,outId){
+ const r=await ask(`Generate 5 new animated sketch ideas for this cast, ranked best first by how shareable they are ("that's so me" or "send this to a friend"). Steer: ${steer||'none'}.
+Cast:\n${castList()}
+Earlier sketches: ${list().map(x=>'#'+x.n+' '+x.title).join('; ')||'none'}
+Ideas already in the bank (do not repeat): ${Object.values(ideas).map(i=>i.title).join('; ')||'none'}
+Competitor lessons: ${noteDigest()}
+Return JSON {"ideas":[{"title":"","premise":"","twist":"","hook":"first line","cast":["ids"],"set":"","why":""}]}`,outId,true,'complex','idea machine');
+ if(r&&r.ideas){for(const x of r.ideas){const o={id:uid('i'),title:x.title,premise:x.premise,twist:x.twist,hook:x.hook,cast:x.cast,set:x.set,why:x.why,status:'new',source:'idea machine',created:Date.now()};await putIn('ideas',ideas,o)}$(outId).textContent=`Saved ${r.ideas.length} ideas to the bank.`}
+}
+$('ideaBtn').onclick=()=>{go('ideas');$('ideaOut').textContent='';makeIdeas('', 'ideaOut')};
+$('ideaBtn2').onclick=()=>makeIdeas('', 'ideaOut');
+
+/* ---------- VIDEO LIBRARY ---------- */
+let libCache=null,playing=null;
+async function scanLib(){const c=await cfg();const ents=await desktop.fs.readdir(c.videos);const out=[];
+ for(const en of ents){if(!en.isFile||!/\.mp4$/i.test(en.name))continue;try{const s=await desktop.fs.stat(c.videos+'\\'+en.name);out.push({name:en.name,size:s.size,mtime:s.mtimeMs})}catch(e){}}
+ out.sort((a,b)=>b.mtime-a.mtime);libCache=out;return out}
+function installButton(el){const d=desktop;if(!d||!d.install){el.innerHTML='<p class="dim sm">Install this page as an app from the Claude desktop app.</p>';return}
+ d.install.state().then(st=>{if(st==='available'||(st==='installed'&&d.install.open)){el.innerHTML=`<button class="b r">${st==='installed'?'Open the app':'Install as app'}</button>`;el.firstChild.onclick=()=>d.install[st==='installed'?'open':'request']().catch(()=>{})}else el.innerHTML='<p class="dim sm">Open the factory from the Claude desktop app on your laptop, then choose Install as app.</p>'}).catch(()=>{})}
+async function renderLib(){const B=$('libBody');
+ if(!local()){B.innerHTML='<div class="note">The video library reads your Videos folder, so it works in the installed Windows app.</div><div class="acts" id="instLib"></div>';installButton($('instLib'));return}
+ if(!libCache){B.innerHTML='<p class="dim">Reading your Videos folder…</p>';try{await scanLib()}catch(err){B.innerHTML=`<p class="note">Could not read the Videos folder: ${esc(err.message||err)}</p>`;return}}
+ const linked={};list().forEach(e=>{if(e.render&&e.render.file)linked[e.render.file]=e});
+ const opts=f=>`<option value="">Link to sketch…</option>`+list().map(e=>`<option value="${esc(e.id)}" ${linked[f]&&linked[f].id===e.id?'selected':''}>Sketch ${esc(e.n)} · ${esc(e.title)}</option>`).join('');
+ B.innerHTML=`${await setupCard()}<div class="vids">${libCache.map(v=>`<div class="vid"><b>${esc(v.name)}</b><span class="meta">${(v.size/1048576).toFixed(1)} MB · ${new Date(v.mtime).toLocaleString()}${linked[v.name]?' · Sketch '+esc(linked[v.name].n):''}</span>
+  <div class="acts" style="margin-top:4px"><button class="b s r" data-play="${esc(v.name)}">Play</button><button class="b s" data-show="${esc(v.name)}">Folder</button></div><select data-link="${esc(v.name)}" aria-label="Link ${esc(v.name)} to a sketch">${opts(v.name)}</select></div>`).join('')||'<p class="dim">No MP4 files yet.</p>'}</div>`;
+}
+async function setupCard(){const c=await cfg();const fs=desktop.fs;const ex=p=>fs.exists(p).catch(()=>false);
+ const okP=await ex(c.python),okE=await ex(c.dir+'\\sketch.py'),okM=await ex(c.dir.replace(/engine$/,'models\\kokoro-v1.0.onnx'));
+ let okB=false;try{const ents=await fs.readdir(c.dir.replace(/engine$/,'blender'));okB=ents.some(x=>!x.isFile)}catch(e){}
+ if(okP&&okE&&okM&&okB)return '';
+ return `<div class="note" style="margin-bottom:14px">Engine setup is incomplete: ${[!okP&&'Python',!okE&&'sketch engine',!okM&&'Kokoro voice model',!okB&&'Blender (YankedFactory\\blender)'].filter(Boolean).join(', ')} missing. Ask the factory chat "check the render setup".</div>`}
+async function playPath(path,label){if(!local()){toast('Playing videos works in the installed app');return}
+ go('lib');const P=$('libPlayer');P.innerHTML=`<div class="card player"><div class="dim">Loading ${esc(label)}…</div></div>`;
+ try{const bytes=await desktop.fs.readFile(path);if(playing)URL.revokeObjectURL(playing);playing=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+  P.innerHTML=`<div class="card player"><video controls autoplay playsinline src="${playing}"></video><div><h3 style="font-size:24px;word-break:break-all">${esc(label)}</h3><div class="acts"><button class="b" id="closeP">Close player</button>${sel?'<button class="b" id="backBench">Back to the workbench</button>':''}</div></div></div>`;
+  $('closeP').onclick=()=>{P.innerHTML='';URL.revokeObjectURL(playing);playing=null};$('backBench')?.addEventListener('click',()=>openEp(sel))}
+ catch(err){P.innerHTML=`<p class="note">Could not open the video: ${esc(err.message||err)}</p>`}}
+async function playFile(name){const c=await cfg();return playPath(c.videos+'\\'+name,name)}
+$('libRefresh').onclick=()=>{libCache=null;renderLib()};
+$('v-lib').addEventListener('click',async ev=>{const p=ev.target.closest('[data-play]');if(p){playFile(p.dataset.play);return}
+ const s=ev.target.closest('[data-show]');if(s){const c=await cfg();desktop.shell.showItemInFolder(c.videos+'\\'+s.dataset.show).catch(err=>toast(err.message))}});
+$('v-lib').addEventListener('change',ev=>{const s=ev.target.closest('[data-link]');if(!s||!s.value)return;const e=eps[s.value];if(!e)return;e.render={...(e.render||{}),status:'done',file:s.dataset.link};put(e);toast(`Linked to sketch ${e.n}`);renderLib()});
+
+/* ---------- ROADMAP ---------- */
+function todoRow(t){return `<div class="todo ${t.status==='done'?'done':''}"><input type="checkbox" data-tick="${esc(t.id)}" ${t.status==='done'?'checked':''} aria-label="Done"><div><span class="tt">${esc(t.text)}</span><small>${esc(t.area||'')}${t.area?' · ':''}${t.owner==='you'?'You':t.owner==='claude'?'Claude':'Both'}${t.note?' · '+esc(t.note):''}</small></div><button class="x" data-rmtodo="${esc(t.id)}" aria-label="Delete to-do">✕</button></div>`}
+function renderRoad(){
+ const S=road.stages||DEF_STAGES,cur=road.current||0;
+ $('stages').innerHTML=S.map((s,i)=>`<button class="stg ${i===cur?'now':i<cur?'done':''}" data-stage="${i}"><small>Stage ${i+1} · ${esc(s.w)}</small><h3>${esc(s.n)}</h3><p>${esc(s.d)}</p><div class="pass">Pass: ${esc(s.p)}</div></button>`).join('');
+ const T=Object.values(todos).sort((a,b)=>(a.created||0)-(b.created||0));
+ const open=T.filter(t=>t.status!=='done');
+ $('todoYou').innerHTML=open.filter(t=>t.owner==='you').map(todoRow).join('')||'<p class="dim">Nothing waiting on you.</p>';
+ $('todoClaude').innerHTML=open.filter(t=>t.owner!=='you').map(todoRow).join('')||'<p class="dim">Nothing here.</p>';
+ const dn=T.filter(t=>t.status==='done');$('doneCnt').textContent=dn.length;$('todoDone').innerHTML=dn.map(todoRow).join('');
+}
+$('v-road').addEventListener('click',ev=>{const s=ev.target.closest('[data-stage]');if(s){road.current=+s.dataset.stage;putRoad();return}
+ const r=ev.target.closest('[data-rmtodo]');if(r)delIn('todos',todos,r.dataset.rmtodo)});
+$('v-road').addEventListener('change',ev=>{const c=ev.target.closest('[data-tick]');if(!c)return;const t=todos[c.dataset.tick];if(t){t.status=c.checked?'done':'todo';t.doneAt=c.checked?Date.now():null;putIn('todos',todos,t)}});
+$('todoForm').addEventListener('submit',ev=>{ev.preventDefault();const tx=$('todoText').value.trim();if(!tx)return;putIn('todos',todos,{id:uid('t'),text:tx,owner:$('todoOwner').value,status:'todo',created:Date.now()});$('todoText').value=''});
+
+/* ---------- IDEAS ---------- */
+function renderIdeas(){
+ const I=Object.values(ideas).sort((a,b)=>(a.status==='new'?0:1)-(b.status==='new'?0:1)||(b.created||0)-(a.created||0));
+ $('ideaList').innerHTML=I.map(x=>`<div class="idea ${x.status!=='new'?'used':''}"><b>${esc(x.title)}</b>${x.premise?`<div>${esc(x.premise)}</div>`:''}<div class="dim sm">${x.twist?'Twist: '+esc(x.twist)+'<br>':''}${x.hook?'Hook: '+esc(x.hook)+'<br>':''}${x.frame1&&!x.hook?'Frame 1: '+esc(x.frame1)+'<br>':''}${x.rides?'Rides the trend: '+esc(x.rides)+'<br>':''}${x.why?esc(x.why):''}${x.status==='used'?' · On the belt':''}</div>
+ <div class="acts">${x.status==='new'?`<button class="b s r" data-belt="${esc(x.id)}">Put on the belt</button>`:''}<button class="b s" data-rmidea="${esc(x.id)}">Delete</button></div></div>`).join('')||'<p class="dim">No ideas yet. Save one above or press Make 5 ideas.</p>';
+ $('noteList').innerHTML=Object.values(notes).sort((a,b)=>(b.created||0)-(a.created||0)).map(n=>`<div class="idea"><b>${esc(n.name)} ${n.followers?'<span class="dim sm">· '+esc(n.followers)+'</span>':''}</b><div>${esc(n.lesson)}</div><div class="acts"><button class="b s" data-rmnote="${esc(n.id)}">Delete</button></div></div>`).join('')||'<p class="dim">No notes yet.</p>';
+}
+$('v-ideas').addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-belt]');if(b){const x=ideas[b.dataset.belt];if(x){x.status='used';putIn('ideas',ideas,x);newEp(x)}return}
+ const r=ev.target.closest('[data-rmidea]');if(r){delIn('ideas',ideas,r.dataset.rmidea);return}
+ const n=ev.target.closest('[data-rmnote]');if(n)delIn('notes',notes,n.dataset.rmnote)});
+$('ideaForm').addEventListener('submit',ev=>{ev.preventDefault();const t=$('ideaText').value.trim();if(!t)return;putIn('ideas',ideas,{id:uid('i'),title:t,status:'new',source:'Yasser',created:Date.now()});$('ideaText').value=''});
+$('noteForm').addEventListener('submit',ev=>{ev.preventDefault();const nm=$('nName').value.trim(),ls=$('nLesson').value.trim();if(!nm||!ls)return;putIn('notes',notes,{id:uid('n'),name:nm,followers:$('nFol').value.trim(),lesson:ls,created:Date.now()});['nName','nFol','nLesson'].forEach(i=>$(i).value='')});
+
+/* ---------- SELF-UPDATE (keep this section working) ---------- */
+const CHUNK=30000;
+async function loadSource(b){if(!db)throw new Error('The database is not connected');
+ let m=(await db.doc('src/'+b).get());
+ if(!m.exists&&b===BUILD&&local()){const h=await home();let f='';try{f=await desktop.fs.readFile(h+'\\YankedFactory\\app\\index.html','utf8')}catch(e){}
+  if(f.includes(`content="${BUILD}"`)){await saveSource(BUILD,f.replace(/\r\n/g,'\n'),{summary:'Real character designs by prompt with review, Characters, Trends, Post buttons, fixes'});m=await db.doc('src/'+b).get()}}
+ if(!m.exists)throw new Error('No saved copy of version '+b+'. Open the installed app once to seed it.');const meta=m.data();let s='';
+ for(let i=0;i<meta.parts;i++){const c=await db.doc(`srcchunks/${b}_${i}`).get();if(!c.exists)throw new Error('A piece of version '+b+' is missing');s+=c.data().t}
+ return {src:s,meta}}
+async function saveSource(b,src,info){for(let i=0;i*CHUNK<src.length;i++)await db.doc(`srcchunks/${b}_${i}`).set({b,i,t:src.slice(i*CHUNK,(i+1)*CHUNK)});
+ await db.doc('src/'+b).set({b,parts:Math.ceil(src.length/CHUNK),size:src.length,created:Date.now(),...info})}
+function checkScripts(html){const doc=new DOMParser().parseFromString(html,'text/html');const bad=[];
+ doc.querySelectorAll('script').forEach((s,i)=>{if(s.src||(s.type&&!/javascript|module/.test(s.type)))return;try{new Function(s.textContent)}catch(e){if(e instanceof SyntaxError)bad.push('script '+(i+1)+': '+e.message)}});return bad}
+function ulog(t){const l=$('updLog');l.textContent+=t+'\n';l.scrollTop=1e9}
+function askApproval(box,summary,edits){return new Promise(res=>{box.innerHTML=`<div class="appr"><b>Ready to publish?</b><div style="margin:6px 0">${esc(summary||'Change prepared.')}</div><div class="dim sm">${edits} edit(s) to the app's code. The current version is saved and can be restored.</div><div class="acts"><button class="b r" id="updYes">Publish this change</button><button class="b" id="updNo">Discard</button></div></div>`;
+ $('updYes').onclick=()=>{box.innerHTML='';res(true)};$('updNo').onclick=()=>{box.innerHTML='';res(false)}})}
+let updBusy=false;
+async function selfUpdate(request){
+ if(updBusy){toast('A change is already being made');return}
+ if(!sample||!db||!art){toast('Changing the app needs Claude, the database and publishing rights in this view');return}
+ updBusy=true;$('updGo').disabled=true;$('updLog').textContent='';$('updConfirm').innerHTML='';go('upd');ulog('Request: '+request);
+ try{
+  const {src}=await loadSource(BUILD);let work=src;const edits=[];
+  const lines=()=>work.split('\n');
+  const tools=[
+   {name:'outline',description:'List the main sections of the app source with line numbers.',inputSchema:{type:'object',properties:{}},execute:()=>{ulog('⚙ reading the outline');return lines().map((l,i)=>[i+1,l]).filter(([,l])=>/^\/\* -{3,}|^<!-- =|^<div id="v-|^<section|^function |^async function |^const [A-Z_]+=/.test(l.trim())).slice(0,260).map(([n,l])=>n+': '+l.trim().slice(0,120)).join('\n')}},
+   {name:'search',description:'Find lines containing text (case-insensitive). Returns up to 40 line numbers with the line.',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']},execute:({text})=>{ulog('⚙ searching for '+text);const t=String(text).toLowerCase();return lines().map((l,i)=>[i+1,l]).filter(([,l])=>l.toLowerCase().includes(t)).slice(0,40).map(([n,l])=>n+': '+l.slice(0,200)).join('\n')||'no match'}},
+   {name:'read',description:'Read source lines from..to (1-based, at most 160 lines per call).',inputSchema:{type:'object',properties:{from:{type:'number'},to:{type:'number'}},required:['from','to']},execute:({from,to})=>{const L=lines();from=Math.max(1,from|0);to=Math.min(L.length,Math.min(to|0,from+159));return L.slice(from-1,to).map((l,i)=>(from+i)+': '+l).join('\n')}},
+   {name:'edit',description:'Replace an exact piece of the source. find must appear exactly once and must be copied exactly (without line numbers). Keep edits small.',inputSchema:{type:'object',properties:{find:{type:'string'},replace:{type:'string'}},required:['find','replace']},execute:({find,replace})=>{const n=work.split(find).length-1;if(n!==1)throw new Error(n?'find appears '+n+' times; include more context':'find was not found; copy it exactly');work=work.replace(find,()=>replace);edits.push(1);ulog('✎ edit '+edits.length+' applied');return 'ok, source now '+work.split('\n').length+' lines'}}];
+  const prompt=`You are changing the source code of "Yanked Factory", a single-file HTML app (vanilla JS, inline CSS, no build step) that runs as a claude.ai artifact and an installed Windows app. It runs an animated sketch series; a local Python + Blender engine renders videos. Yasser, the owner, asked for this change:
+"""${request}"""
+Use the tools to look at the source and make the change with small exact edits. Rules:
+- Keep everything else working. Keep the data model and database paths compatible (episodes, cast, todos, ideas, notes, usage, meta/*). Never delete data.
+- Never remove or break the SELF-UPDATE section, the approval steps (reels need Yasser's approval; app changes need his Publish click), the yf-build meta tag, the claude-artifacts-manifest tag or the boot code.
+- Put any user text into the page through esc() or textContent.
+- External scripts only from cdnjs.cloudflare.com with an exact version. Match the existing dark style and the red accent.
+- If the request is unclear, impossible or unsafe, make no edits and explain why.
+When done, reply with one or two plain sentences for Yasser saying what changed and where to find it.`;
+  ulog('Claude is reading the app…');
+  const r=await sample(prompt,{modelTier:'complex',cache:false,tools,onText:({text})=>{}});
+  logUse('change app',prompt.length+src.length/4,(r.text||'').length);
+  const summary=(r.text||'').trim();
+  if(!edits.length){ulog('No change made. '+summary);return}
+  const nb='b'+Date.now();work=work.replace(`<meta name="yf-build" content="${BUILD}">`,`<meta name="yf-build" content="${nb}">`);
+  if(!work.includes(`content="${nb}"`))throw new Error('The build tag was changed; refusing to publish');
+  if(!/^<!DOCTYPE html>/i.test(work.trim())||!/<\/html>\s*$/i.test(work))throw new Error('The edited page is not a complete document; nothing was published');
+  if(!work.includes('id="yf-selfupdate"'))throw new Error('The edit removed the self-update panel; nothing was published');
+  const bad=checkScripts(work);if(bad.length)throw new Error('The edited code has a syntax error ('+bad[0]+'); nothing was published');
+  ulog('Change prepared and checked. Waiting for you to publish or discard.');
+  const ok=await askApproval($('updConfirm'),summary,edits.length);
+  if(!ok){ulog('Discarded. Nothing changed.');return}
+  ulog('Saving a copy of the new version…');
+  await saveSource(nb,work,{prev:BUILD,request,summary,edits:edits.length});
+  await db.doc('meta/app').set({current:nb,prev:BUILD,updated:Date.now()});
+  ulog('Publishing. The app reloads in a moment. '+summary);
+  await art.publish(work);
+ }catch(err){ulog('Stopped: '+(err.message||err.code||err));try{await db.doc('meta/app').set({current:BUILD,updated:Date.now()})}catch(e){}}
+ finally{updBusy=false;$('updGo').disabled=false}
+}
+async function restore(b){if(!art||!db){toast('Restoring needs publishing rights in this view');return}
+ try{ulog('Restoring version '+b+'…');const {src}=await loadSource(b);await db.doc('meta/app').set({current:b,prev:BUILD,updated:Date.now()});await art.publish(src)}catch(err){ulog('Could not restore: '+(err.message||err.code||err))}}
+async function renderHist(){const H=$('hist');if(!db){H.innerHTML='<p class="dim">History needs the database.</p>';return}
+ try{const s=await db.collection('src').get();srcList={};s.docs.forEach(d=>srcList[d.id]=d.data())}catch(e){H.innerHTML='<p class="note">Could not load history.</p>';return}
+ const V=Object.values(srcList).sort((a,b)=>b.created-a.created);
+ H.innerHTML=V.map(v=>`<div class="hrow ${v.b===BUILD?'cur':''}"><div><b>${esc(v.summary||v.request||'Version '+v.b)}</b><small>${new Date(v.created).toLocaleString()}${v.b===BUILD?' · running now':''}${v.request&&v.summary?' · asked: '+esc(v.request.slice(0,120)):''}</small></div>${v.b===BUILD?'':`<button class="b s" data-restore="${esc(v.b)}">${v.created<(srcList[BUILD]||{}).created?'Undo to this':'Restore'}</button>`}</div>`).join('')||'<p class="dim">No saved versions yet. The first one is saved the first time you prepare a change in the installed app.</p>';
+}
+$('hist').addEventListener('click',ev=>{const b=ev.target.closest('[data-restore]');if(!b)return;if(b.dataset.sure)restore(b.dataset.restore);else{b.dataset.sure=1;b.textContent='Tap again to switch'}});
+$('updGo').onclick=()=>{const t=$('updReq').value.trim();if(!t){toast('Describe the change first');return}selfUpdate(t)};
+
+/* ---------- chat drawer ---------- */
+const chat=[];let pendingChange=null;
+$('askBtn').onclick=()=>{$('drawer').classList.add('open');$('chatIn').focus()};
+$('closeD').onclick=()=>$('drawer').classList.remove('open');
+$('chips').innerHTML=['Make 3 reels','What is trending right now?','Which character works best?','What should I do next?','Plan this week'].map(t=>`<button type="button">${t}</button>`).join('');
+$('chips').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){$('chatIn').value=b.textContent;$('chatF').requestSubmit()}});
+$('chatIn').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();$('chatF').requestSubmit()}});
+function bubble(cls,t){const d=document.createElement('div');d.className='m '+cls;d.textContent=t;$('msgs').append(d);$('msgs').scrollTop=1e9;return d}
+function confirmChat(text,yes){return new Promise(res=>{const d=bubble('c','');const p=document.createElement('div');p.textContent=text;d.append(p);const a=document.createElement('div');a.className='acts';
+ const y=document.createElement('button');y.className='b s r';y.textContent=yes||'Yes, go ahead';const n=document.createElement('button');n.className='b s';n.textContent='No';a.append(y,n);d.append(a);
+ y.onclick=()=>{a.remove();d.append(Object.assign(document.createElement('div'),{className:'dim sm',textContent:'You said yes.'}));res(true)};n.onclick=()=>{a.remove();d.append(Object.assign(document.createElement('div'),{className:'dim sm',textContent:'You said no.'}));res(false)}})}
+const slim=e=>({id:e.id,n:e.n,title:e.title,stage:e.stage,premise:e.premise,twist:e.twist,set:e.set,cast:e.cast,beats:(e.beats||[]).length,render:e.render&&e.render.status,file:e.render&&e.render.file,approved:!!e.approved,links:e.links,views:views(e),stats:e.stats,ig:e.ig,diag:e.diag});
+const need=(o,id,what)=>{if(!o[id])throw new Error('No such '+what);return o[id]};
+const TOOLS=[
+ {name:'list_sketches',description:'List all sketches with stage, premise, cast, approval, links and numbers.',inputSchema:{type:'object',properties:{}},execute:()=>list().map(slim)},
+ {name:'get_sketch',description:'Full details of one sketch, including beats and caption.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:({id})=>need(eps,id,'sketch')},
+ {name:'create_sketch',description:'Put a new sketch crate on the belt at the Idea station.',inputSchema:{type:'object',properties:{title:{type:'string'},premise:{type:'string'},twist:{type:'string'},hook:{type:'string'},set:{type:'string'},cast:{type:'array',items:{type:'string'}}},required:['title','premise']},execute:(f)=>{const e=newEp(f);return {created:e.id,n:e.n}}},
+ {name:'update_sketch',description:'Change fields of a sketch: title, premise, twist, hook, set, cast [ids], beats [{who, say, action, cam}], caption, ytTitle, notes. Does not change stage or approval.',inputSchema:{type:'object',properties:{id:{type:'string'},fields:{type:'object'}},required:['id','fields']},execute:({id,fields})=>{const e=need(eps,id,'sketch');const ok=['title','premise','twist','hook','set','cast','beats','caption','ytTitle','notes'];Object.keys(fields||{}).forEach(k=>{if(ok.includes(k))e[k]=k==='beats'?fixBeats(fields[k],e):fields[k]});if(fields&&fields.beats&&e.approved)e.approved=null;put(e);if(sel===id)renderBench();return {updated:Object.keys(fields).filter(k=>ok.includes(k))}}},
+ {name:'write_script',description:'Have the script writer write or rewrite a sketch\'s beats from its idea.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:async({id})=>{const e=need(eps,id,'sketch');await writeScript(e,'none');return {beats:(eps[id].beats||[]).length}}},
+ {name:'move_sketch',description:'Move a sketch to a station: idea, script, cast, render, approve, post, numbers, done. Moving past approve needs Yasser\'s approval first.',inputSchema:{type:'object',properties:{id:{type:'string'},stage:{type:'string'}},required:['id','stage']},execute:({id,stage})=>{const e=need(eps,id,'sketch');if(!(stage in SI)&&stage!=='done')throw new Error('Unknown station');if(SI[stage]>SI.approve&&!e.approved||stage==='done'&&!e.approved)throw new Error('Not approved by Yasser yet; it cannot move past Approve');e.stage=stage;put(e);if(sel===id){tab=stage==='done'?'numbers':stage;renderBench()}return {moved:id,to:stage}}},
+ {name:'list_cast',description:'List the cast library (recurring characters) with how many sketches each is in, their lines and the views of those sketches.',inputSchema:{type:'object',properties:{}},execute:()=>Object.values(castLib).map(c=>{const s=charStats(c.id);return {...c,sketches:s.S.map(e=>e.n),lines:s.lines,views:s.views,best:s.best?s.best.title:null}})},
+ {name:'get_trends',description:'Read the latest trend report: what is going viral, sketch ideas that ride it, tips, and the top Shorts of the week.',inputSchema:{type:'object',properties:{}},execute:()=>trendRep?{searched:new Date(trendRep.at).toISOString(),geo:trendRep.geo,focus:trendRep.focus,report:trendRep.report,top_shorts:(trendRep.shorts||[]).slice(0,15)}:{none:'No trend search yet. Use trend_search.'}},
+ {name:'trend_search',description:'Run a fresh deep trend search (about 2 minutes, installed app only): reads this week\'s Shorts and trending searches, then writes a report with trends, ideas and tips.',inputSchema:{type:'object',properties:{focus:{type:'string'},geo:{type:'string'}}},execute:async({focus,geo})=>{const rep=await deepSearch(focus||'',/^[A-Z]{2}$/.test(geo||'')?geo:$('tGeo').value);return rep.report}},
+ {name:'add_character',description:'Add a character to the cast library.',inputSchema:{type:'object',properties:{id:{type:'string'},name:{type:'string'},color:{type:'string'},body:{type:'string'},hat:{type:'string'},hat_color:{type:'string'},glasses:{type:'boolean'},voice:{type:'string'},speed:{type:'number'},bio:{type:'string'}},required:['id','name','bio']},execute:(f)=>{const c=normCast(f);if(castLib[c.id])throw new Error('That id exists');putIn('cast',castLib,c);return {added:c.id}}},
+ {name:'render_sketch',description:'Render a sketch on the laptop (installed app only). quality: preview (half size, fast) or final. Yasser is asked to confirm first.',inputSchema:{type:'object',properties:{id:{type:'string'},quality:{type:'string'}},required:['id']},execute:async({id,quality})=>{const e=need(eps,id,'sketch');if(!local())throw new Error('Rendering works only in the installed Windows app');const q=quality==='final'?'final':'preview';
+   if(!await confirmChat(`Start a ${q} render of sketch ${e.n} "${e.title}" on the laptop?`,'Yes, render'))return {started:false,reason:'Yasser said no'};renderLocal(e,q).catch(err=>toast(err.message||err));return {started:true}}},
+ {name:'magic_make',description:'Make several reels end to end (ideas, scripts, captions, final animation) so they land in the Approval inbox. Yasser is asked to confirm first.',inputSchema:{type:'object',properties:{count:{type:'number'},steer:{type:'string'},new_ideas_only:{type:'boolean'}},required:['count']},execute:async({count,steer,new_ideas_only})=>{const n=Math.max(1,Math.min(10,count|0));
+   if(!await confirmChat(`Make ${n} reel(s)${steer?' about "'+steer+'"':''} and queue them for animation?`,'Yes, make them'))return {started:false,reason:'Yasser said no'};magic(n,steer||'',new_ideas_only?'new':'bank',true);return {started:true,note:'Progress shows in the Magic tab; finished reels go to the Approval inbox.'}}},
+ {name:'fetch_link',description:'Fetch views, likes, comments and shares for any public reel link (Instagram, TikTok or YouTube). If the link belongs to a sketch, the numbers are saved to it; pass id to save to a specific sketch.',inputSchema:{type:'object',properties:{url:{type:'string'},id:{type:'string'}},required:['url']},execute:async({url,id})=>{if(!local())throw new Error('Installed app only');if(!platOf(url))throw new Error('Not an Instagram, TikTok or YouTube link');const [r]=await fetchLinks([url]);const e=id?eps[id]:list().find(x=>(x.links||{})[r.p]===url);if(e)saveLinkStats(e,r.p,url,r);return {...r,saved_to:e?e.id:null}}},
+ {name:'fetch_numbers',description:'Fetch views, likes, comments and shares from Instagram, TikTok and YouTube for one sketch (id) or all sketches with links (no id).',inputSchema:{type:'object',properties:{id:{type:'string'}}},execute:async({id})=>{const arr=id?[need(eps,id,'sketch')]:list();const n=await fetchNumbers(arr);return {updated:n,views:arr.map(e=>({n:e.n,title:e.title,views:views(eps[e.id]||e),stats:(eps[e.id]||e).stats}))}}},
+ {name:'check_render_setup',description:'Check whether Python, the engine, Blender and the voice model are on the laptop.',inputSchema:{type:'object',properties:{}},execute:async()=>{if(!local())return {installed_app:false};const c=await cfg(),fs=desktop.fs;const r={python:await fs.exists(c.python).catch(()=>false),engine:await fs.exists(c.dir+'\\sketch.py').catch(()=>false),blender_folder:await fs.exists(c.dir.replace(/engine$/,'blender')).catch(()=>false)};try{const x=await desktop.childProcess.exec(`"${c.python}" -c "import kokoro_onnx,PIL,numpy,yt_dlp;print('ok')"`,{timeout:60000});r.packages=x.stdout.trim()==='ok'?'ok':x.stderr.slice(-300)}catch(e){r.packages=String(e.message||e)}return r}},
+ {name:'list_videos',description:'List MP4 files in the Videos folder (installed app only).',inputSchema:{type:'object',properties:{}},execute:async()=>{if(!local())throw new Error('Installed app only');return (await scanLib()).slice(0,60).map(v=>({name:v.name,mb:+(v.size/1048576).toFixed(1),date:new Date(v.mtime).toISOString().slice(0,10)}))}},
+ {name:'roadmap',description:'Read the roadmap stages, the current stage and all to-dos.',inputSchema:{type:'object',properties:{}},execute:()=>({current:road.current,stages:road.stages,todos:Object.values(todos)})},
+ {name:'set_stage',description:'Set the current roadmap stage (0-based index).',inputSchema:{type:'object',properties:{index:{type:'number'}},required:['index']},execute:({index})=>{road.current=Math.max(0,Math.min((road.stages||[]).length-1,index|0));putRoad();return {current:road.current}}},
+ {name:'add_todo',description:'Add a to-do. owner: you (Yasser), claude, both.',inputSchema:{type:'object',properties:{text:{type:'string'},owner:{type:'string'},area:{type:'string'}},required:['text','owner']},execute:(f)=>{const t={id:uid('t'),text:f.text,owner:['you','claude','both'].includes(f.owner)?f.owner:'you',area:f.area||'',status:'todo',created:Date.now()};putIn('todos',todos,t);return {added:t.id}}},
+ {name:'update_todo',description:'Change a to-do: text, owner, status (todo or done), note.',inputSchema:{type:'object',properties:{id:{type:'string'},fields:{type:'object'}},required:['id','fields']},execute:({id,fields})=>{const t=need(todos,id,'to-do');['text','owner','status','note','area'].forEach(k=>{if(fields&&k in fields)t[k]=fields[k]});putIn('todos',todos,t);return {updated:id}}},
+ {name:'list_ideas',description:'List the idea bank and competitor notes.',inputSchema:{type:'object',properties:{}},execute:()=>({ideas:Object.values(ideas),notes:Object.values(notes)})},
+ {name:'add_idea',description:'Save a sketch idea to the bank.',inputSchema:{type:'object',properties:{title:{type:'string'},premise:{type:'string'},twist:{type:'string'},hook:{type:'string'},why:{type:'string'}},required:['title']},execute:(f)=>{const o={id:uid('i'),...f,status:'new',source:'chat',created:Date.now()};putIn('ideas',ideas,o);return {added:o.id}}},
+ {name:'add_note',description:'Save a competitor note.',inputSchema:{type:'object',properties:{name:{type:'string'},followers:{type:'string'},lesson:{type:'string'}},required:['name','lesson']},execute:(f)=>{const o={id:uid('n'),...f,created:Date.now()};putIn('notes',notes,o);return {added:o.id}}},
+ {name:'change_app',description:'Change the factory app itself (new buttons, fields, sections, layout, behaviour). Pass a clear description. It is prepared after this answer, and Yasser must press Publish before anything changes.',inputSchema:{type:'object',properties:{request:{type:'string'}},required:['request']},execute:({request})=>{pendingChange=request;return {queued:true,note:'Prepared when this answer ends; Yasser reviews it in the Updates tab and presses Publish or Discard.'}}}
+];
+$('chatF').addEventListener('submit',async ev=>{ev.preventDefault();const t=$('chatIn').value.trim();if(!t)return;$('chatIn').value='';
+ bubble('u',t);chat.push({role:'user',content:t});
+ if(!sample){bubble('a','Claude is not available in this view. Open the factory on claude.ai or as its installed app.');return}
+ const a=bubble('a','Thinking…');$('send').disabled=true;
+ const openTodos=Object.values(todos).filter(x=>x.status!=='done').map(x=>`${x.owner}: ${x.text}`).join('; ');
+ const sys=BRIEF+`\nYou are talking with Yasser, the owner, inside the factory app. You can read and change sketches, the cast, the roadmap, to-dos, ideas and notes with your tools, fetch numbers, read and run trend searches (get_trends, trend_search), see which characters do best (list_cast), start renders and Magic batches (he confirms each one), and prepare changes to the app with change_app (he presses Publish). You cannot approve reels or post anything. Today is ${new Date().toDateString()}. IG followers: ${acct.followers}. Handles: ${JSON.stringify(acct.handles||{})}. Roadmap stage: ${(road.stages||[])[road.current||0]?.n}. Open to-dos: ${openTodos||'none'}. Running in the installed app: ${local()}. Keep answers short and concrete; when you change something, say what.`;
+ try{const msgs=[{role:'user',content:sys+'\n\n(Conversation starts.)'},{role:'assistant',content:'Ready.'},...chat.slice(-12)];
+  const r=await sample(msgs,{modelTier:'complex',cache:false,tools:TOOLS.map(x=>({...x,execute:async(i)=>{bubble('t','⚙ '+x.name.replace(/_/g,' '));return x.execute(i||{})}})),onText:({text})=>{a.textContent=text}});
+  a.textContent=r.text;chat.push({role:'assistant',content:r.text});logUse('chat',JSON.stringify(msgs).length,(r.text||'').length);
+ }catch(err){a.textContent=err.code==='rate_limited'?'Claude is busy. Try again in a minute.':'Could not answer: '+(err.message||err.code||err)}
+ $('send').disabled=false;
+ if(pendingChange){const q=pendingChange;pendingChange=null;$('drawer').classList.remove('open');$('updReq').value=q;selfUpdate(q)}
+});
+
+/* ---------- boot ---------- */
+function renderAll(){renderTop();if(view==='floor'){renderFloor();renderBars()}}
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LOCAL)||'null');if(s){eps=s.eps||{};acct={...acct,...(s.acct||{})};todos=s.todos||{};ideas=s.ideas||{};notes=s.notes||{};road=s.road||road;castLib=s.castLib||{};trendRep=s.trendRep||null}}catch(e){}epsLoaded=true;
+ if(!Object.keys(castLib).length)DEF_CAST.forEach(c=>castLib[c.id]={...c})}
+renderAll();
+(async()=>{
+ const tm=setTimeout(()=>{if(!db){$('status').textContent='Offline mode: saved in this browser only';loadLocal();renderView()}},10000);
+ use('db').then(d=>{clearTimeout(tm);db=d;if(!db){$('status').textContent='Offline mode: saved in this browser only';loadLocal();renderView();return}
+  $('status').textContent='Machines running';
+  db.collection('episodes').onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...d.data(),id:d.id}});eps=n;renderAll();if(sel&&eps[sel]&&!document.querySelector('#pane :focus'))renderBench();
+   if(!epsLoaded){epsLoaded=true;restoreQueue()}if((view==='inbox'||view==='magic'||view==='chars')&&!document.querySelector('.view :focus'))renderView()},err=>{$('status').textContent='Could not load sketches'});
+  db.doc('meta/trends').onSnapshot(s=>{if(s.exists){trendRep=s.data();if(view==='trends'&&!trendBusy)renderTrends()}},()=>{});
+  const sub=(c,set)=>db.collection(c).onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...d.data(),id:d.id}});set(n);if(view!=='floor'&&!document.querySelector('.view :focus'))renderView();else renderTop()},()=>{});
+  sub('todos',n=>todos=n);sub('ideas',n=>ideas=n);sub('notes',n=>notes=n);sub('usage',n=>useDays=n);
+  let seeded=false;db.collection('cast').onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...d.data(),id:d.id}});
+   if(!s.docs.length&&!seeded){seeded=true;DEF_CAST.forEach(c=>db.doc('cast/'+c.id).set({...c,created:Date.now()}).catch(()=>{}));DEF_CAST.forEach(c=>n[c.id]={...c})}
+   castLib=n;if(sel&&tab==='cast'&&!document.querySelector('#pane :focus'))renderBench();if(view==='chars'&&!document.querySelector('.view :focus'))renderChars();if(local())loadPortraits()},()=>{});
+  db.doc('meta/account').onSnapshot(s=>{if(s.exists){const d=s.data();acct={...acct,...d,handles:{...acct.handles,...(d.handles||{})}};renderTop();if(view==='plat')renderPlat()}});
+  db.doc('meta/roadmap').onSnapshot(s=>{if(s.exists){road={stages:DEF_STAGES,current:0,...s.data()};if(view==='road')renderRoad()}});
+ });
+ use('assets').then(a=>{assets=a});
+ use('sample').then(s=>{sample=s;if(sel)renderBench()});
+ use('artifact').then(a=>{art=a});
+ use('desktop').then(async d=>{desktop=d;
+  if(d&&d.app){try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#e8262c';g.fillRect(0,0,256,256);g.fillStyle='#fff';g.font='bold 150px Impact,sans-serif';g.textAlign='center';g.fillText('Y',128,182);await d.app.dock.setIcon(c.toDataURL('image/png'))}catch(e){}}
+  if(local()){$('status').textContent+=' · laptop engine connected';if(sel)renderBench();if(['lib','use','chars','trends','inbox','magic'].includes(view))renderView();restoreQueue();loadPortraits();
+   setTimeout(autoCheck,60000);setInterval(autoCheck,30*60000);return}
+  if(!d||!d.install)return;const st=await d.install.state().catch(()=>null);const b=$('install');
+  if(st==='available'||(st==='installed'&&d.install.open)){b.hidden=false;b.textContent=st==='installed'?'Open app':'Install as app';b.onclick=()=>d.install[st==='installed'?'open':'request']().catch(()=>{})}
+ });
+})();
+}
+</script>
+</body>
+</html>

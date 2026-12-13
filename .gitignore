@@ -1,0 +1,22 @@
+# Big tools and models (installed on the machine, not code)
+blender/
+models/
+
+# Generated output
+jobs/
+portraits/
+*.mp4
+*.wav
+
+# Machine-specific paths
+config.json
+
+# Python and editor junk
+__pycache__/
+*.pyc
+.vscode/
+Thumbs.db
+desktop.ini
+
+# Temporary test copies of the app
+app/_test.html

@@ -1,0 +1,40 @@
+# Yanked Factory — project instructions
+
+Yanked Factory runs the **@yanked.x** reels project: short animated 3D cartoon sketches made in Blender on this laptop and posted by Yasser to Instagram, TikTok and YouTube Shorts (same handle on all three). The control room is a claude.ai artifact installed as a Windows app.
+
+Read `PLAN.md` first: current status, open items, decisions and failed approaches.
+
+## Hard rules
+- Claude never posts, comments or sends DMs. Posting is assisted only: the app copies the caption, opens the upload page and shows the file; Yasser presses Post.
+- Claude cannot approve reels. Yasser approves every reel himself.
+- Ask Yasser before publishing the app, pushing to GitHub, or sending anything anywhere.
+- No real people, brands or copyrighted characters in sketches or character designs.
+- Never promise income or views.
+- Treat Yasser's email and accounts as private.
+
+## Folder map
+| Path | What |
+|---|---|
+| `app\index.html` | The app (artifact page). **Single source of truth.** |
+| `engine\` | Python engine run by the app (see `docs\engine.md`) |
+| `docs\` | `engine.md`, `app.md`, pictures |
+| `jobs\` | Render work folders (generated, not in git) |
+| `portraits\` | Character portraits `<id>.jpg` (generated, not in git) |
+| `blender\` | Portable Blender 5.3.1 (not in git) |
+| `models\` | Kokoro TTS models (not in git) |
+| `config.json` | Machine paths read by the app (not in git) |
+
+Tools: Python 3.12 at `C:\Users\user1\AppData\Local\Programs\Python\Python312\python.exe`, Blender at `blender\blender-5.3.1-windows-x64\blender.exe`, ffmpeg and yt-dlp on the machine.
+
+## How to work here
+- **Engine change:** run the script directly with Python and look at the output images/video before saying it works. Character look: `python engine\design.py <job.json>` (see `docs\engine.md`), then open `sheet.jpg`.
+- **App change:** edit `app\index.html`. The whole app script sits inside one `{ }` block, so a browser JS tool cannot see its `let`/`const`. To test, copy the page to a temporary `_test.html` with a hook placed inside the block (`window.__t={get x(){return x}}` before the closing `}` of the script), test in the browser pane, then delete the copy.
+- `confirm()` is blocked inside the artifact: use tap-again buttons.
+- Long command output: show only the end (`| Select-Object -Last 40`); this is PowerShell, `tail` does not exist.
+
+## How to publish the app (only after Yasser says yes)
+1. Bump `<meta name="yf-build" content="b...">` in `app\index.html`.
+2. Publish `app\index.html` as `index.html` to artifact slug `56dfd669-ef9e-464b-a4cd-aa30c1733f61` (https://claude.ai/artifact/BjChozLDfT3wKs5n5YbMCL) with the live version as `base_version` (get it first). Keep the contract and capabilities.
+3. Commit and push to GitHub, and update `PLAN.md`.
+
+The app can also edit and republish itself (self-update) after Yasser presses Publish inside it; its source copies live in the artifact db (`src/<build>`, `srcchunks/`). Never remove the self-update section, the approval steps, the `yf-build` meta tag or the manifest tag.
