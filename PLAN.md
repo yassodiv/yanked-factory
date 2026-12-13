@@ -29,7 +29,8 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 - Yasser ran `organize.bat` (moves only, has undo). All Yanked videos moved from `Videos` to `C:\Users\user1\Videos\Yanked Factory`.
 - `config.json` -> `"videos"` changed to `C:\Users\user1\Videos\Yanked Factory` (the app reads/saves videos there by file name only, and the Video library does not look in subfolders). The app caches config: close and reopen it after a change.
 - Checked: every sketch's saved video file is in the new folder, except `YankedNews_Ep03_Landlord_LIVE.mp4` (old news format), which is not anywhere on the laptop and was missing before the cleanup.
-- If the cleanup is undone, set `"videos"` back to `C:\Users\user1\Videos`.
+- Second cleanup (whole PC, C: -> D:, done by a separate session with Yasser's OK): the videos moved again to **`D:\Videos\Yanked Factory`** (all 11 files checked there) and that session set `config.json` `"videos"` to `D:\Videos\Yanked Factory`. Backup of the old config: `C:\Users\user1\Documents\Laptop cleanup\config.json.before-20261213-065256`.
+- Undo: `C:\Users\user1\Documents\Laptop cleanup\Undo cleanup.bat` puts the files and the `"videos"` path back. Its log and plan are in the same folder. `C:\Users\user1\YankedFactory` itself stays on C: (the app has that path built in).
 
 ## Not tested yet inside the installed app
 - Create a character by prompt end to end (Claude + Blender from the app).
