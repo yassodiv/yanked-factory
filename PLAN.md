@@ -24,6 +24,7 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 - [x] Real character designs: prompt -> Claude design spec -> `engine\figure.py` builds it in Blender -> `engine\design.py` renders a review sheet (front, 3/4, face) -> Approve / Change it / New take / Hear voice / Discard.
 - [x] Caption overlap fix in `engine\sketch.py`.
 - [x] **Published** 2026-12-13: build `b1797180000`, artifact version `1797134100-3baf`.
+- [x] Numbers fetch fix (build `b1797190000`, **local only, not published yet**): a fetch no longer wipes numbers typed by hand when a platform hides them (Instagram views, YouTube comments). The app fetches on start, so before this every open erased the typed Instagram views. New helpers `mergeStat` / `pushHist` in `app\index.html`, used by fetchNumbers, saveLinkStats and the Platforms "link this post" picker. Post card now shows Instagram likes; Numbers tab explains that Instagram hides views without a login. Checked 2026-12-13: `stats.py` on Sketch 01 -> TikTok 341 views, YouTube 813, Instagram 5 likes / views null.
 
 ## Laptop cleanup (2026-12-13)
 - Yasser ran `organize.bat` (moves only, has undo). All Yanked videos moved from `Videos` to `C:\Users\user1\Videos\Yanked Factory`.
@@ -52,6 +53,7 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 ## Approaches that failed
 - YouTube filter `sp=EgIIAw%3D%3D` returned 0 results -> use `sp=EgQIAxAB`.
 - TikTok hashtag pages in yt-dlp need login ("No working app info is available") -> TikTok left out of trends.
+- Instagram reel views via yt-dlp without login: only `like_count` and `comment_count` come back, no view count -> Instagram views are typed by hand (using browser cookies was not tried: it would need Yasser's OK).
 - winget user-scope Blender install failed -> portable Blender.
 - Browser JS tool cannot see the page's `let`/`const` (the app code sits inside a `{ }` block) -> for tests, copy to `factory\_test.html` with a hook inside the block, then delete the copy.
 

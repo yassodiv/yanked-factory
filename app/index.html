@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="yf-build" content="b1797180000">
+<meta name="yf-build" content="b1797190000">
 <title>Yanked Factory</title>
 <meta name="claude:search" content="A control room for an animated cartoon sketch series posted to Instagram, TikTok and YouTube Shorts. Sketches move along a conveyor of seven stations: idea, script, cast and set, animate (3D in Blender on the laptop), approve, post and numbers. It fetches views from all platforms, tracks Claude usage, keeps a video library, a roadmap with to-dos, an idea bank, and a Claude chat that can change the app itself with approval and undo. Dark industrial look with a red accent. Also called a content pipeline, production board or kanban.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
@@ -863,7 +863,7 @@ function postCards(e){e.links=e.links||{};e.posted=e.posted||{};
   <a class="b ${done?'':'r'} s" href="${url}" target="_blank" rel="noopener" data-post="${p}" data-eid="${esc(e.id)}">${done?'Open '+n+' again':'Post on '+n}</a>
   <div class="dim sm">${esc(hint)}</div>${p==='yt'?`<button class="b s" data-copydesc="${esc(e.id)}">Copy description</button>`:''}
   <input data-plink="${p}" data-eid="${esc(e.id)}" value="${esc(e.links[p]||'')}" placeholder="Paste the ${n} link after posting" aria-label="${n} link">
-  ${(e.stats||{})[p]&&(e.stats||{})[p].views!=null?`<div class="sm">${fmt(num(e.stats[p].views))} views · ${fmt(num(e.stats[p].likes))} likes</div>`:''}</div>`}).join('')}</div>`}
+  ${(()=>{const s=(e.stats||{})[p]||{};const v=num(s.views),l=num(s.likes);return v!=null||l!=null?`<div class="sm">${v!=null?fmt(v)+' views · ':p==='ig'?'views: type them at Numbers · ':''}${fmt(l)} likes</div>`:''})()}</div>`}).join('')}</div>`}
 document.addEventListener('click',ev=>{
  const a=ev.target.closest('[data-post]');
  if(a){const e=eps[a.dataset.eid];if(!e)return;const p=a.dataset.post;const txt=p==='yt'?ytTitleOf(e):(e.caption||'');
@@ -881,7 +881,7 @@ document.addEventListener('change',ev=>{const t=ev.target.closest('[data-plink]'
  if(view==='inbox')renderReady();else if(sel===e.id){if(all)tab='numbers';renderBench()}});
 /* numbers */
 function paneNum(e,P){e.stats=e.stats||{};e.links=e.links||{};e.ig=e.ig||{};
- const row=([p,n])=>{const s=e.stats[p]||{};return `<div class="plat"><b>${n}</b><span class="sm dim" style="word-break:break-all">${e.links[p]?`<a href="${/^https:\/\//.test(e.links[p])?esc(e.links[p]):'#'}" target="_blank" rel="noopener" style="color:inherit">${esc(e.links[p])}</a>`:'No link yet (add it at Post)'}${s.at?' · fetched '+esc(new Date(s.at).toLocaleString()):''}</span>${SF.map(([k,t])=>`<div><label for="f-stats.${p}.${k}" class="sm">${t}</label><input type="number" id="f-stats.${p}.${k}" value="${esc(s[k]??'')}"></div>`).join('')}${s.error?`<span class="err">Could not fetch: ${esc(s.error)}. Type the numbers in instead.</span>`:''}</div>`};
+ const row=([p,n])=>{const s=e.stats[p]||{};return `<div class="plat"><b>${n}</b><span class="sm dim" style="word-break:break-all">${e.links[p]?`<a href="${/^https:\/\//.test(e.links[p])?esc(e.links[p]):'#'}" target="_blank" rel="noopener" style="color:inherit">${esc(e.links[p])}</a>`:'No link yet (add it at Post)'}${s.at?' · fetched '+esc(new Date(s.at).toLocaleString()):''}</span>${SF.map(([k,t])=>`<div><label for="f-stats.${p}.${k}" class="sm">${t}</label><input type="number" id="f-stats.${p}.${k}" value="${esc(s[k]??'')}"></div>`).join('')}${s.error?`<span class="err">Could not fetch: ${esc(s.error)}. Type the numbers in instead.</span>`:p==='ig'&&s.at&&s.views==null?`<span class="sm dim">Instagram hides views without a login. Type them from the Instagram app; fetching keeps what you type.</span>`:''}</div>`};
  const tot=views(e),lk=PL.reduce((a,[p])=>a+(num((e.stats[p]||{}).likes)||0),0),sh=PL.reduce((a,[p])=>a+(num((e.stats[p]||{}).shares)||0),0);
  P.innerHTML=`<div class="tiles"><div class="tile"><b>${fmt(tot)}</b><small>views, all platforms</small></div><div class="tile"><b>${fmt(lk)}</b><small>likes</small></div><div class="tile"><b>${tot?(1000*sh/tot).toFixed(1):'–'}</b><small>shares per 1K views</small></div></div>
  <div class="acts" style="margin:0 0 10px">${local()?'<button class="b r" id="fetchOne">Fetch numbers from all platforms</button>':'<span class="dim sm">Fetching works in the installed app; you can type numbers in here.</span>'}</div><div class="sm dim" id="fetchMsg"></div>
@@ -904,10 +904,13 @@ async function fetchNumbers(arr,log){if(!local())throw new Error('Fetching works
  await desktop.fs.writeFile(f,JSON.stringify({items}),'utf8');
  const res=await runPy('stats.py',['urls',f],l=>{if(l.startsWith('PROGRESS ')&&log)log(+l.slice(9))});
  let n=0;for(const [id,byP] of Object.entries(res||{})){const e=eps[id];if(!e)continue;e.stats=e.stats||{};
-  for(const [p,s] of Object.entries(byP)){const old=e.stats[p]||{};e.stats[p]=s.error?{...old,error:s.error,at:Date.now()}:{views:s.views,likes:s.likes,comments:s.comments,shares:s.shares,title:s.title,at:Date.now()};
-   e.hist=e.hist||[];if(!s.error)e.hist.push({p,at:Date.now(),views:s.views});if(e.hist.length>120)e.hist=e.hist.slice(-120)}
+  for(const [p,s] of Object.entries(byP)){e.stats[p]=mergeStat(e.stats[p],s);pushHist(e,p,s)}
   await put(e);n++}
  return n}
+/* keep numbers typed by hand when a platform hides one (Instagram views, YouTube comments) */
+function mergeStat(old,s){const o={...(old||{}),at:Date.now()};if(s.error){o.error=s.error;return o}
+ delete o.error;for(const [k] of SF)if(s[k]!=null)o[k]=s[k];if(s.title)o.title=s.title;return o}
+function pushHist(e,p,s){if(s.error||s.views==null)return;e.hist=e.hist||[];e.hist.push({p,at:Date.now(),views:s.views});if(e.hist.length>120)e.hist=e.hist.slice(-120)}
 async function fetchAll(btn,quiet){if(!local()){toast('Fetching works in the installed app');return}
  if(btn)btn.disabled=true;const L=list().filter(e=>e.links&&PL.some(([p])=>e.links[p]));
  if(view==='plat'){$('fLog').textContent=`Fetching ${L.length} reel(s)…\n`;$('fProg').style.width='0%'}else if(!quiet)toast(`Fetching numbers for ${L.length} reel(s)…`);
@@ -1041,8 +1044,7 @@ async function fetchLinks(urls,log){const c=await cfg();const dir=c.jobs+'\\_sta
  const res=await runPy('stats.py',['urls',f],l=>{if(l.startsWith('PROGRESS ')&&log)log(+l.slice(9))});
  return urls.map((u,i)=>({url:u,p:platOf(u),...(((res||{})['L'+i]||{})[platOf(u)]||{error:'no answer'})}))}
 function saveLinkStats(e,p,u,s){e.links={...(e.links||{}),[p]:u};e.posted={...(e.posted||{}),[p]:(e.posted||{})[p]||today()};
- e.stats={...(e.stats||{}),[p]:s.error?{...((e.stats||{})[p]||{}),error:s.error,at:Date.now()}:{views:s.views,likes:s.likes,comments:s.comments,shares:s.shares,title:s.title,at:Date.now()}};
- if(!s.error){e.hist=e.hist||[];e.hist.push({p,at:Date.now(),views:s.views});if(e.hist.length>120)e.hist=e.hist.slice(-120)}put(e)}
+ e.stats={...(e.stats||{}),[p]:mergeStat((e.stats||{})[p],s)};pushHist(e,p,s);put(e)}
 $('linkGo').onclick=async ev=>{if(!local()){toast('Works in the installed app');return}
  const urls=[...new Set($('linkIn').value.split(/\s+/).map(s=>s.trim()).filter(s=>/^https?:\/\//i.test(s)))];const bad=urls.filter(u=>!platOf(u));const good=urls.filter(u=>platOf(u));
  if(!good.length){toast('Paste Instagram, TikTok or YouTube links');return}
@@ -1229,7 +1231,7 @@ $('v-plat').addEventListener('click',async ev=>{const b=ev.target.closest('[data
   $('findOut').innerHTML=(r&&r.note?`<p class="note">${esc(r.note)}</p>`:'')+(posts.map(x=>`<div class="post"><div><b>${esc(x.title||x.id)}</b><small>${fmt(num(x.views))} views · ${fmt(num(x.likes))} likes · ${fmt(num(x.comments))} comments${x.error?' · '+esc(x.error):''}</small></div><select data-linkpost="${esc(p)}" data-url="${esc(x.url||'')}" data-row="${esc(JSON.stringify(x))}" aria-label="Link this post to a sketch">${opts(x.url)}</select></div>`).join('')||'<p class="dim">No posts found.</p>')}
  catch(err){$('findOut').innerHTML=`<p class="note">Could not read the account: ${esc(err.message||err)}</p>`}b.disabled=false});
 $('v-plat').addEventListener('change',ev=>{const s=ev.target.closest('[data-linkpost]');if(!s||!s.value)return;const e=eps[s.value];if(!e)return;const p=s.dataset.linkpost;let x={};try{x=JSON.parse(s.dataset.row)}catch(z){}
- e.links={...(e.links||{}),[p]:s.dataset.url};e.posted={...(e.posted||{}),[p]:(e.posted||{})[p]||today()};e.stats={...(e.stats||{}),[p]:{views:x.views,likes:x.likes,comments:x.comments,shares:x.shares,at:Date.now()}};put(e);toast('Linked to sketch '+e.n);renderPlatTable()});
+ e.links={...(e.links||{}),[p]:s.dataset.url};e.posted={...(e.posted||{}),[p]:(e.posted||{})[p]||today()};e.stats={...(e.stats||{}),[p]:mergeStat((e.stats||{})[p],x)};pushHist(e,p,x);put(e);toast('Linked to sketch '+e.n);renderPlatTable()});
 
 /* ---------- CLAUDE USAGE VIEW ---------- */
 let useCache=null;
@@ -1345,7 +1347,7 @@ const CHUNK=30000;
 async function loadSource(b){if(!db)throw new Error('The database is not connected');
  let m=(await db.doc('src/'+b).get());
  if(!m.exists&&b===BUILD&&local()){const h=await home();let f='';try{f=await desktop.fs.readFile(h+'\\YankedFactory\\app\\index.html','utf8')}catch(e){}
-  if(f.includes(`content="${BUILD}"`)){await saveSource(BUILD,f.replace(/\r\n/g,'\n'),{summary:'Real character designs by prompt with review, Characters, Trends, Post buttons, fixes'});m=await db.doc('src/'+b).get()}}
+  if(f.includes(`content="${BUILD}"`)){await saveSource(BUILD,f.replace(/\r\n/g,'\n'),{summary:'Fetching numbers keeps hand-typed numbers (Instagram views), shows Instagram likes'});m=await db.doc('src/'+b).get()}}
  if(!m.exists)throw new Error('No saved copy of version '+b+'. Open the installed app once to seed it.');const meta=m.data();let s='';
  for(let i=0;i<meta.parts;i++){const c=await db.doc(`srcchunks/${b}_${i}`).get();if(!c.exists)throw new Error('A piece of version '+b+' is missing');s+=c.data().t}
  return {src:s,meta}}
