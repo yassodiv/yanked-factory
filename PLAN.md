@@ -95,7 +95,10 @@ Order: A → B → C → D → E. Yasser said OK to start (2026-12-13).
   5. The method: Claude updates the living write-up from the build log, money log, every reel's numbers (24 h / 7 days, diagnoses) and the playbook; keeps what is still true. Editable, Copy.
   - Deletes are tap-again buttons. Claude buttons hide when Claude is not available.
   - Tested with `app\_test.html` (fake Claude; copy deleted): log entry with snapshot (4,370 followers, 5.8K views); money totals −14.5 USD and −300 EGP; program with 2 requirements shows "1 of 2 met" (4.2K / 10K, manual 120K / 100K ✓); requirement delete needs a second tap; media kit and method prompts contain the real numbers, the money entries and the log; text lands in the boxes, Copy works, an edit is saved as "Edited"; no JS errors, no sideways scroll.
-- All phases A-E are done in code. Not published: C, D, E (live app is still build `b1797220000`). Next: Yasser says yes to publishing (bump `yf-build`, publish, see `CLAUDE.md`) and approves the push.
+- All phases A-E are done in code.
+- **Pushed 2026-12-14**: commits up to `0119378` (plan + Phases A-E) on `yassodiv/yanked-factory` main. Yasser approved from his phone. The laptop session's push was refused by Claude Code's permissions because the approval was relayed by another session, so the phone session pushed instead.
+- **Published 2026-12-14**: build `b1797230000`, artifact version `1797209408-1861` (Phases C + D + E; Yasser said yes from his phone). Capabilities kept (artifact, assets, db, desktop, sample), contract 0.2.110. Not tested inside the installed app yet.
+- Next: Yasser checks the new look and features in the installed app (close and reopen it). Open items: Hook lab is not used by Magic autopilot; old reels count as posted at 12:00 on their post day; wide shot cuts off a 4th cast member; Dex's beard is a flat square.
 
 ## Where things are
 | What | Path |
