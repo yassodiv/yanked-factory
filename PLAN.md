@@ -1,21 +1,21 @@
-﻿# PLAN â€” Yanked Factory (@yanked.x reels)
+# PLAN — Yanked Factory (@yanked.x reels)
 
 Last updated: 2026-12-14
 
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
 
-## CURRENT TASK: v3 "Look upgrade" â€” reach the picture and animation quality of @segmentzerostories â€” WAITING FOR YASSER'S OK
+## CURRENT TASK: v3 "Look upgrade" — reach the picture and animation quality of @segmentzerostories — WAITING FOR YASSER'S OK
 Asked 2026-12-14: "I want yanked factory to do the same graphics and quality of animation" as https://www.instagram.com/segmentzerostories/ .
 Rule: match the **quality level**, not copy them. Our own cast, our own sets, our own stories; no copies of their characters, films or titles.
 
 ### What they do (looked 2026-12-14: Instagram grid + their public page codedshorts.com/segment-zero; reels need a login, so only stills were seen)
-- Format: 30-90 s narrated "Why did â€¦?" true stories (history, trains, tanks, planes). One narrator voice + a few short character lines.
+- Format: 30-90 s narrated "Why did …?" true stories (history, trains, tanks, planes). One narrator voice + a few short character lines.
 - Picture: detailed 3D worlds full of props (trenches, trains, hangars, ships, control rooms), real sun light with long soft shadows, golden-hour and moody light, depth of field (soft background), smoke, water, dust, haze. Rich colour grade.
 - Characters: very simple: round white head, drawn cartoon face, clear costume (helmet, uniform, cap). Small next to the world. The world carries the quality, not the faces.
 - Camera: many shots, slow push-ins, pull-backs and orbits, close-ups on faces, a cut on almost every sentence.
 - Text: big bold word-by-word captions in the middle (white with dark outline), a hook title on top for the first seconds.
-- Method (from their page): built in code with Claude, story â†’ voice â†’ **grey draft** (blocks, approved first) â†’ final film; light "moods", costume and action libraries.
+- Method (from their page): built in code with Claude, story → voice → **grey draft** (blocks, approved first) → final film; light "moods", costume and action libraries.
 
 ### What we have (checked 2026-12-14, `jobs\sk01-gee3\still.jpg`, `engine\blender_scene.py`)
 - Materials are flat emission colours (`toon()`), so the sun does nothing: no real shadows, no depth. View transform "Standard". No depth of field, no haze, no bloom.
@@ -23,13 +23,13 @@ Rule: match the **quality level**, not copy them. Our own cast, our own sets, ou
 - Laptop: RTX 2050 (4 GB), i5-12450H, 8 GB RAM. EEVEE only; render time has to stay acceptable.
 
 ### Plan (each phase: change the engine, render the same test sketch before/after and look at the frames, commit; ask before publishing the app)
-**F1 â€” Light and lens.** `engine\blender_scene.py`. Lit toon material (real light and shadows, outlines kept), sun + sky light with soft shadows, ambient occlusion, AgX colour, light "moods" (morning, golden hour, noon, overcast, night, warm indoor, cold indoor, storm), depth of field, light bloom and haze. Check: before/after still and render time for 10 s.
-**F2 â€” Worlds.** `engine\blender_scene.py`, `engine\sketch.py`. Replace the 5 flat sets with detailed sets built in code (rooms with furniture and windows, street with houses, park, train station, beach/sea, factory, farm), ground with texture, background layers, far haze. A prop kit (about 30 props) that Claude can place by name. Characters smaller in frame on wide shots.
-**F3 â€” Characters.** `engine\figure.py`. Same designed cast, lit shading, a costume kit (helmets, uniforms, aprons, work clothes, coats), more actions (walk, run, point, sit, fall, carry), stronger expressions.
-**F4 â€” Camera and motion.** `engine\blender_scene.py`, `engine\sketch.py`. Shot list per sentence: push-in, pull-back, orbit, low angle, close-up, small hand-held shake; eased moves; living world (smoke, dust, splashes, clouds, trees moving).
-**F5 â€” Captions and hook.** `engine\sketch.py` (`caps.ass`). Big word-by-word captions, key word coloured, hook title for the first 2 s, safe from the side buttons.
-**F6 â€” Grey draft + app controls.** `engine\sketch.py`, `app\index.html`. A fast block preview of the first seconds to approve before the long render; in the workbench: pick set, light mood, camera moves, costumes; Claude's brief knows the new kits.
-**F7 (only if Yasser wants it) â€” Story format.** A narrated "true story" format next to the comedy sketches (narrator voice, fact check with sources in the script step).
+**F1 — Light and lens.** `engine\blender_scene.py`. Lit toon material (real light and shadows, outlines kept), sun + sky light with soft shadows, ambient occlusion, AgX colour, light "moods" (morning, golden hour, noon, overcast, night, warm indoor, cold indoor, storm), depth of field, light bloom and haze. Check: before/after still and render time for 10 s.
+**F2 — Worlds.** `engine\blender_scene.py`, `engine\sketch.py`. Replace the 5 flat sets with detailed sets built in code (rooms with furniture and windows, street with houses, park, train station, beach/sea, factory, farm), ground with texture, background layers, far haze. A prop kit (about 30 props) that Claude can place by name. Characters smaller in frame on wide shots.
+**F3 — Characters.** `engine\figure.py`. Same designed cast, lit shading, a costume kit (helmets, uniforms, aprons, work clothes, coats), more actions (walk, run, point, sit, fall, carry), stronger expressions.
+**F4 — Camera and motion.** `engine\blender_scene.py`, `engine\sketch.py`. Shot list per sentence: push-in, pull-back, orbit, low angle, close-up, small hand-held shake; eased moves; living world (smoke, dust, splashes, clouds, trees moving).
+**F5 — Captions and hook.** `engine\sketch.py` (`caps.ass`). Big word-by-word captions, key word coloured, hook title for the first 2 s, safe from the side buttons.
+**F6 — Grey draft + app controls.** `engine\sketch.py`, `app\index.html`. A fast block preview of the first seconds to approve before the long render; in the workbench: pick set, light mood, camera moves, costumes; Claude's brief knows the new kits.
+**F7 (only if Yasser wants it) — Story format.** A narrated "true story" format next to the comedy sketches (narrator voice, fact check with sources in the script step).
 
 Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story format** (F7 is in). **Code + free CC0 model packs** (Kenney, Quaternius, Poly Haven): tell him each pack's name and size before downloading; packs go in a `assets\` folder that is not in git. **Plan OK, start F1.**
 
@@ -42,13 +42,14 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
   - Compositor (Blender 5 API: `scene.compositing_node_group`, node group with an "Image" output): far haze from the mist pass, bloom (Glare type "Bloom"), mood saturation. Wrapped in try: a compositor error prints `COMPOSITOR_SKIPPED` and the render still runs.
   - Depth of field: focus on the camera target (the speaker), f-stop per shot, changes on the cut. Low f-stops (0.55-1.8) on purpose: at f/2.8 the blur did not show at this scale.
   - Fixed old street set bugs that the painted wall used to hide: buildings were half height and the windows floated 0.5 m in front of them.
-  - Checks: stills of 3 shots Ã— 5 sets/moods; character sheet via `design.py`; 60 frames at 16 samples = 0.66 s/frame (30 s reel â‰ˆ 10 min); full-size crop has no visible noise.
+  - Checks: stills of 3 shots × 5 sets/moods; character sheet via `design.py`; 60 frames at 16 samples = 0.66 s/frame (30 s reel ≈ 10 min); full-size crop has no visible noise.
   - Failed or weak first tries: ambient light 0.85-0.95 made everything flat and washed out (lowered to about 0.5); f/1.8-5.6 gave almost no blur.
   - Full preview reel through `sketch.py` (sk01 with designed cast): 28.3 s, 1080x1920, voices + captions + lit look, no errors.
+  - Gotcha: PowerShell 5.1 `Get-Content -Raw` without `-Encoding UTF8` read PLAN.md as Windows-1252 and garbled every arrow, dash and Arabic word; `Set-Content -Encoding utf8` also adds a BOM. Fixed by reversing the encoding in Python and checking every old line came back. Edit text files with the Edit tool or Python, not Get-Content/Set-Content.
   - Not done yet: the app cannot pick a mood yet (F6); not seen inside the installed app.
-- **Next: F2 â€” Worlds** (detailed sets + prop kit). First step: pick CC0 packs and tell Yasser each pack's name and size before downloading.
+- **Next: F2 — Worlds** (detailed sets + prop kit). First step: pick CC0 packs and tell Yasser each pack's name and size before downloading.
 
-## DONE: v2 upgrade (debug, fixes, redesign, new features) â€” Phases A-E done, pushed and published as b1797230000
+## DONE: v2 upgrade (debug, fixes, redesign, new features) — Phases A-E done, pushed and published as b1797230000
 Asked 2026-12-13: fix what needs fixing, debug the app, add the features we need, redesign (he does not like the look), fix the reels workflow; goal is to grow the account and later sell the method. Never promise income or views.
 Decisions from Yasser (2026-12-13): design direction **"Clean studio"** (dark, calm, left sidebar instead of 11 top tabs, a "Today" page, simple cards, red only as the brand colour). App text stays **English**.
 
@@ -58,7 +59,7 @@ Decisions from Yasser (2026-12-13): design direction **"Clean studio"** (dark, c
 - Bugs found by reading the code (app = `app\index.html`, engine = `engine\`):
   1. App: the workbench keeps an old copy of the sketch. If a render finishes while Yasser is typing in that sketch, his next edit saves the old copy and undoes the render (stage and file lost). Fix: every handler works on the live sketch (`eps[id]`).
   2. App: "Render final again" on a sketch at Post or Numbers clears the approval but leaves it at Post, so an unapproved reel shows in "Ready to post". Fix: send it back to Approve.
-  3. App: Inbox "Approve â†’ Post" skips the checklist completely. Fix: a short checklist in the Inbox.
+  3. App: Inbox "Approve → Post" skips the checklist completely. Fix: a short checklist in the Inbox.
   4. App: Claude's brief still says the characters are "bean-shaped", and the script writer (`new_cast`), Cast & set "Design with Claude" and chat `add_character` still make old bean characters. Fix: brief describes designed characters; all three go through the design spec (`normDesign`).
   5. App: beat `pause` is never sent to the engine (no way to hold before a punchline); the still frame index can land past the end; a broken `config.json` is ignored silently (videos would go to C:\Users\user1\Videos). Fix all three; show a warning for the config.
   6. Engine: blinks fight the laugh/surprised eye keys; listener head turns drift across the whole previous line; same speaker + same shot twice makes the camera jump back; `hash(title)` changes every run (use `zlib.crc32`); ffmpeg errors lose the real message; a beat with no line counts its pause twice; blended voice names break "Hear voice"; `usage.py` prints no RESULT on a crash.
@@ -69,38 +70,38 @@ Decisions from Yasser (2026-12-13): design direction **"Clean studio"** (dark, c
   4. First beat defaults to a wide shot (weak on a phone): default to medium/close. Warn when a reel is over 45 s.
 
 ### Plan (each phase: edit, test in the browser pane with `_test.html`, ask Yasser before publishing, commit)
-**Phase A â€” App bug fixes** (bugs 1-5 above). Files: `app\index.html`.
-**Phase B â€” Engine fixes + reel quality** (bug 6, reel quality 1-4). Files: `engine\sketch.py`, `engine\blender_scene.py`, `engine\voice.py`, `engine\usage.py`. Check by rendering a preview of an existing sketch and measuring loudness/length.
-**Phase C â€” Redesign "Clean studio"**. Files: `app\index.html` (CSS + layout only, same features and ids).
-  - Left sidebar in groups: Today Â· Make (Board, Inbox, Magic) Â· Grow (Trends, Ideas, Numbers) Â· Studio (Cast, Video library) Â· Business Â· System (Claude usage, Roadmap, Updates).
+**Phase A — App bug fixes** (bugs 1-5 above). Files: `app\index.html`.
+**Phase B — Engine fixes + reel quality** (bug 6, reel quality 1-4). Files: `engine\sketch.py`, `engine\blender_scene.py`, `engine\voice.py`, `engine\usage.py`. Check by rendering a preview of an existing sketch and measuring loudness/length.
+**Phase C — Redesign "Clean studio"**. Files: `app\index.html` (CSS + layout only, same features and ids).
+  - Left sidebar in groups: Today · Make (Board, Inbox, Magic) · Grow (Trends, Ideas, Numbers) · Studio (Cast, Video library) · Business · System (Claude usage, Roadmap, Updates).
   - Board fits the window without sideways scrolling; workbench opens as its own page with a Back button.
   - Inter for text, calmer headings, more space, one card style, red only for the main action and the brand.
   - Keep the self-update section, approval steps, `yf-build` meta and manifest tag.
-**Phase D â€” Workflow and growth features**. Files: `app\index.html`.
+**Phase D — Workflow and growth features**. Files: `app\index.html`.
   1. Today page: what to do now (approve, post, numbers due, ideas running low), daily goal of one reel and a streak.
   2. Number check-ins: each save keeps a dated snapshot; show views at 24 h and at 7 days so reels are compared fairly; reminders when a check-in is due.
   3. Followers for all 3 platforms (not only Instagram) with history and a growth chart.
   4. Hook lab: before rendering, Claude writes 3 first lines; Yasser picks one.
-  5. Comments â†’ replies and part 2: Yasser pastes top comments; Claude drafts replies (Yasser posts them himself) and part-2 ideas for the idea bank.
+  5. Comments → replies and part 2: Yasser pastes top comments; Claude drafts replies (Yasser posts them himself) and part-2 ideas for the idea bank.
   6. Per-platform text: TikTok caption, Instagram caption, YouTube title + description.
-**Phase E â€” Business (to sell the method later)**. Files: `app\index.html`.
+**Phase E — Business (to sell the method later)**. Files: `app\index.html`.
   1. Build log: dated milestones with a numbers snapshot and notes (raw material for the course/case study).
   2. Money log: income and costs typed by hand. No income promises anywhere.
   3. Monetization checklist: Yasser types each program's current requirements (checked on the platform's own page); progress bars from his numbers.
   4. Media kit: Claude writes a one-page kit from the real numbers; Yasser sends it himself.
   5. "The method": a living write-up of the workflow and what the numbers taught, kept up to date by Claude, as the base for selling the method.
 
-Order: A â†’ B â†’ C â†’ D â†’ E. Yasser said OK to start (2026-12-13).
+Order: A → B → C → D → E. Yasser said OK to start (2026-12-13).
 
 ### Progress
 - **Phase A done in code, NOT published yet** (2026-12-14). In `app\index.html`:
   - Bug 1: the episodes database listener now updates each sketch object in place (`Object.assign` on the existing object), so every screen's reference stays live. Chosen over "fetch the live sketch in every handler" because it fixes all handlers at once.
   - Bug 2: a new final render sends the sketch back to Approve (approval and checklist cleared), unless it is already at Numbers or archived (then only the file changes).
-  - Bug 3: Inbox has the 8-item checklist (open when not all ticked); "Approve â†’ Post" asks "Approve anyway" when items are missing, like the Approve station.
+  - Bug 3: Inbox has the 8-item checklist (open when not all ticked); "Approve → Post" asks "Approve anyway" when items are missing, like the Approve station.
   - Bug 4: brief no longer says "bean-shaped"; `castList()` describes each look (`lookShort`); script writer `new_cast` asks for a full `design`; `normCast` sets `color` from the design; Cast & set "Design a character with Claude" opens the studio with the sketch idea and adds the approved character to that sketch (`studio.forEp`, with a "Not for a sketch" button); chat `add_character` needs a `design`.
   - Bug 5: beats have `pause` (Script tab select: none / 0.3 / 0.6 / 1 s, sent to the engine, counted in the length estimate, asked for in the script writer and notes prompts); `cfg()` warns (toast + Video library note) when `config.json` is missing or broken; "Hear voice" wav name is made safe. The still-frame clamp is left for Phase B (engine side).
   - Tested in the browser pane with `app\_test.html` (fake deep-frozen database + fake Claude; copy deleted after): render finishing while typing keeps stage `approve` + file and the edit; pause saves 0.6; Inbox approve needs a second press with unticked items, then saves 8/8 and moves to Post; Cast & set opens the studio with the prompt and the sketch link; a script with `new_cast` makes "Nina" with a designed look and colour from the hoodie; app boots and every tab opens with no errors.
-  - Gotcha: the Edit tool turned `ï»¿` into a real invisible BOM character in the file; replaced it with the escape using PowerShell. Check for this after any edit that mentions BOMs.
+  - Gotcha: the Edit tool turned `﻿` into a real invisible BOM character in the file; replaced it with the escape using PowerShell. Check for this after any edit that mentions BOMs.
   - Published together with Phase B (see below).
 - **Phase B done** (2026-12-14). Engine changes:
   - `sketch.py`: `run_ff()` (ffmpeg with `-nostdin`, real error text); loudness `loudnorm=I=-14:TP=-1.5:LRA=11`, 48 kHz stereo; music bed fades over 0.3 s and the mix over 30 ms; lead 0.12 s, no gap after the last line, tail 0.45 s; silent beat no longer counts its pause twice; pause clamped 0-1.5; STEP note when over 45 s; `zlib.crc32` seed; caption margins 160, @handle tag 290 px down; finals render PNG frames (previews/stills JPEG); bt709 conversion + tags (`setparams`, because PNG frames carry sRGB metadata); H.264 high profile; still frame clamped and `still.jpg` checked.
@@ -111,33 +112,33 @@ Order: A â†’ B â†’ C â†’ D â†’ E. Yasser said OK to start (2
   - Seen in the test frames, not fixed: the default wide shot cuts off the 4th character when a sketch has 4 cast members (`shot_pose` wide distance `3.9 + span*0.55`). Dex's beard renders as a flat brown square.
 - **Published 2026-12-14**: build `b1797220000`, artifact version `1797200417-82d8` (Phase A + B; Yasser said "publish the final version"). Capabilities kept (artifact, assets, db, desktop, sample). Not tested inside the installed app yet. Not pushed to GitHub yet (ask first).
 - **Phase C done in code, NOT published yet** (2026-12-14). In `app\index.html` (CSS + layout; JS only for the board and the workbench page):
-  - Left sidebar (`.side` > `.nav`, same `data-view` ids) in groups: Make (Board, Inbox, Magic) Â· Grow (Trends, Ideas, Numbers) Â· Studio (Cast, Video library) Â· System (Claude usage, Roadmap, Updates). Renamed labels only: Floor â†’ Board, Characters â†’ Cast, Platforms â†’ Numbers (view ids `floor`, `chars`, `plat` unchanged). Under 860 px the sidebar is a top row that scrolls sideways.
+  - Left sidebar (`.side` > `.nav`, same `data-view` ids) in groups: Make (Board, Inbox, Magic) · Grow (Trends, Ideas, Numbers) · Studio (Cast, Video library) · System (Claude usage, Roadmap, Updates). Renamed labels only: Floor → Board, Characters → Cast, Platforms → Numbers (view ids `floor`, `chars`, `plat` unchanged). Under 860 px the sidebar is a top row that scrolls sideways.
   - Slim sticky top bar: followers / posted / views / best, status, Install, "Ask the factory".
   - Board: each station is one column (header with count + its cards), 7 columns with no sideways scroll; a container query wraps them under 1000 px. Conveyor belt and machine look removed (`renderFloor` builds one `.st` per station).
-  - Workbench is its own page: `benchMode(on)` hides the board and "Views by reel", shows `#benchSec` with a "â† Board" button. Clicking Board in the sidebar, Back, or deleting the open sketch returns to the board.
+  - Workbench is its own page: `benchMode(on)` hides the board and "Views by reel", shows `#benchSec` with a "← Board" button. Clicking Board in the sidebar, Back, or deleting the open sketch returns to the board.
   - Inter for everything (Anton dropped), smaller calmer headings, radius 12 for every card, red only for the logo and main buttons (`.b.r`); selections, counters, progress bars and ticks use a light grey (`--hi`). Platform colours: Instagram pink `#ff7aa2`, TikTok cyan `#63d8e0`, YouTube white.
   - "Today" and "Business" sidebar entries come with Phases D and E.
-  - Tested with `app\_test.html` (hook + 10 sample sketches; copy deleted): at 1366 px each column is 145 px and the page has no sideways scroll; at 400 px no sideways scroll on any section; open card â†’ workbench page, Back â†’ board, sidebar Board closes the workbench; every section opens, no JS errors (only the blocked Google font). localStorage is blocked in the file preview, so sample data was injected through the hook.
+  - Tested with `app\_test.html` (hook + 10 sample sketches; copy deleted): at 1366 px each column is 145 px and the page has no sideways scroll; at 400 px no sideways scroll on any section; open card → workbench page, Back → board, sidebar Board closes the workbench; every section opens, no JS errors (only the blocked Google font). localStorage is blocked in the file preview, so sample data was injected through the hook.
   - `docs\app.md` updated with the new sections.
-- Yasser (from his phone, relayed by another session, 2026-12-14): "Ø®Ù„ÙŠÙ‡ ÙŠÙƒÙ…Ù„ Ø§Ù„Ø¨Ø±ÙˆØ³ÙŠØ³" â†’ went on to Phase D. That is not an OK to publish or push.
+- Yasser (from his phone, relayed by another session, 2026-12-14): "خليه يكمل البروسيس" → went on to Phase D. That is not an OK to publish or push.
 - **Phase D done in code, NOT published yet** (2026-12-14). In `app\index.html`:
   1. **Today page** (`today`, now the start page, first in the sidebar, badge = urgent items): daily goal "post one reel" (a day counts when a sketch first went live that day), streak, last 7 days, "Do now" list, latest 5 reels compared at 24 h / 7 days. Helpers `firstPost`, `postDays`, `streak`, `todayTasks`, `renderToday`.
   2. **Check-ins**: every number save (Save button or leaving a field) stores a snapshot in `e.checks` (`snap()`, merged within 30 min). The 24 h check-in is the snapshot closest to 24 h inside 18-48 h after the first post; 7 days inside 6-9 days (`CHECKS`, `checkOf`). Due from 2 h before the target until the window closes (`dueChecks`), shown on Today, the sidebar badge, the Numbers tab line and the Numbers table. Pasting a post link now also saves `postedAt` (exact time); older sketches use noon of the posted date.
   3. **Followers for all 3 platforms**: Numbers page card (Instagram, TikTok, YouTube + Save), `acct.fol`, `acct.folHist` (one entry per day), SVG growth line with the change since the first entry. Top bar shows total followers (the old IG-only input `#fol` is gone; `acct.followers` still = Instagram for the roadmap and Claude's brief).
   4. **Hook lab** (Script tab): Claude writes 3 first lines; "Use this" replaces beat 1 (line and speaker) and `e.hook`. Not wired into Magic (autopilot still writes its own first line).
-  5. **Comments â†’ replies and part 2** (Numbers tab): paste comments, Claude drafts replies (Copy reply; Yasser posts them himself) and 2 part-2 ideas ("Save to idea bank", source `comments`).
+  5. **Comments → replies and part 2** (Numbers tab): paste comments, Claude drafts replies (Copy reply; Yasser posts them himself) and 2 part-2 ideas ("Save to idea bank", source `comments`).
   6. **Per-platform text**: `caption` (Instagram), `ttCaption`, `ytTitle`, `ytDesc` at Approve and in the Inbox; "Write the text for each platform" and the script writer fill all four; TikTok Post button copies `ttCaption` (falls back to `caption`), YouTube "Copy description" copies `ytDesc` (falls back to `caption`).
   - Tested with `app\_test.html` (hook with a fake Claude, sample sketches posted 50 h / 25 h / 1 h ago; copy deleted): Today shows "Done for today", streak 3, 24 h due for the 25 h sketch; saving its views clears it and shows 777 at 24 h; leaving a field merges into the same snapshot; followers save + an older entry draws 2 lines with +30 / +100; Hook lab replaces beat 1 and marks "In use"; per-platform text fills all 4 fields at Approve and in the Inbox; Post buttons copy TT / IG / YT title / YT description correctly; pasting a link saves `postedAt`; part-2 idea saved with unknown cast ids dropped; every section opens with no JS errors and no sideways scroll.
   - `docs\app.md` updated (Today, Numbers, new fields).
-- Yasser (from his phone, relayed, 2026-12-14): "ÙŠØ¹Ù…Ù„ Ø¨ÙˆØ´ Ø¨Ø¹Ø¯ÙŠÙ† ÙŠÙƒÙ…Ù„" (push, then continue). The push (`git push origin main`, 5 commits incl. Phase C + D) was **blocked by Claude Code's auto-mode permission check**, so it is NOT pushed. Yasser has to approve it in this session or run `git push origin main` himself. Went on to Phase E.
+- Yasser (from his phone, relayed, 2026-12-14): "يعمل بوش بعدين يكمل" (push, then continue). The push (`git push origin main`, 5 commits incl. Phase C + D) was **blocked by Claude Code's auto-mode permission check**, so it is NOT pushed. Yasser has to approve it in this session or run `git push origin main` himself. Went on to Phase E.
 - **Phase E done in code, NOT published yet** (2026-12-14). In `app\index.html`, new sidebar group "Business" with the Business page (`biz`), saved in one db doc `meta/business` (`biz`, `putBiz()`; offline copy in `saveLocal`):
   1. Build log: date, milestone, notes; each entry keeps a snapshot (`numbersNow()`: followers per platform, total, views, reels posted).
   2. Money log: date, cost/income, amount, currency (USD, EGP, EUR, SAR, AED, GBP; remembers the last one), what for; net / income / costs per currency; last 30 entries.
   3. Monetization checklist: Yasser adds programs and types each requirement and target from the platform's own page (no requirements are built in, they change). Measured by followers per platform or all, views per platform or all, views of reels posted in the last 30 days (an approximation, labelled so), reels posted (all / last 30 days), or "I type the current number". Bars + "n of m met".
-  4. Media kit: Claude writes it from `bizFacts()` only (no invented demographics, rates or deals; unknowns as "(add: â€¦)"; no promises). Editable, Copy. Yasser sends it himself.
+  4. Media kit: Claude writes it from `bizFacts()` only (no invented demographics, rates or deals; unknowns as "(add: …)"; no promises). Editable, Copy. Yasser sends it himself.
   5. The method: Claude updates the living write-up from the build log, money log, every reel's numbers (24 h / 7 days, diagnoses) and the playbook; keeps what is still true. Editable, Copy.
   - Deletes are tap-again buttons. Claude buttons hide when Claude is not available.
-  - Tested with `app\_test.html` (fake Claude; copy deleted): log entry with snapshot (4,370 followers, 5.8K views); money totals âˆ’14.5 USD and âˆ’300 EGP; program with 2 requirements shows "1 of 2 met" (4.2K / 10K, manual 120K / 100K âœ“); requirement delete needs a second tap; media kit and method prompts contain the real numbers, the money entries and the log; text lands in the boxes, Copy works, an edit is saved as "Edited"; no JS errors, no sideways scroll.
+  - Tested with `app\_test.html` (fake Claude; copy deleted): log entry with snapshot (4,370 followers, 5.8K views); money totals −14.5 USD and −300 EGP; program with 2 requirements shows "1 of 2 met" (4.2K / 10K, manual 120K / 100K ✓); requirement delete needs a second tap; media kit and method prompts contain the real numbers, the money entries and the log; text lands in the boxes, Copy works, an edit is saved as "Edited"; no JS errors, no sideways scroll.
 - All phases A-E are done in code.
 - **Pushed 2026-12-14**: commits up to `0119378` (plan + Phases A-E) on `yassodiv/yanked-factory` main. Yasser approved from his phone. The laptop session's push was refused by Claude Code's permissions because the approval was relayed by another session, so the phone session pushed instead.
 - **Published 2026-12-14**: build `b1797230000`, artifact version `1797209408-1861` (Phases C + D + E; Yasser said yes from his phone). Capabilities kept (artifact, assets, db, desktop, sample), contract 0.2.110. Not tested inside the installed app yet.
@@ -178,7 +179,7 @@ Order: A â†’ B â†’ C â†’ D â†’ E. Yasser said OK to start (2
 
 ## Known gaps / TODO
 - ~~Old "bean" characters from Magic's `new_cast`, Cast & set "Design with Claude", chat `add_character`~~: fixed in Phase A (not published yet).
-- Max, Juno and Ray still have the old look until Yasser redesigns them (button "âœ¦ Give a real design").
+- Max, Juno and Ray still have the old look until Yasser redesigns them (button "✦ Give a real design").
 - Hands are mittens, clothes are simple shapes (stylised, not movie quality).
 
 ## Decisions (and why)
@@ -200,7 +201,7 @@ See `CLAUDE.md` -> "How to publish the app".
 
 ---
 
-## Typed numbers cleared + Save buttons â€” published 2026-12-13 (build `b1797210000`, artifact version `1797170383-400c`)
+## Typed numbers cleared + Save buttons — published 2026-12-13 (build `b1797210000`, artifact version `1797170383-400c`)
 - Bug (Yasser's screen recording, 2026-12-13): a number typed in the Numbers tab vanished after leaving the field.
 - Cause: the artifact database gives back **frozen** data ("`data()` ... is frozen, so edit a copy"). The app copied only the top level (`{...d.data()}`), so writing `e.stats.ig.views` into the frozen `stats` object failed silently, and `put()` saved the sketch without it. The stored sketch `sk01-ejrc` had only `stats.yt` (the old fetch error) after version 36. This also explains why fetching only ever saved YouTube.
 - Fix: every database listener now makes a full copy (`clean(d.data())`) for episodes, cast, other collections, account, roadmap, trends. Added a "Save <platform> numbers" button under each platform row (saves its 4 boxes, then re-renders so totals update). Leaving a field still saves too.
@@ -240,4 +241,4 @@ Next:
 4. [x] Pushed to **private** repo https://github.com/yassodiv/yanked-factory (branch `main`). The repo already existed, empty and private (made a few minutes before), so nothing was overwritten. 16 files checked on GitHub.
    - Note: in Windows PowerShell 5.1, `gh ... --jq '...'` with quotes inside breaks; pipe `gh api` output to `ConvertFrom-Json` instead.
 5. Yasser opens `C:\Users\user1\YankedFactory` as the folder of a new Claude Code session.
-6. Delete the old folder `C:\Users\user1\Claude Code\Reels project factory UI` (still has the old `factory\index.html`) â€” only with Yasser's OK.
+6. Delete the old folder `C:\Users\user1\Claude Code\Reels project factory UI` (still has the old `factory\index.html`) — only with Yasser's OK.
