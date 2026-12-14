@@ -7,7 +7,7 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 
 ## v4 "Studio" — the factory works like Brism — OK'd 2026-12-14
 Decisions from Yasser (2026-12-14): **order OK**; **the 4 first styles OK**; **Shorts first**: step 4 (long 16:9) is parked until he asks for it. Step 1 = v3 F3 (stickman).
-**Status 2026-12-14 (night):** F3 engine part done in the other session (`749ef7c`, details under "Progress (v3)" → "F3 started"); pushed to GitHub with Yasser's OK (given in chat before he went to sleep). App not published. Yasser (morning): "continue everything, I'm leaving the laptop" → F3 step 5 (app) done in code (`d82663c`, not published, not pushed); now F2 worlds in code. Publishing and pushing wait for his yes. Open bug: `brows()` angry/sad tilt is swapped for the old designed/bean characters.
+**Status 2026-12-14 (night):** F3 engine part done in the other session (`749ef7c`, details under "Progress (v3)" → "F3 started"); pushed to GitHub with Yasser's OK (given in chat before he went to sleep). App not published. Yasser (morning): "continue everything, I'm leaving the laptop" → F3 step 5 (app) done in code (`d82663c`), F2 worlds done in code (`cee4a39`); not published, not pushed. Now F4 camera and motion. Publishing and pushing wait for his yes. Open bug: `brows()` angry/sad tilt is swapped for the old designed/bean characters.
 Asked 2026-12-14: Yasser sent https://brism.whop.site/ : "this is exactly what I want from you". Rule: same kind of features, our own build, our own name and look; no copy of their product, styles' names or branding. Their view and income numbers are their marketing claims (not checked); never promise views or income.
 
 ### What Brism is (landing page read 2026-12-14; only that page exists, no docs)
@@ -112,8 +112,16 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
     - Tested with `app\_test.html` (copy deleted): converting Max/Juno/Ray, labels, castList text, Script tab face/action saved (`salute` + `smug`), no JS errors. Engine sheets of the converted Max/Juno/Ray built fine (3 s each).
     - `engine\figure.py` `shell()`: outside verts next to the kept part are moved onto the cut line (bisection), so hair and hat edges are smooth (they were stepped, following the sphere grid). Old designed characters checked: no change except smoother edges.
     - Not done: Yasser presses the button himself after the app is published (his live cast is not changed by Claude). Old designed beard is still a big square (old look, left as is).
-  - Next: publish (ask Yasser), then F2 Worlds.
-- **Next after F3: F2 — Worlds** (detailed sets + prop kit). First step: pick CC0 packs and tell Yasser each pack's name and size before downloading.
+- **F2 Worlds done in code 2026-12-14, NOT published** (`cee4a39`, Brism session). Picture: `docs\v3-f2-worlds.jpg`.
+  - New `engine\world.py`: 9 sets built in code, no downloads: living, kitchen, office, street, park (rebuilt) + **station, beach, factory, farm** (new). Textured materials (`tex()`: noise / brick / checker in object space, `vertical=True` for walls), room shell (floor, back wall, skirting, side walls), far hills / skyline / clouds that the mist haze fades.
+  - Prop kit `PROPS` (52 names, e.g. sofa, desk, monitor, tree, palm, car, bus_stop, crate, barrel, fence, haystack, train, conveyor, barn, shop, house). Job field `props` [{name, x, y, rot, scale, color}] (max 12 in the engine, 6 in the app). Unknown names are skipped.
+  - `blender_scene.build_set` uses `world.build` (old sets behind `old_sets`). Moods: station morning, beach day, factory indoor_cool, farm golden. Wide shot: distance 5.0 + 0.62 × span, camera 1.75 × head height, target 1.3 × (cast in the lower half, world above; also fixes the 4th cast member being cut off).
+  - App: `SETS` has 9 sets; `PROPS` + `fixProps()`; brief and script writer know sets and props (`e.props`); Cast & set tab: props list with ✕ and "+ Add prop" (left / middle / right); props go to the render job.
+  - Checks: wide still of all 9 sets (about 6 s each), medium shots, street at night (windows glow), 18.2 s stick clip in the street with props: preview 111 s (old park set 98 s). Browser test of the app part (set picker, add/remove props, brief), no JS errors.
+  - Fixed after looking: `window` and `cloud` were missing from `PROPS`; house and barn roofs were flipped; brick walls were vertical stripes (needed the wall mapping); wood floor and dirt too orange; palm leaves were a flat star (now droop from the crown).
+  - CC0 model packs (Kenney, Quaternius, Poly Haven) NOT downloaded: Yasser was away and wants each pack's name and size first. The code-built sets may be enough; ask him after he sees the picture.
+  - Open: a sketch can't change set mid-way; no living things in the world yet (smoke, trees moving: F4); props are placed only behind the cast.
+- **Next: F4 — Camera and motion**, then F5 captions, F6 grey draft + app controls.
 
 ## DONE: v2 upgrade (debug, fixes, redesign, new features) — Phases A-E done, pushed and published as b1797230000
 Asked 2026-12-13: fix what needs fixing, debug the app, add the features we need, redesign (he does not like the look), fix the reels workflow; goal is to grow the account and later sell the method. Never promise income or views.
