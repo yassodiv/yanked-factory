@@ -46,7 +46,8 @@ SET_MOOD = {"living": "indoor_warm", "kitchen": "indoor_cool", "office": "indoor
 MOOD_NAME = SC.get("mood") if SC.get("mood") in MOODS else ("studio" if SC.get("sheet") else SET_MOOD.get(SC.get("set"), "day"))
 MOOD = MOODS[MOOD_NAME]
 # depth of field per shot (f-stop; smaller = softer background)
-FSTOP = {"close": 0.55, "over": 0.65, "medium": 0.9, "low": 0.8, "wide": 1.8}  # low = small-world (diorama) blur
+FSTOP = {"close": 0.55, "over": 0.65, "medium": 0.9, "low": 0.8, "wide": 1.8,  # low = small-world (diorama) blur
+         "push": 0.7, "pull": 1.1, "orbit": 0.75, "high": 1.0, "two": 1.0, "face": 0.5}
 
 
 def hexrgb(h, a=1.0):
@@ -452,6 +453,11 @@ def build_set(name):
     # v3 F2: detailed worlds and props from world.py; the old simple sets below stay as a fallback
     if not SC.get("old_sets") and world.build(name, info, SC.get("props") or [], night=MOOD_NAME == "night"):
         lights()
+        if SC.get("living", True):
+            try:
+                world.animate()
+            except Exception as err:  # a living-world error never stops the render
+                print("ANIMATE_SKIPPED", err, flush=True)
         return
     floor =add("plane", "floor", info["floor"], loc=(0, 0, 0), size=40, smooth=False)
     wall = add("plane", "wall", info["wall"], loc=(0, 3.2, 6), rot=(90, 0, 0), size=40, smooth=False)
@@ -734,6 +740,8 @@ def act(t, action, f0, f1, other_x, mark):
         keyi(t.root, "location", 2, f0 + 11, h)
         keyi(T, "scale", 2, f0 + 12, 1.0)
         keyi(t.root, "location", 2, f0 + 18, 0)
+        if action == "jump":
+            dust(mark, f0 + 18, big=True)
         keyi(T, "scale", 2, f0 + 19, 0.86)
         keyi(T, "scale", 2, f0 + 23, 1.0)
         if action == "surprised":
@@ -884,6 +892,27 @@ def act(t, action, f0, f1, other_x, mark):
         arm(t, s, f1, ry=12, rx=0)
 
 
+_dust_n = [0]
+
+
+def dust(x, f, big=False, y=0.0):
+    """v3 F4: a small puff of dust at the feet (walk steps, jump landings)."""
+    if not SC.get("living", True) or f < 2 or f > N:
+        return
+    _dust_n[0] += 1
+    mat = toon(SC.get("dust") or "#d8cfc0")
+    n, r = (5, 0.13) if big else (3, 0.08)
+    for i in range(n):
+        a = (i / n) * math.pi + (0.3 if _dust_n[0] % 2 else 0)
+        dx, dy = math.cos(a) * (1.0 if big else 0.6), -math.sin(a) * 0.4
+        b = world.ball(f"dust{_dust_n[0]}_{i}", mat, (x, y, 0.04), r, outline=0, sub=1)
+        for fr, u, k in ((f - 1, 0, 0), (f, 0.05, 0.6), (f + 5, 0.5, 1.0), (f + 14, 1.0, 0)):
+            b.scale = (k, k, k * 0.8)
+            b.location = (x + dx * 0.35 * u, y + dy * 0.35 * u, 0.04 + 0.12 * u)
+            b.keyframe_insert("scale", frame=fr)
+            b.keyframe_insert("location", frame=fr)
+
+
 def walk(t, x0, x1, f0, f1):
     # pin legs and arms just before the walk, or the keys ease across the whole sketch and the legs
     # drift into the walk pose long before it starts
@@ -903,6 +932,8 @@ def walk(t, x0, x1, f0, f1):
             keyi(t.legs[s], "rotation_euler", 0, f, D(a * s))
             arm(t, s, f, ry=12, rx=-a * s * 0.8)
         keyi(t.root, "location", 2, f, 0.06 if i % 2 else 0)
+        if i % 2 == 0 and i:
+            dust(x0 + (x1 - x0) * (f - f0) / max(1, f1 - f0), f)
     for s in (-1, 1):
         keyi(t.legs[s], "rotation_euler", 0, f1 + 2, 0)
     rest_arms(t, f1 + 3)
@@ -1000,38 +1031,132 @@ def step_fstop(cam):
             kp.interpolation = "CONSTANT"
 
 
-def shot_pose(kind, sx, others, toons, hz=1.25):
-    """Return (cam_loc_start, cam_loc_end, target_start, target_end). hz = speaker's head height."""
+# v3 F4: every shot is a path p(u) -> (camera, target), u = 0..1 along the shot. The path is sampled every
+# 2 frames with an ease-in-out, so moves start and stop softly and orbits are real arcs; cuts stay hard.
+SHOTS = ("wide", "medium", "close", "over", "low", "push", "pull", "orbit", "high", "two", "face")
+
+
+def _lerp(a, b, u):
+    return tuple(a[j] + (b[j] - a[j]) * u for j in range(3))
+
+
+def _line(ca, cb, ta, tb):
+    return lambda u: (_lerp(ca, cb, u), _lerp(ta, tb, u))
+
+
+def shot_path(kind, sx, others, toons, hz=1.25, turn=1):
+    """Return p(u) -> (cam_loc, target_loc). hz = speaker's head height; turn = orbit direction when the
+    speaker stands in the middle."""
     xs = [t.home for t in toons] or [0]
     cx = (min(xs) + max(xs)) / 2
     span = max(xs) - min(xs)
     k = hz / 1.25
     if kind == "close":
-        return (sx * 0.85, -2.7, hz + 0.2), (sx * 0.85, -2.35, hz + 0.17), (sx, 0, hz), (sx, 0, hz)
+        return _line((sx * 0.85, -2.7, hz + 0.2), (sx * 0.85, -2.35, hz + 0.17), (sx, 0, hz), (sx, 0, hz))
     if kind == "medium":
-        return (sx * 0.6, -3.6, 1.4 * k), (sx * 0.6, -3.3, 1.38 * k), (sx, 0, 1.05 * k), (sx, 0, 1.08 * k)
+        return _line((sx * 0.6, -3.6, 1.4 * k), (sx * 0.6, -3.3, 1.38 * k), (sx, 0, 1.05 * k), (sx, 0, 1.08 * k))
     if kind == "over":
         ox = others[0] if others else sx - 1.5
-        return (ox + (ox - sx) * 0.35, -1.9, 1.6 * k), (ox + (ox - sx) * 0.3, -1.75, 1.6 * k), (sx, 0, 1.2 * k), (sx, 0, 1.2 * k)
+        return _line((ox + (ox - sx) * 0.35, -1.9, 1.6 * k), (ox + (ox - sx) * 0.3, -1.75, 1.6 * k), (sx, 0, 1.2 * k), (sx, 0, 1.2 * k))
     if kind == "low":
-        return (sx * 0.5, -2.6, 0.45), (sx * 0.5, -2.4, 0.5), (sx, 0, 1.2 * k), (sx, 0, 1.25 * k)
-    # wide
-    # v3 F2: wider and a little higher, so the cast stands in the lower half and the world shows above them
+        return _line((sx * 0.5, -2.6, 0.45), (sx * 0.5, -2.4, 0.5), (sx, 0, 1.2 * k), (sx, 0, 1.25 * k))
+    if kind == "push":  # slow push-in from a medium to a close-up
+        return _line((sx * 0.6, -4.1, 1.42 * k), (sx * 0.85, -2.25, hz + 0.15), (sx, 0, 1.05 * k), (sx, 0, hz - 0.02))
+    if kind == "pull":  # starts on the face and pulls back to show the scene
+        return _line((sx * 0.85, -2.3, hz + 0.15), (sx * 0.4 + cx * 0.3, -5.2 - span * 0.3, 1.6 * k), (sx, 0, hz), (sx * 0.7 + cx * 0.3, 0.3, 1.05 * k))
+    if kind == "high":  # looking down: small, sad, tired
+        return _line((sx * 0.6, -3.1, 2.75 * k), (sx * 0.6, -2.85, 2.6 * k), (sx, 0, 0.95 * k), (sx, 0, 1.0 * k))
+    if kind == "face":  # extreme close-up of the head
+        return _line((sx * 0.92, -1.75, hz + 0.06), (sx * 0.92, -1.6, hz + 0.05), (sx, 0, hz + 0.02), (sx, 0, hz + 0.02))
+    if kind == "two":  # speaker and the nearest listener in one frame
+        ox = min(others, key=lambda x: abs(x - sx)) if others else sx - 1.5
+        m = (sx + ox) / 2
+        d = 3.3 + abs(sx - ox) * 0.75
+        return _line((m - (sx - m) * 0.25, -d, 1.45 * k), (m - (sx - m) * 0.3, -d + 0.3, 1.42 * k),
+                     (m + (sx - m) * 0.15, 0, 1.05 * k), (m + (sx - m) * 0.15, 0, 1.08 * k))
+    if kind == "orbit":  # arc around the speaker, swinging toward the middle of the set
+        R, h, c = 3.1, 1.35 * k, (sx, 0, hz - 0.12)
+        a0 = math.atan2(sx * 0.6 - sx, R)
+        sweep = D(32) * (-1 if sx > 0.3 else (1 if sx < -0.3 else turn))
+
+        def orbit(u):
+            a = a0 + sweep * u
+            x = max(-5.5, min(5.5, sx + R * math.sin(a)))
+            return (x, -R * math.cos(a), h - 0.08 * u), c
+        return orbit
+    # wide (v3 F2: wider and a little higher, so the cast stands in the lower half and the world shows above)
     d = 5.0 + span * 0.62
     hm = sum(t.head_z for t in toons) / max(1, len(toons)) / 1.25
-    return (cx, -d, 1.75 * hm), (cx, -d + 0.45, 1.72 * hm), (cx, 0.6, 1.3 * hm), (cx, 0.6, 1.32 * hm)
+    return _line((cx, -d, 1.75 * hm), (cx, -d + 0.45, 1.72 * hm), (cx, 0.6, 1.3 * hm), (cx, 0.6, 1.32 * hm))
 
 
-def key_shot(cam, tgt, f0, f1, pose):
-    a, b, ta, tb = pose
-    cam.location = a
-    cam.keyframe_insert("location", frame=f0)
-    tgt.location = ta
-    tgt.keyframe_insert("location", frame=f0)
-    cam.location = b
-    cam.keyframe_insert("location", frame=max(f0 + 1, f1))
-    tgt.location = tb
-    tgt.keyframe_insert("location", frame=max(f0 + 1, f1))
+def ease(u):
+    return 0.5 - 0.5 * math.cos(math.pi * max(0.0, min(1.0, u)))
+
+
+def key_shot(cam, tgt, f0, f1, path, eased=True):
+    f1 = max(f0 + 1, f1)
+    frames = list(range(f0, f1, 2)) + [f1]
+    for f in frames:
+        u = (f - f0) / (f1 - f0)
+        c, t = path(ease(u) if eased else u)
+        cam.location = c
+        cam.keyframe_insert("location", frame=f)
+        tgt.location = t
+        tgt.keyframe_insert("location", frame=f)
+
+
+def auto_shot(i, action, face, prev, has_others, n_beats):
+    """Pick a shot for a beat with camera 'auto': the hook pushes in, actions and faces pick their angle,
+    and talk cycles through angles so the same shot never comes twice in a row."""
+    want = []
+    if i == 0:
+        want = ["push"]
+    elif action in ("walk_in", "walk_out", "dance", "jump"):
+        want = ["wide", "medium"]
+    elif action in ("facepalm", "think"):  # the gesture is the joke: keep the face and hands in frame
+        want = ["close", "medium"]
+    elif action == "surprised" or face in ("surprised", "scared"):
+        want = ["push", "face"]
+    elif action == "angry" or face == "angry":
+        want = ["low", "push"]
+    elif action == "sad" or face in ("sad", "tired"):
+        want = ["high", "pull"]
+    elif face == "smug":
+        want = ["face", "close"]
+    elif action in ("laugh", "clap"):
+        want = ["two", "medium"] if has_others else ["medium"]
+    elif i == n_beats - 1:
+        want = ["pull", "wide"]
+    cycle = ["close", "over", "orbit", "medium", "two", "close", "push"] if has_others else ["close", "orbit", "medium", "push"]
+    want += cycle[i % len(cycle):] + cycle[:i % len(cycle)]
+    for kind in want:
+        if kind != prev and (has_others or kind not in ("over", "two")):
+            return kind
+    return "medium"
+
+
+SPLIT = {"push": "close", "pull": "medium", "close": "medium", "medium": "close", "over": "close", "two": "close",
+         "orbit": "close", "low": "medium", "high": "close", "face": "medium", "wide": "medium"}
+
+
+def shake(cam, tgt, spans, amount=1.0):
+    """Hand-held feel: a small noise on the camera all the time, stronger on the given (f0, f1) spans."""
+    if amount <= 0:
+        return
+    for o, base in ((tgt, 0.010), (cam, 0.008)):
+        for idx in (0, 2):
+            fc = _fcurve(o, "location", idx)
+            if fc is None:
+                continue
+            m = fc.modifiers.new("NOISE")
+            m.scale, m.strength, m.phase, m.depth = 22.0, base * amount, 7.0 * (idx + 1) + (3 if o is cam else 0), 1
+            for j, (f0, f1) in enumerate(spans):
+                m = fc.modifiers.new("NOISE")
+                m.scale, m.strength, m.phase, m.depth = 3.5, base * 3.2 * amount, 31.0 + j * 5 + idx, 0
+                m.use_restricted_range = True
+                m.frame_start, m.frame_end = f0, f1
+                m.blend_in, m.blend_out = 2, min(10, max(2, (f1 - f0) // 2))
 
 
 def linearize():
@@ -1163,7 +1288,7 @@ def main():
             keyi(t.root, "location", 0, 1, off)
             keyi(t.root, "location", 0, max(1, b["f0"] - 1), off)
     cam, tgt = camera_setup()
-    prev_shot = None
+    prev_shot, prev_kind, shake_spans = None, None, []
     lips = {cid: [] for cid in toons}
     for i, b in enumerate(SC["beats"]):
         who = toons.get(b["who"])
@@ -1207,24 +1332,36 @@ def main():
                     keyi(t.root, "rotation_euler", 2, f0, D(14 * d))
             if a not in ("walk_in", "walk_out", "dance"):
                 keyi(who.root, "rotation_euler", 2, f0, 0)
-        # camera: the hook opens on a medium shot (a wide shot is weak on a phone)
-        kind = b.get("cam") or ("medium" if i == 0 else ("close" if i % 2 else "medium"))
+        # camera (v3 F4): the beat's shot or the auto shot list; a long auto line gets a cut half way
+        bact = b.get("action") or "talk"
         sx = who.home if who else 0
-        pose = shot_pose(kind, sx, others, tl, who.head_z if who else 1.25)
-        if prev_shot and prev_shot[0] == (kind, sx):
-            # same speaker, same shot: keep moving from where the camera is instead of jumping back
-            pa, pb, pta, ptb = prev_shot[1]
-            step = lambda p, q, r: tuple(r[j] + (q[j] - p[j]) * 0.5 for j in range(3))
-            pose = (pb, step(pa, pb, pb), ptb, step(pta, ptb, ptb))
-        key_shot(cam, tgt, f0 if i else 1, f1, pose)
-        key_fstop(cam, kind, f0 if i else 1)
-        prev_shot = ((kind, sx), pose)
+        fs = f0 if i else 1
+        auto = b.get("cam") not in SHOTS
+        kind = auto_shot(i, bact, b.get("face") or "", prev_kind, bool(others), len(SC["beats"])) if auto else b["cam"]
+        parts = [(fs, f1, kind)]
+        if auto and f1 - fs > FPS * 3.6 and bact not in ("walk_in", "walk_out", "dance"):
+            mid = (fs + f1) // 2
+            parts = [(fs, mid, kind), (mid + 1, f1, SPLIT.get(kind, "medium"))]
+        for g0, g1, kd in parts:
+            if prev_shot and prev_shot[0] == (kd, sx):
+                # same speaker, same shot: keep moving from where the camera is instead of jumping back
+                (pc0, pt0), (pc1, pt1) = prev_shot[1](0), prev_shot[1](1)
+                fwd = lambda p, q: tuple(q[j] + (q[j] - p[j]) * 0.5 for j in range(3))
+                path = _line(pc1, fwd(pc0, pc1), pt1, fwd(pt0, pt1))
+            else:
+                path = shot_path(kd, sx, others, tl, who.head_z if who else 1.25, turn=1 if i % 2 else -1)
+            key_shot(cam, tgt, g0, g1, path)
+            key_fstop(cam, kd, g0)
+            prev_shot, prev_kind = ((kd, sx), path), kd
+        if bact in ("surprised", "angry", "jump") or b.get("face") in ("scared", "surprised", "angry"):
+            shake_spans.append((fs, min(f1, fs + 24)))
     for cid, segs in lips.items():
         lipsync(toons[cid], segs)
     for t in tl:
         if hasattr(t, "finalize"):
             t.finalize()
     linearize()
+    shake(cam, tgt, shake_spans, float(SC.get("shake", 1)))
     if LIT:
         step_fstop(cam)
     os.makedirs(os.path.join(WORK, "frames"), exist_ok=True)

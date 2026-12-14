@@ -50,7 +50,7 @@ Every script prints lines the app reads:
 - Speed (RTX 2050, 16 samples, 1080x1920): about 0.66 s a frame, so a 30 s reel takes about 10 minutes.
 - `action`: talk, wave, point, shrug, jump, surprised, laugh, angry, sad, facepalm, think, dance, walk_in, walk_out, idle, nod, salute, clap, cross_arms (the last four look best on stick figures, which bend their elbows)
 - `face` (optional): neutral, happy, laugh, sad, angry, scared, surprised, smug, confused, tired, embarrassed. Empty = the action's own face (angry → angry, laugh → laugh, think → confused, ...). Stick figures keep a face until their next beat; laugh and surprised go back to neutral after the beat. Designed/bean characters only move their brows for it.
-- `cam`: wide, medium, close, over, low
+- `cam`: wide, medium, close, over, low, push (push-in), pull (pull back), orbit (arc around the speaker), high (looking down), two (speaker + nearest listener), face (extreme close-up); empty/auto = the auto shot list
 - A cast member with `stick` is a stickman (`stick.py`, preferred since v3 F3); with `design` a designed character (`figure.py`).
 - A cast member **without** `stick` or `design` uses the old bean look (`color`, `body`, `hat`, `hat_color`, `glasses`, `tie`).
 
@@ -59,7 +59,9 @@ Every script prints lines the app reads:
 - Audio: loudness normalised to about -14 LUFS (`loudnorm`), 48 kHz stereo AAC 192k. Music bed fades out over 0.3 s.
 - Timing: 0.12 s lead, 0.28 s gap between lines, no gap after the last line, 0.45 s tail (so the reel loops). A STEP note warns when a reel is over 45 s.
 - Captions: 3-word groups, side margins 160 px (clear of the TikTok/Reels side buttons); @handle tag at the top, 290 px down (below the app headers).
-- Camera: first beat defaults to medium; the same speaker with the same shot twice in a row continues the move instead of jumping back. Listener head/eye turns are held until 4 frames before each line. No blinks during laugh/surprised.
+- Camera (v3 F4): every shot is a path `shot_path(kind, ...)` -> `p(u)` = (camera, target); `key_shot` samples it every 2 frames with an ease-in-out, so moves start and stop softly and orbits are arcs; cuts stay hard. Auto shots (`auto_shot`): hook = push; walk/dance/jump = wide; surprised/scared = push or face; angry = low; sad/tired = high; smug = face; facepalm/think = close; laugh/clap = two; last beat = pull; otherwise a cycle (close, over, orbit, medium, two, close, push); never the same shot twice in a row. An auto line longer than 3.6 s gets a cut half way (`SPLIT`). The same speaker with the same shot twice in a row continues the move instead of jumping back.
+- Shake (`shake()`): noise modifiers on the camera and its target: small all the time, stronger for ~0.8 s on surprised/angry/jump beats and scared/surprised/angry faces. Scene field `shake` 0-2 (job field `shake`, default 1).
+- Living world (`world.animate()`, scene field `living`, default on): trees/pines/palms/bushes/haystacks sway (drivers with simple expressions, no Python needed), clouds drift, foam and wet sand move, the sea texture slides, looping smoke/steam puffs from machine pipes (`mc_pipe`) and tractor pipes (`tx_pipe`). Dust puffs at feet on walk steps and jump landings (`dust()` in `blender_scene.py`). An error there prints `ANIMATE_SKIPPED` and the render goes on. Listener head/eye turns are held until 4 frames before each line. No blinks during laugh/surprised.
 - ffmpeg errors are reported with ffmpeg's own message (`run_ff`).
 
 ## Stickman spec (`stick`, v3 F3)

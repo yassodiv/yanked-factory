@@ -11,7 +11,7 @@ job.json:
              "hat": "none|cap|tophat|beanie|bow|hair", "hat_color": "#2b2d42", "glasses": false,
              "tie": "#c0392b" or null, "belly": "#ffd8b0" or null, "voice": "am_puck", "speed": 1.05} ],
   "beats": [ {"who": "max", "say": "line of dialogue", "action": "talk|wave|point|shrug|jump|surprised|laugh|angry|sad|facepalm|think|dance|walk_in|walk_out|idle",
-              "cam": "wide|medium|close|over|low", "pause": 0.0 (extra silence after the line, seconds)} ],
+              "cam": "wide|medium|close|over|low|push|pull|orbit|high|two|face" (empty = auto shot list), "pause": 0.0 (extra silence after the line, seconds)} ],
   "caption": "optional caption saved next to the video",
   "quality": "preview" | "final"
 }
@@ -320,6 +320,8 @@ def main():
         # v3 look: light mood (day, golden, morning, overcast, night, indoor_warm, indoor_cool, storm);
         # empty = the set's default. look "flat" = the old cel look.
         "mood": job.get("mood") or "",
+        # v3 F4: hand-held camera shake, 0 off, 1 normal, 2 strong
+        "shake": max(0.0, min(2.0, float(job.get("shake", 1) or 0))),
         "look": job.get("look") or "lit",
     }
     if job.get("still"):

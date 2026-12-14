@@ -825,3 +825,84 @@ def build(name, info, props=(), night=False):
         except Exception as err:  # a bad prop never stops the render
             print("PROP_SKIPPED", p, err, flush=True)
     return True
+
+
+# ------------------------------------------------------------------ living world (v3 F4)
+def _drive(o, path, idx, expr):
+    fc = o.driver_add(path, idx)
+    fc.driver.type = "SCRIPTED"
+    fc.driver.expression = expr  # simple expressions (sin, frame) run without Python scripts enabled
+    return fc
+
+
+def _top(o):
+    """World position of the top centre of an object's bounding box."""
+    from mathutils import Vector
+    pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    return (sum(p.x for p in pts) / 8, sum(p.y for p in pts) / 8, max(p.z for p in pts))
+
+
+def _cycle(o, path):
+    ad = o.animation_data
+    if not ad or not ad.action:
+        return
+    try:
+        curves = list(ad.action.fcurves)
+    except AttributeError:  # Blender 5 layered actions
+        curves = [fc for layer in ad.action.layers for strip in layer.strips for bag in strip.channelbags for fc in bag.fcurves]
+    for fc in curves:
+        if fc.data_path == path or path is None:
+            fc.modifiers.new("CYCLES")
+
+
+def puffs(name, at, color, n=5, period=72, rise=2.4, r=0.32, drift=0.5, phase=0):
+    """A loop of smoke or steam puffs rising from a point: each ball grows, rises, drifts and shrinks."""
+    mat = toon(color)
+    for i in range(n):
+        b = ball(f"{name}_puff{i}", mat, at, r, outline=0, sub=2)
+        b.scale = (0, 0, 0)
+        off = phase + i * period // n
+        for f, u in ((0, 0.0), (period // 6, 0.25), (period // 2, 0.6), (period - 1, 1.0), (period, 1.0)):
+            k = 0.0 if u in (0.0, 1.0) else (0.55 + 0.9 * u)
+            b.scale = (k, k, k)
+            b.location = (at[0] + drift * u + 0.12 * math.sin(i * 2.1), at[1] + 0.1 * u, at[2] + rise * u)
+            b.keyframe_insert("scale", frame=f + off)
+            b.keyframe_insert("location", frame=f + off)
+        _cycle(b, None)
+
+
+def animate():
+    """Make the set move a little: trees and bushes sway, clouds drift, the sea and foam move,
+    smoke and steam rise from pipes. Called once after build()."""
+    bpy.context.view_layer.update()
+    obs = list(bpy.data.objects)
+    for k, o in enumerate(obs):
+        n = o.name
+        if o.type != "EMPTY" or "_" not in n:
+            continue
+        kind = n.rsplit("_", 1)[0]
+        ph = round(0.7 * k, 2)
+        if kind in ("tree", "pine", "palm"):
+            amp = 0.03 if kind == "palm" else 0.016
+            _drive(o, "rotation_euler", 0, f"sin(frame*0.07+{ph})*{amp}")
+            _drive(o, "rotation_euler", 1, f"sin(frame*0.053+{ph + 1.3})*{amp * 1.4}")
+        elif kind in ("bush", "haystack"):
+            _drive(o, "rotation_euler", 1, f"sin(frame*0.09+{ph})*0.012")
+        elif kind == "cloud":
+            x0 = round(o.location.x, 3)
+            _drive(o, "location", 0, f"{x0}+frame*{0.006 + 0.002 * (k % 3)}")
+    for o in obs:
+        if o.name == "foam" or o.name == "wet_sand":
+            y0 = round(o.location.y, 3)
+            _drive(o, "location", 1, f"{y0}+sin(frame*0.045)*0.22")
+        elif o.name.endswith("mc_pipe"):
+            puffs(o.name, _top(o), "#f1f1ee", n=5, period=80, rise=1.6, r=0.22, drift=0.25)
+        elif o.name.endswith("tx_pipe"):
+            puffs(o.name, _top(o), "#6b6b70", n=5, period=60, rise=2.0, r=0.2, drift=-0.6)
+    for m in bpy.data.materials:
+        if "sea" in m.name.lower() and m.node_tree:
+            mp = next((nd for nd in m.node_tree.nodes if nd.type == "MAPPING"), None)
+            if mp:
+                fc = mp.inputs["Location"].driver_add("default_value", 0)
+                fc.driver.type = "SCRIPTED"
+                fc.driver.expression = "frame*0.003"

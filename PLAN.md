@@ -122,7 +122,21 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
   - CC0 model packs (Kenney, Quaternius, Poly Haven) NOT downloaded: Yasser was away and wants each pack's name and size first. The code-built sets may be enough; ask him after he sees the picture.
   - Open: a sketch can't change set mid-way; no living things in the world yet (smoke, trees moving: F4); props are placed only behind the cast.
 - **Published + pushed 2026-12-14 (Yasser: "publish, push and continue F4")**: build `b1797240000`, artifact version `1797257133-0573` (F3 stickman app + F2 worlds in the app).
-- **Next: F4 — Camera and motion** (in progress), then F5 captions, F6 grey draft + app controls.
+- **F4 — Camera and motion: started 2026-12-14** (Yasser: "continue F4"). Steps:
+  1. New camera moves in `blender_scene.py`: `push` (push-in), `pull` (pull-back), `orbit` (arc around the speaker), `high` (looking down), `two` (two-shot: speaker + listener), `face` (extreme close-up). Paths are sampled every 2 frames with ease-in-out, so moves start and stop softly and orbits are real arcs. Cuts stay hard.
+  2. Smarter `auto` shot list: hook = push-in; walk_in = wide; surprised/scared = push-in/face; angry = low; sad/tired = high; replies = over or two; never the same shot twice in a row; lines longer than ~3.5 s get a cut half way to a second angle.
+  3. Hand-held shake: small noise on the camera all the time, stronger on surprised/angry/scared beats. Job field `shake` (0 off, 1 normal, 2 strong).
+  4. Living world (`world.py` `animate()`): trees, palms and bushes sway, clouds drift, sea and foam move, smoke from factory pipes and the train, dust puffs at feet when walking and when landing a jump.
+  5. `sketch.py` doc lines, app `CAMS` + script writer prompt, `docs\engine.md`.
+  6. Check: still of every shot kind, a clip with all moves (look at frames), render time before/after; then commit. Publishing waits for Yasser.
+  - **Steps 1-6 done in code 2026-12-14, NOT published, not pushed.** Picture: `docs\v3-f4-camera.jpg`; preview video with sound: `jobs\_f4\f4_preview.mp4` (the 18.2 s stick clip, all cameras on auto).
+    - `blender_scene.py`: `shot_path` (11 shots), `key_shot` (eased, sampled every 2 frames), `auto_shot` + `SPLIT` (cut half way through auto lines > 3.6 s), `shake()` (noise modifiers), `dust()` (walk steps, jump landing). `FSTOP` has the new shots.
+    - `world.py` `animate()`: sway, clouds, foam/wet sand, sea texture, smoke/steam puffs (Cycles modifier). Scene field `living` (default on).
+    - `sketch.py`: job field `shake` (0-2, default 1) passed to the scene. App: `CAMS` has the 6 new shots; script writer told that auto is best.
+    - Fixed after looking: facepalm + tired face picked the high shot and the helmet hid the face (action now wins over face; high shot less steep); dance right after a wide shot lost its wide framing (now wide or medium).
+    - Render time: park clip preview 104 s (was 98 s before F4). Stills of factory (steam), farm, beach: no errors.
+    - Open: walk dust is small and hard to see; wide shots still have a big empty foreground (from F2; captions sit there); camera shake only checked by numbers in the code, not watched in motion by me (frames look steady, no jumps). No house chimney smoke yet.
+- **Next after F4:** F5 captions, F6 grey draft + app controls.
 
 ## DONE: v2 upgrade (debug, fixes, redesign, new features) — Phases A-E done, pushed and published as b1797230000
 Asked 2026-12-13: fix what needs fixing, debug the app, add the features we need, redesign (he does not like the look), fix the reels workflow; goal is to grow the account and later sell the method. Never promise income or views.
