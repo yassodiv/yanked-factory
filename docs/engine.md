@@ -15,6 +15,7 @@ Every script prints lines the app reads:
 |---|---|---|
 | `sketch.py` | Renders a sketch: Kokoro voices -> `scene.json` -> Blender (`blender_scene.py`) -> ffmpeg + ASS captions -> mp4. `still` in the job renders one frame to `still.jpg` instead. | `python sketch.py <job.json>` |
 | `blender_scene.py` | Runs inside Blender: builds the set, the characters, animation, camera, lip-sync. Sheet mode renders a character review sheet. | started by `sketch.py` / `design.py` |
+| `stick.py` | Builds a stickman character (v3 look) from a `stick` spec: drawn face with expressions, bending elbows and knees, costume kit. Same rig as `Figure`. | imported by `blender_scene.py` |
 | `figure.py` | Builds a designed character (human, animal, robot) from a `design` spec, with the same rig as the old bean `Toon`. | imported by `blender_scene.py` |
 | `design.py` | Character review sheet: front, three-quarter, face -> `front.jpg`, `three.jpg`, `face.jpg`, `sheet.jpg`. About 3 s. | `python design.py <job.json>` with `{"cast":[{id,name,design}]}` |
 | `voice.py` | One Kokoro line for "Hear voice". | `python voice.py <voice> <speed> <out.wav> <text...>` |
@@ -33,7 +34,7 @@ Every script prints lines the app reads:
   "handle": "@yanked.x",
   "caption": "optional, saved next to the video",
   "cast": [{"id": "max", "name": "Max", "voice": "am_puck", "speed": 1.05, "design": {}}],
-  "beats": [{"who": "max", "say": "line", "action": "talk", "cam": "close", "pause": 0.0}]
+  "beats": [{"who": "max", "say": "line", "action": "talk", "cam": "close", "face": "happy", "pause": 0.0}]
 }
 ```
 - `pause`: extra silence in seconds after the line (0-1.5). A beat with no line lasts its pause (or 1.2 s).
@@ -42,9 +43,11 @@ Every script prints lines the app reads:
 - `look` (optional): `lit` (default since v3 F1: real light and soft shadows, AgX colour, sky gradient, far haze, bloom on glowing things, depth of field per shot) or `flat` (the old cel look).
 - Lit look, in `blender_scene.py`: `MOODS` (key sun, back rim, camera-side fill, sky light, haze, exposure, saturation), `FSTOP` per shot (close 0.55 ... wide 1.8; low f-stops give the small-world blur), `paint()` lit material, `emit()` glow. `flat(color, strength)` with strength ≥ 1.15 glows; lower is lit paint with a little emission so faces stay readable. Outlines stay pure emission.
 - Speed (RTX 2050, 16 samples, 1080x1920): about 0.66 s a frame, so a 30 s reel takes about 10 minutes.
-- `action`: talk, wave, point, shrug, jump, surprised, laugh, angry, sad, facepalm, think, dance, walk_in, walk_out, idle
+- `action`: talk, wave, point, shrug, jump, surprised, laugh, angry, sad, facepalm, think, dance, walk_in, walk_out, idle, nod, salute, clap, cross_arms (the last four look best on stick figures, which bend their elbows)
+- `face` (optional): neutral, happy, laugh, sad, angry, scared, surprised, smug, confused, tired, embarrassed. Empty = the action's own face (angry → angry, laugh → laugh, think → confused, ...). Stick figures keep a face until their next beat; laugh and surprised go back to neutral after the beat. Designed/bean characters only move their brows for it.
 - `cam`: wide, medium, close, over, low
-- A cast member **without** `design` uses the old bean look (`color`, `body`, `hat`, `hat_color`, `glasses`, `tie`).
+- A cast member with `stick` is a stickman (`stick.py`, preferred since v3 F3); with `design` a designed character (`figure.py`).
+- A cast member **without** `stick` or `design` uses the old bean look (`color`, `body`, `hat`, `hat_color`, `glasses`, `tie`).
 
 ## Reel output (sketch.py)
 - 1080x1920, 30 fps, H.264 high profile, bt709 tagged; finals render PNG frames (previews JPEG).
@@ -53,6 +56,27 @@ Every script prints lines the app reads:
 - Captions: 3-word groups, side margins 160 px (clear of the TikTok/Reels side buttons); @handle tag at the top, 290 px down (below the app headers).
 - Camera: first beat defaults to medium; the same speaker with the same shot twice in a row continues the move instead of jumping back. Listener head/eye turns are held until 4 frames before each line. No blinks during laugh/surprised.
 - ffmpeg errors are reported with ffmpeg's own message (`run_ff`).
+
+## Stickman spec (`stick`, v3 F3)
+Built by `stick.py`. All keys optional. Look: off-white round head with ink outline, face drawn in ink, slim dressed body, white mitten hands.
+
+| Key | Values |
+|---|---|
+| `build` | slim, average, broad |
+| `age` | adult, kid, old |
+| `height` | 0.85 - 1.15 |
+| `skin` | `#hex` head and hands (default `#f3efe6`; keep it for the house look) |
+| `hair` | `{style: short/none/buzz/spiky/bun/ponytail/long/curly/bald, color}` (old: bald + grey by default). Short hair is not built under helmets, hard hats and other covering hats. |
+| `headwear` | `{type: none/army_helmet/hard_hat/cap/pilot_cap/chef_hat/beret/top_hat/beanie, color}` |
+| `top` | `{type: tshirt/shirt/sweater/hoodie/jacket/suit/uniform/coat/labcoat/overalls/dress, color, color2}` (`color2` = shirt under jacket/suit/labcoat, shirt and sleeves for overalls) |
+| `bottom` | `{type: pants/shorts/skirt, color}` (ignored with a dress) |
+| `shoes` | `{type: shoes/boots/sneakers, color}` |
+| `facial_hair` | none, handlebar, walrus, beard, stubble. Mustaches are always wide or curled, never a short square one. |
+| `glasses` | none, round, square, sunglasses |
+| `extras` | tie, bowtie, scarf, badge, backpack, blush, freckles, lashes, earrings (suit adds a tie, uniform a badge) |
+| `acc_color`, `hands`, `seed` | tie/scarf colour, glove colour, random-detail seed |
+
+Rig extras: `elbows{-1,1}` (keyable second elbow joint), `headp` (head, used by `nod`); the first elbow and the knees are driven by the shoulder/hip rotation. Faces: `add_face(f, name)`, `speak(segs)`, `finalize()` (called by `blender_scene.main` after lip-sync).
 
 ## Character design spec (`design`)
 Written by Claude in the app's character studio, checked by `normDesign()` in the app, built by `figure.py`. All keys optional.

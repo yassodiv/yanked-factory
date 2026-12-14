@@ -648,9 +648,21 @@ def arm(t, s, f, ry=None, rx=None):
 def rest_arms(t, f):
     for s in (-1, 1):
         arm(t, s, f, ry=12, rx=0)
+        elbow(t, s, f, 0, 0)
+
+
+def elbow(t, s, f, bend=0.0, side=0.0):
+    """Extra elbow bend on top of the automatic one (stick figures only). bend: forearm forward/up, side: toward the body."""
+    el = getattr(t, "elbows", None)
+    if not el:
+        return
+    keyi(el[s], "rotation_euler", 0, f, D(-bend))
+    keyi(el[s], "rotation_euler", 1, f, D(s * side))
 
 
 def brows(t, f, mode):
+    if getattr(t, "stick", False):  # stick faces key their own brows (FACES in stick.py)
+        return
     for s, b in zip((-1, 1), t.brows):
         if mode == "angry":
             keyi(b, "rotation_euler", 1, f, D(s * 22))
@@ -667,6 +679,8 @@ def brows(t, f, mode):
 
 
 def eyes_scale(t, f, sz):
+    if getattr(t, "stick", False):  # stick faces show laugh and surprise with their own eyes
+        return
     for e in t.eyes:
         keyi(e, "scale", 0, f, sz if sz > 1 else 1)
         keyi(e, "scale", 2, f, sz)
@@ -778,20 +792,32 @@ def act(t, action, f0, f1, other_x, mark):
             arm(t, s, f1 + 8, ry=12)
     elif action == "facepalm":
         s = side
+        el = bool(getattr(t, "elbows", None))  # stick: angles solved for the hand on the face
+        ry, rx = (20, -135) if el else (-18, -135)
         arm(t, s, f0, ry=12, rx=0)
-        arm(t, s, f0 + 6, ry=-18, rx=-135)
-        arm(t, s, f1, ry=-18, rx=-135)
+        elbow(t, s, f0, 0, 0)
+        arm(t, s, f0 + 6, ry=ry, rx=rx)
+        elbow(t, s, f0 + 6, -50, 0)
+        arm(t, s, f1, ry=ry, rx=rx)
+        elbow(t, s, f1, -50, 0)
         arm(t, s, f1 + 6, ry=12, rx=0)
+        elbow(t, s, f1 + 6, 0, 0)
         keyi(T, "rotation_euler", 0, f0, 0)
         keyi(T, "rotation_euler", 0, f0 + 7, D(-8))
         keyi(T, "rotation_euler", 0, f1, D(-8))
         keyi(T, "rotation_euler", 0, f1 + 6, 0)
     elif action == "think":
         s = side
+        el = bool(getattr(t, "elbows", None))  # stick: hand under the chin
+        ry, rx = (35, -75) if el else (-10, -120)
         arm(t, s, f0, ry=12, rx=0)
-        arm(t, s, f0 + 7, ry=-10, rx=-120)
-        arm(t, s, f1, ry=-10, rx=-120)
+        elbow(t, s, f0, 0, 0)
+        arm(t, s, f0 + 7, ry=ry, rx=rx)
+        elbow(t, s, f0 + 7, 60, 30)
+        arm(t, s, f1, ry=ry, rx=rx)
+        elbow(t, s, f1, 60, 30)
         arm(t, s, f1 + 6, ry=12, rx=0)
+        elbow(t, s, f1 + 6, 0, 0)
         look(t, f0, 0, 0)
         look(t, f0 + 6, 0.025 * side, 0.035)
         look(t, f1 + 6, 0, 0)
@@ -805,6 +831,42 @@ def act(t, action, f0, f1, other_x, mark):
         rest_arms(t, f1 + 4)
         keyi(t.root, "rotation_euler", 2, f1 + 4, 0)
         keyi(t.root, "location", 2, f1 + 4, 0)
+    elif action == "nod":
+        hp = getattr(t, "headp", None) or T
+        keyi(hp, "rotation_euler", 0, f0, 0)
+        for i, f in enumerate(range(f0 + 4, f0 + min(L, 28), 6)):
+            keyi(hp, "rotation_euler", 0, f, D(14 if i % 2 == 0 else -3))
+        keyi(hp, "rotation_euler", 0, f0 + min(L, 28) + 3, 0)
+    elif action == "salute":
+        s = -1  # right hand
+        arm(t, s, f0, ry=12, rx=0)
+        elbow(t, s, f0, 0, 0)
+        arm(t, s, f0 + 7, ry=-15, rx=-150)  # stick angles solved for the hand at the brow
+        elbow(t, s, f0 + 7, -50, 60)
+        arm(t, s, max(f0 + 8, f1 - 6), ry=-15, rx=-150)
+        elbow(t, s, max(f0 + 8, f1 - 6), -50, 60)
+        arm(t, s, f1, ry=12, rx=0)
+        elbow(t, s, f1, 0, 0)
+    elif action == "clap":
+        for s in (-1, 1):
+            arm(t, s, f0, ry=12, rx=0)
+            elbow(t, s, f0, 0, 0)
+            elbow(t, s, f0 + 5, 25, 30)
+            for i, f in enumerate(range(f0 + 5, f0 + min(L, 40), 4)):
+                arm(t, s, f, ry=-6 if i % 2 else 8, rx=-62)
+            arm(t, s, f0 + min(L, 40) + 4, ry=12, rx=0)
+            elbow(t, s, f0 + min(L, 40) + 4, 0, 0)
+    elif action == "cross_arms":
+        for s in (-1, 1):
+            arm(t, s, f0, ry=12, rx=0)
+            elbow(t, s, f0, 0, 0)
+            rx = -55 if s > 0 else -47  # one forearm over the other
+            arm(t, s, f0 + 7, ry=0, rx=rx)
+            elbow(t, s, f0 + 7, 10, 80)
+            arm(t, s, max(f0 + 8, f1 - 4), ry=0, rx=rx)
+            elbow(t, s, max(f0 + 8, f1 - 4), 10, 80)
+            arm(t, s, f1 + 4, ry=12, rx=0)
+            elbow(t, s, f1 + 4, 0, 0)
     elif action == "talk":
         s = side
         arm(t, s, f0, ry=12, rx=0)
@@ -818,6 +880,12 @@ def act(t, action, f0, f1, other_x, mark):
 
 
 def walk(t, x0, x1, f0, f1):
+    # pin legs and arms just before the walk, or the keys ease across the whole sketch and the legs
+    # drift into the walk pose long before it starts
+    for s in (-1, 1):
+        keyi(t.legs[s], "rotation_euler", 0, max(1, f0 - 2), 0)
+        for idx in (0, 1):
+            hold(t.arms[s], "rotation_euler", idx, f0 - 2)
     keyi(t.root, "location", 0, f0, x0)
     keyi(t.root, "location", 0, f1, x1)
     face = 90 if x1 > x0 else -90
@@ -877,15 +945,18 @@ def hold(o, path, idx, f):
 
 def lipsync(t, segs):
     m = t.mouth
-    base = 0.02
+    base = getattr(t, "mouth_base", 0.02)
+    amp = getattr(t, "mouth_amp", 0.11)
     w = t.mouth_w
+    if hasattr(t, "speak"):  # stick: the lip-sync mouth shows only while speaking
+        t.speak(segs)
     keyi(m, "scale", 2, 1, base)
     keyi(m, "scale", 0, 1, w)
     for f0, env in segs:
         keyi(m, "scale", 2, max(1, f0 - 1), base)
         for i, v in enumerate(env):
             f = f0 + i
-            keyi(m, "scale", 2, f, base + 0.11 * v)
+            keyi(m, "scale", 2, f, base + amp * v)
             keyi(m, "scale", 0, f, w * (1 - 0.23 * v))
         keyi(m, "scale", 2, f0 + len(env) + 1, base)
         keyi(m, "scale", 0, f0 + len(env) + 1, w)
@@ -971,6 +1042,10 @@ def linearize():
                     for bag in strip.channelbags:
                         curves.extend(bag.fcurves)
         for fc in curves:
+            if fc.data_path == "hide_render":  # stick faces: parts switch on the frame, no easing
+                for kp in fc.keyframe_points:
+                    kp.interpolation = "CONSTANT"
+                continue
             for kp in fc.keyframe_points:
                 kp.interpolation = "BEZIER"
                 kp.easing = "AUTO"
@@ -980,12 +1055,27 @@ def linearize():
 
 
 import figure  # noqa: E402
+import stick  # noqa: E402
 
 figure.bind(toon=toon, flat=flat, empty=empty, outline_mat=outline_mat, link=link, RNG=RNG)
+stick.bind(toon=toon, flat=flat, empty=empty, link=link, RNG=RNG, paint=paint, emit=emit, keyi=keyi, LIT=LIT)
 
 
 def make_char(c, x):
+    if c.get("stick"):
+        return stick.Stick(c, x)
     return figure.Figure(c, x) if c.get("design") else Toon(c, x)
+
+
+def beat_face(b):
+    """(face, transient) for a beat: the beat's own face, else the action's face."""
+    if b.get("face") in stick.FACES:
+        return b["face"], False
+    f = stick.ACTION_FACE.get(b.get("action") or "talk")
+    return (f or "neutral"), f in stick.TRANSIENT
+
+
+FIG_BROWS = {"angry": "angry", "sad": "sad", "scared": "sad", "embarrassed": "sad", "surprised": "up", "confused": "up"}
 
 
 def sheet():
@@ -1001,6 +1091,9 @@ def sheet():
     look(t, 1, 0, 0)
     if t.mouth:
         keyi(t.mouth, "scale", 0, 1, t.mouth_w)
+    if hasattr(t, "finalize"):
+        t.add_face(1, SC.get("face") or "neutral")
+        t.finalize()
     cd = bpy.data.cameras.new("cam")
     cd.lens = 50
     cam = bpy.data.objects.new("cam", cd)
@@ -1012,7 +1105,8 @@ def sheet():
     con.up_axis = "UP_Y"
     s.camera = cam
     hz = t.head_z
-    top = hz + (t.hr[2] if hasattr(t, "hr") else 0.35) + 0.18
+    top = getattr(t, "top_z", None) or hz + (t.hr[2] if hasattr(t, "hr") else 0.35)
+    top += 0.18
     half = top * 0.56
     dist = half / math.tan(math.atan(18 / 50))
     views = [("front", 0, (0, -dist, top * 0.5), (0, 0, top * 0.48)),
@@ -1077,6 +1171,13 @@ def main():
                 walk(who, who.home, off, f0 + 4, f1)
             elif a not in ("idle", "none"):
                 act(who, a, f0, f1, other_x, who.home)
+            # face: stick figures change their drawn face; designed/bean characters only move their brows
+            face, transient = beat_face(b)
+            if hasattr(who, "add_face"):
+                who.add_face(f0, face, revert_at=(f1 + 6) if transient else None)
+            elif b.get("face") in FIG_BROWS and a not in ("shrug", "surprised", "angry", "sad"):
+                brows(who, f0 + 3, FIG_BROWS[b["face"]])
+                brows(who, f1, "none")
             if b.get("env"):
                 lips[who.id].append((b["s0"], b["env"]))
             # listeners look at the speaker and turn a little toward them; hold the old pose until just
@@ -1111,6 +1212,9 @@ def main():
         prev_shot = ((kind, sx), pose)
     for cid, segs in lips.items():
         lipsync(toons[cid], segs)
+    for t in tl:
+        if hasattr(t, "finalize"):
+            t.finalize()
     linearize()
     if LIT:
         step_fstop(cam)

@@ -253,7 +253,7 @@ def main():
             dur, pause = max(0.8, pause or 1.2), 0.0
         act_pad = (0.15 if i == 0 else 0.5) if b.get("action") in ("walk_in",) else 0
         s0t = cur + act_pad
-        e = {"who": b["who"], "say": b.get("say", ""), "action": b.get("action") or "talk", "cam": b.get("cam"),
+        e = {"who": b["who"], "say": b.get("say", ""), "action": b.get("action") or "talk", "cam": b.get("cam"), "face": b.get("face"),
              "t0": cur, "s0t": s0t, "dur": dur, "clip": c}
         cur = s0t + dur + (0 if i == last else gap) + pause
         e["t1"] = cur
@@ -308,7 +308,7 @@ def main():
         "frame_format": "JPEG" if preview else "PNG",
         "set": setname, "set_info": SETS[setname],
         "cast": cast,
-        "beats": [{k: e[k] for k in ("who", "action", "cam", "f0", "f1", "s0", "env")} for e in sbeats],
+        "beats": [{k: e[k] for k in ("who", "action", "cam", "face", "f0", "f1", "s0", "env")} for e in sbeats],
         "scale": 50 if preview else 100,
         "samples": 8 if preview else 16,
         # v3 look: light mood (day, golden, morning, overcast, night, indoor_warm, indoor_cool, storm);

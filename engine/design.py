@@ -24,7 +24,7 @@ def main():
     c["x"] = 0
     scene = {"fps": 30, "frames": 1, "seed": 1, "sheet": True, "set": "studio",
              "set_info": {"sky": "#eef1f6", "floor": "#d9dee6", "wall": "#eef1f6"},
-             "cast": [c], "beats": [], "scale": 100, "samples": 16}
+             "cast": [c], "beats": [], "scale": 100, "samples": 16, "face": job.get("face") or ""}
     scp = os.path.join(work, "scene.json")
     json.dump(scene, open(scp, "w", encoding="utf-8"))
     for n in ("front", "three", "face", "sheet"):
