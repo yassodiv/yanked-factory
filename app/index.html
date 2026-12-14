@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="yf-build" content="b1797220000">
 <title>Yanked Factory</title>
-<meta name="claude:search" content="A control room for an animated cartoon sketch series posted to Instagram, TikTok and YouTube Shorts. Sketches move along a conveyor of seven stations: idea, script, cast and set, animate (3D in Blender on the laptop), approve, post and numbers. It keeps the views you type in from all platforms, tracks Claude usage, keeps a video library, a roadmap with to-dos, an idea bank, and a Claude chat that can change the app itself with approval and undo. Dark industrial look with a red accent. Also called a content pipeline, production board or kanban.">
+<meta name="claude:search" content="A control room for an animated cartoon sketch series posted to Instagram, TikTok and YouTube Shorts. Sketches move along a conveyor of seven stations: idea, script, cast and set, animate (3D in Blender on the laptop), approve, post and numbers. A Today page lists what to do now with a daily posting goal and streak. It keeps the views and followers you type in from all platforms, with 24 hour and 7 day check-ins, tracks Claude usage, keeps a video library, a roadmap with to-dos, an idea bank, and a Claude chat that can change the app itself with approval and undo. Dark industrial look with a red accent. Also called a content pipeline, production board or kanban.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -49,7 +49,6 @@ textarea{min-height:90px;resize:vertical}
 .k{display:flex;align-items:baseline;gap:6px}
 .k b{font-weight:700;font-size:18px}
 .k small{color:var(--dim);font-size:13px}
-#fol{background:none;border:0;border-bottom:1px dashed var(--ln2);border-radius:0;padding:0;font-weight:700;font-size:18px;width:64px}
 #status{font-size:13px;color:var(--dim)}
 @media(max-width:860px){
  .shell{grid-template-columns:minmax(0,1fr)}
@@ -65,8 +64,9 @@ textarea{min-height:90px;resize:vertical}
 <aside class="side">
   <div class="logo">Yanked <span>Factory</span></div>
   <nav class="nav" aria-label="Sections">
+    <button data-view="today" aria-current="page">Today<span class="cnt hide" id="cntToday"></span></button>
     <div class="grp">Make</div>
-    <button data-view="floor" aria-current="page">Board</button>
+    <button data-view="floor">Board</button>
     <button data-view="inbox">Inbox<span class="cnt hide" id="cntAppr"></span></button>
     <button data-view="magic">Magic<span class="cnt hide" id="cntQ"></span></button>
     <div class="grp">Grow</div>
@@ -86,7 +86,7 @@ textarea{min-height:90px;resize:vertical}
 <header class="band top"><div class="wrap">
   <div class="row1">
     <div class="kp">
-      <div class="k"><input id="fol" type="number" min="0" value="1" aria-label="Instagram followers"><small>IG followers</small></div>
+      <div class="k"><b id="kFol">0</b><small>followers</small></div>
       <div class="k"><b id="kPosted">0</b><small>reels posted</small></div>
       <div class="k"><b id="kViews">0</b><small>views, all platforms</small></div>
       <div class="k"><b id="kBest">0</b><small>best reel</small></div>
@@ -123,7 +123,7 @@ textarea{min-height:90px;resize:vertical}
 .empty{font-size:13px;color:#5d636f;padding:4px 6px}
 .shelf{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 </style>
-<div id="v-floor">
+<div id="v-floor" class="hide">
 <section class="band floor" id="boardSec"><div class="wrap">
   <div class="row">
     <div><h2>Board</h2><div class="dim sm">Each card is one animated sketch, in the station it has reached. Open one to work on it. Nothing moves to Post until you approve it.</div></div>
@@ -313,6 +313,20 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 .inmain video{width:100%;max-height:72vh;background:#000;border-radius:12px;aspect-ratio:9/16}
 .scr{background:#0f1115;border:1px solid var(--ln);border-radius:8px;padding:10px;font-size:14px;max-height:240px;overflow:auto;white-space:pre-wrap}
 </style>
+<style>
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px;align-items:start}
+@media(max-width:900px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:26px;font-weight:700;margin:8px 0 2px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.wd{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:6px 0;text-align:center;font-size:12px;color:var(--dim)}
+.wd b{display:block;height:20px}
+.wd.on{background:var(--hi);border-color:var(--hi);color:#111}
+.wd.now{border-color:var(--ln2)}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--ln)}
+.task:first-of-type{border-top:0}
+</style>
+<div id="v-today"><section class="band view"><div class="wrap" id="todayBody"></div></section></div>
+
 <div id="v-magic" class="hide"><section class="band view"><div class="wrap">
   <div class="vhead"><div><h2>Magic</h2><div class="dim sm">One click makes several reels end to end: idea, script, cast, caption, YouTube title and the final animation. They land in the Approval inbox. Nothing is posted; you approve each one.</div></div></div>
   <div class="cols">
@@ -373,6 +387,10 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
     <div class="fld"><label for="hTt">TikTok handle</label><input id="hTt" placeholder="yanked.x"></div>
     <div class="fld"><label for="hYt">YouTube handle</label><input id="hYt" placeholder="yanked.x"></div>
   </div></div>
+  <div class="card" style="margin-bottom:16px"><h3 style="font-size:18px;margin-bottom:4px">Followers</h3><div class="dim sm" style="margin-bottom:10px">Type each platform's follower count from its app. Saving keeps one entry per day, so the line shows your growth.</div>
+   <div class="grid3"><div class="fld"><label for="folIg">Instagram</label><input id="folIg" type="number" min="0"></div><div class="fld"><label for="folTt">TikTok</label><input id="folTt" type="number" min="0"></div><div class="fld"><label for="folYt">YouTube</label><input id="folYt" type="number" min="0"></div></div>
+   <div class="acts" style="margin-top:0;align-items:center"><button class="b r" id="folSave">Save followers</button><span class="dim sm" id="folWhen"></span></div>
+   <div id="folChart"></div></div>
   <div id="platTable"></div>
 </div></section></div>
 
@@ -505,7 +523,7 @@ const DEF_STAGES=[
  {n:'First product',w:'After 1,000',d:'Kit, English first, refund policy, never promise income.',p:'First paid order'}];
 
 /* ---------- state ---------- */
-let db=null,assets=null,sample=null,desktop=null,art=null,eps={},acct={followers:1,handles:{ig:'yanked.x',tt:'yanked.x',yt:'yanked.x'}},sel=null,tab=null,view='floor';
+let db=null,assets=null,sample=null,desktop=null,art=null,eps={},acct={followers:1,handles:{ig:'yanked.x',tt:'yanked.x',yt:'yanked.x'}},sel=null,tab=null,view='today';
 let todos={},ideas={},notes={},castLib={},useDays={},road={stages:DEF_STAGES,current:0},srcList={};
 let HOME=null,CFG=null;const renders={};let queue=[],qBusy=false,magicBusy=false,magicStop=false,inSel=null,inVid=null,inShown='';
 let trendRep=null,trendBusy=false,epsLoaded=false,qRestored=false;const portraitURL={},portraitBusy=new Set();
@@ -528,6 +546,62 @@ const live=e=>eps[e.id]||null;
 const waitingN=()=>list().filter(e=>e.stage==='approve'&&!e.approved).length;
 const readyN=()=>list().filter(e=>e.stage==='post').length;
 
+/* ---------- followers, check-ins, streak (Today page) ---------- */
+const folOf=()=>{const f=acct.fol||{};return {ig:num(f.ig)??num(acct.followers),tt:num(f.tt),yt:num(f.yt)}};
+const folTotal=()=>{const f=folOf();return (f.ig||0)+(f.tt||0)+(f.yt||0)};
+const dayKey=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const HR=3600e3,DAY=24*HR;
+// first time the sketch went live anywhere: exact time if known, else noon of the posted date
+function firstPost(e){const t=[...Object.values(e.postedAt||{}).map(Number),...Object.values(e.posted||{}).filter(Boolean).map(d=>new Date(d+'T12:00').getTime())].filter(x=>isFinite(x));return t.length?Math.min(...t):null}
+// [key, label, target age, earliest, latest]: a saved snapshot inside the window counts as that check-in
+const CHECKS=[['d1','24 h',DAY,18*HR,48*HR],['d7','7 days',7*DAY,6*DAY,9*DAY]];
+function checkOf(e,k){const c=CHECKS.find(x=>x[0]===k),t0=firstPost(e);if(!c||!t0)return null;let best=null;
+ (e.checks||[]).forEach(s=>{const dt=s.at-t0;if(dt>=c[3]&&dt<=c[4]&&(!best||Math.abs(dt-c[2])<Math.abs(best.at-t0-c[2])))best=s});return best}
+const snapViews=s=>PL.reduce((a,[p])=>a+(num(((s.stats||{})[p]||{}).views)||0),0);
+function dueChecks(){const now=Date.now(),out=[];list().forEach(e=>{const t0=firstPost(e);if(!t0||e.stage==='done')return;
+ CHECKS.forEach(([k,n,at,lo,hi])=>{if(now>=t0+at-2*HR&&now<=t0+hi&&!checkOf(e,k))out.push({e,k,n,late:now>=t0+at})})});return out}
+function snap(e){const C=(e.checks||[]).slice(),last=C.at(-1),item={at:Date.now(),stats:JSON.parse(JSON.stringify(e.stats||{}))};
+ if(last&&item.at-last.at<30*60e3)C[C.length-1]=item;else C.push(item);e.checks=C.slice(-60)}
+function checkLine(e){const t0=firstPost(e);if(!t0)return 'Paste a post link at Post to start the 24 h and 7 day check-ins.';const now=Date.now();
+ return 'Check-ins (from the first post, '+new Date(t0).toLocaleString('en',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'): '+CHECKS.map(([k,n,at,lo,hi])=>{const c=checkOf(e,k);
+  return n+' '+(c?fmt(snapViews(c))+' views':now<t0+at-2*HR?'due '+new Date(t0+at).toLocaleString('en',{weekday:'short',hour:'2-digit',minute:'2-digit'}):now<=t0+hi?'due now: type the numbers and save':'missed')}).join(' · ')}
+function postDays(){const s=new Set();list().forEach(e=>{const t=firstPost(e);if(t)s.add(dayKey(t))});return s}
+function streak(){const s=postDays();let n=0;const d=new Date();if(!s.has(dayKey(d)))d.setDate(d.getDate()-1);while(s.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+const URGENT=['Approve','Post','Numbers','Fix'];
+function todayTasks(){const T=[],L=list(),w=waitingN(),r=readyN();
+ if(w)T.push(['Approve',`${w} reel${w>1?'s':''} waiting for your OK`,'Open Inbox','go:inbox']);
+ if(r)T.push(['Post',`${r} approved reel${r>1?'s':''} ready to post`,'Open Inbox','go:inbox']);
+ dueChecks().forEach(({e,n,late})=>T.push(['Numbers',`Sketch ${e.n} · ${e.title}: ${n} numbers ${late?'due now':'due soon'}`,'Type numbers','ep:'+e.id+':numbers']));
+ L.filter(x=>x.stage==='render'&&x.render&&x.render.error).forEach(e=>T.push(['Fix',`Sketch ${e.n} · ${e.title}: render failed`,'Open','ep:'+e.id+':render']));
+ const anim=L.filter(x=>x.stage==='render'&&!(x.render&&x.render.error)&&!queue.some(j=>j.id===x.id)&&!(renders[x.id]&&renders[x.id].running)).length;
+ if(anim)T.push(['Animate',`${anim} sketch${anim>1?'es':''} waiting at Animate`,'Open Magic','go:magic']);
+ const fresh=Object.values(ideas).filter(i=>i.status==='new').length;if(fresh<5)T.push(['Ideas',`Only ${fresh} unused idea${fresh===1?'':'s'} in the bank`,'Open Ideas','go:ideas']);
+ const fh=(acct.folHist||[]).at(-1);if(!fh||Date.now()-new Date(fh.d+'T12:00').getTime()>7*DAY)T.push(['Followers',fh?`Followers last saved ${fh.d}`:'Type your followers on all 3 platforms','Open Numbers','go:plat']);
+ return T}
+function renderToday(){const T=todayTasks(),s=postDays(),done=s.has(today()),st=streak(),f=folOf();
+ const wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dayKey(d);return `<div class="wd ${s.has(k)?'on':''} ${k===today()?'now':''}"><span>${d.toLocaleDateString('en',{weekday:'short'})}</span><b>${s.has(k)?'✓':''}</b></div>`}).join('');
+ const recent=list().filter(e=>firstPost(e)).sort((a,b)=>firstPost(b)-firstPost(a)).slice(0,5);
+ $('todayBody').innerHTML=`<div class="vhead"><div><h2>Today</h2><div class="dim sm">${esc(new Date().toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'}))}</div></div><button class="b" id="tdNew">+ New sketch</button></div>
+ <div class="tgrid"><div class="card"><h3 style="font-size:17px">Daily goal: post one reel</h3><p class="big">${done?'Done for today':'Not posted yet today'}</p>
+  <div class="dim sm">${st?`Streak: ${st} day${st>1?'s':''} in a row`:'No streak yet. Post a reel today to start one.'}</div><div class="week">${wk}</div>
+  <div class="dim sm" style="margin-top:14px">Followers: ${PL.map(([p,n])=>esc(n.split(' ')[0])+' '+fmt(f[p])).join(' · ')}</div></div>
+ <div class="card"><h3 style="font-size:17px;margin-bottom:6px">Do now</h3>${T.length?T.map(([k,t,b,a])=>`<div class="task"><span class="badge ${URGENT.includes(k)?'r':''}">${esc(k)}</span><span>${esc(t)}</span><button class="b s" data-today="${esc(a)}">${esc(b)}</button></div>`).join(''):'<p class="dim">Nothing waiting. Make a new sketch or open Magic.</p>'}</div></div>
+ ${recent.length?`<div class="card" style="margin-top:14px"><h3 style="font-size:17px;margin-bottom:6px">Latest reels, compared at the same age</h3>${recent.map(e=>{const a=checkOf(e,'d1'),b=checkOf(e,'d7');return `<div class="task"><span class="dim sm">${esc(dayKey(firstPost(e)).slice(5))}</span><span>Sketch ${esc(e.n)} · ${esc(e.title)}<br><span class="dim sm">24 h: ${a?fmt(snapViews(a)):'–'} · 7 days: ${b?fmt(snapViews(b)):'–'} · now: ${fmt(views(e))}</span></span><button class="b s" data-today="ep:${esc(e.id)}:numbers">Numbers</button></div>`}).join('')}</div>`:''}`;
+ $('tdNew').onclick=()=>newEp({})}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-today]');if(!b)return;const [k,a,t]=b.dataset.today.split(':');if(k==='go')go(a);else openEp(a,t)});
+function renderFol(){const f=folOf();[['folIg','ig'],['folTt','tt'],['folYt','yt']].forEach(([i,p])=>{if(document.activeElement!==$(i))$(i).value=f[p]??''});
+ const H=(acct.folHist||[]).slice(-120);$('folWhen').textContent=H.length?'Last saved '+H.at(-1).d:'';
+ $('folChart').innerHTML=H.length>1?folSvg(H):'<p class="dim sm" style="margin:10px 0 0">Save the followers on two different days to see the growth line.</p>'}
+function folSvg(H){const W=600,Ht=160,mx=Math.max(1,...H.flatMap(h=>PL.map(([p])=>num(h[p])||0)));const x=i=>i*W/(H.length-1),y=v=>Ht-6-(v/mx)*(Ht-14);
+ const first=H[0],last=H.at(-1);
+ const lines=PL.map(([p,,c])=>{const pts=H.map((h,i)=>num(h[p])==null?null:x(i).toFixed(1)+','+y(num(h[p])).toFixed(1)).filter(Boolean);return pts.length>1?`<polyline points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/>`:''}).join('');
+ return `<div class="lg" style="margin:14px 0 8px">${PL.map(([p,n,c])=>{const a=num(first[p]),b=num(last[p]);return `<span style="--c:${c}">${esc(n.split(' ')[0])} ${fmt(b)}${a!=null&&b!=null?` (${b-a>=0?'+':'−'}${fmt(Math.abs(b-a))})`:''}</span>`}).join('')}</div>
+ <svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" style="width:100%;height:160px;display:block;background:#0f1014;border:1px solid var(--ln);border-radius:8px" role="img" aria-label="Followers over time">${lines}</svg>
+ <div class="dim sm" style="display:flex;justify-content:space-between;margin-top:4px"><span>${esc(first.d)}</span><span>${esc(last.d)}</span></div>`}
+$('folSave').onclick=()=>{const f={};let any=false;[['folIg','ig'],['folTt','tt'],['folYt','yt']].forEach(([i,p])=>{f[p]=num($(i).value);if(f[p]!=null)any=true});
+ if(!any){toast('Type at least one number');return}acct.fol=f;if(f.ig!=null)acct.followers=f.ig;const d=today();
+ acct.folHist=[...(acct.folHist||[]).filter(h=>h.d!==d),{d,...f}].slice(-400);putAcct();renderFol();toast('Followers saved')};
+
 /* ---------- persistence ---------- */
 const LOCAL='yf-local';
 function saveLocal(){try{localStorage.setItem(LOCAL,JSON.stringify({eps,acct,todos,ideas,notes,road,castLib,trendRep}))}catch(e){}}
@@ -547,21 +621,21 @@ function renderTop(){
  const L=list(),posted=L.filter(e=>e.posted&&Object.values(e.posted).some(Boolean)).length;
  $('kPosted').textContent=posted;
  const vs=L.map(views);$('kViews').textContent=fmt(vs.reduce((a,b)=>a+b,0));$('kBest').textContent=fmt(Math.max(0,...vs));
- if(document.activeElement!==$('fol'))$('fol').value=acct.followers??1;
+ $('kFol').textContent=fmt(folTotal());
  const you=Object.values(todos).filter(t=>t.owner==='you'&&t.status!=='done').length;
  $('cntYou').textContent=you;$('cntYou').classList.toggle('hide',!you);
  const ap=waitingN()+readyN();$('cntAppr').textContent=ap;$('cntAppr').classList.toggle('hide',!ap);
  const qn=queue.length;$('cntQ').textContent=qn;$('cntQ').classList.toggle('hide',!qn);
+ const tu=todayTasks().filter(t=>URGENT.includes(t[0])).length;$('cntToday').textContent=tu;$('cntToday').classList.toggle('hide',!tu);
  if(desktop&&desktop.app&&renderTop.badge!==ap){renderTop.badge=ap;desktop.app.dock.setBadge(ap?String(ap):'').catch(()=>{})}
 }
-$('fol').addEventListener('change',()=>{acct.followers=num($('fol').value)??0;putAcct()});
-const VIEWS=['floor','magic','trends','inbox','chars','plat','lib','use','road','ideas','upd'];
+const VIEWS=['today','floor','magic','trends','inbox','chars','plat','lib','use','road','ideas','upd'];
 function go(v){view=v;document.querySelectorAll('.nav button').forEach(b=>b.dataset.view===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));renderView();window.scrollTo({top:0})}
 document.querySelector('.nav').addEventListener('click',ev=>{const b=ev.target.closest('[data-view]');if(!b)return;if(b.dataset.view==='floor'){sel=null;benchMode(false)}go(b.dataset.view)});
 function benchMode(on){$('boardSec').classList.toggle('hide',on);$('perfSec').classList.toggle('hide',on);$('benchSec').classList.toggle('hide',!on)}
 $('benchBack').onclick=()=>{sel=null;benchMode(false);renderFloor();window.scrollTo({top:0})};
-function renderView(){renderTop();({floor:()=>{renderFloor();renderBars()},magic:renderMagic,trends:renderTrends,inbox:renderInbox,chars:renderChars,plat:renderPlat,lib:renderLib,use:renderUse,road:renderRoad,ideas:renderIdeas,upd:renderHist})[view]()}
+function renderView(){renderTop();({today:renderToday,floor:()=>{renderFloor();renderBars()},magic:renderMagic,trends:renderTrends,inbox:renderInbox,chars:renderChars,plat:renderPlat,lib:renderLib,use:renderUse,road:renderRoad,ideas:renderIdeas,upd:renderHist})[view]()}
 
 /* ---------- floor ---------- */
 function renderFloor(){
@@ -636,7 +710,7 @@ function paneScript(e,P){e.beats=e.beats||[];if(!e.cast||!e.cast.length)e.cast=O
  const words=e.beats.reduce((n,b)=>n+(b.say||'').split(/\s+/).filter(Boolean).length,0);
  P.innerHTML=`${notesBanner(e)}<div class="dim sm" style="margin-bottom:8px">Who · line · action · camera. ${words} words ≈ ${Math.round(words/2.5+e.beats.length*0.35+e.beats.reduce((n,b)=>n+pauseOf(b.pause),0))} s (goal 50-90 words, 20-40 s). Change the cast at Cast & set.</div>
  <div class="beats" id="beats">${rows()}</div>
- <div class="acts"><button class="b" id="addB">+ Beat</button>${aiBtn('aiWrite',e.beats.length?'Rewrite script':'Write script')}${aiBtn('aiPunch','Punch up the jokes')}${aiBtn('aiHook','Check the hook')}</div><div class="ai" id="aiOut"></div>`;
+ <div class="acts"><button class="b" id="addB">+ Beat</button>${aiBtn('aiWrite',e.beats.length?'Rewrite script':'Write script')}${aiBtn('aiPunch','Punch up the jokes')}${aiBtn('aiHook','Check the hook')}${aiBtn('aiHooks','Hook lab: 3 first lines')}</div><div class="ai" id="aiOut"></div>${hookHtml(e)}`;
  P.querySelector('#beats').addEventListener('change',ev=>{const r=ev.target.closest('.bt');if(!r)return;const k=ev.target.dataset.k;e.beats[+r.dataset.i][k]=k==='pause'?pauseOf(ev.target.value):ev.target.value;put(e)});
  P.querySelector('#beats').addEventListener('click',ev=>{const b=ev.target.closest('[data-rm]');if(b){e.beats.splice(+b.dataset.rm,1);put(e);renderBench()}});
  P.querySelector('#addB').onclick=()=>{const last=e.beats.at(-1);const ids=e.cast||[];const nx=ids.find(i=>!last||i!==last.who)||ids[0]||'max';e.beats.push({who:nx,say:'',action:'talk',cam:'auto',pause:0});put(e);renderBench()};
@@ -645,15 +719,23 @@ function paneScript(e,P){e.beats=e.beats||[];if(!e.cast||!e.cast.length)e.cast=O
 Return JSON {"beats":[{"who":"","say":"","action":"","cam":""}],"changed":"one sentence"}.
 Cast:\n${castList()}\nScript: ${JSON.stringify(e.beats)}`,'aiOut',true,'complex','punch up');
   if(r&&r.beats){e.beats=fixBeats(r.beats,e);put(e);renderBench();$('aiOut').textContent=r.changed||'Updated.'}});
+ P.querySelector('#aiHooks')?.addEventListener('click',async()=>{const r=await ask(`Hook lab. Write 3 different first lines for this reel. Each one creates conflict or a question in the first second, no greeting, under 12 words, and leads naturally into beat 2. "who" is a cast id from the script. Return JSON {"hooks":[{"who":"id","say":"","why":"under 12 words"}]}.
+Cast:\n${castList()}\nScript:\n${scriptText(e)}`,'aiOut',true,'default','hook lab');
+  if(r&&Array.isArray(r.hooks)&&r.hooks.length){const ids=new Set(e.cast||[]),d=(e.beats[0]||{}).who||(e.cast||[])[0]||'max';e=live(e)||e;
+   e.hooks=r.hooks.slice(0,3).map(h=>({who:ids.has(h.who)?h.who:d,say:String(h.say||''),why:String(h.why||'')}));e.hookPick=null;put(e);renderBench();$('aiOut').textContent='Pick the first line you like below.'}});
+ P.querySelectorAll('[data-hook]').forEach(b=>b.onclick=()=>{const i=+b.dataset.hook,h=(e.hooks||[])[i];if(!h)return;
+  if(e.beats[0]){e.beats[0].say=h.say;e.beats[0].who=h.who}else e.beats.push({who:h.who,say:h.say,action:'talk',cam:'auto',pause:0});
+  e.hookPick=i;e.hook=h.say;put(e);renderBench();toast('First line replaced')});
  P.querySelector('#aiHook')?.addEventListener('click',()=>ask(`Audit the first second of this reel. Does line 1 create conflict or a question right away, with no greeting? Is the situation clear by beat 2? Score out of 10, then one rewritten first beat. Plain text, under 80 words.\n${scriptText(e)}`,'aiOut',false,'default','hook check'));
 }
+const hookHtml=e=>(e.hooks||[]).length?`<div class="card" style="margin-top:12px"><h3 style="font-size:16px;margin-bottom:4px">Hook lab: pick the first line</h3>${e.hooks.map((h,i)=>`<div class="task"><span class="badge ${e.hookPick===i?'r':''}">${i+1}</span><span><b>${esc((castLib[h.who]||{}).name||h.who)}</b>: ${esc(h.say)}<br><span class="dim sm">${esc(h.why)}</span></span><button class="b s" data-hook="${i}" ${e.hookPick===i?'disabled':''}>${e.hookPick===i?'In use':'Use this'}</button></div>`).join('')}</div>`:'';
 function notesBanner(e){const v=(e.reviews||[]).at(-1);if(!v||!e.render||e.render.status!=='changes')return '';
  return `<div class="appr" style="margin:0 0 14px"><b>Your notes from Approve</b><div style="white-space:pre-wrap;margin-top:4px">${esc(v.text)}</div><div class="dim sm" style="margin-top:4px">Make the changes, render the final again, and it goes back to Approve.</div></div>`}
 const PAUSES=[0,0.3,0.6,1];const pauseOf=v=>{v=+v;return isFinite(v)&&v>0?Math.min(1.2,Math.round(v*10)/10):0};
 function fixBeats(beats,e){const ids=new Set(Object.keys(castLib));return (beats||[]).filter(b=>b&&b.say!=null).map(b=>({who:ids.has(b.who)?b.who:(e.cast||[])[0]||'max',say:String(b.say||''),action:ACTIONS.includes(b.action)?b.action:'talk',cam:CAMS.includes(b.cam)?b.cam:'auto',pause:pauseOf(b.pause)}))}
 async function writeScript(e,outId){
  const r=await ask(`Write the script for this animated sketch. 5-10 beats, 50-90 words total. Use cast ids from the list; you may add ONE new character in new_cast only if the idea really needs it: {"id":"lowercase","name":"","bio":"one line personality","voice":"one of ${VOICES.map(v=>v[0]).join(', ')}","speed":1.0,${DESIGN_SPEC}} (original look, readable silhouette, distinct from the cast). "pause" is extra silence in seconds AFTER a line (0-1.2): use about 0.5 on the line before the punchline, otherwise 0. End on the punchline; no line after it.
-Return JSON {"title":"","set":"living|kitchen|office|street|park","cast":["ids in order of appearance"],"beats":[{"who":"id","say":"","action":"${ACTIONS.join('|')}","cam":"${CAMS.join('|')}","pause":0}],"caption":"under 40 words, ends with one easy comment question, then 3-5 hashtags on the last line","ytTitle":"under 70 characters, ends with #Shorts","new_cast":[],"why":"one sentence"}.
+Return JSON {"title":"","set":"living|kitchen|office|street|park","cast":["ids in order of appearance"],"beats":[{"who":"id","say":"","action":"${ACTIONS.join('|')}","cam":"${CAMS.join('|')}","pause":0}],"caption":"Instagram: under 40 words before hashtags, plain, funny, ends with one easy comment question, then 3-5 hashtags on the last line","ttCaption":"TikTok: under 25 words, starts with words people search for, ends with a comment question, then 3-5 hashtags","ytTitle":"under 70 characters, ends with #Shorts","ytDesc":"YouTube description: one or two sentences, then 3 hashtags including #Shorts","new_cast":[],"why":"one sentence"}.
 Cast:\n${castList()}
 Sketch: ${JSON.stringify({title:e.title,premise:e.premise,twist:e.twist,hook:e.hook,notes:e.notes})}
 Earlier sketches (do not repeat): ${list().filter(x=>x.id!==e.id).map(x=>'#'+x.n+' '+x.title+': '+(x.premise||'')).join(' | ')||'none'}`,outId,true,'complex','write script');
@@ -664,7 +746,7 @@ Earlier sketches (do not repeat): ${list().filter(x=>x.id!==e.id).map(x=>'#'+x.n
  if(r.set&&SETS.some(s=>s[0]===r.set))e.set=r.set;
  if(Array.isArray(r.cast)&&r.cast.length)e.cast=r.cast.filter(id=>castLib[id]);
  e.beats=fixBeats(r.beats,e);e.beats.forEach(b=>{if(!e.cast.includes(b.who))e.cast.push(b.who)});
- if(r.caption&&!e.caption)e.caption=r.caption;if(r.ytTitle&&!e.ytTitle)e.ytTitle=r.ytTitle;
+ ['caption','ttCaption','ytTitle','ytDesc'].forEach(k=>{if(r[k]&&!e[k])e[k]=String(r[k])});
  await put(e);if(sel===e.id)renderBench();const o=$(outId);if(o)o.textContent=r.why||'Script written.';return e;
 }
 function normCast(c){const o=normCastBase(c);if(o.design)o.color=o.design.top.type!=='none'&&o.design.top.color||o.design.skin;return o}
@@ -833,8 +915,8 @@ function paneApprove(e,P){e.qc=e.qc||{};const r=e.render||{};
  ${r.file?`<div class="acts" style="margin-top:0">${local()?'<button class="b r" id="openV">Watch the reel</button>':''}</div><p class="dim sm">File: Videos\\${esc(r.file)}</p>`:'<p class="note">No final render yet. Render it at Animate first.</p>'}
  <h3 style="font-size:20px;margin:10px 0 8px">Checklist</h3>
  ${QC.map(([k,t])=>`<label class="chk"><input type="checkbox" data-k="${k}" ${e.qc[k]?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div>
- <div>${fld('caption','Caption (Instagram and TikTok)',e.caption,1)}${fld('ytTitle','YouTube Shorts title',e.ytTitle)}
- <div class="acts">${aiBtn('aiCap','Write caption and title')}${aiBtn('aiQC','Ask Claude to review the script')}</div><div class="ai" id="aiOut"></div>
+ <div>${fld('caption','Instagram caption',e.caption,1)}${fld('ttCaption','TikTok caption (empty: same as Instagram)',e.ttCaption,1)}${fld('ytTitle','YouTube Shorts title',e.ytTitle)}${fld('ytDesc','YouTube description (empty: the Instagram caption)',e.ytDesc,1)}
+ <div class="acts">${aiBtn('aiCap','Write the text for each platform')}${aiBtn('aiQC','Ask Claude to review the script')}</div><div class="ai" id="aiOut"></div>
  <div class="appr ${e.approved?'ok':''}">${e.approved?`<b>Approved by you</b> on ${esc(new Date(e.approved.at).toLocaleString())}.<div class="acts"><button class="b r" id="toPost">Send to Post →</button><button class="b" id="unappr">Withdraw approval</button></div>`
   :`<b>Nothing is posted without your OK.</b><div class="dim sm">Watch the reel, tick the checklist, then approve it or send it back with notes. Claude cannot approve for you.</div><div class="acts"><button class="b r" id="appr" ${r.file?'':'disabled'}>I watched it. Approve for posting</button></div><div class="sm" id="apprMsg" style="color:#ff8a8a"></div>`}</div>
  ${e.approved?'':`<div class="card" style="margin-top:14px"><h3 style="font-size:20px;margin-bottom:6px">Not ready? Request changes</h3>
@@ -844,7 +926,7 @@ function paneApprove(e,P){e.qc=e.qc||{};const r=e.render||{};
   ${(e.reviews||[]).length?`<h3 style="font-size:16px;margin:12px 0 6px">Your earlier notes</h3>${e.reviews.slice().reverse().map(v=>`<div class="prompt"><b>${esc(new Date(v.at).toLocaleString())} · sent back to ${esc(v.to||'')}</b>${esc(v.text)}</div>`).join('')}`:''}</div>`}
  </div></div>`;
  P.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{e.qc[c.dataset.k]=c.checked;put(e)});
- bindFields(e,P,['caption','ytTitle']);
+ bindFields(e,P,['caption','ttCaption','ytTitle','ytDesc']);
  P.querySelector('#openV')?.addEventListener('click',()=>playFile(r.file));
  P.querySelector('#appr')?.addEventListener('click',ev=>{const b=ev.target;const miss=QC.filter(([k])=>!P.querySelector(`[data-k="${k}"]`)?.checked);
   if(miss.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Approve anyway';$('apprMsg').textContent=`${miss.length} checklist item(s) not ticked: ${miss.map(m=>m[1]).join('; ')}. Press again to approve anyway.`;return}
@@ -857,9 +939,9 @@ function paneApprove(e,P){e.qc=e.qc||{};const r=e.render||{};
   sendBack('script',note+'\n→ Claude: '+ch);toast('Script updated from your notes. Check it, then re-render at Animate.')});
  P.querySelector('#unappr')?.addEventListener('click',()=>{e.approved=null;put(e);renderBench()});
  P.querySelector('#toPost')?.addEventListener('click',()=>moveFwd(e));
- P.querySelector('#aiCap')?.addEventListener('click',async()=>{const r2=await ask(`Write the posting text for this sketch. Return JSON {"caption":"under 40 words before hashtags, plain, funny, ends with one easy comment question, then 3-5 hashtags on the last line","ytTitle":"under 70 characters, ends with #Shorts"}.
+ P.querySelector('#aiCap')?.addEventListener('click',async()=>{const r2=await ask(`Write the posting text for this sketch, made for each platform. Return JSON {"caption":"Instagram: under 40 words before hashtags, plain, funny, ends with one easy comment question, then 3-5 hashtags on the last line","ttCaption":"TikTok: under 25 words, starts with words people search for, ends with a comment question, then 3-5 hashtags","ytTitle":"under 70 characters, ends with #Shorts","ytDesc":"YouTube description: one or two sentences, then 3 hashtags including #Shorts"}.
 Title: ${e.title}\nScript:\n${scriptText(e)}`,'aiOut',true,'default','caption');
-  if(r2&&r2.caption){e.caption=r2.caption;if(r2.ytTitle)e.ytTitle=r2.ytTitle;put(e);renderBench()}});
+  if(r2&&r2.caption){['caption','ttCaption','ytTitle','ytDesc'].forEach(k=>{if(r2[k])e[k]=String(r2[k])});put(e);renderBench()}});
  P.querySelector('#aiQC')?.addEventListener('click',()=>ask(`Review this sketch before posting. Check: ${QC.map(q=>q[1]).join('; ')}. Short list: item - pass/fail - fix. Under 140 words.\nScript:\n${scriptText(e)}\nCaption: ${e.caption||'(none)'}`,'aiOut',false,'default','review'));
 }
 /* post */
@@ -887,16 +969,16 @@ function postCards(e){e.links=e.links||{};e.posted=e.posted||{};
   ${(()=>{const s=(e.stats||{})[p]||{};const v=num(s.views),l=num(s.likes);return v!=null||l!=null?`<div class="sm">${v!=null?fmt(v)+' views · ':p==='ig'?'views: type them at Numbers · ':''}${fmt(l)} likes</div>`:''})()}</div>`}).join('')}</div>`}
 document.addEventListener('click',ev=>{
  const a=ev.target.closest('[data-post]');
- if(a){const e=eps[a.dataset.eid];if(!e)return;const p=a.dataset.post;const txt=p==='yt'?ytTitleOf(e):(e.caption||'');
+ if(a){const e=eps[a.dataset.eid];if(!e)return;const p=a.dataset.post;const txt=p==='yt'?ytTitleOf(e):p==='tt'?(e.ttCaption||e.caption||''):(e.caption||'');
   if(txt)navigator.clipboard.writeText(txt).then(()=>toast((p==='yt'?'Title':'Caption')+' copied. Drop the video in and paste.'),()=>toast('Could not copy; copy the text by hand'));
   if(local()&&e.render&&e.render.file)cfg().then(c=>desktop.shell.showItemInFolder(c.videos+'\\'+e.render.file)).catch(()=>{});
   return}
- const d=ev.target.closest('[data-copydesc]');if(d){const e=eps[d.dataset.copydesc];if(e)navigator.clipboard.writeText(e.caption||'').then(()=>toast('Description copied'),()=>toast('Could not copy'));return}
+ const d=ev.target.closest('[data-copydesc]');if(d){const e=eps[d.dataset.copydesc];if(e)navigator.clipboard.writeText(e.ytDesc||e.caption||'').then(()=>toast('Description copied'),()=>toast('Could not copy'));return}
  const vg=ev.target.closest('[data-view-go]');if(vg){go(vg.dataset.viewGo);return}
 });
 document.addEventListener('change',ev=>{const t=ev.target.closest('[data-plink]');if(!t)return;const e=eps[t.dataset.eid];if(!e)return;const p=t.dataset.plink,u=t.value.trim();
  if(u&&(!/^https:\/\//i.test(u)||platOf(u)!==p)){toast(`That doesn't look like ${p==='ig'?'an':'a'} ${UPLOAD[p][0]} link`);t.value=(e.links||{})[p]||'';return}
- e.links={...(e.links||{}),[p]:u};if(u&&!(e.posted||{})[p])e.posted={...(e.posted||{}),[p]:today()};if(!u){const s={...(e.posted||{})};delete s[p];e.posted=s}
+ e.links={...(e.links||{}),[p]:u};if(u&&!(e.posted||{})[p]){e.posted={...(e.posted||{}),[p]:today()};e.postedAt={...(e.postedAt||{}),[p]:Date.now()}}if(!u){const s={...(e.posted||{})};delete s[p];e.posted=s;const a={...(e.postedAt||{})};delete a[p];e.postedAt=a}
  const all=PORDER.every(q=>e.links[q]);if(all&&e.stage==='post'){e.stage='numbers';toast(`Sketch ${e.n} is live on all three. Moved to Numbers.`)}else if(u)toast('Link saved');
  put(e);
  if(view==='inbox')renderReady();else if(sel===e.id){if(all)tab='numbers';renderBench()}});
@@ -904,20 +986,34 @@ document.addEventListener('change',ev=>{const t=ev.target.closest('[data-plink]'
 function paneNum(e,P){e.stats=e.stats||{};e.links=e.links||{};e.ig=e.ig||{};
  const row=([p,n])=>{const s=e.stats[p]||{};return `<div class="plat"><b>${n}</b><span class="sm dim" style="word-break:break-all">${e.links[p]?`<a href="${/^https:\/\//.test(e.links[p])?esc(e.links[p]):'#'}" target="_blank" rel="noopener" style="color:inherit">${esc(e.links[p])}</a>`:'No link yet (add it at Post)'}</span>${SF.map(([k,t])=>`<div><label for="f-stats.${p}.${k}" class="sm">${t}</label><input type="number" min="0" id="f-stats.${p}.${k}" value="${esc(s[k]??'')}"></div>`).join('')}<button class="b s r savep" data-savestat="${p}">Save ${esc(n.split(' ')[0])} numbers</button></div>`};
  const tot=views(e),lk=PL.reduce((a,[p])=>a+(num((e.stats[p]||{}).likes)||0),0),sh=PL.reduce((a,[p])=>a+(num((e.stats[p]||{}).shares)||0),0);
- P.innerHTML=`<div class="tiles"><div class="tile"><b>${fmt(tot)}</b><small>views, all platforms</small></div><div class="tile"><b>${fmt(lk)}</b><small>likes</small></div><div class="tile"><b>${tot?(1000*sh/tot).toFixed(1):'–'}</b><small>shares per 1K views</small></div></div>
+ P.innerHTML=`<div class="note" style="margin-bottom:12px">${esc(checkLine(e))}</div><div class="tiles"><div class="tile"><b>${fmt(tot)}</b><small>views, all platforms</small></div><div class="tile"><b>${fmt(lk)}</b><small>likes</small></div><div class="tile"><b>${tot?(1000*sh/tot).toFixed(1):'–'}</b><small>shares per 1K views</small></div></div>
  
  ${PL.map(row).join('')}
  <h3 style="font-size:20px;margin:16px 0 8px">Instagram insights (from the app, by hand)</h3><div class="mets"><div><label for="f-ig.skip">Skip rate %</label><input type="number" step="any" id="f-ig.skip" value="${esc(e.ig.skip??'')}"></div><div><label for="f-ig.watch">Avg watch (s)</label><input type="number" step="any" id="f-ig.watch" value="${esc(e.ig.watch??'')}"></div><div><label for="f-ig.follows">Follows</label><input type="number" id="f-ig.follows" value="${esc(e.ig.follows??'')}"></div><div><label for="f-ig.saves">Saves</label><input type="number" id="f-ig.saves" value="${esc(e.ig.saves??'')}"></div></div>
- <div class="acts">${aiBtn('aiDiag','Diagnose this sketch')}</div>${e.diag?`<div class="note" style="margin-top:12px;white-space:pre-wrap">${esc(e.diag)}</div>`:''}<div class="ai" id="aiOut"></div>`;
- bindFields(e,P,[...PL.flatMap(([p])=>SF.map(([k])=>`stats.${p}.${k}`)),'ig.skip','ig.watch','ig.follows','ig.saves']);
+ <div class="acts">${aiBtn('aiDiag','Diagnose this sketch')}</div>${e.diag?`<div class="note" style="margin-top:12px;white-space:pre-wrap">${esc(e.diag)}</div>`:''}<div class="ai" id="aiOut"></div>
+ <h3 style="font-size:17px;margin:22px 0 4px">Comments → replies and part 2</h3><div class="dim sm" style="margin-bottom:8px">Paste the top comments from any platform, one per line. Claude drafts short replies (you post them yourself) and part-2 ideas for the idea bank.</div>
+ <div class="fld"><textarea id="f-cmts" placeholder="One comment per line">${esc(e.cmts||'')}</textarea></div>
+ <div class="acts" style="margin-top:0">${aiBtn('aiCmts','Draft replies and part-2 ideas')}</div><div class="ai" id="cmOut"></div>${cmtHtml(e)}`;
+ bindFields(e,P,[...PL.flatMap(([p])=>SF.map(([k])=>`stats.${p}.${k}`)),'ig.skip','ig.watch','ig.follows','ig.saves','cmts'],k=>{if(k.startsWith('stats.')){snap(e);put(e)}});
  P.querySelectorAll('[data-savestat]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.savestat;const cur=eps[e.id]||e;const s={...((cur.stats||{})[p]||{})};
   SF.forEach(([k])=>{const el=P.querySelector('#'+CSS.escape('f-stats.'+p+'.'+k));if(el)s[k]=num(el.value)});delete s.error;s.at=Date.now();
-  cur.stats={...(cur.stats||{}),[p]:s};put(cur);renderBench();toast((PL.find(x=>x[0]===p)||[,p])[1]+' numbers saved')}));
+  cur.stats={...(cur.stats||{}),[p]:s};snap(cur);put(cur);renderBench();toast((PL.find(x=>x[0]===p)||[,p])[1]+' numbers saved')}));
   P.querySelector('#aiDiag')?.addEventListener('click',async()=>{const hist=list().filter(x=>views(x)).map(x=>({n:x.n,title:x.title,views:views(x),stats:x.stats,ig:x.ig}));
   const t=await ask(`Diagnose sketch #${e.n} "${e.title}". Its numbers: ${JSON.stringify({stats:e.stats,ig:e.ig})}. All sketches: ${JSON.stringify(hist)}. Script:\n${scriptText(e)}
 Plain text under 110 words: 1) which platform it worked best on and the number that shows it; 2) the weak spot (hook, middle, punchline, or spread) with evidence; 3) ONE change for the next sketch and the number that would prove it worked.`,'aiOut',false,'default','diagnose');
   if(t){e.diag=t;put(e)}});
+ P.querySelector('#aiCmts')?.addEventListener('click',async()=>{const t=P.querySelector('#f-cmts').value;if(!t.trim()){toast('Paste some comments first');return}e.cmts=t;
+  const r=await ask(`These are top comments on sketch #${e.n} "${e.title}". Draft one short, friendly, funny reply per comment (at most 8 comments, under 20 words each, in the voice of the @yanked.x account, no links, no promises). Then suggest 2 part-2 sketch ideas that answer what the comments ask for, with the same cast. Return JSON {"replies":[{"comment":"","reply":""}],"part2":[{"title":"","premise":"","twist":"","hook":"first line","cast":["ids"]}]}.
+Cast:\n${castList()}\nScript:\n${scriptText(e)}\nComments:\n${t.slice(0,3000)}`,'cmOut',true,'default','comments');
+  if(r){e.cmtAi={at:Date.now(),replies:(r.replies||[]).slice(0,8).map(x=>({comment:String(x.comment||''),reply:String(x.reply||'')})),part2:(r.part2||[]).slice(0,3)};put(e);renderBench()}});
+ P.querySelectorAll('[data-copyreply]').forEach(b=>b.onclick=()=>{const r=((e.cmtAi||{}).replies||[])[+b.dataset.copyreply];if(r)navigator.clipboard.writeText(r.reply).then(()=>toast('Reply copied. Paste it under the comment yourself.'),()=>toast('Could not copy'))});
+ P.querySelectorAll('[data-p2]').forEach(b=>b.onclick=()=>{const p=((e.cmtAi||{}).part2||[])[+b.dataset.p2];if(!p||p.saved)return;
+  putIn('ideas',ideas,{id:uid('i'),title:String(p.title||'Part 2'),premise:String(p.premise||''),twist:String(p.twist||''),hook:String(p.hook||''),cast:(p.cast||[]).filter(x=>castLib[x]),status:'new',source:'comments',why:'Part 2 of sketch '+e.n+', from its comments',created:Date.now()});
+  p.saved=true;put(e);renderBench();toast('Saved to the idea bank')});
 }
+const cmtHtml=e=>{const c=e.cmtAi;if(!c)return '';
+ return `<div class="card" style="margin-top:10px">${(c.replies||[]).map((r,i)=>`<div class="task" style="grid-template-columns:minmax(0,1fr) auto"><span><span class="dim sm">${esc(r.comment)}</span><br>${esc(r.reply)}</span><button class="b s" data-copyreply="${i}">Copy reply</button></div>`).join('')}
+ ${(c.part2||[]).length?`<h3 style="font-size:15px;margin:12px 0 4px">Part-2 ideas</h3>`+c.part2.map((p,i)=>`<div class="task" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(p.title)}</b><br><span class="dim sm">${esc(p.premise||'')}</span></span><button class="b s" data-p2="${i}" ${p.saved?'disabled':''}>${p.saved?'In the bank':'Save to idea bank'}</button></div>`).join(''):''}</div>`};
 
 
 /* ---------- RENDER QUEUE ---------- */
@@ -1012,18 +1108,20 @@ function renderInbox(force){const W=waiting();renderReady();
  M.innerHTML=`<div class="card inmain"><div id="inVidBox">${local()?'<p class="dim">Loading the video…</p>':'<p class="note">Watching works in the installed app.</p>'}</div>
  <div><div class="dim sm">Sketch ${esc(e.n)} · ${esc((SETS.find(s=>s[0]===e.set)||['',''])[1])} · ${castOf(e).map(c=>esc(c.name)).join(', ')} · ${W.length} waiting</div><h2 style="font-size:24px;margin:4px 0 10px">${esc(e.title)}</h2>
  <div class="scr">${esc(scriptText(e))}</div>
- <div class="fld" style="margin-top:10px"><label for="inCap">Caption</label><textarea id="inCap" style="min-height:70px">${esc(e.caption||'')}</textarea></div>
+ <div class="fld" style="margin-top:10px"><label for="inCap">Instagram caption</label><textarea id="inCap" style="min-height:70px">${esc(e.caption||'')}</textarea></div>
+ <div class="fld"><label for="inTt">TikTok caption (empty: same as Instagram)</label><textarea id="inTt" style="min-height:60px">${esc(e.ttCaption||'')}</textarea></div>
  <div class="fld"><label for="inYt">YouTube title</label><input id="inYt" value="${esc(e.ytTitle||'')}"></div>
+ <div class="fld"><label for="inYtD">YouTube description (empty: the Instagram caption)</label><textarea id="inYtD" style="min-height:60px">${esc(e.ytDesc||'')}</textarea></div>
  <details id="inQC" ${QC.every(([k])=>(e.qc||{})[k])?'':'open'}><summary class="dim sm" style="cursor:pointer">Checklist (${QC.filter(([k])=>(e.qc||{})[k]).length}/${QC.length})</summary><div style="margin-top:6px">${QC.map(([k,t])=>`<label class="chk"><input type="checkbox" data-iqc="${k}" ${(e.qc||{})[k]?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div></details>
  <div class="sm" id="inMsg" style="color:#ff8a8a"></div>
  <div class="acts"><button class="b r" id="inOk">Approve → Post</button><button class="b" id="inSkip">Skip for now</button><button class="b" id="inOpen">Open full workbench</button><button class="b" id="inDel">Delete</button></div>
  <div class="appr" style="margin-top:14px"><b>Request changes</b><div class="fld" style="margin-top:6px"><textarea id="inNote" placeholder="e.g. Ending isn't funny, make Ray say it deadpan. Cut beat 4. Use the office."></textarea></div>
  <div class="acts" style="margin-top:0">${local()&&sample?'<button class="b r" id="inFix">Claude fixes it and re-renders</button>':''}<button class="b" id="inBack">Send back to Script (I'll edit)</button></div><div class="ai" id="inOut"></div></div></div></div>`;
- $('inCap').onchange=()=>{e.caption=$('inCap').value;put(e)};$('inYt').onchange=()=>{e.ytTitle=$('inYt').value;put(e)};
+ [['inCap','caption'],['inTt','ttCaption'],['inYt','ytTitle'],['inYtD','ytDesc']].forEach(([i,k])=>$(i).onchange=()=>{e[k]=$(i).value;put(e)});
  M.querySelectorAll('[data-iqc]').forEach(c=>c.onchange=()=>{e.qc={...(e.qc||{}),[c.dataset.iqc]:c.checked};put(e)});
  $('inOk').onclick=ev=>{const b=ev.target;const miss=QC.filter(([k])=>!M.querySelector(`[data-iqc="${k}"]`)?.checked);
   if(miss.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Approve anyway';$('inQC').open=true;$('inMsg').textContent=`${miss.length} checklist item(s) not ticked: ${miss.map(m=>m[1]).join('; ')}. Press again to approve anyway.`;return}
-  e.qc=Object.fromEntries(QC.map(([k])=>[k,!!M.querySelector(`[data-iqc="${k}"]`)?.checked]));e.caption=$('inCap').value;e.ytTitle=$('inYt').value;e.approved={at:Date.now(),file:(e.render||{}).file};e.stage='post';put(e);toast(`Sketch ${e.n} approved. It's in Ready to post below.`);inSel=null;renderInbox()};
+  e.qc=Object.fromEntries(QC.map(([k])=>[k,!!M.querySelector(`[data-iqc="${k}"]`)?.checked]));e.caption=$('inCap').value;e.ttCaption=$('inTt').value;e.ytTitle=$('inYt').value;e.ytDesc=$('inYtD').value;e.approved={at:Date.now(),file:(e.render||{}).file};e.stage='post';put(e);toast(`Sketch ${e.n} approved. It's in Ready to post below.`);inSel=null;renderInbox()};
  $('inSkip').onclick=()=>{const i=W.findIndex(x=>x.id===e.id);inSel=W[(i+1)%W.length].id;if(W.length<2)toast('This is the only reel waiting');renderInbox()};
  $('inOpen').onclick=()=>openEp(e.id,'approve');
  $('inDel').onclick=ev=>{const b=ev.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},3000);return}delEp(e.id);inSel=null;renderInbox()};
@@ -1200,10 +1298,10 @@ $('tBody').addEventListener('click',ev=>{const I=(trendRep&&trendRep.report&&tre
  if(ev.target.id==='tMagic'){const T=ticked();if(!T.length){toast('Tick some ideas first');return}if(!local()){toast('Making reels needs the installed app for the animation');return}go('magic');magic(T.length,'','picked',true,T.map(trendToIdea))}});
 
 /* ---------- PLATFORMS VIEW ---------- */
-function renderPlat(){const h=acct.handles||{};[['hIg','ig'],['hTt','tt'],['hYt','yt']].forEach(([i,p])=>{if(document.activeElement!==$(i))$(i).value=h[p]||''});renderPlatTable()}
+function renderPlat(){renderFol();const h=acct.handles||{};[['hIg','ig'],['hTt','tt'],['hYt','yt']].forEach(([i,p])=>{if(document.activeElement!==$(i))$(i).value=h[p]||''});renderPlatTable()}
 [['hIg','ig'],['hTt','tt'],['hYt','yt']].forEach(([i,p])=>$(i).addEventListener('change',()=>{acct.handles={...(acct.handles||{}),[p]:$(i).value.trim().replace(/^@/,'')};putAcct();toast('Saved')}));
 function renderPlatTable(){const L=list().filter(e=>['post','numbers','done'].includes(e.stage)||views(e));
- $('platTable').innerHTML=L.length?`<div class="card"><div class="plat" style="font-weight:700"><span>Reel</span><span></span>${PL.map(([,n])=>`<span class="sm">${esc(n.split(' ')[0])}</span>`).join('')}<span class="sm">Total</span></div>${L.map(e=>`<div class="plat"><button class="b s" data-ep="${esc(e.id)}" style="text-align:left">Sketch ${esc(e.n)}</button><span class="sm">${esc(e.title)}</span>${PL.map(([p])=>{const s=(e.stats||{})[p]||{};return `<span>${(e.links||{})[p]?fmt(num(s.views)):'<span class="dim sm">no link</span>'}</span>`}).join('')}<b>${fmt(views(e))}</b></div>`).join('')}</div>`:'<p class="dim">No posted sketches yet.</p>'}
+ $('platTable').innerHTML=L.length?`<div class="card"><div class="plat" style="font-weight:700"><span>Reel</span><span></span>${PL.map(([,n])=>`<span class="sm">${esc(n.split(' ')[0])}</span>`).join('')}<span class="sm">Total</span></div>${L.map(e=>`<div class="plat"><button class="b s" data-ep="${esc(e.id)}" style="text-align:left">Sketch ${esc(e.n)}</button><span class="sm">${esc(e.title)}${firstPost(e)?`<br><span class="dim">24 h: ${(c=>c?fmt(snapViews(c)):'–')(checkOf(e,'d1'))} · 7 days: ${(c=>c?fmt(snapViews(c)):'–')(checkOf(e,'d7'))}</span>`:''}</span>${PL.map(([p])=>{const s=(e.stats||{})[p]||{};return `<span>${(e.links||{})[p]?fmt(num(s.views)):'<span class="dim sm">no link</span>'}</span>`}).join('')}<b>${fmt(views(e))}</b></div>`).join('')}</div>`:'<p class="dim">No posted sketches yet.</p>'}
 
 /* ---------- CLAUDE USAGE VIEW ---------- */
 let useCache=null;
@@ -1438,7 +1536,7 @@ $('chatF').addEventListener('submit',async ev=>{ev.preventDefault();const t=$('c
 });
 
 /* ---------- boot ---------- */
-function renderAll(){renderTop();if(view==='floor'){renderFloor();renderBars()}}
+function renderAll(){renderTop();if(view==='floor'){renderFloor();renderBars()}if(view==='today')renderToday()}
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LOCAL)||'null');if(s){eps=s.eps||{};acct={...acct,...(s.acct||{})};todos=s.todos||{};ideas=s.ideas||{};notes=s.notes||{};road=s.road||road;castLib=s.castLib||{};trendRep=s.trendRep||null}}catch(e){}epsLoaded=true;
  if(!Object.keys(castLib).length)DEF_CAST.forEach(c=>castLib[c.id]={...c})}
 renderAll();
@@ -1448,7 +1546,7 @@ renderAll();
   $('status').textContent='Machines running';
   /* update sketches in place: screens keep a reference to the sketch they show, so a newer save (e.g. a finished render) must reach that same object, or the next edit would save an old copy over it */
   db.collection('episodes').onSnapshot(s=>{const n={};s.docs.forEach(d=>{const x={...clean(d.data()),id:d.id},cur=eps[d.id];if(cur){Object.keys(cur).forEach(k=>delete cur[k]);Object.assign(cur,x);n[d.id]=cur}else n[d.id]=x});eps=n;renderAll();if(sel&&eps[sel]&&!document.querySelector('#pane :focus'))renderBench();
-   if(!epsLoaded){epsLoaded=true;restoreQueue()}if((view==='inbox'||view==='magic'||view==='chars')&&!document.querySelector('.view :focus'))renderView()},err=>{$('status').textContent='Could not load sketches'});
+   if(!epsLoaded){epsLoaded=true;restoreQueue()}if((view==='inbox'||view==='magic'||view==='chars'||view==='today')&&!document.querySelector('.view :focus'))renderView()},err=>{$('status').textContent='Could not load sketches'});
   db.doc('meta/trends').onSnapshot(s=>{if(s.exists){trendRep=clean(s.data());if(view==='trends'&&!trendBusy)renderTrends()}},()=>{});
   const sub=(c,set)=>db.collection(c).onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...clean(d.data()),id:d.id}});set(n);if(view!=='floor'&&!document.querySelector('.view :focus'))renderView();else renderTop()},()=>{});
   sub('todos',n=>todos=n);sub('ideas',n=>ideas=n);sub('notes',n=>notes=n);sub('usage',n=>useDays=n);

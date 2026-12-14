@@ -76,7 +76,17 @@ Order: A → B → C → D → E. Yasser said OK to start (2026-12-13).
   - "Today" and "Business" sidebar entries come with Phases D and E.
   - Tested with `app\_test.html` (hook + 10 sample sketches; copy deleted): at 1366 px each column is 145 px and the page has no sideways scroll; at 400 px no sideways scroll on any section; open card → workbench page, Back → board, sidebar Board closes the workbench; every section opens, no JS errors (only the blocked Google font). localStorage is blocked in the file preview, so sample data was injected through the hook.
   - `docs\app.md` updated with the new sections.
-- Next: ask Yasser to publish Phase C (or keep going), then Phase D.
+- Yasser (from his phone, relayed by another session, 2026-12-14): "خليه يكمل البروسيس" → went on to Phase D. That is not an OK to publish or push.
+- **Phase D done in code, NOT published yet** (2026-12-14). In `app\index.html`:
+  1. **Today page** (`today`, now the start page, first in the sidebar, badge = urgent items): daily goal "post one reel" (a day counts when a sketch first went live that day), streak, last 7 days, "Do now" list, latest 5 reels compared at 24 h / 7 days. Helpers `firstPost`, `postDays`, `streak`, `todayTasks`, `renderToday`.
+  2. **Check-ins**: every number save (Save button or leaving a field) stores a snapshot in `e.checks` (`snap()`, merged within 30 min). The 24 h check-in is the snapshot closest to 24 h inside 18-48 h after the first post; 7 days inside 6-9 days (`CHECKS`, `checkOf`). Due from 2 h before the target until the window closes (`dueChecks`), shown on Today, the sidebar badge, the Numbers tab line and the Numbers table. Pasting a post link now also saves `postedAt` (exact time); older sketches use noon of the posted date.
+  3. **Followers for all 3 platforms**: Numbers page card (Instagram, TikTok, YouTube + Save), `acct.fol`, `acct.folHist` (one entry per day), SVG growth line with the change since the first entry. Top bar shows total followers (the old IG-only input `#fol` is gone; `acct.followers` still = Instagram for the roadmap and Claude's brief).
+  4. **Hook lab** (Script tab): Claude writes 3 first lines; "Use this" replaces beat 1 (line and speaker) and `e.hook`. Not wired into Magic (autopilot still writes its own first line).
+  5. **Comments → replies and part 2** (Numbers tab): paste comments, Claude drafts replies (Copy reply; Yasser posts them himself) and 2 part-2 ideas ("Save to idea bank", source `comments`).
+  6. **Per-platform text**: `caption` (Instagram), `ttCaption`, `ytTitle`, `ytDesc` at Approve and in the Inbox; "Write the text for each platform" and the script writer fill all four; TikTok Post button copies `ttCaption` (falls back to `caption`), YouTube "Copy description" copies `ytDesc` (falls back to `caption`).
+  - Tested with `app\_test.html` (hook with a fake Claude, sample sketches posted 50 h / 25 h / 1 h ago; copy deleted): Today shows "Done for today", streak 3, 24 h due for the 25 h sketch; saving its views clears it and shows 777 at 24 h; leaving a field merges into the same snapshot; followers save + an older entry draws 2 lines with +30 / +100; Hook lab replaces beat 1 and marks "In use"; per-platform text fills all 4 fields at Approve and in the Inbox; Post buttons copy TT / IG / YT title / YT description correctly; pasting a link saves `postedAt`; part-2 idea saved with unknown cast ids dropped; every section opens with no JS errors and no sideways scroll.
+  - `docs\app.md` updated (Today, Numbers, new fields).
+- Next: ask Yasser to publish Phases C + D together (or keep going), then Phase E (business).
 
 ## Where things are
 | What | Path |

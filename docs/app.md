@@ -7,18 +7,19 @@ Look: "Clean studio" (dark, Inter, red only for the brand and the main action). 
 
 | Group | Section | What |
 |---|---|---|
+| – | Today (`today`, start page) | Daily goal (post one reel), streak and last 7 days, "Do now" list (approve, post, check-ins due, failed renders, sketches at Animate, idea bank under 5, followers not saved for 7 days), latest reels compared at 24 h and 7 days. Sidebar badge counts the urgent items |
 | Make | Board (`floor`) | 7 station columns: Idea, Script, Cast & set, Animate, Approve, Post, Numbers. Opening a sketch shows its workbench as its own page with a "← Board" button (`benchMode()`) |
 | Make | Inbox (`inbox`) | Reels waiting for Yasser's OK, and reels ready to post (Post buttons) |
 | Make | Magic (`magic`) | Autopilot: makes N reels (from new ideas, the idea bank or trends) up to the Approve station; render queue |
 | Grow | Trends (`trends`) | Deep search of what is going viral this week, ideas to pick, tips, playbook |
 | Grow | Ideas (`ideas`) | Idea bank and competitor notes |
-| Grow | Numbers (`plat`) | Handles and numbers for Instagram, TikTok, YouTube |
+| Grow | Numbers (`plat`) | Handles, followers for all 3 platforms (one entry per day, growth line), each reel's numbers with its 24 h and 7 day views |
 | Studio | Cast (`chars`) | Character library with stats, and the studio: create a character by prompt, review the sheet, approve / change / new take |
 | Studio | Video library (`lib`) | Rendered videos on the laptop |
 | System | Claude usage (`use`), Roadmap (`road`), Updates (`upd`) | Token use, plan with to-dos, app self-update with Publish button |
 
 ## Database (artifact db)
-`episodes/` (sketches: `kind:'sketch'`; older docs without it are the retired news format), `cast/` (characters; `design` for designed looks, `portrait {at,key}`), `todos/`, `ideas/`, `notes/`, `usage/`, `meta/account` (handles), `meta/roadmap`, `meta/trends` (last trend report), `src/<build>` + `srcchunks/` (self-update source copies).
+`episodes/` (sketches: `kind:'sketch'`; older docs without it are the retired news format; text per platform `caption` (Instagram), `ttCaption`, `ytTitle`, `ytDesc` (empty = falls back to `caption`); `postedAt {ig,tt,yt}` ms when the link was pasted; `checks [{at,stats}]` number snapshots (one per save, merged within 30 min, last 60); `hooks`, `hookPick` from the Hook lab; `cmts`, `cmtAi {replies,part2}` from Comments), `cast/` (characters; `design` for designed looks, `portrait {at,key}`), `todos/`, `ideas/`, `notes/`, `usage/`, `meta/account` (handles, `fol {ig,tt,yt}`, `folHist [{d,ig,tt,yt}]`, `followers` = Instagram for the roadmap), `meta/roadmap`, `meta/trends` (last trend report), `src/<build>` + `srcchunks/` (self-update source copies).
 
 ## Character studio flow
 1. Yasser writes a prompt (or "Surprise me", or "Redesign by prompt" on a card).
