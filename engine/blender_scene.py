@@ -22,6 +22,30 @@ FPS = SC["fps"]
 N = SC["frames"]
 RNG = random.Random(SC.get("seed", 7))
 D = math.radians
+# "lit": real light, shadows, haze, depth of field (v3). "flat": the old cel look.
+LOOK = SC.get("look") or "lit"
+LIT = LOOK != "flat"
+
+# Light moods. elev/az: key sun in degrees (az 0 = from behind the camera, + = from the left);
+# k: sun colour temperature; e: sun strength; soft: sun angle (bigger = softer shadows);
+# amb/ambs: sky light colour and strength; rim: back-light strength; haze/hz: far haze colour and amount;
+# exp: exposure; sat: saturation.
+MOODS = {
+    "day": dict(sky="#6fa8e6", elev=50, az=40, k=5800, e=4.2, soft=3, amb="#b4cff0", ambs=0.5, rim=1.6, haze="#cfe3f5", hz=0.3, exp=0.0, sat=1.08),
+    "golden": dict(sky="#7f9fcf", fill=0.32, elev=14, az=55, k=3200, e=5.5, soft=2, amb="#8aa3d1", ambs=0.32, rim=3.6, haze="#f3c690", hz=0.45, exp=0.15, sat=1.12),
+    "morning": dict(sky="#9cc0ea", elev=22, az=-48, k=4600, e=3.8, soft=3, amb="#c0d4f0", ambs=0.48, rim=2.0, haze="#e6eef6", hz=0.5, exp=0.05, sat=1.02),
+    "overcast": dict(sky="#bcc5cf", elev=62, az=10, k=6600, e=1.0, soft=30, amb="#d3dbe4", ambs=1.15, rim=0.0, haze="#cdd4db", hz=0.5, exp=0.1, sat=0.88),
+    "night": dict(sky="#0c1330", fill=0.35, elev=38, az=-35, k=9500, e=1.0, soft=3, amb="#2a3a6a", ambs=0.22, rim=1.8, haze="#18213d", hz=0.4, exp=0.4, sat=0.95),
+    "indoor_warm": dict(sky="#9fc4ea", elev=40, az=52, k=3900, e=3.4, soft=8, amb="#efd6bb", ambs=0.48, rim=1.6, haze="#f3e2cc", hz=0.12, exp=0.05, sat=1.08),
+    "indoor_cool": dict(sky="#a9c8ea", elev=46, az=-42, k=6200, e=3.1, soft=10, amb="#d3dfee", ambs=0.55, rim=1.2, haze="#dde6ef", hz=0.12, exp=0.05, sat=1.02),
+    "storm": dict(sky="#4d5866", elev=30, az=30, k=7200, e=0.9, soft=22, amb="#6e7d8f", ambs=0.7, rim=0.7, haze="#8995a2", hz=0.65, exp=0.15, sat=0.8),
+    "studio": dict(sky="#dfe6ee", elev=44, az=34, k=5600, e=3.4, soft=8, amb="#e3e9f1", ambs=0.6, rim=1.8, haze="#ffffff", hz=0.0, exp=0.0, sat=1.0),
+}
+SET_MOOD = {"living": "indoor_warm", "kitchen": "indoor_cool", "office": "indoor_cool", "street": "golden", "park": "day"}
+MOOD_NAME = SC.get("mood") if SC.get("mood") in MOODS else ("studio" if SC.get("sheet") else SET_MOOD.get(SC.get("set"), "day"))
+MOOD = MOODS[MOOD_NAME]
+# depth of field per shot (f-stop; smaller = softer background)
+FSTOP = {"close": 0.55, "over": 0.65, "medium": 0.9, "low": 0.8, "wide": 1.8}  # low = small-world (diorama) blur
 
 
 def hexrgb(h, a=1.0):
@@ -60,26 +84,231 @@ def reset():
         s.render.image_settings.quality = 92
     s.render.filepath = os.path.join(WORK, "frames", "f_")
     s.render.use_file_extension = True
-    try:
-        s.view_settings.view_transform = "Standard"
-    except Exception:
-        pass
-    w = bpy.data.worlds.new("World")
-    s.world = w
-    w.use_nodes = True
-    bg = w.node_tree.nodes.get("Background")
-    bg.inputs[0].default_value = hexrgb(SC["set_info"]["sky"])
-    bg.inputs[1].default_value = 0.6
+    if not LIT:
+        try:
+            s.view_settings.view_transform = "Standard"
+        except Exception:
+            pass
+        w = bpy.data.worlds.new("World")
+        s.world = w
+        w.use_nodes = True
+        bg = w.node_tree.nodes.get("Background")
+        bg.inputs[0].default_value = hexrgb(SC.get("set_info", {}).get("sky", "#dfe6ee"))
+        bg.inputs[1].default_value = 0.6
+        return s
+    lit_setup(s)
     return s
 
 
+def lit_setup(s):
+    """v3 look: AgX colour, soft shadows, fast GI (ambient occlusion), sky light, far haze and bloom."""
+    M = MOOD
+    for vt in ("AgX", "Filmic"):
+        try:
+            s.view_settings.view_transform = vt
+            break
+        except Exception:
+            pass
+    for lk in ("AgX - Medium High Contrast", "Medium High Contrast", "AgX - Punchy", "Punchy"):
+        try:
+            s.view_settings.look = lk
+            break
+        except Exception:
+            pass
+    s.view_settings.exposure = M["exp"]
+    print("COLOR", s.view_settings.view_transform, s.view_settings.look, flush=True)
+    ev = s.eevee
+    for k, v in (("use_shadows", True), ("shadow_ray_count", 2), ("shadow_step_count", 6), ("use_fast_gi", True),
+                 ("fast_gi_distance", 1.5), ("use_raytracing", False), ("shadow_resolution_scale", 1.0)):
+        try:
+            setattr(ev, k, v)
+        except Exception:
+            pass
+    # world: the camera sees the set's sky colour; everything is lit by the mood's sky light
+    w = bpy.data.worlds.new("World")
+    s.world = w
+    w.use_nodes = True
+    nt = w.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    seen = nt.nodes.new("ShaderNodeBackground")
+    seen.inputs[1].default_value = 1.0
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    nt.links.new(sep.outputs[2], ramp.inputs[0])
+    r = ramp.color_ramp
+    r.interpolation = "EASE"
+    r.elements[0].position, r.elements[0].color = 0.0, hexrgb(M["haze"] if M["hz"] > 0 else M["sky"])
+    r.elements[1].position, r.elements[1].color = 0.45, hexrgb(M["sky"])
+    nt.links.new(ramp.outputs[0], seen.inputs[0])
+    lightbg = nt.nodes.new("ShaderNodeBackground")
+    lightbg.inputs[0].default_value = hexrgb(M["amb"])
+    lightbg.inputs[1].default_value = M["ambs"]
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0])
+    nt.links.new(lightbg.outputs[0], mix.inputs[1])
+    nt.links.new(seen.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs[0])
+    w.mist_settings.start = 3.5
+    w.mist_settings.depth = 26
+    w.mist_settings.falloff = "QUADRATIC"
+    s.view_layers[0].use_pass_mist = True
+    compositor(s)
+
+
+def compositor(s):
+    """Far haze from the mist pass, a soft bloom on bright things, mood saturation."""
+    M = MOOD
+    try:
+        ng = bpy.data.node_groups.new("yf_comp", "CompositorNodeTree")
+        ng.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        N_ = ng.nodes.new
+        rl = N_("CompositorNodeRLayers")
+        img = rl.outputs["Image"]
+        if M["hz"] > 0:
+            mul = N_("ShaderNodeMath")
+            mul.operation = "MULTIPLY"
+            ng.links.new(rl.outputs["Mist"], mul.inputs[0])
+            mul.inputs[1].default_value = M["hz"]
+            hz = N_("ShaderNodeMix")
+            hz.data_type = "RGBA"
+            ng.links.new(mul.outputs[0], hz.inputs["Factor"])
+            ng.links.new(img, hz.inputs[6])
+            hz.inputs[7].default_value = hexrgb(M["haze"])
+            img = hz.outputs[2]
+        gl = N_("CompositorNodeGlare")
+        try:
+            gl.inputs["Type"].default_value = "Bloom"
+        except Exception:
+            gl.glare_type = "BLOOM"
+        for nm, v in (("Threshold", 0.85), ("Strength", 0.35), ("Size", 0.6), ("Quality", "Medium")):
+            try:
+                gl.inputs[nm].default_value = v
+            except Exception:
+                pass
+        ng.links.new(img, gl.inputs["Image"])
+        img = gl.outputs[0]
+        if abs(M["sat"] - 1.0) > 0.01:
+            hs = N_("CompositorNodeHueSat")
+            ng.links.new(img, hs.inputs["Image"])
+            hs.inputs["Saturation"].default_value = M["sat"]
+            img = hs.outputs[0]
+        go = N_("NodeGroupOutput")
+        ng.links.new(img, go.inputs[0])
+        s.compositing_node_group = ng
+        s.render.use_compositing = True
+    except Exception as ex:  # never lose a render over the compositor
+        print("COMPOSITOR_SKIPPED", ex, flush=True)
+
+
+def kelvin(k):
+    """Approximate RGB (linear) of a colour temperature."""
+    t = k / 100.0
+    r = 255 if t <= 66 else 329.7 * (t - 60) ** -0.1332
+    g = 99.47 * math.log(t) - 161.12 if t <= 66 else 288.12 * (t - 60) ** -0.0755
+    b = 255 if t >= 66 else (0 if t <= 19 else 138.52 * math.log(t - 10) - 305.04)
+    c = [max(0, min(255, v)) / 255 for v in (r, g, b)]
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+def lights():
+    """Key sun + back rim from the mood (lit look), or the old sun + fill (flat look)."""
+    if not LIT:
+        sun = bpy.data.lights.new("sun", "SUN")
+        sun.energy = 3.2
+        sun.angle = D(8)
+        so = bpy.data.objects.new("sun", sun)
+        link(so)
+        so.rotation_euler = (D(52), D(-8), D(28))
+        fill = bpy.data.lights.new("fill", "AREA")
+        fill.energy = 250
+        fill.size = 6
+        fo = bpy.data.objects.new("fill", fill)
+        link(fo)
+        fo.location = (-3, -5, 4)
+        fo.rotation_euler = (D(55), 0, D(-30))
+        return
+    M = MOOD
+    sun = bpy.data.lights.new("sun", "SUN")
+    sun.energy = M["e"]
+    sun.color = kelvin(M["k"])
+    sun.angle = D(M["soft"])
+    for k, v in (("shadow_cascade_max_distance", 40), ("shadow_maximum_resolution", 0.002)):
+        try:
+            setattr(sun, k, v)
+        except Exception:
+            pass
+    so = bpy.data.objects.new("sun", sun)
+    link(so)
+    so.rotation_euler = (D(90 - M["elev"]), 0, D(-M["az"]))
+    if M["rim"] > 0:
+        rim = bpy.data.lights.new("rim", "SUN")
+        rim.energy = M["rim"]
+        rim.color = kelvin(max(2500, M["k"] - 600))
+        rim.angle = D(6)
+        rim.use_shadow = False
+        ro = bpy.data.objects.new("rim", rim)
+        link(ro)
+        ro.rotation_euler = (D(90 - max(18, M["elev"])), 0, D(180 - M["az"] * 0.5))
+    # soft fill from the camera side, no shadow: keeps faces readable when the key comes from the side
+    fl = bpy.data.lights.new("fill", "SUN")
+    fl.energy = M["e"] * M.get("fill", 0.22)
+    fl.color = hexrgb(M["amb"])[:3]
+    fl.angle = D(40)
+    fl.use_shadow = False
+    flo = bpy.data.objects.new("fill", fl)
+    link(flo)
+    flo.rotation_euler = (D(68), 0, D(M["az"] * -0.25))
+
+
 MATS = {}
+
+
+def paint(color, key, emit=0.0, rough=0.62, spec=0.28):
+    """Lit material: takes real light and shadow. A little emission keeps cartoon colours bright in the shade."""
+    m = bpy.data.materials.new("p_" + key)
+    m.use_nodes = True
+    b = m.node_tree.nodes.get("Principled BSDF")
+    col = hexrgb(color)
+    b.inputs["Base Color"].default_value = col
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Specular IOR Level"].default_value = spec
+    if emit > 0:
+        b.inputs["Emission Color"].default_value = col
+        b.inputs["Emission Strength"].default_value = emit
+    m.diffuse_color = col
+    MATS[key] = m
+    return m
+
+
+def emit(color, strength=1.0):
+    key = "emit" + color + str(strength)
+    if key in MATS:
+        return MATS[key]
+    m = bpy.data.materials.new(key)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    e = nt.nodes.new("ShaderNodeEmission")
+    e.inputs[0].default_value = hexrgb(color)
+    e.inputs[1].default_value = strength
+    nt.links.new(e.outputs[0], out.inputs[0])
+    MATS[key] = m
+    return m
 
 
 def toon(color, name=None):
     key = name or color
     if key in MATS:
         return MATS[key]
+    if LIT:
+        return paint(color, key, emit=0.06)
     m = bpy.data.materials.new("m_" + key)
     m.use_nodes = True
     nt = m.node_tree
@@ -115,6 +344,13 @@ def flat(color, strength=1.0):
     key = "flat" + color + str(strength)
     if key in MATS:
         return MATS[key]
+    if LIT:
+        if strength >= 1.15:  # windows, bulbs, glints, sun discs: real glow (bloom picks it up)
+            m = emit(color, strength * 1.6)
+            MATS[key] = m
+            return m
+        # face details and paint: lit, a bit brighter in the shade so faces stay readable
+        return paint(color, key, emit=0.18, rough=0.5, spec=0.35)
     m = bpy.data.materials.new(key)
     m.use_nodes = True
     nt = m.node_tree
@@ -132,7 +368,7 @@ def flat(color, strength=1.0):
 def outline_mat():
     if "outline" in MATS:
         return MATS["outline"]
-    m = flat("#15151c")
+    m = emit("#15151c") if LIT else flat("#15151c")
     m.use_backface_culling = True
     MATS["outline"] = m
     return m
@@ -215,6 +451,8 @@ def build_set(name):
     floor = add("plane", "floor", info["floor"], loc=(0, 0, 0), size=40, smooth=False)
     wall = add("plane", "wall", info["wall"], loc=(0, 3.2, 6), rot=(90, 0, 0), size=40, smooth=False)
     O = 0.02
+    if LIT and name in ("street", "park"):
+        wall.hide_render = True  # outdoors: the real sky and far haze, not a painted wall
     if name == "kitchen":
         add("cube", "counter", "#f4f1ea", loc=(0, 2.7, 0.5), scale=(4.5, 0.5, 0.5), outline=O)
         add("cube", "countertop", "#5a6b7d", loc=(0, 2.65, 1.02), scale=(4.6, 0.6, 0.04), outline=O)
@@ -248,11 +486,11 @@ def build_set(name):
         for i in range(-4, 5):
             h = 2.6 + (i * 37 % 5) * 0.6
             c = cols[i % len(cols)]
-            add("cube", f"bld{i}", c, loc=(i * 2.2, 4.2, h / 2), scale=(1.0, 1.0, h / 2), outline=O)
+            add("cube", f"bld{i}", c, loc=(i * 2.2, 4.2, h / 2), scale=(1.6 if LIT else 1.0, 1.0, h if LIT else h / 2), outline=O)
             for r in range(int(h // 0.9)):
                 for k in (-0.45, 0.45):
-                    add("cube", f"win{i}{r}{k}", "#fff3c4", loc=(i * 2.2 + k, 3.18, 0.8 + r * 0.9), scale=(0.18, 0.01, 0.25),
-                        mat=flat("#fff1b8", 1.0))
+                    add("cube", f"win{i}{r}{k}", "#fff3c4", loc=(i * 2.2 + k, 3.68 if LIT else 3.18, 0.8 + r * 0.9), scale=(0.18, 0.01, 0.25),
+                        mat=flat("#fff1b8", 1.25 if LIT else 1.0))
         add("cyl", "lamp", "#2d3142", loc=(2.4, 2.2, 1.6), size=0.05, depth=3.2)
         add("sphere", "lampbulb", "#fff6d5", loc=(2.4, 2.2, 3.25), size=0.18, mat=flat("#fff3c4", 2.0))
         for x in (-3, -1, 1, 3):
@@ -285,20 +523,7 @@ def build_set(name):
         add("cone", "shade", "#f6e7cb", loc=(2.4, 2.6, 1.9), size=0.35, r2=0.2, depth=0.4, outline=O)
         add("ico", "plant", "#4caf6e", loc=(-2.6, 2.6, 1.0), size=0.4, outline=O)
         add("cyl", "plantpot", "#e07a5f", loc=(-2.6, 2.6, 0.45), size=0.22, depth=0.5, outline=O)
-    # lights
-    sun = bpy.data.lights.new("sun", "SUN")
-    sun.energy = 3.2
-    sun.angle = D(8)
-    so = bpy.data.objects.new("sun", sun)
-    link(so)
-    so.rotation_euler = (D(52), D(-8), D(28))
-    fill = bpy.data.lights.new("fill", "AREA")
-    fill.energy = 250
-    fill.size = 6
-    fo = bpy.data.objects.new("fill", fill)
-    link(fo)
-    fo.location = (-3, -5, 4)
-    fo.rotation_euler = (D(55), 0, D(-30))
+    lights()
 
 
 # ------------------------------------------------------------------ characters
@@ -623,15 +848,18 @@ def blinks(t, busy=()):
         f += RNG.randint(60, 130)
 
 
-def _fcurve(o, path, idx):
+def _curves(o):
     ad = o.animation_data
     if not ad or not ad.action:
-        return None
+        return []
     try:
-        curves = ad.action.fcurves
+        return list(ad.action.fcurves)
     except AttributeError:  # Blender 5 layered actions
-        curves = [fc for layer in ad.action.layers for strip in layer.strips for bag in strip.channelbags for fc in bag.fcurves]
-    for fc in curves:
+        return [fc for layer in ad.action.layers for strip in layer.strips for bag in strip.channelbags for fc in bag.fcurves]
+
+
+def _fcurve(o, path, idx):
+    for fc in _curves(o):
         if fc.data_path == path and fc.array_index == idx:
             return fc
     return None
@@ -675,7 +903,25 @@ def camera_setup():
     con.track_axis = "TRACK_NEGATIVE_Z"
     con.up_axis = "UP_Y"
     bpy.context.scene.camera = cam
+    if LIT:
+        cd.dof.use_dof = True
+        cd.dof.focus_object = tgt
+        cd.dof.aperture_blades = 6
     return cam, tgt
+
+
+def key_fstop(cam, kind, f):
+    if not LIT:
+        return
+    cam.data.dof.aperture_fstop = FSTOP.get(kind, 2.8)
+    cam.data.dof.keyframe_insert("aperture_fstop", frame=f)
+
+
+def step_fstop(cam):
+    """f-stop changes on the cut, not across the shot."""
+    for fc in _curves(cam.data):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "CONSTANT"
 
 
 def shot_pose(kind, sx, others, toons, hz=1.25):
@@ -748,18 +994,7 @@ def sheet():
     s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = 720, 1080, 100
     add("plane", "floor", "#d9dee6", size=40, smooth=False)
     add("plane", "wall", "#eef1f6", loc=(0, 2.5, 6), rot=(90, 0, 0), size=40, smooth=False)
-    sun = bpy.data.lights.new("sun", "SUN")
-    sun.energy = 3.2
-    so = bpy.data.objects.new("sun", sun)
-    link(so)
-    so.rotation_euler = (D(52), D(-8), D(28))
-    fill = bpy.data.lights.new("fill", "AREA")
-    fill.energy = 250
-    fill.size = 6
-    fo = bpy.data.objects.new("fill", fill)
-    link(fo)
-    fo.location = (-3, -5, 4)
-    fo.rotation_euler = (D(55), 0, D(-30))
+    lights()
     t = make_char(SC["cast"][0], 0)
     rest_arms(t, 1)
     brows(t, 1, "none")
@@ -872,10 +1107,13 @@ def main():
             step = lambda p, q, r: tuple(r[j] + (q[j] - p[j]) * 0.5 for j in range(3))
             pose = (pb, step(pa, pb, pb), ptb, step(pta, ptb, ptb))
         key_shot(cam, tgt, f0 if i else 1, f1, pose)
+        key_fstop(cam, kind, f0 if i else 1)
         prev_shot = ((kind, sx), pose)
     for cid, segs in lips.items():
         lipsync(toons[cid], segs)
     linearize()
+    if LIT:
+        step_fstop(cam)
     os.makedirs(os.path.join(WORK, "frames"), exist_ok=True)
 
     def post(sc, *a):

@@ -311,6 +311,10 @@ def main():
         "beats": [{k: e[k] for k in ("who", "action", "cam", "f0", "f1", "s0", "env")} for e in sbeats],
         "scale": 50 if preview else 100,
         "samples": 8 if preview else 16,
+        # v3 look: light mood (day, golden, morning, overcast, night, indoor_warm, indoor_cool, storm);
+        # empty = the set's default. look "flat" = the old cel look.
+        "mood": job.get("mood") or "",
+        "look": job.get("look") or "lit",
     }
     if job.get("still"):
         scene["still"] = max(1, min(nfr, int(job["still"])))

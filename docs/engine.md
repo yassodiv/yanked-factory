@@ -38,6 +38,10 @@ Every script prints lines the app reads:
 ```
 - `pause`: extra silence in seconds after the line (0-1.5). A beat with no line lasts its pause (or 1.2 s).
 - `still`: frame number for a single still (clamped to the last frame); writes `still.jpg`.
+- `mood` (optional): light mood: `day`, `golden`, `morning`, `overcast`, `night`, `indoor_warm`, `indoor_cool`, `storm`. Empty = the set's default (living → indoor_warm, kitchen/office → indoor_cool, street → golden, park → day). Character sheets use `studio`.
+- `look` (optional): `lit` (default since v3 F1: real light and soft shadows, AgX colour, sky gradient, far haze, bloom on glowing things, depth of field per shot) or `flat` (the old cel look).
+- Lit look, in `blender_scene.py`: `MOODS` (key sun, back rim, camera-side fill, sky light, haze, exposure, saturation), `FSTOP` per shot (close 0.55 ... wide 1.8; low f-stops give the small-world blur), `paint()` lit material, `emit()` glow. `flat(color, strength)` with strength ≥ 1.15 glows; lower is lit paint with a little emission so faces stay readable. Outlines stay pure emission.
+- Speed (RTX 2050, 16 samples, 1080x1920): about 0.66 s a frame, so a 30 s reel takes about 10 minutes.
 - `action`: talk, wave, point, shrug, jump, surprised, laugh, angry, sad, facepalm, think, dance, walk_in, walk_out, idle
 - `cam`: wide, medium, close, over, low
 - A cast member **without** `design` uses the old bean look (`color`, `body`, `hat`, `hat_color`, `glasses`, `tie`).
