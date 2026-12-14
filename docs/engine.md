@@ -16,6 +16,7 @@ Every script prints lines the app reads:
 | `sketch.py` | Renders a sketch: Kokoro voices -> `scene.json` -> Blender (`blender_scene.py`) -> ffmpeg + ASS captions -> mp4. `still` in the job renders one frame to `still.jpg` instead. | `python sketch.py <job.json>` |
 | `blender_scene.py` | Runs inside Blender: builds the set, the characters, animation, camera, lip-sync. Sheet mode renders a character review sheet. | started by `sketch.py` / `design.py` |
 | `stick.py` | Builds a stickman character (v3 look) from a `stick` spec: drawn face with expressions, bending elbows and knees, costume kit. Same rig as `Figure`. | imported by `blender_scene.py` |
+| `world.py` | The sets (v3 F2): 9 detailed worlds built in code (textured floors and walls, furniture, houses, far hills/skyline, clouds) and a prop kit (`PROPS`, 52 names) that a job can place by name. | imported by `blender_scene.py` |
 | `figure.py` | Builds a designed character (human, animal, robot) from a `design` spec, with the same rig as the old bean `Toon`. | imported by `blender_scene.py` |
 | `design.py` | Character review sheet: front, three-quarter, face -> `front.jpg`, `three.jpg`, `face.jpg`, `sheet.jpg`. About 3 s. | `python design.py <job.json>` with `{"cast":[{id,name,design}]}` |
 | `voice.py` | One Kokoro line for "Hear voice". | `python voice.py <voice> <speed> <out.wav> <text...>` |
@@ -29,7 +30,8 @@ Every script prints lines the app reads:
 {
   "out": "D:/Videos/Yanked Factory/Yanked_Sk01_Title.mp4",
   "title": "The Subscription",
-  "set": "living | kitchen | office | street | park",
+  "set": "living | kitchen | office | street | park | station | beach | factory | farm",
+  "props": [{"name": "crate", "x": 2.4, "y": 1.6, "rot": 0, "scale": 1.0, "color": "#hex"}],
   "quality": "preview | final",
   "handle": "@yanked.x",
   "caption": "optional, saved next to the video",
@@ -39,7 +41,10 @@ Every script prints lines the app reads:
 ```
 - `pause`: extra silence in seconds after the line (0-1.5). A beat with no line lasts its pause (or 1.2 s).
 - `still`: frame number for a single still (clamped to the last frame); writes `still.jpg`.
-- `mood` (optional): light mood: `day`, `golden`, `morning`, `overcast`, `night`, `indoor_warm`, `indoor_cool`, `storm`. Empty = the set's default (living → indoor_warm, kitchen/office → indoor_cool, street → golden, park → day). Character sheets use `studio`.
+- `mood` (optional): light mood: `day`, `golden`, `morning`, `overcast`, `night`, `indoor_warm`, `indoor_cool`, `storm`. Empty = the set's default (living → indoor_warm, kitchen/office/factory → indoor_cool, street/farm → golden, park/beach → day, station → morning).
+- `props` (optional, up to 12): extra props from `world.PROPS` (sofa, armchair, coffee_table, table, chair, desk, monitor, laptop, office_chair, tv, bookshelf, floor_lamp, plant, tree, pine, palm, bush, bench, street_lamp, car, bus_stop, crate, box_stack, barrel, fence, haystack, umbrella, rock, traffic_cone, trash_can, sign, cart, door, picture, fridge, stove, counter, water_cooler, whiteboard, clock, tractor, machine, shelving, lifeguard_tower, towel, house, shop, barn, train, conveyor, window, cloud). x = left/right (cast stands on y 0 at x -3..3), y = depth behind the cast (keep ≥ 0.9). An unknown name prints `PROP_UNKNOWN` and is skipped.
+- Sets come from `world.py` (`world.build`); `"old_sets": true` in the scene uses the old simple sets in `blender_scene.build_set`. Wide shots stand back further (distance 5.0 + 0.62 × cast span) so the world shows above the cast.
+- Speed with the detailed sets: the 18.2 s stick clip in the street set took 111 s as a preview (98 s on the old park set). Character sheets use `studio`.
 - `look` (optional): `lit` (default since v3 F1: real light and soft shadows, AgX colour, sky gradient, far haze, bloom on glowing things, depth of field per shot) or `flat` (the old cel look).
 - Lit look, in `blender_scene.py`: `MOODS` (key sun, back rim, camera-side fill, sky light, haze, exposure, saturation), `FSTOP` per shot (close 0.55 ... wide 1.8; low f-stops give the small-world blur), `paint()` lit material, `emit()` glow. `flat(color, strength)` with strength ≥ 1.15 glows; lower is lit paint with a little emission so faces stay readable. Outlines stay pure emission.
 - Speed (RTX 2050, 16 samples, 1080x1920): about 0.66 s a frame, so a 30 s reel takes about 10 minutes.

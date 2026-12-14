@@ -42,6 +42,11 @@ SETS = {
     "office": {"sky": "#dfe9f5", "wall": "#e9edf2", "floor": "#9aa5b1"},
     "street": {"sky": "#9fd3f7", "wall": "#9fd3f7", "floor": "#5b6170"},
     "park": {"sky": "#9fd8fb", "wall": "#9fd8fb", "floor": "#8fd16a"},
+    # v3 F2 worlds (built by world.py)
+    "station": {"sky": "#a9cdf0", "wall": "#a9cdf0", "floor": "#c7c2b8"},
+    "beach": {"sky": "#8fd0f7", "wall": "#8fd0f7", "floor": "#ecd9a8"},
+    "factory": {"sky": "#cfdde9", "wall": "#9c4a3c", "floor": "#9aa0a6"},
+    "farm": {"sky": "#a3d3f5", "wall": "#a3d3f5", "floor": "#9cc65a"},
 }
 VOICES = ["am_puck", "af_bella", "am_echo", "af_nicole", "bm_george", "af_sky"]
 LONG_WARN = 45  # seconds: warn when a reel is longer than this
@@ -307,6 +312,7 @@ def main():
         "fps": FPS, "frames": nfr, "seed": zlib.crc32(str(job.get("title", "")).encode("utf-8")) % 1000,
         "frame_format": "JPEG" if preview else "PNG",
         "set": setname, "set_info": SETS[setname],
+        "props": [p for p in (job.get("props") or []) if isinstance(p, dict)][:12],
         "cast": cast,
         "beats": [{k: e[k] for k in ("who", "action", "cam", "face", "f0", "f1", "s0", "env")} for e in sbeats],
         "scale": 50 if preview else 100,

@@ -41,7 +41,8 @@ MOODS = {
     "storm": dict(sky="#4d5866", elev=30, az=30, k=7200, e=0.9, soft=22, amb="#6e7d8f", ambs=0.7, rim=0.7, haze="#8995a2", hz=0.65, exp=0.15, sat=0.8),
     "studio": dict(sky="#dfe6ee", elev=44, az=34, k=5600, e=3.4, soft=8, amb="#e3e9f1", ambs=0.6, rim=1.8, haze="#ffffff", hz=0.0, exp=0.0, sat=1.0),
 }
-SET_MOOD = {"living": "indoor_warm", "kitchen": "indoor_cool", "office": "indoor_cool", "street": "golden", "park": "day"}
+SET_MOOD = {"living": "indoor_warm", "kitchen": "indoor_cool", "office": "indoor_cool", "street": "golden", "park": "day",
+            "station": "morning", "beach": "day", "factory": "indoor_cool", "farm": "golden"}
 MOOD_NAME = SC.get("mood") if SC.get("mood") in MOODS else ("studio" if SC.get("sheet") else SET_MOOD.get(SC.get("set"), "day"))
 MOOD = MOODS[MOOD_NAME]
 # depth of field per shot (f-stop; smaller = softer background)
@@ -448,7 +449,11 @@ def keyi(o, path, idx, f, value):
 # ------------------------------------------------------------------ sets
 def build_set(name):
     info = SC["set_info"]
-    floor = add("plane", "floor", info["floor"], loc=(0, 0, 0), size=40, smooth=False)
+    # v3 F2: detailed worlds and props from world.py; the old simple sets below stay as a fallback
+    if not SC.get("old_sets") and world.build(name, info, SC.get("props") or [], night=MOOD_NAME == "night"):
+        lights()
+        return
+    floor =add("plane", "floor", info["floor"], loc=(0, 0, 0), size=40, smooth=False)
     wall = add("plane", "wall", info["wall"], loc=(0, 3.2, 6), rot=(90, 0, 0), size=40, smooth=False)
     O = 0.02
     if LIT and name in ("street", "park"):
@@ -1011,9 +1016,10 @@ def shot_pose(kind, sx, others, toons, hz=1.25):
     if kind == "low":
         return (sx * 0.5, -2.6, 0.45), (sx * 0.5, -2.4, 0.5), (sx, 0, 1.2 * k), (sx, 0, 1.25 * k)
     # wide
-    d = 3.9 + span * 0.55
+    # v3 F2: wider and a little higher, so the cast stands in the lower half and the world shows above them
+    d = 5.0 + span * 0.62
     hm = sum(t.head_z for t in toons) / max(1, len(toons)) / 1.25
-    return (cx, -d, 1.4 * hm), (cx, -d + 0.4, 1.38 * hm), (cx, 0, 0.95 * hm), (cx, 0, 0.97 * hm)
+    return (cx, -d, 1.75 * hm), (cx, -d + 0.45, 1.72 * hm), (cx, 0.6, 1.3 * hm), (cx, 0.6, 1.32 * hm)
 
 
 def key_shot(cam, tgt, f0, f1, pose):
@@ -1059,6 +1065,9 @@ import stick  # noqa: E402
 
 figure.bind(toon=toon, flat=flat, empty=empty, outline_mat=outline_mat, link=link, RNG=RNG)
 stick.bind(toon=toon, flat=flat, empty=empty, link=link, RNG=RNG, paint=paint, emit=emit, keyi=keyi, LIT=LIT)
+import world  # noqa: E402
+
+world.bind(mesh_obj=mesh_obj, toon=toon, flat=flat, empty=empty, outline_mat=outline_mat, hexrgb=hexrgb, MATS=MATS, LIT=LIT)
 
 
 def make_char(c, x):

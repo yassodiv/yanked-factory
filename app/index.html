@@ -535,7 +535,10 @@ const SF=[['views','Views'],['likes','Likes'],['comments','Comments'],['shares',
 const ACTIONS=['talk','wave','point','shrug','jump','surprised','laugh','angry','sad','facepalm','think','dance','walk_in','walk_out','idle','nod','salute','clap','cross_arms'];
 const FACES=['','neutral','happy','laugh','sad','angry','scared','surprised','smug','confused','tired','embarrassed'];
 const CAMS=['auto','wide','medium','close','over','low'];
-const SETS=[['living','Living room'],['kitchen','Kitchen'],['office','Office'],['street','Street'],['park','Park']];
+const SETS=[['living','Living room'],['kitchen','Kitchen'],['office','Office'],['street','Street'],['park','Park'],['station','Train station'],['beach','Beach'],['factory','Factory'],['farm','Farm']];
+/* props Claude can add to a set by name (engine\world.py PROPS); x -3..3 left/right, y 1..4 behind the cast */
+const PROPS=['sofa','armchair','coffee_table','table','chair','desk','monitor','laptop','office_chair','tv','bookshelf','floor_lamp','plant','tree','pine','palm','bush','bench','street_lamp','car','bus_stop','crate','box_stack','barrel','fence','haystack','umbrella','rock','traffic_cone','trash_can','sign','cart','door','picture','fridge','stove','counter','water_cooler','whiteboard','clock','tractor','machine','shelving','lifeguard_tower','towel','house','shop','barn','train','conveyor'];
+const fixProps=a=>(Array.isArray(a)?a:[]).filter(p=>p&&PROPS.includes(p.name)).slice(0,6).map(p=>({name:p.name,x:Math.round(Math.max(-4,Math.min(4,+p.x||0))*100)/100,y:Math.round(Math.max(0.9,Math.min(6,+p.y||1.5))*100)/100,rot:Math.max(-180,Math.min(180,+p.rot||0)),...(/^#[0-9a-f]{6}$/i.test(p.color||'')?{color:p.color}:{})}));
 const BODIES=['bean','round','tall','small'],HATS=['none','cap','tophat','beanie','bow','hair'];
 const VOICES=[['am_puck','Puck (m, bright)'],['am_echo','Echo (m)'],['am_adam','Adam (m)'],['am_liam','Liam (m)'],['am_eric','Eric (m)'],['am_michael','Michael (m)'],['am_fenrir','Fenrir (m, deep)'],['am_onyx','Onyx (m, deep)'],['af_bella','Bella (f)'],['af_nicole','Nicole (f, soft)'],['af_sky','Sky (f)'],['af_heart','Heart (f)'],['af_sarah','Sarah (f)'],['af_nova','Nova (f)'],['af_jessica','Jessica (f)'],['bf_emma','Emma (f, British)'],['bf_lily','Lily (f, British)'],['bm_george','George (m, British)'],['bm_lewis','Lewis (m, British)'],['bm_fable','Fable (m, British)']];
 const DEF_CAST=[
@@ -552,7 +555,7 @@ const PLAYBOOK=[['Start mid-fight','Line one is already the conflict or a questi
 const safeHex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:d;
 const BRIEF=`You are the production brain of "Yanked Factory" for @yanked.x on Instagram, TikTok and YouTube Shorts.
 Series: YANKED - 20-40 second animated cartoon sketches with a small recurring cast of original cartoon characters in the house look: stickman figures with an off-white round head, a face drawn in ink that changes with the mood, a slim dressed body and a costume (uniforms, helmets, hats, coats, dresses), in lit 3D sets, built in Blender on Yasser's laptop by the factory's engine. Each sketch is one relatable everyday situation (money, apps, subscriptions, phones, work, roommates, family, group chats), a fast setup, an escalation or twist, and a punchline in the last beat.
-Format: 5-10 beats. Each beat is one character saying one line (at most ~14 words, spoken naturally) while doing ONE action from: ${ACTIONS.join(', ')}. A beat may also set the face: ${FACES.slice(1).join(', ')} (leave it empty and the action picks the face; a face stays until the character's next beat). Cameras: wide, medium, close, over (over the shoulder), low, or auto. Sets: living, kitchen, office, street, park. Use walk_in for a character's entrance and walk_out for an exit. Characters can only stand, gesture, jump and walk; no props in hands, no costume changes, no extra locations within one sketch.
+Format: 5-10 beats. Each beat is one character saying one line (at most ~14 words, spoken naturally) while doing ONE action from: ${ACTIONS.join(', ')}. A beat may also set the face: ${FACES.slice(1).join(', ')} (leave it empty and the action picks the face; a face stays until the character's next beat). Cameras: wide, medium, close, over (over the shoulder), low, or auto. Sets (detailed lit 3D worlds): ${SETS.map(s=>s[0]).join(', ')}. A sketch may add up to 6 props from this kit to its set: ${PROPS.join(', ')}. Use walk_in for a character's entrance and walk_out for an exit. Characters can only stand, gesture, jump and walk; no props in hands, no costume changes, no extra locations within one sketch.
 Writing rules: the first line creates conflict or a question within one second, no greetings or intros. Short lines, about 2.5 words a second, 50-90 words total. Escalate with "but/therefore", never "and then". Write the punchline first. Specific beats generic. Keep each character's personality consistent.
 Captions: plain, specific, no "game-changer", "delve", "let that sink in", no em-dash piles, ask one easy comment question. 3-5 hashtags. YouTube titles under 70 characters ending with #Shorts.
 Hard rules: original characters only, no real people, no brands or logos, no copyrighted characters, no fake statistics, never promise income. Claude never posts, comments or DMs, and cannot approve reels: Yasser approves every reel himself and presses Post himself.
@@ -779,7 +782,7 @@ const PAUSES=[0,0.3,0.6,1];const pauseOf=v=>{v=+v;return isFinite(v)&&v>0?Math.m
 function fixBeats(beats,e){const ids=new Set(Object.keys(castLib));return (beats||[]).filter(b=>b&&b.say!=null).map(b=>({who:ids.has(b.who)?b.who:(e.cast||[])[0]||'max',say:String(b.say||''),action:ACTIONS.includes(b.action)?b.action:'talk',cam:CAMS.includes(b.cam)?b.cam:'auto',face:FACES.includes(b.face)?b.face:'',pause:pauseOf(b.pause)}))}
 async function writeScript(e,outId){
  const r=await ask(`Write the script for this animated sketch. 5-10 beats, 50-90 words total. Use cast ids from the list; you may add ONE new character in new_cast only if the idea really needs it: {"id":"lowercase","name":"","bio":"one line personality","voice":"one of ${VOICES.map(v=>v[0]).join(', ')}","speed":1.0,${STICK_SPEC}} (original stickman look with a clear costume, distinct from the cast). "face" is optional: set it when the line needs a face the action does not give (for example a smug face on a talk line). "pause" is extra silence in seconds AFTER a line (0-1.2): use about 0.5 on the line before the punchline, otherwise 0. End on the punchline; no line after it.
-Return JSON {"title":"","set":"living|kitchen|office|street|park","cast":["ids in order of appearance"],"beats":[{"who":"id","say":"","action":"${ACTIONS.join('|')}","cam":"${CAMS.join('|')}","face":"${FACES.slice(1).join('|')} or empty","pause":0}],"caption":"Instagram: under 40 words before hashtags, plain, funny, ends with one easy comment question, then 3-5 hashtags on the last line","ttCaption":"TikTok: under 25 words, starts with words people search for, ends with a comment question, then 3-5 hashtags","ytTitle":"under 70 characters, ends with #Shorts","ytDesc":"YouTube description: one or two sentences, then 3 hashtags including #Shorts","new_cast":[],"why":"one sentence"}.
+Return JSON {"title":"","set":"${SETS.map(s=>s[0]).join('|')}","props":[{"name":"prop from the kit, only if the joke needs it","x":-3,"y":1.5}],"cast":["ids in order of appearance"],"beats":[{"who":"id","say":"","action":"${ACTIONS.join('|')}","cam":"${CAMS.join('|')}","face":"${FACES.slice(1).join('|')} or empty","pause":0}],"caption":"Instagram: under 40 words before hashtags, plain, funny, ends with one easy comment question, then 3-5 hashtags on the last line","ttCaption":"TikTok: under 25 words, starts with words people search for, ends with a comment question, then 3-5 hashtags","ytTitle":"under 70 characters, ends with #Shorts","ytDesc":"YouTube description: one or two sentences, then 3 hashtags including #Shorts","new_cast":[],"why":"one sentence"}.
 Cast:\n${castList()}
 Sketch: ${JSON.stringify({title:e.title,premise:e.premise,twist:e.twist,hook:e.hook,notes:e.notes})}
 Earlier sketches (do not repeat): ${list().filter(x=>x.id!==e.id).map(x=>'#'+x.n+' '+x.title+': '+(x.premise||'')).join(' | ')||'none'}`,outId,true,'complex','write script');
@@ -788,6 +791,7 @@ Earlier sketches (do not repeat): ${list().filter(x=>x.id!==e.id).map(x=>'#'+x.n
  e=live(e);if(!e)return null;
  if(r.title&&(!e.title||e.title==='New sketch'))e.title=r.title;
  if(r.set&&SETS.some(s=>s[0]===r.set))e.set=r.set;
+ if(Array.isArray(r.props))e.props=fixProps(r.props);
  if(Array.isArray(r.cast)&&r.cast.length)e.cast=r.cast.filter(id=>castLib[id]);
  e.beats=fixBeats(r.beats,e);e.beats.forEach(b=>{if(!e.cast.includes(b.who))e.cast.push(b.who)});
  ['caption','ttCaption','ytTitle','ytDesc'].forEach(k=>{if(r[k]&&!e[k])e[k]=String(r[k])});
@@ -924,10 +928,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rmcast]'
 function paneCast(e,P){e.cast=e.cast||[];
  P.innerHTML=`<div class="grid2"><div class="fld"><label for="f-set">Set</label><select id="f-set">${SETS.map(([v,l])=>opt(v,e.set||'living',l)).join('')}</select></div>
  <div><label>Preview</label>${local()?'<button class="b" id="stillGo">Render a still frame</button> <span class="dim sm">about 30 s, shows the set and cast before the full render</span>':'<span class="dim sm">Still previews work in the installed app.</span>'}<div id="stillOut"></div></div></div>
+ <div class="fld"><label>Extra props in the set <span class="dim sm">(up to 6, placed behind the cast; the script writer can add them too)</span></label><div class="chips" id="propList" style="margin-bottom:6px">${fixProps(e.props).map((p,i)=>`<span class="chip">${esc(p.name.replace(/_/g,' '))} · ${p.x<-0.8?'left':p.x>0.8?'right':'middle'} <button class="x" data-rmprop="${i}" aria-label="Remove ${esc(p.name)}">✕</button></span>`).join('')||'<span class="dim sm">None. The set has its own furniture already.</span>'}</div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap"><select id="propName" style="width:auto" aria-label="Prop">${PROPS.map(p=>opt(p,'',p.replace(/_/g,' '))).join('')}</select><select id="propX" style="width:auto" aria-label="Where"><option value="-2.6">left</option><option value="0">middle</option><option value="2.6">right</option></select><button class="b s" id="propAdd" ${fixProps(e.props).length>=6?'disabled':''}>+ Add prop</button></div></div>
  <h3 style="font-size:22px;margin:10px 0 8px">Cast library <button class="b s" data-view-go="chars" style="margin-left:8px;vertical-align:middle">Open Cast</button></h3>
  <div class="casts" id="casts">${Object.values(castLib).map(c=>castCard(c,e)).join('')}</div>
  <div class="acts"><button class="b" id="newChar">+ New character</button>${aiBtn('aiChar','Design a character with Claude')}</div><div class="ai" id="aiOut"></div>`;
  bindFields(e,P,['set']);
+ P.querySelector('#propAdd').onclick=()=>{const x=+$('propX').value;e.props=fixProps([...fixProps(e.props),{name:$('propName').value,x:x+(Math.random()-0.5)*0.6,y:x?1.6:2.3}]);put(e);renderBench()};
+ P.querySelector('#propList').addEventListener('click',ev=>{const b=ev.target.closest('[data-rmprop]');if(!b)return;const a=fixProps(e.props);a.splice(+b.dataset.rmprop,1);e.props=a;put(e);renderBench()});
  P.querySelector('#casts').addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.incast){const id=t.dataset.incast;e.cast=t.checked?[...new Set([...(e.cast||[]),id])]:(e.cast||[]).filter(x=>x!==id);put(e);renderBench()}});
  P.querySelector('#newChar').onclick=()=>{const c=newChar();e.cast=[...(e.cast||[]),c.id];put(e);renderBench()};
@@ -970,7 +978,7 @@ async function renderLocal(e,quality){
   const out=quality==='final'?c.videos+'\\'+name:dir+'\\preview.mp4';
   const beats=e.beats.map(b=>({who:b.who,say:b.say||'',action:b.action||'talk',cam:b.cam&&b.cam!=='auto'?b.cam:null,face:FACES.includes(b.face)?b.face:'',pause:pauseOf(b.pause)}));
   const job={out,title:e.title,set:e.set||'living',quality:quality==='final'?'final':'preview',handle:'@'+((acct.handles||{}).ig||'yanked.x'),caption:quality==='final'?(e.caption||''):'',
-   cast:cast.map(castJob),beats};
+   cast:cast.map(castJob),beats,props:fixProps(e.props)};
   if(quality==='still')job.still=Math.max(20,Math.round(beats.length*45));
   await fs.writeFile(dir+'\\job.json',JSON.stringify(job,null,1),'utf8');
   let done=null;
@@ -1160,7 +1168,7 @@ ${learn?'What the numbers say so far: '+perfDigest()+'\nLean into what worked; a
 Earlier sketches (do not repeat): ${list().map(x=>x.title).join('; ')||'none'}
 Ideas already in the bank (do not repeat): ${Object.values(ideas).map(x=>x.title).join('; ')||'none'}
 Competitor lessons: ${noteDigest()}
-Return JSON {"ideas":[{"title":"","premise":"","twist":"","hook":"first line","cast":["ids"],"set":"living|kitchen|office|street|park","why":""}]}`,'mOut',true,'complex','magic ideas');
+Return JSON {"ideas":[{"title":"","premise":"","twist":"","hook":"first line","cast":["ids"],"set":"${SETS.map(s=>s[0]).join('|')}","why":""}]}`,'mOut',true,'complex','magic ideas');
     $('mOut').textContent='';
     if(!r||!r.ideas||!r.ideas.length){mlog('✗ Claude could not come up with ideas. Stopping.');break}
     pool=r.ideas.map(x=>({...x,id:uid('i'),status:'used',source:'magic',created:Date.now()}));pool.forEach(x=>putIn('ideas',ideas,x));idea=pool.shift();mlog(`Idea ${i+1}: "${idea.title}"`)}
