@@ -110,7 +110,31 @@ def blob(name, rx, ry, rz, color=None, deform=None, seg=32, rings=16, **kw):
 def shell(name, rx, ry, rz, keep, color=None, thick=0.022, deform=None, seg=96, rings=48, **kw):
     """Part of an ellipsoid surface (keep(x, y, z) on unit coords), thickened inward. Used for hair, hats, beards."""
     bm = sphere_bm(seg, rings)
-    gone = [v for v in bm.verts if not keep(*v.co)]
+    inside = {v: bool(keep(*v.co)) for v in bm.verts}
+    # Outside verts next to the kept part move onto the cut line (found by bisection along each edge),
+    # so the edge of the hair/hat is smooth instead of following the sphere grid in steps.
+    moves, gone = {}, []
+    for v in bm.verts:
+        if inside[v]:
+            continue
+        ins = [e.other_vert(v) for e in v.link_edges if inside[e.other_vert(v)]]
+        if not ins:
+            gone.append(v)
+            continue
+        acc = Vector((0, 0, 0))
+        for u in ins:
+            a, b = u.co.copy(), v.co.copy()
+            lo, hi = 0.0, 1.0
+            for _ in range(12):
+                m = (lo + hi) / 2
+                if keep(*a.lerp(b, m).normalized()):
+                    lo = m
+                else:
+                    hi = m
+            acc += a.lerp(b, lo).normalized()
+        moves[v] = acc.normalized() if acc.length else v.co.copy()
+    for v, p in moves.items():
+        v.co = p
     bmesh.ops.delete(bm, geom=gone, context="VERTS")
     for v in bm.verts:
         x, y, z = v.co
