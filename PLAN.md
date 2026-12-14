@@ -6,7 +6,8 @@ Last updated: 2026-12-14
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
 
 ## v4 "Studio" — the factory works like Brism — OK'd 2026-12-14
-Decisions from Yasser (2026-12-14): **order OK**; **the 4 first styles OK**; **Shorts first**: step 4 (long 16:9) is parked until he asks for it. Now working on step 1 = v3 F3 (stickman).
+Decisions from Yasser (2026-12-14): **order OK**; **the 4 first styles OK**; **Shorts first**: step 4 (long 16:9) is parked until he asks for it. Step 1 = v3 F3 (stickman).
+**Status 2026-12-14 (night):** F3 engine part done in the other session (`749ef7c`, details under "Progress (v3)" → "F3 started"); pushed to GitHub with Yasser's OK (given in chat before he went to sleep). App not published. **Waiting for Yasser** to choose next: F3 step 5 (app: stick spec in the character designer, Cast page, `face` field + new actions in the Script tab, Claude's brief, stick versions of Max/Juno/Ray and the designed cast; needs his OK before publishing) or F2 worlds. Open bug: `brows()` angry/sad tilt is swapped for the old designed/bean characters.
 Asked 2026-12-14: Yasser sent https://brism.whop.site/ : "this is exactly what I want from you". Rule: same kind of features, our own build, our own name and look; no copy of their product, styles' names or branding. Their view and income numbers are their marketing claims (not checked); never promise views or income.
 
 ### What Brism is (landing page read 2026-12-14; only that page exists, no docs)
@@ -103,7 +104,7 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
   - Fixed after the clip: (1) legs drifted into the walk-out pose across the whole sketch: an old bug (Bezier keys ease from the end of one walk to the start of the next), only visible now because knees bend; `walk()` now pins legs and arms 2 frames before each walk. (2) Facepalm, think, salute and cross_arms poses: angles solved numerically from where the hand should land (scratch script, same joint math as the rig); arms made a bit longer (upper 0.245, fore 0.225) so the hand can reach the big head. Checked in a pose still: hand on face, hand under chin, hand at the brow, arms crossed. (3) Smoother hairline.
   - Gotcha: Python `open(p,'w')` on Windows writes CRLF; the repo is LF (`core.autocrlf false`), so the diff showed every line changed. Fixed by rewriting with LF. Write files in binary or with `newline='\n'`.
   - Final-quality render of the same clip: 5 min 10 s for 18.2 s (545 frames, about 0.57 s a frame incl. voices). Frames checked: all poses right, legs no longer drift.
-  - Engine part committed locally (not pushed). Yasser went to sleep; the Brism session pushes.
+  - Engine part committed (`749ef7c`) and pushed to GitHub by the Brism session with Yasser's OK.
   - Next: app step 5 (stick spec in the character designer, Cast page, `face` field and new actions in the Script tab, Claude's brief) — needs Yasser's OK before publishing.
 - **Next after F3: F2 — Worlds** (detailed sets + prop kit). First step: pick CC0 packs and tell Yasser each pack's name and size before downloading.
 
