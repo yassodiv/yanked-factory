@@ -5,7 +5,8 @@ Last updated: 2026-12-14
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
 
-## PROPOSED: v4 "Studio" — the factory works like Brism — WAITING FOR YASSER'S OK
+## v4 "Studio" — the factory works like Brism — OK'd 2026-12-14
+Decisions from Yasser (2026-12-14): **order OK**; **the 4 first styles OK**; **Shorts first**: step 4 (long 16:9) is parked until he asks for it. Now working on step 1 = v3 F3 (stickman).
 Asked 2026-12-14: Yasser sent https://brism.whop.site/ : "this is exactly what I want from you". Rule: same kind of features, our own build, our own name and look; no copy of their product, styles' names or branding. Their view and income numbers are their marketing claims (not checked); never promise views or income.
 
 ### What Brism is (landing page read 2026-12-14; only that page exists, no docs)
