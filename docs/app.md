@@ -24,14 +24,14 @@ Look: "Clean studio" (dark, Inter, red only for the brand and the main action). 
 
 ## Character studio flow
 1. Yasser writes a prompt (or "Surprise me", or "Redesign by prompt" on a card).
-2. Claude returns `{name, bio, voice, speed, design, note}`; `normDesign()` cleans the design.
+2. Claude returns `{name, bio, voice, speed, stick, note}` (stickman house look since v3 F3); `normStick()` cleans the spec. Older characters may still carry `design` (`figure.py`) or the bean fields; the engine prefers `stick`.
 3. `design.py` renders the sheet in `jobs\_design\<take id>\`.
 4. Approve: the character is saved to `cast/` and `front.jpg` becomes `portraits\<id>.jpg`. Change it: Claude edits only what the feedback says (same `seed`). New take: a clearly different design.
 5. Cast & set "Design a character with Claude" opens this studio with the sketch's idea as the prompt; a new character approved there also joins that sketch (`studio.forEp`).
-6. The script writer (`new_cast`, also used by Magic) and the chat tool `add_character` also return a `design`, so no new character gets the old bean look.
+6. The script writer (`new_cast`, also used by Magic) and the chat tool `add_character` also return a `stick` spec, so every new character is a stickman. The Cast page button "Stickman versions for the old looks" gives each old character a stickman look made by `toStick()` (keeps the main colour, hat, glasses, tie, hair); the old spec stays in the record.
 
 ## Sketch data notes
-- Beats are `{who, say, action, cam, pause}`. `pause` is extra silence in seconds after the line (0-1.2), set in the Script tab; the engine adds it after the line.
+- Beats are `{who, say, action, face, cam, pause}`. `face` (Script tab; empty = the action picks it): neutral, happy, laugh, sad, angry, scared, surprised, smug, confused, tired, embarrassed. Actions include nod, salute, clap, cross_arms (v3 F3). `pause` is extra silence in seconds after the line (0-1.2), set in the Script tab; the engine adds it after the line.
 - Sketches from the database are updated in place (same object), so a screen that holds a sketch always sees newer saves (for example a render that finished while the workbench was open).
 
 ## Posting

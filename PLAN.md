@@ -7,7 +7,7 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 
 ## v4 "Studio" — the factory works like Brism — OK'd 2026-12-14
 Decisions from Yasser (2026-12-14): **order OK**; **the 4 first styles OK**; **Shorts first**: step 4 (long 16:9) is parked until he asks for it. Step 1 = v3 F3 (stickman).
-**Status 2026-12-14 (night):** F3 engine part done in the other session (`749ef7c`, details under "Progress (v3)" → "F3 started"); pushed to GitHub with Yasser's OK (given in chat before he went to sleep). App not published. **Waiting for Yasser** to choose next: F3 step 5 (app: stick spec in the character designer, Cast page, `face` field + new actions in the Script tab, Claude's brief, stick versions of Max/Juno/Ray and the designed cast; needs his OK before publishing) or F2 worlds. Open bug: `brows()` angry/sad tilt is swapped for the old designed/bean characters.
+**Status 2026-12-14 (night):** F3 engine part done in the other session (`749ef7c`, details under "Progress (v3)" → "F3 started"); pushed to GitHub with Yasser's OK (given in chat before he went to sleep). App not published. Yasser (morning): "continue everything, I'm leaving the laptop" → F3 step 5 (app) done in code (`d82663c`, not published, not pushed); now F2 worlds in code. Publishing and pushing wait for his yes. Open bug: `brows()` angry/sad tilt is swapped for the old designed/bean characters.
 Asked 2026-12-14: Yasser sent https://brism.whop.site/ : "this is exactly what I want from you". Rule: same kind of features, our own build, our own name and look; no copy of their product, styles' names or branding. Their view and income numbers are their marketing claims (not checked); never promise views or income.
 
 ### What Brism is (landing page read 2026-12-14; only that page exists, no docs)
@@ -105,7 +105,14 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
   - Gotcha: Python `open(p,'w')` on Windows writes CRLF; the repo is LF (`core.autocrlf false`), so the diff showed every line changed. Fixed by rewriting with LF. Write files in binary or with `newline='\n'`.
   - Final-quality render of the same clip: 5 min 10 s for 18.2 s (545 frames, about 0.57 s a frame incl. voices). Frames checked: all poses right, legs no longer drift.
   - Engine part committed (`749ef7c`) and pushed to GitHub by the Brism session with Yasser's OK.
-  - Next: app step 5 (stick spec in the character designer, Cast page, `face` field and new actions in the Script tab, Claude's brief) — needs Yasser's OK before publishing.
+  - **Step 5 (app) done in code 2026-12-14, NOT published** (`d82663c`, Brism session; Yasser: "continue everything" before leaving the laptop; that is not an OK to publish or push). In `app\index.html`:
+    - Studio: Claude writes a `stick` spec (`STICK_SPEC`, `normStick()`, list `SK`); takes render with `design.py`; approve saves `c.stick`. Studio text describes the house look.
+    - Cast page: `stickSVG()` drawn avatar, label "stickman" (old looks say "(old)"), button "✦ Stickman look by prompt", and **"Stickman versions for the old looks (n)"** (tap again): `toStick()` maps bean/designed characters to a stick spec (main colour, cap/top hat/beanie, glasses, tie, tall+tie → suit, Juno's bow → long hair + lashes + earrings). Old `design`/bean fields stay in the record; the engine prefers `stick`. Changing Color on a stick character also changes its top colour.
+    - Script tab: Face select per beat (`FACES`, "face: auto"), actions nod/salute/clap/cross_arms; `face` saved, sent to the engine, kept by `fixBeats`, asked for in the script writer and punch-up. Brief: house look + faces. `new_cast` and chat `add_character` make stick characters.
+    - Tested with `app\_test.html` (copy deleted): converting Max/Juno/Ray, labels, castList text, Script tab face/action saved (`salute` + `smug`), no JS errors. Engine sheets of the converted Max/Juno/Ray built fine (3 s each).
+    - `engine\figure.py` `shell()`: outside verts next to the kept part are moved onto the cut line (bisection), so hair and hat edges are smooth (they were stepped, following the sphere grid). Old designed characters checked: no change except smoother edges.
+    - Not done: Yasser presses the button himself after the app is published (his live cast is not changed by Claude). Old designed beard is still a big square (old look, left as is).
+  - Next: publish (ask Yasser), then F2 Worlds.
 - **Next after F3: F2 — Worlds** (detailed sets + prop kit). First step: pick CC0 packs and tell Yasser each pack's name and size before downloading.
 
 ## DONE: v2 upgrade (debug, fixes, redesign, new features) — Phases A-E done, pushed and published as b1797230000
