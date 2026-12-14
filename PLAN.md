@@ -7,7 +7,7 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 
 ## v4 "Studio" — the factory works like Brism — OK'd 2026-12-14
 Decisions from Yasser (2026-12-14): **order OK**; **the 4 first styles OK**; **Shorts first**: step 4 (long 16:9) is parked until he asks for it. Step 1 = v3 F3 (stickman).
-**Status 2026-12-14 (night):** F3 engine part done in the other session (`749ef7c`, details under "Progress (v3)" → "F3 started"); pushed to GitHub with Yasser's OK (given in chat before he went to sleep). App not published. Yasser (morning): "continue everything, I'm leaving the laptop" → F3 step 5 (app) done in code (`d82663c`), F2 worlds done in code (`cee4a39`); not published, not pushed. Now F4 camera and motion. Publishing and pushing wait for his yes. Open bug: `brows()` angry/sad tilt is swapped for the old designed/bean characters.
+**Status 2026-12-14 (night):** F3 engine part done in the other session (`749ef7c`, details under "Progress (v3)" → "F3 started"); pushed to GitHub with Yasser's OK (given in chat before he went to sleep). App not published. Yasser (morning): "continue everything, I'm leaving the laptop" → F3 step 5 (app) done in code (`d82663c`), F2 worlds done in code (`cee4a39`); published (`b1797240000`) and pushed after his yes. Now F4 camera and motion. Open bug: `brows()` angry/sad tilt is swapped for the old designed/bean characters.
 Asked 2026-12-14: Yasser sent https://brism.whop.site/ : "this is exactly what I want from you". Rule: same kind of features, our own build, our own name and look; no copy of their product, styles' names or branding. Their view and income numbers are their marketing claims (not checked); never promise views or income.
 
 ### What Brism is (landing page read 2026-12-14; only that page exists, no docs)
@@ -121,7 +121,8 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
   - Fixed after looking: `window` and `cloud` were missing from `PROPS`; house and barn roofs were flipped; brick walls were vertical stripes (needed the wall mapping); wood floor and dirt too orange; palm leaves were a flat star (now droop from the crown).
   - CC0 model packs (Kenney, Quaternius, Poly Haven) NOT downloaded: Yasser was away and wants each pack's name and size first. The code-built sets may be enough; ask him after he sees the picture.
   - Open: a sketch can't change set mid-way; no living things in the world yet (smoke, trees moving: F4); props are placed only behind the cast.
-- **Next: F4 — Camera and motion**, then F5 captions, F6 grey draft + app controls.
+- **Published + pushed 2026-12-14 (Yasser: "publish, push and continue F4")**: build `b1797240000`, artifact version `1797257133-0573` (F3 stickman app + F2 worlds in the app).
+- **Next: F4 — Camera and motion** (in progress), then F5 captions, F6 grey draft + app controls.
 
 ## DONE: v2 upgrade (debug, fixes, redesign, new features) — Phases A-E done, pushed and published as b1797230000
 Asked 2026-12-13: fix what needs fixing, debug the app, add the features we need, redesign (he does not like the look), fix the reels workflow; goal is to grow the account and later sell the method. Never promise income or views.
