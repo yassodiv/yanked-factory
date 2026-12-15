@@ -197,7 +197,7 @@ Cost: about 2-3 Claude calls per script instead of 1.
   - **Published + pushed 2026-12-15 (Yasser: "yes publish and push")**: build `b1797310000`, artifact version `1797349028-8f51`.
   - Not tested: real Claude in the installed app. Test: open sketch 3, Re-plan the spine (its story is in Notes), Rewrite script, read the lines; compare with the old script in this plan's diagnosis.
 
-### Full debug of the factory (app + engine) — PLAN, waiting for Yasser's OK (asked 2026-12-15: "عايزك ت ديباج البرنامج بتاع المصنع كله")
+### Full debug of the factory (app + engine) — OK'd 2026-12-15 (Yasser: "ابدأ الـ debug"), IN PROGRESS (asked 2026-12-15: "عايزك ت ديباج البرنامج بتاع المصنع كله")
 Goal: find every bug in `app\index.html` and `engine\`, rank them, fix the ones Yasser picks. Finding = no code changes; fixing starts only after his OK on the bug list.
 Steps:
 1. **Static checks:** `python -m py_compile` on every `engine\*.py` + a name check (unused/undefined names); the app script parsed in the browser pane; look for leftovers (dead functions, old fields, `TODO`).
@@ -208,6 +208,29 @@ Steps:
 6. **Installed-app only** (runPy, Blender from the app, portraits, Hear voice, post buttons, self-update): a short checklist for Yasser, since they can't be tested here.
 7. **Report:** bug list by severity (breaks / wrong / ugly) with where and how to reproduce → Yasser picks → fix, test, commit each; ask before publish + push.
 Broad code reading goes to a subagent that brings back only findings (CLAUDE.md rule).
+
+**Results 2026-12-15 (steps 1-7 done, no code changed; WAITING for Yasser to pick what to fix):**
+- Step 1: every `engine\*.py` compiles; name check clean (bind() globals are fine). Only `render.py:22` unused `ImageFilter`. App script parses and loads, no console errors.
+- Step 2: all engine scripts pass (design 11 s, still 33 s, sketch/story drafts 46-49 s, voice, research 3 sources, trends 80 shorts, usage). Outputs looked at (test files in the session scratchpad `eng\`).
+- Steps 3-4: all 13 tabs open with 0 errors (empty and with data); new sketch + every Script Claude button with bad replies ({}, null, string, rate limit): no crashes.
+- Bug list (B = breaks/wrong for the reel, W = wrong, U = ugly):
+  1. B `firstPost` (index.html:888): mixes exact post time with 12:00 of the same day → any reel posted after 12:00 gets t0 = 12:00; 24 h / 7 day check-ins start up to 12 h early.
+  2. B Punch up (1060-1062) and Apply notes (1704): the JSON Claude is asked for has no `fx`/`card` (story: `src`/`show`/`check`) → story events, fact cards and sources are dropped. `coldFix` merges correctly.
+  3. B Frame 1 empty: Claude can put `walk_in` on beat 1 (sketch 3: frame 1 = Juno + empty couch, speaker enters at 0.5 s). Rule needed: no walk_in on beat 1.
+  4. W Magic: Hook lab and Black Crown audit are skipped (`magic()` 1659-1687 → writeScript → enqueue final). Magic also turns story ideas from the bank into comedy sketches (1665/1682 drops `format`).
+  5. W Story flood wave covers the whole screen for ~0.5 s on the hook line (`_f8` draft at 1.3-1.8 s).
+  6. W Script row: line box 31 px at 826 px width, 18 px at 1000, 223 px at 1280 (`.bt` CSS 155-157; breakpoint 760 too low).
+  7. W `brows()` (blender_scene.py:736) angry/sad swapped (math: angry raises the inner end). Only designed/bean chars; stickmen not affected.
+  8. W Set list offered to Claude (1704, 1890) has 5 sets; SETS has 9.
+  9. W Two renders can run at once (Animate buttons + chat `render_sketch` call `renderLocal` directly, only the queue serialises); the same sketch queued later fails "Already rendering".
+  10. W Fake "1" Instagram follower before anything is typed (`acct.followers:1`, 852).
+  11. W Version history: `loadSource` (2112) labels new builds with an old hard-coded summary.
+  12. W (offline only) Claude usage not saved locally (950); saved queue lost if desktop loads first (1637 + loadLocal 2231); late db answer overwrites local edits (2235).
+  13. U Stop button doesn't appear for a render started from the pane until it re-renders (1501/1508); queued drafts show as "preview" (1646); `.chips` CSS defined twice (291/512) restyles prop ✕; chat `create_sketch` jumps the screen to Board; empty Claude answer shows nothing (no "Claude returned nothing" message); character sheet: overall straps break into pieces at the shoulder (design sheet face view).
+  14. Dead code: `DESIGN_SPEC` (1111), `assets` (852), `e.feedback` (1547), `CFG.engine` default render.py (1456), `render.py:22` import.
+  - Low/unsure: Inbox Approve doesn't check a final file exists (1738); `paneScript` sets cast without saving (1043); `update_sketch` accepts unknown cast ids (2193); final re-render at Post resets approval (1492).
+- Step 6 checklist for Yasser (installed app only): Laptop engine connects; Hear voice; portraits load; render a draft + final from the queue; Stop a render; Post buttons open the 3 upload pages and copy the caption; self-update Prepare (don't publish).
+Next: Yasser picks bug numbers → fix each, test, commit; ask before publish + push.
 ### Story FX: the picture shows the story — steps 1-8 DONE 2026-12-15 (Yasser: "ابدأ نفّذ"), published and pushed
 Problem: in a story reel the narrator says "a wave of molasses killed 21 people" and the screen shows a man standing in an empty set. Sound and picture tell two stories, and the viewer swipes. Props today are static per sketch (`job.props`, set once); nothing happens on a beat.
 Goal: every story beat can call an **event** that happens on screen at that moment, made with keyframes (no physics simulations), so a preview render stays about as fast as now.
