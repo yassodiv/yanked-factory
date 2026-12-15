@@ -1,6 +1,6 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
@@ -143,7 +143,7 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
   4. Safe zones: nothing in the top 12% (app bars) or right 15% (buttons) or bottom 22% (caption + handle of the apps). The @handle tag moves into the safe area.
   5. App: Idea tab field "Top title (first 2 s)", Claude's sharpen/brief fills it; Script tab: key word per beat (optional); both sent in the render job.
   6. Check: render captions over a still/short clip and look at frames (word pop, key colour, title), then commit.
-  - **Steps 1-6 done in code 2026-12-15, NOT published, not pushed.** Test video: `jobs\_f5\f5_test.mp4` (F4 clip frames + new captions), frames `jobs\_f5\contact.jpg`, `contact2.jpg`.
+  - **Steps 1-6 done in code 2026-12-15 (`7638835`), NOT published, not pushed.** Full preview through `sketch.py` with a title and a `*starred*` word: `jobs\_f5\full\f5_full.mp4` (18.2 s, stars not shown or spoken). Test video: `jobs\_f5\f5_test.mp4` (F4 clip frames + new captions), frames `jobs\_f5\contact.jpg`, `contact2.jpg`.
     - `sketch.py`: `write_ass(path, beats, handle, hook_title, colors)`, helpers `word_groups`, `key_index`, `bright`, `ass_col`, `wrap_title`, `FILLER`. Caption style Arial Black 102, outline 9, bottom margin 590, L 90 / R 160. Hook style = BorderStyle 3 (opaque red box) at 380 px from the top; @handle tag stays at 290.
     - Key word only auto-picked on lines of 4+ words (on short lines the yellow active word is enough). Cast without a colour (stick characters have none in the job) get a palette by cast order.
     - TTS strips `*` (engine `tts` and app `playVoice`).
