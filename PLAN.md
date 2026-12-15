@@ -196,6 +196,23 @@ Cost: about 2-3 Claude calls per script instead of 1.
   - **Published + pushed 2026-12-15 (Yasser: "yes publish and push")**: build `b1797310000`, artifact version `1797349028-8f51`.
   - Not tested: real Claude in the installed app. Test: open sketch 3, Re-plan the spine (its story is in Notes), Rewrite script, read the lines; compare with the old script in this plan's diagnosis.
 
+### Music that isn't boring — steps 1-4 DONE in code 2026-12-15 (Yasser OK'd: "yes go ahead"), waiting for Yasser to listen; NOT published
+Diagnosis: `music_bed()` in `engine\sketch.py` is one fixed loop: the same C G Am F arpeggio at 112 bpm, no drums, at 6% volume, in **every** reel. It never changes, never builds, never reacts to the punchline. That is why it's boring.
+Path (recommended): a better music generator in code, free and offline, no downloads. A real CC0 music library stays for Studio step 5 (needs Yasser's yes per download).
+Steps:
+1. `engine\sketch.py`: `music_bed(seconds, style, seed, beats)` with 5 styles: **bouncy** (comedy, 120 bpm), **sneaky** (pizzicato, plotting/suspense), **chill** (lo-fi, swung hats), **tense** (low pulse, rising), **funky** (fast, slap bass). Each: tempo, key, chord progressions, instruments (pluck, bass, pad, lead) and synthesized drums (kick, snare, hats).
+2. Variation: the seed (from the title) picks the key, the progression and the melody, so no two reels sound the same; 4-bar sections A/B with a drum fill before each change.
+3. Follow the story: music ducks under the lines, drops out right before the punchline (1 beat of silence), then a stinger hit on the punchline; short tail at the end so the reel loops.
+4. Job field `"music": "auto|bouncy|sneaky|chill|tense|funky|off"`; auto = Claude picks it with the script (`e.music`), else from the light mood. App (`app\index.html`): a Music select next to Light mood + the job carries it. Docs: `docs\engine.md`, `docs\app.md`.
+5. Test: render 5 audio-only samples (one per style, 15 s) to `jobs\_music_test\` → Yasser listens and kills/keeps styles; then one full preview render of a sketch.
+6. Commit after each step; ask before publishing/pushing.
+Progress 2026-12-15:
+- Done: `engine\music.py` (5 styles, seed variation, A A B sections, fills/risers/crash, duck, punchline drop + stinger, `pick()` for auto); `sketch.py` uses it (old `tone`/`music_bed` removed, prints "Music: <style>"); app Music select + Claude picks `music` in both script writers + `update_sketch` + job field; docs.
+- Level: first try -15 dB under the voices measured about 21 dB under in the mix: too far back, raised to `LEVEL_DB = -13`.
+- Tested: samples render in about 1 s for all 5. Spectrograms show the sections, drop and stinger. Sketch 3's real voices mixed with each style; app test copy: Music select shows, saves `e.music`, no JS errors.
+- Can't be checked by Claude: how it actually sounds. **Yasser listens**: `jobs\_music_test\sketch3_<style>.mp4` (old sketch 3 video + new music) and `music_<style>.wav` (music only, 16 s).
+- Failed approaches: patching `subprocess.Popen` globally to stop before Blender broke `asyncio` import (kokoro) → subclass that stops only Blender. Multi-string PowerShell `.Replace` with `+` joins inside `@(...)` broke 2 app edits → reverted, redone with the Edit tool.
+- Next: Yasser's verdict per style (keep/kill/fix), tune, then ask before publish + push.
 ### Black Crown audit — DONE in code 2026-12-15, NOT published (Yasser: "yes publish, push and start the audit", 2026-12-15; scope as described to him)
 Goal: before a render, Claude scores the script on Black Crown part 5 (HOOK, RETENTION, PAYOFF, SHAREABILITY, 0-10 each), names the weakest beat and gives one rewrite; the app warns before a render when the score is low.
 Steps (`app\index.html` only):

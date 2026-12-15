@@ -35,6 +35,7 @@ Every script prints lines the app reads:
   "props": [{"name": "crate", "x": 2.4, "y": 1.6, "rot": 0, "scale": 1.0, "color": "#hex"}],
   "quality": "draft | preview | final",
   "mood": "",
+   "music": "auto",
   "shake": 1,
   "handle": "@yanked.x",
   "caption": "optional, saved next to the video",
@@ -51,6 +52,7 @@ Every script prints lines the app reads:
 - Costumes per sketch are done in the app: it changes the cast member's `stick` spec (headwear, top type, top colour) in the job only; the engine sees a normal `stick` spec.
 - `still`: frame number for a single still (clamped to the last frame); writes `still.jpg`.
 - `mood` (optional): light mood: `day`, `golden`, `morning`, `overcast`, `night`, `indoor_warm`, `indoor_cool`, `storm`. Empty = the set's default (living → indoor_warm, kitchen/office/factory → indoor_cool, street/farm → golden, park/beach → day, station → morning).
+- `music` (optional): `auto` (default), `bouncy`, `sneaky`, `chill`, `tense`, `funky` or `off`. Auto: stories → `tense` (`chill` in golden/morning light); sketches by mood (night → sneaky, storm → tense, overcast/indoor_cool → chill, golden → funky), else bouncy or funky from the title. The app sends Claude's pick from the script step.
 - `props` (optional, up to 12): extra props from `world.PROPS` (sofa, armchair, coffee_table, table, chair, desk, monitor, laptop, office_chair, tv, bookshelf, floor_lamp, plant, tree, pine, palm, bush, bench, street_lamp, car, bus_stop, crate, box_stack, barrel, fence, haystack, umbrella, rock, traffic_cone, trash_can, sign, cart, door, picture, fridge, stove, counter, water_cooler, whiteboard, clock, tractor, machine, shelving, lifeguard_tower, towel, house, shop, barn, train, conveyor, window, cloud). x = left/right (cast stands on y 0 at x -3..3), y = depth behind the cast (keep ≥ 0.9). An unknown name prints `PROP_UNKNOWN` and is skipped.
 - Sets come from `world.py` (`world.build`); `"old_sets": true` in the scene uses the old simple sets in `blender_scene.build_set`. Wide shots stand back further (distance 5.0 + 0.62 × cast span) so the world shows above the cast.
 - Speed with the detailed sets: the 18.2 s stick clip in the street set took 111 s as a preview (98 s on the old park set). Character sheets use `studio`.
@@ -65,7 +67,7 @@ Every script prints lines the app reads:
 
 ## Reel output (sketch.py)
 - 1080x1920, 30 fps, H.264 high profile, bt709 tagged; finals render PNG frames (previews JPEG).
-- Audio: loudness normalised to about -14 LUFS (`loudnorm`), 48 kHz stereo AAC 192k. Music bed fades out over 0.3 s.
+- Audio: loudness normalised to about -14 LUFS (`loudnorm`), 48 kHz stereo AAC 192k. Music: `engine\music.py`, made in code (no samples). Each title gets its own tempo, key, chords and tune; 4-bar sections (A A B) with a fill or riser and a crash at each change. Level -13 dB RMS under the voices, ducked about 7 dB under each line, stops 0.12 s before the punchline (the last spoken beat, when there are 3+ lines) and a stinger hits right after it. Samples: `python engine\music.py` → `jobs\_music_test\music_<style>.wav`.
 - Timing: 0.12 s lead, 0.28 s gap between lines, no gap after the last line, 0.45 s tail (so the reel loops). A STEP note warns when a reel is over 45 s.
 - Captions (F5): big word-by-word captions (Arial Black 102, thick outline), groups of up to 3 words / ~15 letters, a break after . ! ? (and after a comma once the group has 2 words), no lonely last word. The word being said is yellow and pops (118% -> 100% in 90 ms); the key word is in the speaker's colour (made bright enough to read; grey/white speakers and cast without a colour get a fixed palette). Key word = `*word*` in the line (stars are not spoken), else the beat's `key`, else the longest non-filler word on lines of 4+ words. Bottom of the caption 590 px above the frame bottom; margins left 90, right 160 (side buttons).
 - Hook title: job `hook_title`, white on a red box (`#e64639`), top-centre 380 px down, pops in and fades out by 2.2 s. @handle tag stays at 290 px down, above it.

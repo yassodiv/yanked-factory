@@ -51,3 +51,6 @@ Look: "Clean studio" (dark, Inter, red only for the brand and the main action). 
 
 ## Posting
 Assisted only. Post buttons copy the caption (or YouTube title), show the video in Explorer, and open the platform's upload page. Yasser pastes the reel link back and types the numbers in by hand in the sketch's Numbers tab. The app does not fetch numbers any more (removed 2026-12-13: Instagram hides views without a login and Yasser chose to type them).
+
+## Music
+Cast & set has a **Music** select (`MUSICS`): Auto, Bouncy, Sneaky, Chill, Tense, Funky, No music. The script writers (sketch and story) ask Claude for "music" (`MUSIC_ASK`) and store it in `e.music`; `update_sketch` accepts it too. The render job sends `music` (`auto` when empty); the engine makes the track (`engine\music.py`, see `docs\engine.md`).

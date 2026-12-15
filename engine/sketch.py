@@ -21,6 +21,7 @@ job.json:
   "quality": "draft" | "preview" | "final",   (draft = grey Workbench render of the first ~6-10 s, about a minute)
   "mood": "day|golden|morning|overcast|night|indoor_warm|indoor_cool|storm" (empty = the set's default),
   "shake": 0 | 1 | 2  (camera shake: off, normal, strong),
+  "music": "auto|bouncy|sneaky|chill|tense|funky|off"  (background music style, see music.py; auto = from format + mood),
   "props": [ {"name": "prop from world.PROPS", "x": 0, "y": 1.6} ]
 }
 
@@ -40,6 +41,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from render import MODELS, SR, find_ffmpeg, say, write_wav  # noqa: E402
+from music import music_bed, pick as pick_music  # noqa: E402
 
 FPS = 30
 ROOT = os.path.dirname(HERE)
@@ -137,32 +139,6 @@ def envelope(clip):
 
 
 # ---------------------------------------------------------------- sound
-def tone(freq, dur, decay=6.0, harm=(1, 0.5, 0.25)):
-    t = np.arange(int(SR * dur)) / SR
-    w = sum(a * np.sin(2 * np.pi * freq * (i + 1) * t) for i, a in enumerate(harm))
-    return (w * np.exp(-t * decay)).astype(np.float32)
-
-
-def music_bed(seconds):
-    """Light plucky loop: C G Am F at 112 bpm."""
-    beat = 60 / 112
-    chords = [(261.6, 329.6, 392.0), (196.0, 246.9, 293.7), (220.0, 261.6, 329.6), (174.6, 220.0, 261.6)]
-    out = np.zeros(int(SR * (seconds + 2)), dtype=np.float32)
-    t, i = 0.0, 0
-    while t < seconds:
-        ch = chords[(i // 8) % 4]
-        note = ch[[0, 1, 2, 1][i % 4]] * (2 if i % 8 >= 4 else 1)
-        p = tone(note, beat * 1.2, decay=7)
-        a = int(t * SR)
-        out[a:a + len(p)] += p * 0.5
-        if i % 2 == 0:
-            b = tone(ch[0] / 2, beat * 1.6, decay=3.5, harm=(1, 0.3))
-            out[a:a + len(b)] += b * 0.6
-        t += beat / 2
-        i += 1
-    return out[: int(SR * seconds)] * 0.06
-
-
 def sfx(kind):
     t = np.arange(int(SR * 0.5)) / SR
     if kind == "jump":  # boing
@@ -428,10 +404,15 @@ def main():
         if fx is not None:
             a = int((e["t0"] + (0.12 if e["action"] in ("jump", "surprised") else 0)) * SR)
             mix[a:a + len(fx)] += fx[: len(mix) - a]
-    bed = music_bed(total)
-    fade = min(len(bed), int(0.3 * SR))  # fade the music out instead of a hard cut
-    if fade:
-        bed[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)
+    # music: ducks under the lines, drops out for the punchline (the last spoken beat), stinger right after it
+    seed = zlib.crc32(str(job.get("title", "")).encode("utf-8"))
+    style = pick_music(job, seed)
+    spoken = [e for e in sbeats if e["clip"] is not None]
+    speech = [(e["s0t"], e["s0t"] + e["dur"]) for e in spoken]
+    punch = speech[-1] if len(spoken) >= 3 and speech[-1][0] > 3 else None
+    vrms = float(np.sqrt(np.mean(np.concatenate([e["clip"] for e in spoken]) ** 2))) if spoken else None
+    say("STEP", f"Music: {style}")
+    bed = music_bed(total, style, seed, speech, punch, vrms)
     mix[: len(bed)] += bed
     peak = np.max(np.abs(mix)) or 1
     mix = (mix / peak * 0.9)[: int(total * SR)]
