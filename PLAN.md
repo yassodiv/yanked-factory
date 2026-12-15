@@ -152,7 +152,19 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
     - Failed first: `groups[-2] += groups.pop()` (Python reads the index before the pop → IndexError); a comma always breaking the group gave one-word flashes ("MORNING," / "SIR!").
     - Browser test (`app\_test.html`, deleted): Idea field saves, Script tab opens, no JS errors (only the blocked font).
 - **Published + pushed 2026-12-15 (Yasser: "publish, push and continue F6")**: build `b1797250000`, artifact version `1797300447-0859` (F4 camera + F5 captions/hook title in the app).
-- **Next:** F6 grey draft + app controls.
+- **F6 — Grey draft + app controls: started 2026-12-15** (Yasser: "publish, push and continue F6"). Steps:
+  1. Engine: job `quality: "draft"`: Workbench render (grey tones from each material's colour, cavity + outline, no compositor), half size, only the first whole beats up to ~6-10 s; sound and captions cut to the same length; small "DRAFT" tag. Goal: under ~1 min instead of minutes.
+  2. App Render tab: "Grey draft (first seconds)" button before the preview; "Play draft".
+  3. App Cast & set tab: light mood (auto + 9 moods), camera shake (off / normal / strong), per-sketch costume (headwear + top for each stick cast member, this sketch only); all sent in the render job.
+  4. Claude's brief and script writer know moods, shake and costumes (JSON fields `mood`, `costumes`).
+  5. Docs: `sketch.py` doc lines, `docs\engine.md`.
+  6. Check: draft of the test clip (time + frames), browser test of the app (`_test.html`, then delete), commit. Publish waits for Yasser.
+  - **Steps 1-6 done in code 2026-12-15, NOT published, not pushed.** Engine `d64369b`, app + docs in the next commit. Draft video: `jobs\_f6\draft.mp4`, frames `jobs\_f6\contact.jpg`.
+    - Engine: `quality: "draft"` → `draft_setup()` (Workbench, studio light, cavity, shadows, exposure 0.7, grey sky) + `draft_greys()` (each material → grey of the same lightness; `ol` outline shells off). `sketch.py`: `DRAFT_MIN` 6 s / `DRAFT_MAX` 10 s, scene `frame_end`, ffmpeg `-t`, "GREY DRAFT" tag (`write_ass(..., corner=)`). Park clip: 6.9 s of draft in 38-51 s total (the full preview was 104 s for 18.2 s).
+    - App: Animate tab "Grey draft (first seconds)" + "Play draft" (`e.render.draft`); Cast & set: Light mood (`e.mood`, `MOODS`), Camera shake (`e.shake`, `SHAKES`), "Costumes in this sketch" (`e.costumes`, `fixCostumes`, `dressed()`: headwear, top, top colour, only in the render job; "Own look" clears). Script writer returns `mood` + `costumes`; brief explains them; chat `update_sketch` takes hookTitle/mood/shake/costumes; `render_sketch` takes `draft`.
+    - Failed first: (1) Workbench ignores the material's backface culling, so the inverted-hull outline shells covered everything (characters and trees came out black); turning on the viewport culling hid the face patches (eyes) instead, so the `ol` modifiers are switched off. (2) Studio light made the off-white head mid-grey: exposure 0.7 + lum^0.6 greys. (3) The brief used `SK` before it was defined (TDZ error, whole app did not start): caught in the browser test, the brief text now names no list.
+    - Browser test: mood/shake/costume controls save, the job gets the costume and the cast record does not change, "Own look" clears, no JS errors. Draft button only shows in the installed app (not tested there).
+    - Open: costumes only for stickman cast members (old looks are skipped); mood is per sketch, not per beat.
 
 ## DONE: v2 upgrade (debug, fixes, redesign, new features) — Phases A-E done, pushed and published as b1797230000
 Asked 2026-12-13: fix what needs fixing, debug the app, add the features we need, redesign (he does not like the look), fix the reels workflow; goal is to grow the account and later sell the method. Never promise income or views.

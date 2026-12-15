@@ -32,7 +32,9 @@ Every script prints lines the app reads:
   "title": "The Subscription",
   "set": "living | kitchen | office | street | park | station | beach | factory | farm",
   "props": [{"name": "crate", "x": 2.4, "y": 1.6, "rot": 0, "scale": 1.0, "color": "#hex"}],
-  "quality": "preview | final",
+  "quality": "draft | preview | final",
+  "mood": "",
+  "shake": 1,
   "handle": "@yanked.x",
   "caption": "optional, saved next to the video",
   "hook_title": "optional title in a red box at the top, first 2.2 s",
@@ -41,6 +43,8 @@ Every script prints lines the app reads:
 }
 ```
 - `pause`: extra silence in seconds after the line (0-1.5). A beat with no line lasts its pause (or 1.2 s).
+- `quality: "draft"` (v3 F6): grey draft. Workbench engine (`draft_setup`, `draft_greys` in `blender_scene.py`): each material becomes a grey of the same lightness, the inverted-hull ink shells (`ol` solidify) are switched off and Workbench draws its own outline; studio light, cavity, soft shadows, exposure 0.7, no compositor, no depth of field, half size. Only the first whole beats up to 6 s are rendered (`DRAFT_MIN`), cut at 10 s at most (`DRAFT_MAX`); sound and captions are cut to the same length, a red "GREY DRAFT" tag sits top left. The 18.2 s park clip: 6.9 s of draft in about 40 s (voices included).
+- Costumes per sketch are done in the app: it changes the cast member's `stick` spec (headwear, top type, top colour) in the job only; the engine sees a normal `stick` spec.
 - `still`: frame number for a single still (clamped to the last frame); writes `still.jpg`.
 - `mood` (optional): light mood: `day`, `golden`, `morning`, `overcast`, `night`, `indoor_warm`, `indoor_cool`, `storm`. Empty = the set's default (living → indoor_warm, kitchen/office/factory → indoor_cool, street/farm → golden, park/beach → day, station → morning).
 - `props` (optional, up to 12): extra props from `world.PROPS` (sofa, armchair, coffee_table, table, chair, desk, monitor, laptop, office_chair, tv, bookshelf, floor_lamp, plant, tree, pine, palm, bush, bench, street_lamp, car, bus_stop, crate, box_stack, barrel, fence, haystack, umbrella, rock, traffic_cone, trash_can, sign, cart, door, picture, fridge, stove, counter, water_cooler, whiteboard, clock, tractor, machine, shelving, lifeguard_tower, towel, house, shop, barn, train, conveyor, window, cloud). x = left/right (cast stands on y 0 at x -3..3), y = depth behind the cast (keep ≥ 0.9). An unknown name prints `PROP_UNKNOWN` and is skipped.
