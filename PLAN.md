@@ -173,6 +173,25 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
 - **Published + pushed 2026-12-15 (Yasser: "yes publish and push")**: build `b1797280000`, artifact version `1797306203-410b` (Black Crown audit + board title fix + stickman for every character). To check in the installed app: sketch 3 card short, cast all stickman, a real audit score.
 - **Next (order agreed 2026-12-15):** story props/effects so the world shows the story → experiment lab (test and kill formats by real numbers) once 5-10 reels are posted. Grey draft still to be tried in the installed app.
 
+### Script quality: lines that follow each other (Black Crown method) — PLAN, WAITING FOR YASSER'S OK
+Asked 2026-12-15: "the reel doesn't make any sense, every line has nothing to do with the next line; improve the script writing quality using the black crown method".
+
+Diagnosis (sketch 3 "The last message", read from the artifact db):
+- Yasser's horror brief was pasted into the title (now in Notes); premise and twist were empty. The script writer only sends title/premise/twist/hook/notes and always writes a comedy sketch with the house cast, so it bent a horror story into a landlord gag.
+- The result breaks the chain: Max "don't open the door" → Juno answers about bills (side joke, no reaction) → "who has a spare key?" → Ray "Nobody needed to open it. I'm the landlord" (answers nothing) → "why text me from MY number?" → "Rent's late" (the twist is not set up anywhere).
+- The writer goes from idea straight to final beats in one call, and the same call also picks action, camera, face, props, mood, costumes and 4 captions: the logic gets the least attention. There is no step that plans the cause-and-effect chain first.
+- Black Crown part 4 pushes "unpredictable structures", "pattern interruptions", "surreal": without a counter-rule Claude reads that as random jumps. Black Crown part 5 itself asks for progression and a payoff that pays off what was set up.
+- The audit scores hook/retention/payoff/share but never checks if line N follows from line N-1.
+
+Plan (`app\index.html`; each step: change, browser test on `_test.html`, commit; publish only after Yasser says yes):
+1. **Story source:** the writer reads the premise, twist, hook and Notes (a pasted brief counts as the story); if premise is empty and Notes hold a story, it follows the Notes. Genre is free (horror, thriller, comedy), not always a gag. `cleanTitle` also cuts at an inline "#" heading.
+2. **Spine first (new step, Black Crown part 5):** Claude writes a spine before any line: logline (one sentence), the question that opens in second 1, the chain of 5-8 beats where each one is "BUT" or "THEREFORE" of the one before (never "and then"), what the payoff answers, and the setup line that plants it. Shown in the Script tab, editable; Magic uses it without stopping.
+3. **Lines from the spine:** the writer turns the spine into lines with rules: every line reacts to or answers the line before; one thread only (side jokes only if they push the thread); a viewer who reads only the captions understands the story; surprise comes from escalation inside the logic, never from a random jump; the twist must be planted earlier. Action, camera and face stay in the same call but come after the line.
+4. **Cold-read check + one auto-fix:** after writing, a second Claude call reads only the lines (no premise) and says what happens in two sentences and which links are broken (line N does not follow line N-1). If anything is broken, the writer rewrites only those lines once. The audit gets a 5th score: LOGIC (0-10) with the broken links listed; low logic counts as a low audit.
+5. **Brief rule:** add to the Claude brief: "unpredictable is not random: escalate inside one logic". Black Crown text itself stays as Yasser wrote it.
+6. **Check:** browser test with a fake Claude; then Yasser rewrites sketch 3 in the installed app (real Claude) and we compare old vs new script. Docs + commit.
+Cost: about 2-3 Claude calls per script instead of 1.
+
 ### Black Crown audit — DONE in code 2026-12-15, NOT published (Yasser: "yes publish, push and start the audit", 2026-12-15; scope as described to him)
 Goal: before a render, Claude scores the script on Black Crown part 5 (HOOK, RETENTION, PAYOFF, SHAREABILITY, 0-10 each), names the weakest beat and gives one rewrite; the app warns before a render when the score is low.
 Steps (`app\index.html` only):
