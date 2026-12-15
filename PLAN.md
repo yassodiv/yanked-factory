@@ -173,7 +173,7 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
 - **Published + pushed 2026-12-15 (Yasser: "yes publish and push")**: build `b1797280000`, artifact version `1797306203-410b` (Black Crown audit + board title fix + stickman for every character). To check in the installed app: sketch 3 card short, cast all stickman, a real audit score.
 - **Next (order agreed 2026-12-15):** story props/effects so the world shows the story → experiment lab (test and kill formats by real numbers) once 5-10 reels are posted. Grey draft still to be tried in the installed app.
 
-### Script quality: lines that follow each other (Black Crown method) — PLAN, WAITING FOR YASSER'S OK
+### Script quality: lines that follow each other (Black Crown method) — DONE in code 2026-12-15 (Yasser: "approved"), NOT published
 Asked 2026-12-15: "the reel doesn't make any sense, every line has nothing to do with the next line; improve the script writing quality using the black crown method".
 
 Diagnosis (sketch 3 "The last message", read from the artifact db):
@@ -191,6 +191,9 @@ Plan (`app\index.html`; each step: change, browser test on `_test.html`, commit;
 5. **Brief rule:** add to the Claude brief: "unpredictable is not random: escalate inside one logic". Black Crown text itself stays as Yasser wrote it.
 6. **Check:** browser test with a fake Claude; then Yasser rewrites sketch 3 in the installed app (real Claude) and we compare old vs new script. Docs + commit.
 Cost: about 2-3 Claude calls per script instead of 1.
+- **Steps 1-6 done in code 2026-12-15.** `writeSpine`, `coldFix`, `spineHtml`, `linesOnly`, `logicNote` in `app\index.html`; brief "Story logic" rule; audit LOGIC (5 scores, /50, broken links); `cleanTitle` cuts at an inline `#` heading (sketch 3 title becomes "THE LAST MESSAGE"). Docs in `docs\app.md`.
+  - Browser test with a fake Claude (`_test.html`, deleted): spine → lines (prompt carries the spine and the logic rule) → cold read (lines only, no premise) → fix rewrote only beat 2 → audit 29/50 with Logic and broken links; Script tab shows the Spine card (cold read badge) and "Re-plan the spine". No JS errors.
+  - Not tested: real Claude in the installed app. Test: open sketch 3, Re-plan the spine (its story is in Notes), Rewrite script, read the lines; compare with the old script in this plan's diagnosis.
 
 ### Black Crown audit — DONE in code 2026-12-15, NOT published (Yasser: "yes publish, push and start the audit", 2026-12-15; scope as described to him)
 Goal: before a render, Claude scores the script on Black Crown part 5 (HOOK, RETENTION, PAYOFF, SHAREABILITY, 0-10 each), names the weakest beat and gives one rewrite; the app warns before a render when the score is low.

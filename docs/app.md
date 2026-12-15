@@ -41,9 +41,13 @@ Look: "Clean studio" (dark, Inter, red only for the brand and the main action). 
 - Why not Claude's web search: the `sample` web search fails on pages with `full-access`, and the app needs full access for the engine. So the engine fetches the sources and Claude reads them.
 - Magic with True stories: idea -> research -> fact brief, then it stops and waits for Yasser's Brief OK (no render).
 
+## Script logic (spine first)
+- "Write script" for a sketch: 1) `writeSpine`: genre, logline, the question of second 1, 5-8 beats each starting BUT or THEREFORE, plant, payoff; the story source is premise/twist/hook, else Notes (a pasted story is followed, any genre). Saved as `e.spine` (text, editable in the Script tab; "Re-plan the spine" makes a new one). 2) the lines are written from the spine. 3) `coldFix`: a cold read of the lines only (no premise) scores the logic 0-10 and lists broken links; if anything is broken (or logic under 7, or the payoff is not planted) one fix call rewrites only those beats. Saved as `e.logic` {story, logic, broken, planted, fixed}. Story reels get the cold read too.
+- The Claude brief has a "Story logic" rule (one thread, every line follows the one before, unpredictable is not random). Punch up keeps the chain.
+
 ## Black Crown audit
-- Script tab "Black Crown audit": Claude scores the script 0-10 on hook, retention, payoff and shareability (Black Crown part 5), verdict ship / fix / kill, the weakest beat and one rewrite ("Use this fix"), up to 3 notes. Saved as `e.audit` with `key` = hash of the beats (`scriptKey`); any script change makes it out of date ("script changed: run it again").
-- Animate tab: a banner when there is no audit, it is out of date, or it is low (`AUD_LOW` = under 24/40, or verdict kill). With a current low audit, Quick preview and Render final need a second tap (`auditGuard`). The grey draft is never blocked. Magic does not run the audit.
+- Script tab "Black Crown audit": Claude scores the script 0-10 on hook, logic (does every line follow the one before; broken links listed), retention, payoff and shareability (Black Crown part 5), out of 50, verdict ship / fix / kill, the weakest beat and one rewrite ("Use this fix"), up to 3 notes. Saved as `e.audit` with `key` = hash of the beats (`scriptKey`); any script change makes it out of date ("script changed: run it again").
+- Animate tab: a banner when there is no audit, it is out of date, or it is low (under 60% of the maximum, logic under 6, or verdict kill; old 4-score audits count out of 40). With a current low audit, Quick preview and Render final need a second tap (`auditGuard`). The grey draft is never blocked. Magic does not run the audit.
 
 ## Posting
 Assisted only. Post buttons copy the caption (or YouTube title), show the video in Explorer, and open the platform's upload page. Yasser pastes the reel link back and types the numbers in by hand in the sketch's Numbers tab. The app does not fetch numbers any more (removed 2026-12-13: Instagram hides views without a login and Yasser chose to type them).
