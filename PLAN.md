@@ -151,7 +151,8 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
     - Decided: captions not in the exact middle (they would cover faces in close shots); at ~66% height they cross the body, not the face.
     - Failed first: `groups[-2] += groups.pop()` (Python reads the index before the pop → IndexError); a comma always breaking the group gave one-word flashes ("MORNING," / "SIR!").
     - Browser test (`app\_test.html`, deleted): Idea field saves, Script tab opens, no JS errors (only the blocked font).
-- **Next after F5:** F6 grey draft + app controls.
+- **Published + pushed 2026-12-15 (Yasser: "publish, push and continue F6")**: build `b1797250000`, artifact version `1797300447-0859` (F4 camera + F5 captions/hook title in the app).
+- **Next:** F6 grey draft + app controls.
 
 ## DONE: v2 upgrade (debug, fixes, redesign, new features) — Phases A-E done, pushed and published as b1797230000
 Asked 2026-12-13: fix what needs fixing, debug the app, add the features we need, redesign (he does not like the look), fix the reels workflow; goal is to grow the account and later sell the method. Never promise income or views.
