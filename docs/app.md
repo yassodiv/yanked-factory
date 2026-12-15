@@ -34,5 +34,12 @@ Look: "Clean studio" (dark, Inter, red only for the brand and the main action). 
 - Beats are `{who, say, action, face, cam, pause}`. `face` (Script tab; empty = the action picks it): neutral, happy, laugh, sad, angry, scared, surprised, smug, confused, tired, embarrassed. Actions include nod, salute, clap, cross_arms (v3 F3). `pause` is extra silence in seconds after the line (0-1.2), set in the Script tab; the engine adds it after the line.
 - Sketches from the database are updated in place (same object), so a screen that holds a sketch always sees newer saves (for example a render that finished while the workbench was open).
 
+## Story format (v3 F7)
+- Sketch field `format: "story"` ("+ New story" on the board, "Make 5 story ideas" in Ideas, Magic "Format: True stories"). Story fields: `topic`, `angle`, `links`, `sources` (id, title, url; the full text stays in `jobs\<id>\research.json`), `brief` {facts:[{t,src}], hook, payoff, score, why, warning}, `briefOk`, `outline`, `outlineOk`, `narrator` {voice, speed}.
+- Idea tab = gates: Research (`research.py`) -> Write fact brief (Claude, only from the source text) -> Brief OK -> Write outline -> Outline OK. The sketch cannot leave Idea, and the script writer (`writeStory`) refuses, until both are OK. Research again or a new brief resets the later gates.
+- Story beats add `show` (who acts on screen during a narrator line), `src` (source numbers) and `check` (red badge: not backed by the sources). The script writer adds a "Sources" list to the YouTube description.
+- Why not Claude's web search: the `sample` web search fails on pages with `full-access`, and the app needs full access for the engine. So the engine fetches the sources and Claude reads them.
+- Magic with True stories: idea -> research -> fact brief, then it stops and waits for Yasser's Brief OK (no render).
+
 ## Posting
 Assisted only. Post buttons copy the caption (or YouTube title), show the video in Explorer, and open the platform's upload page. Yasser pastes the reel link back and types the numbers in by hand in the sketch's Numbers tab. The app does not fetch numbers any more (removed 2026-12-13: Instagram hides views without a login and Yasser chose to type them).

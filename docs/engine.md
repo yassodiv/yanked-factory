@@ -20,6 +20,7 @@ Every script prints lines the app reads:
 | `figure.py` | Builds a designed character (human, animal, robot) from a `design` spec, with the same rig as the old bean `Toon`. | imported by `blender_scene.py` |
 | `design.py` | Character review sheet: front, three-quarter, face -> `front.jpg`, `three.jpg`, `face.jpg`, `sheet.jpg`. About 3 s. | `python design.py <job.json>` with `{"cast":[{id,name,design}]}` |
 | `voice.py` | One Kokoro line for "Hear voice". | `python voice.py <voice> <speed> <out.wav> <text...>` |
+| `research.py` | Story sources (v3 F7): English Wikipedia search, plain-text extracts of the best 3 articles (7000 characters each) + the text of up to 5 pasted links (6000 each) -> `{topic, sources:[{id,title,url,text}], errors}`. Only the topic and links leave the laptop. | `python research.py <out.json> <topic> [link...]` |
 | `trends.py` | YouTube Shorts from the last 7 days (search filter `sp=EgQIAxAB`) + Google Trends RSS. | `python trends.py <out.json> [geo] [extra topics...]` |
 | `stats.py` | **Not used by the app any more** (numbers are typed by hand). Public numbers via yt-dlp (no login). | `python stats.py account <ig\|tt\|yt> <handle> [limit]` or `python stats.py urls <file.json>` |
 | `usage.py` | Sums Claude Code token usage from `~/.claude/projects/**/*.jsonl`. | `python usage.py [days]` |
@@ -39,9 +40,12 @@ Every script prints lines the app reads:
   "caption": "optional, saved next to the video",
   "hook_title": "optional title in a red box at the top, first 2.2 s",
   "cast": [{"id": "max", "name": "Max", "voice": "am_puck", "speed": 1.05, "design": {}}],
-  "beats": [{"who": "max", "say": "line", "action": "talk", "cam": "close", "face": "happy", "pause": 0.0, "key": "optional key word"}]
+  "beats": [{"who": "max", "say": "line", "action": "talk", "cam": "close", "face": "happy", "pause": 0.0, "key": "optional key word"}],
+  "format": "sketch | story",
+  "narrator": {"voice": "am_onyx", "speed": 1.05}
 }
 ```
+- Story format (v3 F7): a beat with `"who": "narrator"` is voice-over (voice from `narrator`, not a cast member). `"show": "<cast id>"` = that character acts on screen (its action and face; no lip-sync), empty = the camera moves over the set: auto shots `rise` (crane up, used on beat 1) and `drift` (slow sideways dolly), never the same twice in a row. Narrator key words are amber. Story reels warn at 65 s instead of 45 s. Test renders: `jobs\_f7` (time zones, 14.7 s), `jobs\_f7b` (molasses flood).
 - `pause`: extra silence in seconds after the line (0-1.5). A beat with no line lasts its pause (or 1.2 s).
 - `quality: "draft"` (v3 F6): grey draft. Workbench engine (`draft_setup`, `draft_greys` in `blender_scene.py`): each material becomes a grey of the same lightness, the inverted-hull ink shells (`ol` solidify) are switched off and Workbench draws its own outline; studio light, cavity, soft shadows, exposure 0.7, no compositor, no depth of field, half size. Only the first whole beats up to 6 s are rendered (`DRAFT_MIN`), cut at 10 s at most (`DRAFT_MAX`); sound and captions are cut to the same length, a red "GREY DRAFT" tag sits top left. The 18.2 s park clip: 6.9 s of draft in about 40 s (voices included).
 - Costumes per sketch are done in the app: it changes the cast member's `stick` spec (headwear, top type, top colour) in the job only; the engine sees a normal `stick` spec.
