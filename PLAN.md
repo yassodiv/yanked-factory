@@ -197,6 +197,17 @@ Cost: about 2-3 Claude calls per script instead of 1.
   - **Published + pushed 2026-12-15 (Yasser: "yes publish and push")**: build `b1797310000`, artifact version `1797349028-8f51`.
   - Not tested: real Claude in the installed app. Test: open sketch 3, Re-plan the spine (its story is in Notes), Rewrite script, read the lines; compare with the old script in this plan's diagnosis.
 
+### Full debug of the factory (app + engine) — PLAN, waiting for Yasser's OK (asked 2026-12-15: "عايزك ت ديباج البرنامج بتاع المصنع كله")
+Goal: find every bug in `app\index.html` and `engine\`, rank them, fix the ones Yasser picks. Finding = no code changes; fixing starts only after his OK on the bug list.
+Steps:
+1. **Static checks:** `python -m py_compile` on every `engine\*.py` + a name check (unused/undefined names); the app script parsed in the browser pane; look for leftovers (dead functions, old fields, `TODO`).
+2. **Engine smoke tests** (outputs looked at, not just exit codes): `design.py` sheet, `sketch.py` draft + preview (sketch and story, with music, fx, cards), still frame, `music.py` samples, `research.py`, `trends.py` (network drop: no retry today, 2026-12-15 `getaddrinfo` stop).
+3. **App, every page** in a `_test.html` copy (offline mode): Today, Board, Inbox, Magic, Trends, Ideas, Numbers, Cast, Video library, Business, chat; every button that works without Claude or the laptop; console errors; desktop and phone width.
+4. **App flows with a fake Claude** (stub `ask`): idea → spine → script → cold read → audit; story research → brief → outline → script; Magic autopilot; check what is saved and what reaches the render job (cast, music, fx, cards, mood, costumes).
+5. **Known open bugs from this plan:** `brows()` angry/sad swapped for old characters; Hook lab not used by Magic autopilot; old reels count as posted at 12:00; wide shot cuts off a 4th cast member; Script row is cramped at ~800 px width.
+6. **Installed-app only** (runPy, Blender from the app, portraits, Hear voice, post buttons, self-update): a short checklist for Yasser, since they can't be tested here.
+7. **Report:** bug list by severity (breaks / wrong / ugly) with where and how to reproduce → Yasser picks → fix, test, commit each; ask before publish + push.
+Broad code reading goes to a subagent that brings back only findings (CLAUDE.md rule).
 ### Story FX: the picture shows the story — steps 1-8 DONE 2026-12-15 (Yasser: "ابدأ نفّذ"), published and pushed
 Problem: in a story reel the narrator says "a wave of molasses killed 21 people" and the screen shows a man standing in an empty set. Sound and picture tell two stories, and the viewer swipes. Props today are static per sketch (`job.props`, set once); nothing happens on a beat.
 Goal: every story beat can call an **event** that happens on screen at that moment, made with keyframes (no physics simulations), so a preview render stays about as fast as now.
