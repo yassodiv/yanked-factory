@@ -118,7 +118,7 @@ textarea{min-height:90px;resize:vertical}
 .crate{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:10px 11px;cursor:pointer;text-align:left;width:100%;transition:border-color .15s}
 .crate:hover{border-color:var(--ln2)}
 .crate.sel{border-color:var(--hi)}
-.crate b{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.crate b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:14px;font-weight:600;line-height:1.3}
 .crate small{display:block;margin-top:2px;color:var(--dim);font-size:12px;line-height:1.4}
 .crate.q small{color:var(--ink);font-weight:600}
 .crate.q small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hi);margin-right:6px;vertical-align:1px}
@@ -139,7 +139,7 @@ textarea{min-height:90px;resize:vertical}
 .bench{padding-block:22px 40px}
 .card{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:clamp(14px,2vw,22px)}
 .bh{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:start;margin-bottom:12px}
-.bh h2{font-size:clamp(24px,2.8vw,32px)}
+.bh h2{font-size:clamp(24px,2.8vw,32px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--ln);margin:0 0 16px;padding-bottom:8px}
 .tabs button{flex:none;background:none;border:1px solid transparent;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;color:var(--dim);font-weight:600;font-size:14px}
 .tabs button[aria-selected=true]{color:#fff;border-color:var(--ln2);background:var(--p3)}
@@ -859,7 +859,14 @@ const fmt=n=>n==null?'–':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3
 const views=e=>PL.reduce((s,[p])=>s+(num(((e.stats||{})[p]||{}).views)||0),0);
 const castOf=e=>(e.cast||[]).map(id=>castLib[id]).filter(Boolean);
 const opt=(v,cur,lab)=>`<option value="${esc(v)}" ${String(cur)===String(v)?'selected':''}>${esc(lab??v)}</option>`;
-const live=e=>eps[e.id]||null;
+const live=e=>eps[e.id]||null;const healed=new Set();
+/* titles stay short: a pasted brief or prompt becomes a short title and the full text moves to Notes */
+const TITLE_MAX=60;
+function cleanTitle(t){const lines=String(t??'').split(/\r?\n/).map(l=>l.replace(/[#*_`>|~]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+ let x=(lines[0]||'').replace(/^(project|title|sketch|story|reel)\s*[:\-–]\s*/i,'');if(!x)return '';
+ return x.length>TITLE_MAX?x.slice(0,TITLE_MAX-1).replace(/\s+\S*$/,'')+'…':x}
+function fixTitle(e){const raw=String(e.title??'');if(raw.length<=TITLE_MAX&&!/[\r\n]/.test(raw)&&!/^\s*#/.test(raw))return false;
+ if(!String(e.notes||'').includes(raw.trim()))e.notes=(e.notes?e.notes+'\n\n':'')+raw.trim();e.title=cleanTitle(raw)||'Untitled';return true}
 const waitingN=()=>list().filter(e=>e.stage==='approve'&&!e.approved).length;
 const readyN=()=>list().filter(e=>e.stage==='post').length;
 
@@ -1003,7 +1010,7 @@ document.addEventListener('click',ev=>{
 });
 async function delEp(id){delete eps[id];if(sel===id)sel=null;renderAll();renderBench();if(db){try{await db.doc('episodes/'+id).delete()}catch(e){}}else saveLocal();toast('Deleted')}
 
-function bindFields(e,root,keys,after){keys.forEach(k=>{const el=root.querySelector('#f-'+CSS.escape(k));if(!el)return;el.addEventListener('change',()=>{const p=k.split('.');let o=e;for(let i=0;i<p.length-1;i++)o=o[p[i]]=o[p[i]]||{};o[p.at(-1)]=el.type==='number'?num(el.value):el.value;put(e);if(k==='title')renderBench();after&&after(k)})})}
+function bindFields(e,root,keys,after){keys.forEach(k=>{const el=root.querySelector('#f-'+CSS.escape(k));if(!el)return;el.addEventListener('change',()=>{const p=k.split('.');let o=e;for(let i=0;i<p.length-1;i++)o=o[p[i]]=o[p[i]]||{};o[p.at(-1)]=el.type==='number'?num(el.value):el.value;if(k==='title')fixTitle(e);put(e);if(k==='title')renderBench();after&&after(k)})})}
 const fld=(k,lab,v,ta)=>`<div class="fld"><label for="f-${k}">${lab}</label>${ta?`<textarea id="f-${k}">${esc(v)}</textarea>`:`<input id="f-${k}" value="${esc(v)}">`}</div>`;
 const aiBtn=(id,t)=>sample?`<button class="b" id="${id}">${t}</button>`:'';
 const lookShort=c=>{if(c.stick)return 'stickman: '+stickChips(c.stick).join(', ');const d=c.design;return d?[d.kind!=='human'&&d.kind,d.build+' build',d.hair&&!['none','bald'].includes(d.hair.style)&&d.hair.style.replace('_',' ')+' hair',d.top&&d.top.type!=='none'&&d.top.type,...(d.accessories||[]).slice(0,2)].filter(Boolean).join(', '):'old simple bean look'};
@@ -1951,7 +1958,7 @@ async function ask(prompt,outId,json,tier,feature,images){
 function nextN(){return Math.max(0,...list().map(e=>+e.n||0))+1}
 function newEp(f,quiet){const n=nextN(),id='sk'+String(n).padStart(2,'0')+'-'+Date.now().toString(36).slice(-4);
  const e={id,n,kind:'sketch',title:f.title||'New sketch',premise:f.premise||'',twist:f.twist||'',hook:f.hook||'',set:f.set||'living',cast:(f.cast||Object.keys(castLib).slice(0,2)).filter(x=>castLib[x]),beats:[],stage:'idea',created:Date.now(),
-  ...(f.format==='story'?{format:'story',title:f.title||'New story',topic:f.topic||'',angle:f.angle||f.premise||'',hook:f.hook||'',set:f.set||'station',cast:(f.cast||[]).filter(x=>castLib[x]),narrator:{...NARR_DEF}}:{})};put(e);if(!quiet)openEp(id,'idea');return e}
+  ...(f.format==='story'?{format:'story',title:f.title||'New story',topic:f.topic||'',angle:f.angle||f.premise||'',hook:f.hook||'',set:f.set||'station',cast:(f.cast||[]).filter(x=>castLib[x]),narrator:{...NARR_DEF}}:{})};fixTitle(e);put(e);if(!quiet)openEp(id,'idea');return e}
 $('newEp').onclick=()=>newEp({});
 $('newStory').onclick=()=>newEp({format:'story'});
 const noteDigest=()=>Object.values(notes).map(n=>`${n.name} (${n.followers||'?'}): ${n.lesson}`).join(' | ')||'none yet';
@@ -2117,7 +2124,7 @@ const TOOLS=[
  {name:'list_sketches',description:'List all sketches with stage, premise, cast, approval, links and numbers.',inputSchema:{type:'object',properties:{}},execute:()=>list().map(slim)},
  {name:'get_sketch',description:'Full details of one sketch, including beats and caption.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:({id})=>need(eps,id,'sketch')},
  {name:'create_sketch',description:'Put a new sketch crate on the belt at the Idea station.',inputSchema:{type:'object',properties:{title:{type:'string'},premise:{type:'string'},twist:{type:'string'},hook:{type:'string'},set:{type:'string'},cast:{type:'array',items:{type:'string'}}},required:['title','premise']},execute:(f)=>{const e=newEp(f);return {created:e.id,n:e.n}}},
- {name:'update_sketch',description:'Change fields of a sketch: title, premise, twist, hook, set, cast [ids], beats [{who, say, action, cam, face, pause (seconds of silence after the line, 0-1.2)}], hookTitle, mood (light: '+MOODS.map(m=>m[0]).join('|')+' or empty), shake (0|1|2), costumes {castId:{hat, top, color}} for this sketch only, caption, ytTitle, notes. Does not change stage or approval.',inputSchema:{type:'object',properties:{id:{type:'string'},fields:{type:'object'}},required:['id','fields']},execute:({id,fields})=>{const e=need(eps,id,'sketch');const ok=['title','premise','twist','hook','hookTitle','set','mood','shake','costumes','cast','beats','caption','ytTitle','notes'];Object.keys(fields||{}).forEach(k=>{if(ok.includes(k))e[k]=k==='beats'?fixBeats(fields[k],e):k==='costumes'?fixCostumes(fields[k]):k==='mood'?(MOODS.some(m=>m[0]===fields[k])?fields[k]:''):k==='shake'?String([0,1,2].includes(+fields[k])?+fields[k]:1):fields[k]});if(fields&&fields.beats&&e.approved)e.approved=null;put(e);if(sel===id)renderBench();return {updated:Object.keys(fields).filter(k=>ok.includes(k))}}},
+ {name:'update_sketch',description:'Change fields of a sketch: title, premise, twist, hook, set, cast [ids], beats [{who, say, action, cam, face, pause (seconds of silence after the line, 0-1.2)}], hookTitle, mood (light: '+MOODS.map(m=>m[0]).join('|')+' or empty), shake (0|1|2), costumes {castId:{hat, top, color}} for this sketch only, caption, ytTitle, notes. Does not change stage or approval.',inputSchema:{type:'object',properties:{id:{type:'string'},fields:{type:'object'}},required:['id','fields']},execute:({id,fields})=>{const e=need(eps,id,'sketch');const ok=['title','premise','twist','hook','hookTitle','set','mood','shake','costumes','cast','beats','caption','ytTitle','notes'];Object.keys(fields||{}).forEach(k=>{if(ok.includes(k))e[k]=k==='beats'?fixBeats(fields[k],e):k==='costumes'?fixCostumes(fields[k]):k==='mood'?(MOODS.some(m=>m[0]===fields[k])?fields[k]:''):k==='shake'?String([0,1,2].includes(+fields[k])?+fields[k]:1):fields[k]});if(fields&&fields.beats&&e.approved)e.approved=null;fixTitle(e);put(e);if(sel===id)renderBench();return {updated:Object.keys(fields).filter(k=>ok.includes(k))}}},
  {name:'write_script',description:'Have the script writer write or rewrite a sketch\'s beats from its idea.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:async({id})=>{const e=need(eps,id,'sketch');await writeScript(e,'none');return {beats:(eps[id].beats||[]).length}}},
  {name:'move_sketch',description:'Move a sketch to a station: idea, script, cast, render, approve, post, numbers, done. Moving past approve needs Yasser\'s approval first.',inputSchema:{type:'object',properties:{id:{type:'string'},stage:{type:'string'}},required:['id','stage']},execute:({id,stage})=>{const e=need(eps,id,'sketch');if(!(stage in SI)&&stage!=='done')throw new Error('Unknown station');if(SI[stage]>SI.approve&&!e.approved||stage==='done'&&!e.approved)throw new Error('Not approved by Yasser yet; it cannot move past Approve');e.stage=stage;put(e);if(sel===id){tab=stage==='done'?'numbers':stage;renderBench()}return {moved:id,to:stage}}},
  {name:'list_cast',description:'List the cast library (recurring characters) with how many sketches each is in, their lines and the views of those sketches.',inputSchema:{type:'object',properties:{}},execute:()=>Object.values(castLib).map(c=>{const s=charStats(c.id);return {...c,sketches:s.S.map(e=>e.n),lines:s.lines,views:s.views,best:s.best?s.best.title:null}})},
@@ -2163,7 +2170,7 @@ renderAll();
  use('db').then(d=>{clearTimeout(tm);db=d;if(!db){$('status').textContent='Offline mode: saved in this browser only';loadLocal();renderView();return}
   $('status').textContent='Machines running';
   /* update sketches in place: screens keep a reference to the sketch they show, so a newer save (e.g. a finished render) must reach that same object, or the next edit would save an old copy over it */
-  db.collection('episodes').onSnapshot(s=>{const n={};s.docs.forEach(d=>{const x={...clean(d.data()),id:d.id},cur=eps[d.id];if(cur){Object.keys(cur).forEach(k=>delete cur[k]);Object.assign(cur,x);n[d.id]=cur}else n[d.id]=x});eps=n;renderAll();if(sel&&eps[sel]&&!document.querySelector('#pane :focus'))renderBench();
+  db.collection('episodes').onSnapshot(s=>{const n={};s.docs.forEach(d=>{const x={...clean(d.data()),id:d.id},cur=eps[d.id];if(cur){Object.keys(cur).forEach(k=>delete cur[k]);Object.assign(cur,x);n[d.id]=cur}else n[d.id]=x});eps=n;Object.values(eps).forEach(e=>{if(!healed.has(e.id)&&fixTitle(e)){healed.add(e.id);put(e)}});renderAll();if(sel&&eps[sel]&&!document.querySelector('#pane :focus'))renderBench();
    if(!epsLoaded){epsLoaded=true;restoreQueue()}if((view==='inbox'||view==='magic'||view==='chars'||view==='today')&&!document.querySelector('.view :focus'))renderView()},err=>{$('status').textContent='Could not load sketches'});
   db.doc('meta/trends').onSnapshot(s=>{if(s.exists){trendRep=clean(s.data());if(view==='trends'&&!trendBusy)renderTrends()}},()=>{});
   const sub=(c,set)=>db.collection(c).onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...clean(d.data()),id:d.id}});set(n);if(view!=='floor'&&!document.querySelector('.view :focus'))renderView();else renderTop()},()=>{});
