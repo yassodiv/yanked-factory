@@ -167,7 +167,8 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
     - Open: costumes only for stickman cast members (old looks are skipped); mood is per sketch, not per beat.
 - **Black Crown added 2026-12-15** (Yasser pasted his "BLACK CROWN, ruthless viral content strategist" instructions: "add this to the instructions then publish and push"). Full text in `docs\black-crown.md`; `CLAUDE.md` section "Strategy mode"; app: `BLACK_CROWN` const added to the end of `BRIEF` (every Claude call in the app, ~9 KB more per call). Decided: the project's hard rules win on conflict (no posting, Yasser approves, no real people/brands, never promise income or views).
 - **Published + pushed 2026-12-15**: build `b1797260000`, artifact version `1797301240-1286` (F6 grey draft + mood/shake/costumes + Black Crown brief). Draft button not yet tried inside the installed app.
-- **Next:** Yasser: publish F7? Then try a story in the installed app. After that: story props/effects so the world shows the story (see F7 notes). Grey draft still to be tried in the installed app.
+- **Published + pushed 2026-12-15 (Yasser: "yes publish, push and start the audit")**: build `b1797270000`, artifact version `1797305392-de94` (F7 story format). Story flow not yet tried inside the installed app.
+- **Next (order agreed 2026-12-15):** Black Crown audit (in progress, plan below) → story props/effects so the world shows the story → experiment lab (test and kill formats by real numbers) once 5-10 reels are posted. Grey draft still to be tried in the installed app.
 
 ### F7 — Story format: OK'd 2026-12-15, IN PROGRESS (Yasser: "approved, however, do whatever you see will go viral")
 Goal: next to the comedy sketches, a narrated 30-60 s "Why did…?" true-story reel: research with real sources → fact brief (gate) → outline (gate) → narrator script → the same render pipeline.
