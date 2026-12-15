@@ -15,7 +15,10 @@ job.json:
               "key": "optional key word of the line, drawn in the speaker's colour (or mark it *like this* in say)"} ],
   "hook_title": "optional big title in a red box at the top for the first 2.2 s (max 8 words)",
   "caption": "optional caption saved next to the video",
-  "quality": "preview" | "final"
+  "quality": "draft" | "preview" | "final",   (draft = grey Workbench render of the first ~6-10 s, about a minute)
+  "mood": "day|golden|morning|overcast|night|indoor_warm|indoor_cool|storm" (empty = the set's default),
+  "shake": 0 | 1 | 2  (camera shake: off, normal, strong),
+  "props": [ {"name": "prop from world.PROPS", "x": 0, "y": 1.6} ]
 }
 
 Prints lines the factory app reads:  STEP <text> | PROGRESS <0-100> | DONE <path> | ERROR <text>
@@ -52,6 +55,7 @@ SETS = {
 }
 VOICES = ["am_puck", "af_bella", "am_echo", "af_nicole", "bm_george", "af_sky"]
 LONG_WARN = 45  # seconds: warn when a reel is longer than this
+DRAFT_MIN, DRAFT_MAX = 6.0, 10.0  # grey draft length: whole beats up to DRAFT_MIN s, cut at DRAFT_MAX s
 
 
 def run_ff(ff, args, cwd=None):
@@ -260,7 +264,7 @@ def wrap_title(t, width=16):
     return t[:sp] + "\\N" + t[sp + 1:]
 
 
-def write_ass(path, beats, handle, hook_title="", colors=None):
+def write_ass(path, beats, handle, hook_title="", colors=None, corner=""):
     """Big word-by-word captions: the word being said is yellow and pops, the key word of the line is in the
     speaker's colour, the rest white. Optional hook title in a red box at the top for the first 2.2 s.
     Safe zones (9:16, 1080x1920): nothing in the top ~12% or bottom ~22% (app bars) or the right ~15% (buttons)."""
@@ -286,6 +290,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     end_all = max(b["t1"] for b in beats)
     if handle:
         ev.append(f"Dialogue: 0,{ass_time(0)},{ass_time(end_all)},Tag,,0,0,0,,{handle}")
+    if corner:  # e.g. "GREY DRAFT", top left
+        ev.append(f"Dialogue: 3,{ass_time(0)},{ass_time(end_all)},Tag,,0,0,0,,{{\\an7\\pos(40,70)\\c&H3946E6&\\alpha&H00&}}{corner}")
     hook_title = " ".join(str(hook_title or "").replace("{", "").replace("}", "").split()[:8])
     if hook_title:
         hend = min(2.2, end_all)
@@ -389,6 +395,14 @@ def main():
         e["env"] = envelope(e["clip"]) if e["clip"] is not None else []
     sbeats[-1]["f1"] = nfr
 
+    # v3 F6 grey draft: only the first whole beats up to about 6 s (never more than 10 s)
+    draft = job.get("quality") == "draft"
+    cut = total
+    if draft:
+        cut = next((e["t1"] for e in sbeats if e["t1"] >= DRAFT_MIN), total)
+        cut = min(cut, DRAFT_MAX, total)
+    nout = min(nfr, int(np.ceil(cut * FPS)))
+
     # audio mix
     say("STEP", "Mixing sound")
     mix = np.zeros(int(total * SR) + SR, dtype=np.float32)
@@ -420,7 +434,7 @@ def main():
                 "-ar", "48000", "-ac", "2", wav])
 
     # scene for Blender (finals use PNG frames: JPEG rings around the black outlines)
-    preview = job.get("quality") == "preview"
+    preview = job.get("quality") in ("preview", "draft")
     setname = job.get("set") if job.get("set") in SETS else "living"
     scene = {
         "fps": FPS, "frames": nfr, "seed": zlib.crc32(str(job.get("title", "")).encode("utf-8")) % 1000,
@@ -438,6 +452,9 @@ def main():
         "shake": max(0.0, min(2.0, float(job.get("shake", 1) or 0))),
         "look": job.get("look") or "lit",
     }
+    if draft:
+        scene["draft"] = True
+        scene["frame_end"] = nout
     if job.get("still"):
         scene["still"] = max(1, min(nfr, int(job["still"])))
     scp = os.path.join(work, "scene.json")
@@ -445,7 +462,7 @@ def main():
     fdir = os.path.join(work, "frames")
     shutil.rmtree(fdir, ignore_errors=True)
 
-    say("STEP", f"Animating in Blender ({nfr} frames)")
+    say("STEP", f"Animating in Blender ({nout} frames{', grey draft' if draft else ''})")
     say("PROGRESS", 18)
     proc = subprocess.Popen([blender, "-b", "--factory-startup", "-noaudio", "-P", os.path.join(HERE, "blender_scene.py"), "--", scp],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
@@ -455,10 +472,10 @@ def main():
         line = line.strip()
         if line.startswith("FRAME "):
             done += 1
-            if done % 5 == 0 or done == nfr:
-                say("PROGRESS", int(18 + 74 * done / nfr))
+            if done % 5 == 0 or done == nout:
+                say("PROGRESS", int(18 + 74 * min(1, done / nout)))
             if done % 30 == 0:
-                say("STEP", f"Rendering frame {done}/{nfr}")
+                say("STEP", f"Rendering frame {done}/{nout}")
         elif line:
             tailbuf = (tailbuf + [line])[-12:]
     rc = proc.wait()
@@ -478,7 +495,8 @@ def main():
     pal = ["#ff9f1c", "#4cc9f0", "#ff70a6", "#9ef01a", "#c77dff"]  # when a cast member has no main colour
     colors = {c["id"]: c.get("color") or ((c.get("stick") or {}).get("top") or {}).get("color") or pal[i % len(pal)]
               for i, c in enumerate(cast)}
-    write_ass(os.path.join(work, "caps.ass"), sbeats, job.get("handle", "@yanked.x"), job.get("hook_title", ""), colors)
+    write_ass(os.path.join(work, "caps.ass"), sbeats, job.get("handle", "@yanked.x"), job.get("hook_title", ""), colors,
+              "GREY DRAFT" if draft else "")
     digits = len(re.search(r"f_(\d+)", os.path.basename(frames[0])).group(1))
     # captions are drawn on the RGB frames, then one conversion to bt709 video (tagged, so phones show the right colours)
     vf = ("scale=1080:1920:flags=lanczos,subtitles=caps.ass,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,"
@@ -487,7 +505,7 @@ def main():
                 "-i", os.path.join("frames", f"f_%0{digits}d.{ext}"), "-i", "mix.wav", "-vf", vf,
                 "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-profile:v", "high", "-pix_fmt", "yuv420p",
                 "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-                "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], cwd=work)
+                "-c:a", "aac", "-b:a", "192k", "-t", f"{nout / FPS:.3f}", "-shortest", "-movflags", "+faststart", out], cwd=work)
     if job.get("caption"):
         with open(os.path.splitext(out)[0] + "_caption.txt", "w", encoding="utf-8") as fh:
             fh.write(job["caption"])

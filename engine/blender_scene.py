@@ -25,6 +25,8 @@ D = math.radians
 # "lit": real light, shadows, haze, depth of field (v3). "flat": the old cel look.
 LOOK = SC.get("look") or "lit"
 LIT = LOOK != "flat"
+# v3 F6: grey draft = fast Workbench render of the first seconds, to check staging and timing before the long render
+DRAFT = bool(SC.get("draft"))
 
 # Light moods. elev/az: key sun in degrees (az 0 = from behind the camera, + = from the left);
 # k: sun colour temperature; e: sun strength; soft: sun angle (bigger = softer shadows);
@@ -86,6 +88,9 @@ def reset():
         s.render.image_settings.quality = 92
     s.render.filepath = os.path.join(WORK, "frames", "f_")
     s.render.use_file_extension = True
+    if DRAFT:
+        draft_setup(s)
+        return s
     if not LIT:
         try:
             s.view_settings.view_transform = "Standard"
@@ -100,6 +105,62 @@ def reset():
         return s
     lit_setup(s)
     return s
+
+
+def draft_setup(s):
+    """Grey draft: Workbench engine, studio light, cavity and soft shadows, plain grey sky."""
+    s.render.engine = "BLENDER_WORKBENCH"
+    if SC.get("frame_end"):
+        s.frame_end = max(1, min(N, int(SC["frame_end"])))
+    for k, v in (("view_transform", "Standard"), ("look", "None"), ("exposure", 0.7)):  # studio light is dim
+        try:
+            setattr(s.view_settings, k, v)
+        except Exception:
+            pass
+    try:
+        s.display.render_aa = "FXAA"
+    except Exception:
+        pass
+    sh = s.display.shading
+    for k, v in (("light", "STUDIO"), ("color_type", "MATERIAL"), ("show_cavity", True), ("cavity_type", "WORLD"),
+                 ("show_shadows", True), ("shadow_intensity", 0.35), ("show_object_outline", True)):
+        try:
+            setattr(sh, k, v)
+        except Exception:
+            pass
+    w = bpy.data.worlds.new("World")
+    s.world = w
+    w.color = hexrgb("#a4adb8")[:3]
+
+
+def draft_greys():
+    """Workbench ignores shader nodes: give every material a grey of the same lightness as its colour,
+    so ink lines stay dark, heads stay light and the staging reads."""
+    for m in bpy.data.materials:
+        col = None
+        if m.use_nodes and m.node_tree:
+            for n in m.node_tree.nodes:
+                for name in ("Base Color", "Color"):
+                    sock = n.inputs.get(name) if hasattr(n, "inputs") else None
+                    if sock is not None and getattr(sock, "type", "") == "RGBA":
+                        if not sock.is_linked:
+                            col = tuple(sock.default_value)[:3]
+                        elif n.type == "BSDF_PRINCIPLED":
+                            col = (0.35, 0.35, 0.35)
+                        break
+                if col:
+                    break
+        col = col or tuple(m.diffuse_color)[:3]
+        lum = 0.2126 * col[0] + 0.7152 * col[1] + 0.0722 * col[2]
+        g = min(0.95, max(0.012, lum ** 0.6))  # studio light darkens: lift the mid tones
+        m.diffuse_color = (g, g, g, 1.0)
+    # Workbench ignores the material's backface culling, so the inverted-hull ink shells ("ol") would
+    # cover every object: switch them off (Workbench draws its own outline)
+    for o in bpy.data.objects:
+        for md in o.modifiers:
+            if md.type == "SOLIDIFY" and md.name.startswith("ol"):
+                md.show_render = False
+                md.show_viewport = False
 
 
 def lit_setup(s):
@@ -1362,7 +1423,10 @@ def main():
             t.finalize()
     linearize()
     shake(cam, tgt, shake_spans, float(SC.get("shake", 1)))
-    if LIT:
+    if DRAFT:
+        draft_greys()
+        cam.data.dof.use_dof = False
+    elif LIT:
         step_fstop(cam)
     os.makedirs(os.path.join(WORK, "frames"), exist_ok=True)
 
