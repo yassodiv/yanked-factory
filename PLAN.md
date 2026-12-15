@@ -167,7 +167,7 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
     - Open: costumes only for stickman cast members (old looks are skipped); mood is per sketch, not per beat.
 - **Black Crown added 2026-12-15** (Yasser pasted his "BLACK CROWN, ruthless viral content strategist" instructions: "add this to the instructions then publish and push"). Full text in `docs\black-crown.md`; `CLAUDE.md` section "Strategy mode"; app: `BLACK_CROWN` const added to the end of `BRIEF` (every Claude call in the app, ~9 KB more per call). Decided: the project's hard rules win on conflict (no posting, Yasser approves, no real people/brands, never promise income or views).
 - **Published + pushed 2026-12-15**: build `b1797260000`, artifact version `1797301240-1286` (F6 grey draft + mood/shake/costumes + Black Crown brief). Draft button not yet tried inside the installed app.
-- **Next:** F7 story format (plan below, OK'd). Grey draft still to be tried in the installed app.
+- **Next:** Yasser: publish F7? Then try a story in the installed app. After that: story props/effects so the world shows the story (see F7 notes). Grey draft still to be tried in the installed app.
 
 ### F7 — Story format: OK'd 2026-12-15, IN PROGRESS (Yasser: "approved, however, do whatever you see will go viral")
 Goal: next to the comedy sketches, a narrated 30-60 s "Why did…?" true-story reel: research with real sources → fact brief (gate) → outline (gate) → narrator script → the same render pipeline.
@@ -187,6 +187,15 @@ Steps (each: change, test, look at the output, commit; publish only after Yasser
 7. **Check:** full story preview reel (time, frames), browser test (`_test.html`, then delete), docs (`docs\engine.md`, `docs\app.md`), commit. Publish waits for Yasser.
 
 **Decided 2026-12-15 (Yasser approved the proposal):** the hard rule says **no real people or brands in sketches**, but true stories are about real events. Proposal: narration may name **historical** people and events; on screen only generic stickman roles ("a soldier", "an engineer"), never a look-alike; no living people and no brands as the subject.
+- **Steps 1-7 done in code 2026-12-15, NOT published, not pushed.** Commits `0d5efd6` (engine narrator + drift/rise shots + plan), research.py commit, `e264db7` (app + docs).
+  - Engine: `who: "narrator"` beats = voice-over (`job.narrator`, default `am_onyx` 1.05), `show` = who acts on screen (no lip-sync), empty = camera over the set (`rise` on beat 1, then `drift`/`wide`). Narrator key words amber. Story warn at 65 s.
+  - `engine\research.py`: Wikipedia (3 articles, 7000 chars) + up to 5 pasted links (6000 chars). Tested: "railway time zones 1883" (3 sources), "Great Molasses Flood" + a history.com link (4 sources).
+  - App: "+ New story", "Make 5 story ideas", Magic "Format: True stories" (stops after the fact brief). Idea tab gates: Research → fact brief (score /10, remove weak facts) → Brief OK → outline (editable) → Outline OK; the sketch cannot leave Idea before both. Story script writer: narrator beats + 1-3 reenacted lines, `src` per beat, red "not in the sources" badge, Sources list in the YouTube description. Cast & set: narrator voice + speed + Hear.
+  - Decided: Claude's web search is not used (the `sample` web search fails on `full-access` pages); the engine fetches sources and Claude writes only from them.
+  - Checks: 14.7 s time-zone story (`jobs\_f7`), 30.6 s molasses-flood story preview (`jobs\_f7b\story_preview.mp4`, 11 beats, ~7 min render); browser test of the story flow on `_test.html` (deleted): gates, brief, outline, narrator rows, narrator voice, comedy sketches unchanged, no JS errors.
+  - Failed first: `const srcList` clashed with the app's existing `srcList` state (renamed `storySrcs`); the Windows Python wrote CRLF into `index.html`/docs (whole-file diff), converted back to LF: write files with `newline="\n"` or in binary.
+  - Not tested: real Claude calls (brief, outline, story script) and research inside the installed app; chat tool `create_sketch` cannot make stories yet.
+  - **Weakest point (strategist view):** the world does not show the story (no tank, no wave): a man standing while the narrator says "a wave killed 21 people". Next for retention: story props/events (big objects, flood/fire/smoke effects, crowds of extras) the script can call per beat. The white cadet cap reads as a bald head.
 
 ## DONE: v2 upgrade (debug, fixes, redesign, new features) — Phases A-E done, pushed and published as b1797230000
 Asked 2026-12-13: fix what needs fixing, debug the app, add the features we need, redesign (he does not like the look), fix the reels workflow; goal is to grow the account and later sell the method. Never promise income or views.
