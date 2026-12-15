@@ -230,7 +230,15 @@ Broad code reading goes to a subagent that brings back only findings (CLAUDE.md 
   14. Dead code: `DESIGN_SPEC` (1111), `assets` (852), `e.feedback` (1547), `CFG.engine` default render.py (1456), `render.py:22` import.
   - Low/unsure: Inbox Approve doesn't check a final file exists (1738); `paneScript` sets cast without saving (1043); `update_sketch` accepts unknown cast ids (2193); final re-render at Post resets approval (1492).
 - Step 6 checklist for Yasser (installed app only): Laptop engine connects; Hear voice; portraits load; render a draft + final from the queue; Stop a render; Post buttons open the 3 upload pages and copy the caption; self-update Prepare (don't publish).
-Next: Yasser picks bug numbers → fix each, test, commit; ask before publish + push.
+**Fixes 2026-12-16 (Yasser: "صلّح 1 و2 و3 و4 و6") — DONE in code, tested in `_test.html` (deleted), NOT published, NOT pushed:**
+  1. `firstPost`: per platform the exact `postedAt` wins; noon of the date only for a platform with no exact time. Tested: posted 17:30 → t0 17:30 (was 12:00).
+  2. Punch up + Apply notes: ask for `fx`/`card` (story: `show`/`src`/`check`) with a "keep them unless your change needs different ones" rule (`EXTRAS_RULE`, `extrasAsk`), and `keepExtras()` carries them over when Claude leaves them out (matched by the same line, or the same place when the beat count is unchanged). Apply notes also asks for `face` now.
+  3. walk_in on beat 1: `fixBeats` turns it into talk; rule added to the brief and to writeScript; engine `sketch.py` also turns beat-1 walk_in into talk (old saved sketches). py_compile OK.
+  4. Magic: new shared `hookLab(e,outId,auto)` (the Script button uses it too); Magic runs Hook lab (Claude picks `best`, put on beat 1; the 3 hooks stay in the Script tab to switch), then the Black Crown audit; verdict fix/low with a rewrite → applies the rewrite and audits once more; still low or kill → not queued, left in the Script tab with a log line. Bank ideas with `format:'story'` now go to `magicStory(…, idea)` instead of becoming sketches. Tested with a fake Claude: calls spine → script → cold → hook → audit → audit; story idea routed.
+  6. Script row: new 761-1279 px layout (who + line + ✕ / action-face-camera-pause / event row). Line box: 487 px at 826 (was 31), 433 at 1000 (was 18), 222 at 1279, 223 at 1280 (unchanged 8-column layout), 552 at 700.
+  - Decision: Magic auto-picks a hook only because Magic is autopilot; Yasser still approves every render in Inbox.
+  - Note: Python rewrites files with CRLF on Windows: write with newline='' / convert back to LF (happened once here, fixed before commit).
+Next: Yasser OK → bump `yf-build`, publish, push. Remaining bugs: 5, 7-14 and the low/unsure list.
 ### Story FX: the picture shows the story — steps 1-8 DONE 2026-12-15 (Yasser: "ابدأ نفّذ"), published and pushed
 Problem: in a story reel the narrator says "a wave of molasses killed 21 people" and the screen shows a man standing in an empty set. Sound and picture tell two stories, and the viewer swipes. Props today are static per sketch (`job.props`, set once); nothing happens on a beat.
 Goal: every story beat can call an **event** that happens on screen at that moment, made with keyframes (no physics simulations), so a preview render stays about as fast as now.

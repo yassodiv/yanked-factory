@@ -358,6 +358,8 @@ def main():
     if not cast:
         raise RuntimeError("The sketch has no cast")
     beats = [b for b in job.get("beats", []) if b.get("who")]
+    if beats and beats[0].get("action") == "walk_in":  # frame 1 must show the speaker: no walk-in on the first beat
+        beats[0] = {**beats[0], "action": "talk"}
     if not beats:
         raise RuntimeError("The sketch has no beats")
     ids = [c["id"] for c in cast]
