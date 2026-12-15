@@ -196,7 +196,7 @@ Cost: about 2-3 Claude calls per script instead of 1.
   - **Published + pushed 2026-12-15 (Yasser: "yes publish and push")**: build `b1797310000`, artifact version `1797349028-8f51`.
   - Not tested: real Claude in the installed app. Test: open sketch 3, Re-plan the spine (its story is in Notes), Rewrite script, read the lines; compare with the old script in this plan's diagnosis.
 
-### Music that isn't boring — steps 1-4 DONE in code 2026-12-15 (Yasser OK'd: "yes go ahead"), waiting for Yasser to listen; NOT published
+### Music that isn't boring — steps 1-4 DONE in code 2026-12-15 (Yasser OK'd: "yes go ahead"), approved and published
 Diagnosis: `music_bed()` in `engine\sketch.py` is one fixed loop: the same C G Am F arpeggio at 112 bpm, no drums, at 6% volume, in **every** reel. It never changes, never builds, never reacts to the punchline. That is why it's boring.
 Path (recommended): a better music generator in code, free and offline, no downloads. A real CC0 music library stays for Studio step 5 (needs Yasser's yes per download).
 Steps:
@@ -212,7 +212,7 @@ Progress 2026-12-15:
 - Tested: samples render in about 1 s for all 5. Spectrograms show the sections, drop and stinger. Sketch 3's real voices mixed with each style; app test copy: Music select shows, saves `e.music`, no JS errors.
 - Can't be checked by Claude: how it actually sounds. **Yasser listens**: `jobs\_music_test\sketch3_<style>.mp4` (old sketch 3 video + new music) and `music_<style>.wav` (music only, 16 s).
 - Failed approaches: patching `subprocess.Popen` globally to stop before Blender broke `asyncio` import (kokoro) → subclass that stops only Blender. Multi-string PowerShell `.Replace` with `+` joins inside `@(...)` broke 2 app edits → reverted, redone with the Edit tool.
-- **Yasser approved all 5 styles as they are (2026-12-15: "تمام اعتمد").** Next: publish + push only after his explicit yes.
+- **Yasser approved all 5 styles as they are (2026-12-15: "تمام اعتمد").** **Published + pushed 2026-12-15 (Yasser: "اعمل كدا")**: build `b1797350000`, artifact version `1797351861-1dde`.
 ### Black Crown audit — DONE in code 2026-12-15, NOT published (Yasser: "yes publish, push and start the audit", 2026-12-15; scope as described to him)
 Goal: before a render, Claude scores the script on Black Crown part 5 (HOOK, RETENTION, PAYOFF, SHAREABILITY, 0-10 each), names the weakest beat and gives one rewrite; the app warns before a render when the score is low.
 Steps (`app\index.html` only):
