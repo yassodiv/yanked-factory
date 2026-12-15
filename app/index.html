@@ -1693,7 +1693,11 @@ const platOf=u=>/instagram\.com/i.test(u)?'ig':/tiktok\.com/i.test(u)?'tt':/yout
 function charStats(id){const S=list().filter(e=>(e.cast||[]).includes(id)||(e.beats||[]).some(b=>b.who===id));
  const best=S.filter(e=>views(e)).sort((a,b)=>views(b)-views(a))[0];
  return {S,views:S.reduce((a,e)=>a+views(e),0),best,lines:S.reduce((a,e)=>a+(e.beats||[]).filter(b=>b.who===id).length,0)}}
-function newChar(f){const c=normCast({id:'c'+Date.now().toString(36).slice(-4),name:'New',color:'#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'),voice:'am_echo',...(f||{})});putCast(c,true);return c}
+function newChar(f){const col='#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');
+ const c=normCast({id:'c'+Date.now().toString(36).slice(-4),name:'New',color:col,voice:'am_echo',stick:{top:{type:'tshirt',color:col}},...(f||{})});putCast(c,true);return c}
+/* stickman is the house look: any character still on the old bean or designed look gets its stickman version once (the old spec stays in the record) */
+const stuck=new Set();
+function stickAll(){Object.values(castLib).filter(c=>!c.stick&&!stuck.has(c.id)).forEach(c=>{stuck.add(c.id);c.stick=toStick(c);c.color=c.stick.top.color||c.color;putCast(c)})}
 const voiceName=v=>(VOICES.find(x=>x[0]===v)||[v,v])[1];
 function renderChars(){fillFor();const C=Object.values(castLib).map(c=>({c,s:charStats(c.id)}));const by=$('chSort').value;
  C.sort((a,b)=>by==='used'?b.s.S.length-a.s.S.length:by==='new'?(b.c.created||0)-(a.c.created||0):by==='name'?String(a.c.name).localeCompare(b.c.name):b.s.views-a.s.views||b.s.S.length-a.s.S.length);
@@ -2162,8 +2166,8 @@ $('chatF').addEventListener('submit',async ev=>{ev.preventDefault();const t=$('c
 
 /* ---------- boot ---------- */
 function renderAll(){renderTop();if(view==='floor'){renderFloor();renderBars()}if(view==='today')renderToday();if(view==='biz')renderBiz()}
-function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LOCAL)||'null');if(s){eps=s.eps||{};acct={...acct,...(s.acct||{})};todos=s.todos||{};ideas=s.ideas||{};notes=s.notes||{};road=s.road||road;castLib=s.castLib||{};trendRep=s.trendRep||null;biz={...biz,...(s.biz||{})}}}catch(e){}epsLoaded=true;
- if(!Object.keys(castLib).length)DEF_CAST.forEach(c=>castLib[c.id]={...c})}
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LOCAL)||'null');if(s){eps=s.eps||{};acct={...acct,...(s.acct||{})};todos=s.todos||{};ideas=s.ideas||{};notes=s.notes||{};road=s.road||road;castLib=s.castLib||{};stickAll();trendRep=s.trendRep||null;biz={...biz,...(s.biz||{})}}}catch(e){}epsLoaded=true;
+ if(!Object.keys(castLib).length)DEF_CAST.forEach(c=>castLib[c.id]={...c});stickAll()}
 renderAll();
 (async()=>{
  const tm=setTimeout(()=>{if(!db){$('status').textContent='Offline mode: saved in this browser only';loadLocal();renderView()}},10000);
@@ -2177,7 +2181,7 @@ renderAll();
   sub('todos',n=>todos=n);sub('ideas',n=>ideas=n);sub('notes',n=>notes=n);sub('usage',n=>useDays=n);
   let seeded=false;db.collection('cast').onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...clean(d.data()),id:d.id}});
    if(!s.docs.length&&!seeded){seeded=true;DEF_CAST.forEach(c=>db.doc('cast/'+c.id).set({...c,created:Date.now()}).catch(()=>{}));DEF_CAST.forEach(c=>n[c.id]={...c})}
-   castLib=n;if(sel&&tab==='cast'&&!document.querySelector('#pane :focus'))renderBench();if(view==='chars'&&!document.querySelector('.view :focus'))renderChars();if(local())loadPortraits()},()=>{});
+   castLib=n;stickAll();if(sel&&tab==='cast'&&!document.querySelector('#pane :focus'))renderBench();if(view==='chars'&&!document.querySelector('.view :focus'))renderChars();if(local())loadPortraits()},()=>{});
   db.doc('meta/account').onSnapshot(s=>{if(s.exists){const d=clean(s.data());acct={...acct,...d,handles:{...acct.handles,...(d.handles||{})}};renderTop();if(view==='plat')renderPlat()}});
   db.doc('meta/business').onSnapshot(s=>{if(s.exists){biz={log:[],money:[],progs:[],kit:null,method:null,...clean(s.data())};if(view==='biz')renderBiz()}});
   db.doc('meta/roadmap').onSnapshot(s=>{if(s.exists){road={stages:DEF_STAGES,current:0,...clean(s.data())};if(view==='road')renderRoad()}});
