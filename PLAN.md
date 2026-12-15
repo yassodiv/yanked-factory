@@ -197,6 +197,20 @@ Cost: about 2-3 Claude calls per script instead of 1.
   - **Published + pushed 2026-12-15 (Yasser: "yes publish and push")**: build `b1797310000`, artifact version `1797349028-8f51`.
   - Not tested: real Claude in the installed app. Test: open sketch 3, Re-plan the spine (its story is in Notes), Rewrite script, read the lines; compare with the old script in this plan's diagnosis.
 
+### Story FX: the picture shows the story — PLAN, waiting for Yasser's OK (asked 2026-12-15: "هات الخطه")
+Problem: in a story reel the narrator says "a wave of molasses killed 21 people" and the screen shows a man standing in an empty set. Sound and picture tell two stories, and the viewer swipes. Props today are static per sketch (`job.props`, set once); nothing happens on a beat.
+Goal: every story beat can call an **event** that happens on screen at that moment, made with keyframes (no physics simulations), so a preview render stays about as fast as now.
+Steps (impact first; each step: change, render the molasses story `jobs\_f7b` before/after, look at frames, commit):
+1. **Story props** (`engine\world.py`): about 12 big, simple, generic cartoon objects: `tank`, `ship`, `plane`, `tower`, `bridge`, `rocket`, `wave`, `crowd` (5-12 grey extras), `money_pile`, `big_phone`, `newspaper`, `map_board`. No brands, no real places or people.
+2. **Beat events** (`beats[].fx`, Blender side in a new `engine\fx_blender.py` called from `blender_scene.py`): `appear` (pop in), `drop` (falls with a bounce), `grow`, `move` (crosses the frame), `burst` (break into pieces + flash), `flood` (water/goo rises with a wave front), `fire` (flickering flames), `smoke` (rising puffs), `explode` (burst + flash + shake), `rain`/`snow`, `crowd_run`. Format: `{"do": "flood", "what": "tank", "x": 0, "color": "#5a3a1a"}`.
+3. **Camera follows the event:** a beat with an event gets a shot that frames it (wide or low), with a camera shake on `burst`/`explode`. The cast stays readable.
+4. **Big fact cards** (`sketch.py` ASS layer): `beats[].card` = a short number or date ("JAN 15, 1919", "21 DEAD", "$2,000,000") slammed on screen for that beat. Cheap and strong for retention.
+5. **Event sounds** (`engine\sketch.py` sfx, made in code): boom, splash/flood rush, crackle, crash, crowd murmur, whoosh, under the music.
+6. **Claude uses it** (`app\index.html`): the story writer (and the sketch writer, for big moments) gets the event and prop lists and must give each physical claim an event or a card. The cold-read/audit flags "beat says something happens, screen shows nothing". Script tab: per-beat Event + Card fields.
+7. **Small fix:** the white cadet cap reads as a bald head (darker band or a visor).
+8. Docs (`docs\engine.md`, `docs\app.md`), commit; ask before publish + push.
+Checks: draft and preview render time (budget: at most +25%); a contact sheet of the molasses story where every beat shows its event; no JS errors in the `_test.html` copy.
+Not in this plan: real fluid or smoke simulations (too slow on this laptop), maps of real places, the 16:9 long format.
 ### Music that isn't boring — steps 1-4 DONE in code 2026-12-15 (Yasser OK'd: "yes go ahead"), approved and published
 Diagnosis: `music_bed()` in `engine\sketch.py` is one fixed loop: the same C G Am F arpeggio at 112 bpm, no drums, at 6% volume, in **every** reel. It never changes, never builds, never reacts to the punchline. That is why it's boring.
 Path (recommended): a better music generator in code, free and offline, no downloads. A real CC0 music library stays for Studio step 5 (needs Yasser's yes per download).
