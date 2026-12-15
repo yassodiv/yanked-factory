@@ -136,7 +136,22 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
     - Fixed after looking: facepalm + tired face picked the high shot and the helmet hid the face (action now wins over face; high shot less steep); dance right after a wide shot lost its wide framing (now wide or medium).
     - Render time: park clip preview 104 s (was 98 s before F4). Stills of factory (steam), farm, beach: no errors.
     - Open: walk dust is small and hard to see; wide shots still have a big empty foreground (from F2; captions sit there); camera shake only checked by numbers in the code, not watched in motion by me (frames look steady, no jumps). No house chimney smoke yet.
-- **Next after F4:** F5 captions, F6 grey draft + app controls.
+- **F5 — Captions and hook: started 2026-12-15** (Yasser: "كمل" after F4). Steps:
+  1. `engine\sketch.py` `write_ass`: word-by-word captions: groups of 1-3 words (break on punctuation), one event per spoken word so the word being said is yellow and pops (scale 118% → 100% in 90 ms), the rest white with a thick dark outline; sits at about 66% of the height, wider right margin (side buttons).
+  2. Key word: the beat field `key` (a word of the line) is drawn in the speaker's accent colour every time it shows; if empty, the engine picks the longest word that is not a filler word. `*word*` in the line also marks it (stars are not spoken).
+  3. Hook title: job field `hook_title` (max ~6 words), big white text on a red box near the top for the first 2.2 s, pop in, fade out. Empty = no title.
+  4. Safe zones: nothing in the top 12% (app bars) or right 15% (buttons) or bottom 22% (caption + handle of the apps). The @handle tag moves into the safe area.
+  5. App: Idea tab field "Top title (first 2 s)", Claude's sharpen/brief fills it; Script tab: key word per beat (optional); both sent in the render job.
+  6. Check: render captions over a still/short clip and look at frames (word pop, key colour, title), then commit.
+  - **Steps 1-6 done in code 2026-12-15, NOT published, not pushed.** Test video: `jobs\_f5\f5_test.mp4` (F4 clip frames + new captions), frames `jobs\_f5\contact.jpg`, `contact2.jpg`.
+    - `sketch.py`: `write_ass(path, beats, handle, hook_title, colors)`, helpers `word_groups`, `key_index`, `bright`, `ass_col`, `wrap_title`, `FILLER`. Caption style Arial Black 102, outline 9, bottom margin 590, L 90 / R 160. Hook style = BorderStyle 3 (opaque red box) at 380 px from the top; @handle tag stays at 290.
+    - Key word only auto-picked on lines of 4+ words (on short lines the yellow active word is enough). Cast without a colour (stick characters have none in the job) get a palette by cast order.
+    - TTS strips `*` (engine `tts` and app `playVoice`).
+    - App: Idea tab "Top title (first 2 s on screen, max 6 words)" = `e.hookTitle`; sharpen idea and the script writer fill it (script writer only if empty); brief tells Claude about `*key*` words and the hook title; render job sends `hook_title`. No separate key field in the beat row (row already full): stars in the line do it.
+    - Decided: captions not in the exact middle (they would cover faces in close shots); at ~66% height they cross the body, not the face.
+    - Failed first: `groups[-2] += groups.pop()` (Python reads the index before the pop → IndexError); a comma always breaking the group gave one-word flashes ("MORNING," / "SIR!").
+    - Browser test (`app\_test.html`, deleted): Idea field saves, Script tab opens, no JS errors (only the blocked font).
+- **Next after F5:** F6 grey draft + app controls.
 
 ## DONE: v2 upgrade (debug, fixes, redesign, new features) — Phases A-E done, pushed and published as b1797230000
 Asked 2026-12-13: fix what needs fixing, debug the app, add the features we need, redesign (he does not like the look), fix the reels workflow; goal is to grow the account and later sell the method. Never promise income or views.

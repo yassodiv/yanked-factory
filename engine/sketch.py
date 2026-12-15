@@ -11,7 +11,9 @@ job.json:
              "hat": "none|cap|tophat|beanie|bow|hair", "hat_color": "#2b2d42", "glasses": false,
              "tie": "#c0392b" or null, "belly": "#ffd8b0" or null, "voice": "am_puck", "speed": 1.05} ],
   "beats": [ {"who": "max", "say": "line of dialogue", "action": "talk|wave|point|shrug|jump|surprised|laugh|angry|sad|facepalm|think|dance|walk_in|walk_out|idle",
-              "cam": "wide|medium|close|over|low|push|pull|orbit|high|two|face" (empty = auto shot list), "pause": 0.0 (extra silence after the line, seconds)} ],
+              "cam": "wide|medium|close|over|low|push|pull|orbit|high|two|face" (empty = auto shot list), "pause": 0.0 (extra silence after the line, seconds),
+              "key": "optional key word of the line, drawn in the speaker's colour (or mark it *like this* in say)"} ],
+  "hook_title": "optional big title in a red box at the top for the first 2.2 s (max 8 words)",
   "caption": "optional caption saved next to the video",
   "quality": "preview" | "final"
 }
@@ -87,7 +89,7 @@ def tts(job):
     clips = []
     beats = job["beats"]
     for i, b in enumerate(beats):
-        text = (b.get("say") or "").strip()
+        text = (b.get("say") or "").replace("*", "").strip()  # *word* only marks the key word of the caption
         if not text:
             clips.append(None)
             continue
@@ -172,28 +174,126 @@ def ass_time(s):
     return f"{h}:{m:02d}:{s % 60:05.2f}"
 
 
-def write_ass(path, beats, handle):
+FILLER = set("""a an the and but or so to of in on at for with from by is are was were be been am i you he she it we they
+me my your his her its our their this that these those what who how why when where just very really do does did not no yes
+oh ok okay hey well like than then there here have has had will would can could should gonna wanna gotta im youre dont cant
+its thats whats lets ill ive""".split())
+
+
+def ass_col(hexc, alpha=0):
+    """#rrggbb -> ASS &HAABBGGRR"""
+    h = (hexc or "#ffffff").lstrip("#")
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return f"&H{alpha:02X}{b:02X}{g:02X}{r:02X}"
+
+
+def bright(hexc):
+    """speaker colour made light enough to read with a dark outline (mixed with white until bright)"""
+    try:
+        h = hexc.lstrip("#")
+        r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    except Exception:
+        return "#ffb703"
+    for _ in range(12):
+        if 0.2126 * r + 0.7152 * g + 0.0722 * b >= 0.55:
+            break
+        r, g, b = (v + (1 - v) * 0.18 for v in (r, g, b))
+    if max(r, g, b) - min(r, g, b) < 0.12:  # grey or white speaker: the key word would not stand out
+        return "#ffb703"
+    return "#%02x%02x%02x" % tuple(int(v * 255) for v in (r, g, b))
+
+
+def bare(w):
+    return re.sub(r"[^\w']", "", w).lower().replace("'", "")
+
+
+def key_index(words, key):
+    """index of the key word: *starred* word, else the beat's key, else the longest word that is not a filler"""
+    for i, w in enumerate(words):
+        if w.startswith("*") or w.rstrip(".,!?;:").endswith("*"):
+            return i
+    if key:
+        k = bare(str(key).split()[0]) if str(key).split() else ""
+        for i, w in enumerate(words):
+            if k and bare(w) == k:
+                return i
+    best, bi = 0, None
+    if len(words) < 4:  # short lines: the yellow word already carries them
+        return None
+    for i, w in enumerate(words):
+        n = len(bare(w))
+        if bare(w) not in FILLER and n >= 4 and n > best:
+            best, bi = n, i
+    return bi
+
+
+def word_groups(words, maxw=3, maxc=15):
+    """split a line into caption groups: at most 3 words / about 15 letters, and a break after , . ! ? ..."""
+    groups, cur = [], []
+    for i, w in enumerate(words):
+        if cur and (len(cur) >= maxw or len(" ".join(words[j] for j in cur + [i]).replace("*", "")) > maxc):
+            groups.append(cur)
+            cur = []
+        cur.append(i)
+        end = w.strip("*")
+        if re.search(r"[.!?;:\u2026]$", end) or (end.endswith(",") and len(cur) >= 2):
+            groups.append(cur)
+            cur = []
+    if cur:
+        groups.append(cur)
+    # no lonely last word ("NOBODY WAVES / HERE!"): join it to the group before when that still fits on two lines
+    if len(groups) >= 2 and len(groups[-1]) == 1 and len(groups[-2]) <= 3 \
+            and not re.search(r"[.!?;:\u2026]$", words[groups[-2][-1]].strip("*")) \
+            and len(" ".join(words[j] for j in groups[-2] + groups[-1]).replace("*", "")) <= 22:
+        last = groups.pop()
+        groups[-1] += last
+    return groups
+
+
+def wrap_title(t, width=16):
+    """hook title on 1-2 lines (ASS line break), split at the space nearest the middle"""
+    t = " ".join(t.split()).upper()
+    if len(t) <= width or " " not in t:
+        return t
+    mid = len(t) / 2
+    sp = min((i for i, ch in enumerate(t) if ch == " "), key=lambda i: abs(i - mid))
+    return t[:sp] + "\\N" + t[sp + 1:]
+
+
+def write_ass(path, beats, handle, hook_title="", colors=None):
+    """Big word-by-word captions: the word being said is yellow and pops, the key word of the line is in the
+    speaker's colour, the rest white. Optional hook title in a red box at the top for the first 2.2 s.
+    Safe zones (9:16, 1080x1920): nothing in the top ~12% or bottom ~22% (app bars) or the right ~15% (buttons)."""
+    colors = colors or {}
     head = """[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
 WrapStyle: 0
+ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Arial Black,84,&H0000E5FF,&H00FFFFFF,&H00141414,&H64000000,1,0,0,0,100,100,0,0,1,7,3,2,160,160,560,1
-Style: Who,Arial Black,44,&H00FFFFFF,&H00FFFFFF,&H00141414,&H64000000,1,0,0,0,100,100,0,0,1,5,0,2,160,160,680,1
-Style: Tag,Arial Black,40,&H66FFFFFF,&H66FFFFFF,&H55141414,&H00000000,1,0,0,0,100,100,0,0,1,3,0,8,40,40,290,1
+Style: Cap,Arial Black,102,&H00FFFFFF,&H00FFFFFF,&H00141414,&H78000000,1,0,0,0,100,100,0,0,1,9,4,2,90,160,590,1
+Style: Hook,Arial Black,76,&H00FFFFFF,&H00FFFFFF,&H003946E6,&H64000000,1,0,0,0,100,100,0,0,3,22,0,8,120,170,380,1
+Style: Tag,Arial Black,40,&H66FFFFFF,&H66FFFFFF,&H55141414,&H00000000,1,0,0,0,100,100,0,0,1,3,0,8,40,170,290,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+    YEL = ass_col("#ffe500")
     ev = []
     end_all = max(b["t1"] for b in beats)
     if handle:
         ev.append(f"Dialogue: 0,{ass_time(0)},{ass_time(end_all)},Tag,,0,0,0,,{handle}")
+    hook_title = " ".join(str(hook_title or "").replace("{", "").replace("}", "").split()[:8])
+    if hook_title:
+        hend = min(2.2, end_all)
+        ev.append(f"Dialogue: 2,{ass_time(0.05)},{ass_time(hend)},Hook,,0,0,0,,"
+                  "{\\fad(0,220)\\fscx55\\fscy55\\t(0,150,\\fscx108\\fscy108)\\t(150,240,\\fscx100\\fscy100)}"
+                  + wrap_title(hook_title))
     for b in beats:
-        words = (b.get("say") or "").split()
+        words = (b.get("say") or "").replace("{", "").replace("}", "").split()
         if not words:
             continue
         dur = b["dur"]
@@ -203,16 +303,30 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         for w in weights:
             times.append((cur, cur + dur * w / tot))
             cur += dur * w / tot
-        for g in range(0, len(words), 3):
-            grp = words[g:g + 3]
-            gt = times[g:g + 3]
-            a, e = gt[0][0], gt[-1][1] + 0.08
-            if g + 3 < len(words):  # never overlap the next group, or two lines stack on screen
-                e = min(e, times[g + 3][0] - 0.01)
-            txt = "".join("{\\k%d}%s " % (max(1, round((te - ts) * 100)), w.upper().replace("{", "").replace("}", ""))
-                          for w, (ts, te) in zip(grp, gt))
-            ev.append(f"Dialogue: 1,{ass_time(a)},{ass_time(e)},Cap,,0,0,0,,{{\\fad(40,0)}}{txt.strip()}")
-    with open(path, "w", encoding="utf-8") as fh:
+        ki = key_index(words, b.get("key"))
+        kcol = ass_col(bright(colors.get(b["who"]) or "#ffb703"))
+        show = [w.replace("*", "").upper() for w in words]
+        groups = word_groups(words)
+        for gi, grp in enumerate(groups):
+            gend = times[grp[-1]][1] + 0.1
+            if gi + 1 < len(groups):  # never overlap the next group, or two lines stack on screen
+                gend = min(gend, times[groups[gi + 1][0]][0] - 0.01)
+            for n, i in enumerate(grp):
+                a = times[i][0]
+                e = times[grp[n + 1]][0] if n + 1 < len(grp) else gend
+                parts = []
+                for j in grp:
+                    col = kcol if j == ki else None
+                    if j == i:
+                        tag = "{\\c%s\\fscx118\\fscy118\\t(0,90,\\fscx100\\fscy100)}" % (col or YEL)
+                    elif col:
+                        tag = "{\\c%s}" % col
+                    else:
+                        tag = ""
+                    parts.append(tag + show[j] + ("{\\r}" if tag else ""))
+                fade = "{\\fad(50,0)}" if n == 0 else ""
+                ev.append(f"Dialogue: 1,{ass_time(a)},{ass_time(e)},Cap,,0,0,0,,{fade}{' '.join(parts)}")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(head + "\n".join(ev) + "\n")
 
 
@@ -259,7 +373,7 @@ def main():
         act_pad = (0.15 if i == 0 else 0.5) if b.get("action") in ("walk_in",) else 0
         s0t = cur + act_pad
         e = {"who": b["who"], "say": b.get("say", ""), "action": b.get("action") or "talk", "cam": b.get("cam"), "face": b.get("face"),
-             "t0": cur, "s0t": s0t, "dur": dur, "clip": c}
+             "key": b.get("key"), "t0": cur, "s0t": s0t, "dur": dur, "clip": c}
         cur = s0t + dur + (0 if i == last else gap) + pause
         e["t1"] = cur
         sbeats.append(e)
@@ -361,7 +475,10 @@ def main():
 
     say("STEP", "Captions and final video")
     say("PROGRESS", 93)
-    write_ass(os.path.join(work, "caps.ass"), sbeats, job.get("handle", "@yanked.x"))
+    pal = ["#ff9f1c", "#4cc9f0", "#ff70a6", "#9ef01a", "#c77dff"]  # when a cast member has no main colour
+    colors = {c["id"]: c.get("color") or ((c.get("stick") or {}).get("top") or {}).get("color") or pal[i % len(pal)]
+              for i, c in enumerate(cast)}
+    write_ass(os.path.join(work, "caps.ass"), sbeats, job.get("handle", "@yanked.x"), job.get("hook_title", ""), colors)
     digits = len(re.search(r"f_(\d+)", os.path.basename(frames[0])).group(1))
     # captions are drawn on the RGB frames, then one conversion to bt709 video (tagged, so phones show the right colours)
     vf = ("scale=1080:1920:flags=lanczos,subtitles=caps.ass,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,"

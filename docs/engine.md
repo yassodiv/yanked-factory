@@ -35,8 +35,9 @@ Every script prints lines the app reads:
   "quality": "preview | final",
   "handle": "@yanked.x",
   "caption": "optional, saved next to the video",
+  "hook_title": "optional title in a red box at the top, first 2.2 s",
   "cast": [{"id": "max", "name": "Max", "voice": "am_puck", "speed": 1.05, "design": {}}],
-  "beats": [{"who": "max", "say": "line", "action": "talk", "cam": "close", "face": "happy", "pause": 0.0}]
+  "beats": [{"who": "max", "say": "line", "action": "talk", "cam": "close", "face": "happy", "pause": 0.0, "key": "optional key word"}]
 }
 ```
 - `pause`: extra silence in seconds after the line (0-1.5). A beat with no line lasts its pause (or 1.2 s).
@@ -58,7 +59,8 @@ Every script prints lines the app reads:
 - 1080x1920, 30 fps, H.264 high profile, bt709 tagged; finals render PNG frames (previews JPEG).
 - Audio: loudness normalised to about -14 LUFS (`loudnorm`), 48 kHz stereo AAC 192k. Music bed fades out over 0.3 s.
 - Timing: 0.12 s lead, 0.28 s gap between lines, no gap after the last line, 0.45 s tail (so the reel loops). A STEP note warns when a reel is over 45 s.
-- Captions: 3-word groups, side margins 160 px (clear of the TikTok/Reels side buttons); @handle tag at the top, 290 px down (below the app headers).
+- Captions (F5): big word-by-word captions (Arial Black 102, thick outline), groups of up to 3 words / ~15 letters, a break after . ! ? (and after a comma once the group has 2 words), no lonely last word. The word being said is yellow and pops (118% -> 100% in 90 ms); the key word is in the speaker's colour (made bright enough to read; grey/white speakers and cast without a colour get a fixed palette). Key word = `*word*` in the line (stars are not spoken), else the beat's `key`, else the longest non-filler word on lines of 4+ words. Bottom of the caption 590 px above the frame bottom; margins left 90, right 160 (side buttons).
+- Hook title: job `hook_title`, white on a red box (`#e64639`), top-centre 380 px down, pops in and fades out by 2.2 s. @handle tag stays at 290 px down, above it.
 - Camera (v3 F4): every shot is a path `shot_path(kind, ...)` -> `p(u)` = (camera, target); `key_shot` samples it every 2 frames with an ease-in-out, so moves start and stop softly and orbits are arcs; cuts stay hard. Auto shots (`auto_shot`): hook = push; walk/dance/jump = wide; surprised/scared = push or face; angry = low; sad/tired = high; smug = face; facepalm/think = close; laugh/clap = two; last beat = pull; otherwise a cycle (close, over, orbit, medium, two, close, push); never the same shot twice in a row. An auto line longer than 3.6 s gets a cut half way (`SPLIT`). The same speaker with the same shot twice in a row continues the move instead of jumping back.
 - Shake (`shake()`): noise modifiers on the camera and its target: small all the time, stronger for ~0.8 s on surprised/angry/jump beats and scared/surprised/angry faces. Scene field `shake` 0-2 (job field `shake`, default 1).
 - Living world (`world.animate()`, scene field `living`, default on): trees/pines/palms/bushes/haystacks sway (drivers with simple expressions, no Python needed), clouds drift, foam and wet sand move, the sea texture slides, looping smoke/steam puffs from machine pipes (`mc_pipe`) and tractor pipes (`tx_pipe`). Dust puffs at feet on walk steps and jump landings (`dust()` in `blender_scene.py`). An error there prints `ANIMATE_SKIPPED` and the render goes on. Listener head/eye turns are held until 4 frames before each line. No blinks during laugh/surprised.
