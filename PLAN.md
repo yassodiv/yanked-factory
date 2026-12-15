@@ -197,7 +197,7 @@ Cost: about 2-3 Claude calls per script instead of 1.
   - **Published + pushed 2026-12-15 (Yasser: "yes publish and push")**: build `b1797310000`, artifact version `1797349028-8f51`.
   - Not tested: real Claude in the installed app. Test: open sketch 3, Re-plan the spine (its story is in Notes), Rewrite script, read the lines; compare with the old script in this plan's diagnosis.
 
-### Story FX: the picture shows the story — PLAN, waiting for Yasser's OK (asked 2026-12-15: "هات الخطه")
+### Story FX: the picture shows the story — steps 1-8 DONE in code 2026-12-15 (Yasser: "ابدأ نفّذ"), NOT published, not pushed
 Problem: in a story reel the narrator says "a wave of molasses killed 21 people" and the screen shows a man standing in an empty set. Sound and picture tell two stories, and the viewer swipes. Props today are static per sketch (`job.props`, set once); nothing happens on a beat.
 Goal: every story beat can call an **event** that happens on screen at that moment, made with keyframes (no physics simulations), so a preview render stays about as fast as now.
 Steps (impact first; each step: change, render the molasses story `jobs\_f7b` before/after, look at frames, commit):
@@ -211,6 +211,13 @@ Steps (impact first; each step: change, render the molasses story `jobs\_f7b` be
 8. Docs (`docs\engine.md`, `docs\app.md`), commit; ask before publish + push.
 Checks: draft and preview render time (budget: at most +25%); a contact sheet of the molasses story where every beat shows its event; no JS errors in the `_test.html` copy.
 Not in this plan: real fluid or smoke simulations (too slow on this laptop), maps of real places, the 16:9 long format.
+Progress 2026-12-15:
+- Done: 12 story props (`world.py`); `engine\fx_blender.py` (12 events, REG so later events act on the same prop, FLOODS); `blender_scene.py` runs events before the camera, an event beat on auto camera gets `fx_blender.shot`, shake spans, `above_liquid()` keeps every shot above a flood; `sketch.py` `clean_fx`, `fx`/`card` per beat, Card style in captions, event sounds (`music.fx_sound`), FX_/PROP_UNKNOWN lines shown as STEP notes; white cap gets a dark band and a darker brim (`stick.py`); app: `FX_DOS`, `STORY_PROPS` (also in the props kit), `fixFx`, `FX_ASK` + `FX_RULE` in both script writers, audit sees events/cards and flags "words say X happens, screen shows nothing", second line per script row (event, prop, card); docs.
+- Test: molasses story `jobs\_f8\job.json` (flood + card on the hook, tank appears, tank bursts, flood stays). Preview `jobs\_f8\f8_preview.mp4`, 277 s render (no slower than before), frames `jobs\_f8\contact2.jpg`. App test copy: fields save, no JS errors, deleted.
+- Fixed after the first render: the camera went under the liquid on a low shot (frame all brown) → `above_liquid`; burst chunks too small for a big tank → chunks and spread scale with the prop size + dust; the wave slid sideways behind the cast like a wall → it now rushes at the camera and grows, then the liquid rises.
+- Failed: multi-string PowerShell `.Replace` arrays again broke strings → use the Edit tool for code edits (rule).
+- Open: event sounds not checked by ear; a flood with "stay" lasts to the end even when the story jumps in time (the script writer decides); real Claude scripts with events not tried yet (installed app).
+- Next: Yasser watches `jobs\_f8\f8_preview.mp4`; then ask before publish + push.
 ### Music that isn't boring — steps 1-4 DONE in code 2026-12-15 (Yasser OK'd: "yes go ahead"), approved and published
 Diagnosis: `music_bed()` in `engine\sketch.py` is one fixed loop: the same C G Am F arpeggio at 112 bpm, no drums, at 6% volume, in **every** reel. It never changes, never builds, never reacts to the punchline. That is why it's boring.
 Path (recommended): a better music generator in code, free and offline, no downloads. A real CC0 music library stays for Studio step 5 (needs Yasser's yes per download).

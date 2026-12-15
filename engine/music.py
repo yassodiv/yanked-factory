@@ -440,6 +440,63 @@ class Song:
         return self.out[: int(1.2 * SR)].copy()
 
 
+# ---------------------------------------------------------------- story event sounds (v3 F8)
+FX_SOUND = {"drop": "boom", "explode": "boom", "burst": "crash", "flood": "rush", "fire": "crackle", "rain": "hiss",
+            "crowd_run": "murmur", "move": "whoosh", "appear": "pop", "grow": "pop"}
+
+
+def fx_sound(do, dur, seed=0):
+    """sound for a story event ("do"), float32 mono at SR, peak about 1; None for silent events"""
+    kind = FX_SOUND.get(do)
+    if not kind:
+        return None
+    rng = np.random.default_rng(seed)
+    k = Kit(rng)
+    dur = max(0.6, min(6.0, dur))
+    if kind == "boom":
+        w = np.zeros(int(1.8 * SR), dtype=F32)
+        b = k.boom()
+        w[:len(b)] += b
+        c = k.crash()
+        w[:len(c)] += c * 1.6
+        kk = k.kick()
+        w[:len(kk)] += kk
+    elif kind == "crash":
+        t = _t(0.9)
+        n = _hp(k.noise(len(t)))
+        w = (0.7 * n * np.exp(-t * 7) + 0.6 * np.sin(2 * np.pi * np.cumsum(60 + 80 * np.exp(-t * 20)) / SR) * np.exp(-t * 9)).astype(F32)
+        for j in range(6):  # bits landing
+            a = int(SR * (0.15 + 0.1 * j + rng.uniform(0, 0.05)))
+            s = k.snare(soft=True)
+            w[a:a + len(s)] += s[: len(w) - a] * 0.8
+    elif kind == "rush":
+        t = _t(dur)
+        n = _smooth(k.noise(len(t)), 10)
+        env = np.minimum(1, t / 1.0) * np.exp(-np.maximum(0, t - 1.4) * 1.2)
+        w = (n * env * (1 + 0.3 * np.sin(2 * np.pi * 0.7 * t)) * 2.5).astype(F32)
+    elif kind == "crackle":
+        t = _t(dur)
+        w = 0.25 * _smooth(k.noise(len(t)), 3) * _env(t, 0.3, 0, 0.3)
+        pos = rng.integers(0, len(t), size=int(dur * 25))
+        w[pos] += rng.uniform(0.3, 0.9, size=len(pos)) * rng.choice([-1, 1], size=len(pos))
+        w = _smooth(w, 2).astype(F32)
+    elif kind == "hiss":
+        t = _t(dur)
+        w = (0.5 * _hp(k.noise(len(t))) * _env(t, 0.4, 0, 0.4)).astype(F32)
+    elif kind == "murmur":
+        t = _t(dur)
+        n = _smooth(k.noise(len(t)), 14)
+        mod = 0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 3.1 * t) * np.sin(2 * np.pi * 1.7 * t + 1))
+        w = (n * mod * _env(t, 0.3, 0, 0.4) * 3).astype(F32)
+    elif kind == "whoosh":
+        t = _t(0.9)
+        w = (_smooth(k.noise(len(t)), 5) * np.sin(np.pi * t / t[-1]) ** 2 * 2).astype(F32)
+    else:  # pop
+        t = _t(0.25)
+        w = (np.sin(2 * np.pi * np.cumsum(900 - 600 * t / t[-1]) / SR) * np.exp(-t * 18)).astype(F32)
+    return w / (np.max(np.abs(w)) or 1)
+
+
 # ---------------------------------------------------------------- public
 def music_bed(seconds, style="bouncy", seed=0, speech=(), punch=None, voice_rms=None):
     """the music track for a reel, float32 mono at SR, exactly `seconds` long ("off" = silence)"""

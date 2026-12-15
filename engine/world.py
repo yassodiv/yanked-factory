@@ -562,7 +562,138 @@ def p_cloud(g, c="#ffffff"):
         ball(f"cl_{i}", flat(c, 1.0), (x, 0, z), r, g, sc=(1.2, 0.6, 0.8), outline=0)
 
 
+# ------------------------------------------------------------------ story props (v3 F8: big things the narrator talks about)
+def p_tank(g, c="#8d99ae"):
+    """big storage tank (molasses, oil, water)"""
+    cyl("tk_body", c, (0, 0, 0), 2.2, 4.6, g, verts=32)
+    cyl("tk_roof", shade(c, 0.85), (0, 0, 4.6), 2.25, 0.7, g, verts=32, r2=0.3)
+    for k in range(4):
+        cyl(f"tk_band{k}", shade(c, 0.75), (0, 0, 0.6 + k * 1.1), 2.24, 0.1, g, verts=32, outline=0)
+    for k in range(9):
+        box(f"tk_rung{k}", "#5c6b73", (1.1, -1.95, 0.4 + k * 0.5), (0.5, 0.05, 0.05), g, outline=0, bevel=0)
+    for s in (-1, 1):
+        box(f"tk_rail{s}", "#5c6b73", (1.1 + s * 0.25, -1.95, 2.3), (0.05, 0.05, 4.4), g, outline=0, bevel=0)
+
+
+def p_ship(g, c="#c0392b"):
+    box("sh_hull", "#2b2d42", (0, 0, 0.75), (7.0, 2.2, 1.5), g, bevel=0.08)
+    box("sh_stripe", c, (0, 0, 1.38), (7.05, 2.25, 0.25), g, outline=0, bevel=0)
+    box("sh_bow", "#2b2d42", (3.9, 0, 0.95), (1.6, 1.55, 1.1), g, rot=(0, 0, 45), bevel=0.05)
+    box("sh_deck", "#f1faee", (-0.8, 0, 2.2), (3.2, 1.7, 1.4), g, bevel=0.04)
+    box("sh_bridge", "#f1faee", (-1.2, 0, 3.25), (1.8, 1.5, 0.7), g, bevel=0.03)
+    for k in range(4):
+        box(f"sh_win{k}", "#9cc8e0", (-2.0 + k * 0.6, -0.86, 2.3), (0.35, 0.03, 0.35), g, outline=0, bevel=0)
+    cyl("sh_funnel", c, (0.4, 0, 2.9), 0.38, 1.4, g)
+
+
+def p_plane(g, c="#f1faee"):
+    """passenger plane, nose to +x; put it high with z"""
+    cyl("pl_body", c, (-3.0, 0, 0), 0.55, 6.0, g, rot=(0, 90, 0), verts=24)
+    ball("pl_nose", c, (3.0, 0, 0), 0.55, g, sc=(1.4, 1, 1))
+    box("pl_wing", shade(c, 0.85), (0.2, 0, -0.1), (1.6, 7.0, 0.12), g, rot=(0, 0, -12))
+    box("pl_tail", "#e63946", (-2.7, 0, 0.9), (1.0, 0.1, 1.3), g, rot=(0, -20, 0))
+    box("pl_stab", shade(c, 0.85), (-2.8, 0, 0.2), (0.7, 2.4, 0.08), g)
+    for k in range(8):
+        box(f"pl_win{k}", "#2b2d42", (-2.0 + k * 0.6, -0.54, 0.18), (0.22, 0.03, 0.2), g, outline=0, bevel=0)
+
+
+def p_tower(g, c="#6c7a89"):
+    box("tw_body", c, (0, 0, 5.0), (2.4, 2.4, 10.0), g, bevel=0.05)
+    for r in range(8):
+        for k in (-0.6, 0.0, 0.6):
+            box(f"tw_win{r}{k}", glow("#ffe9b0", 1.15) if NIGHT else "#9cc8e0", (k, -1.21, 1.0 + r * 1.15), (0.4, 0.03, 0.6), g, outline=0, bevel=0)
+    box("tw_top", shade(c, 0.8), (0, 0, 10.2), (2.0, 2.0, 0.4), g)
+    cyl("tw_mast", "#2b2d42", (0, 0, 10.4), 0.06, 2.2, g, outline=0)
+    ball("tw_light", glow("#e63946", 1.6), (0, 0, 12.65), 0.12, g, outline=0)
+
+
+def p_bridge(g, c="#c1440e"):
+    box("br_deck", "#5c6b73", (0, 0, 3.0), (16.0, 2.2, 0.35), g, bevel=0.03)
+    for s in (-1, 1):
+        box(f"br_pier{s}", "#8d99ae", (s * 4.5, 0, 1.4), (0.8, 1.6, 2.8), g)
+        box(f"br_post{s}", c, (s * 4.5, 0, 5.5), (0.5, 0.5, 5.0), g)
+        for k in range(6):
+            x0 = s * 4.5
+            box(f"br_cab{s}{k}", c, (x0 - s * (0.6 + k * 0.6), -1.0, 3.2 + (5 - k) * 0.6), (0.05, 0.05, (5 - k) * 1.2 + 0.4), g, outline=0, bevel=0)
+    box("br_top", c, (0, 0, 7.9), (9.5, 0.4, 0.35), g)
+
+
+def p_rocket(g, c="#f1faee"):
+    cyl("rk_body", c, (0, 0, 0.8), 0.7, 5.0, g, verts=28)
+    cyl("rk_nose", "#e63946", (0, 0, 5.8), 0.7, 1.6, g, verts=28, r2=0.02)
+    ball("rk_win", "#9cc8e0", (0, -0.66, 4.3), 0.28, g, sc=(1, 0.3, 1))
+    for k in range(4):
+        a = k * 90
+        box(f"rk_fin{k}", "#e63946", (0.85 * math.cos(D(a)), 0.85 * math.sin(D(a)), 1.2), (0.6, 0.1, 1.4), g, rot=(0, 0, a))
+    cyl("rk_engine", "#2b2d42", (0, 0, 0.2), 0.5, 0.6, g, r2=0.62)
+
+
+def p_wave(g, c="#3a86c8"):
+    """a big wave front (flood, tsunami, molasses with color); faces -y (the camera)"""
+    cyl("wv_body", c, (-7, 0.4, 1.6), 1.6, 14.0, g, rot=(0, 90, 0), verts=24, outline=0.02)
+    box("wv_base", c, (0, 1.6, 0.8), (14.0, 2.6, 1.6), g, bevel=0)
+    for k in range(14):
+        ball(f"wv_foam{k}", shade(c, 1.6) if c.lower() != "#3a86c8" else "#eaf4fb", (-6.5 + k, -0.4 + 0.15 * (k % 2), 3.05), 0.45, g, sc=(1.2, 1, 0.7), outline=0)
+
+
+CROWD_COLS = ("#6c757d", "#8d99ae", "#a5a58d", "#7f5539", "#5e6472", "#b08968", "#4a5759", "#9a8c98")
+
+
+def p_crowd(g, c="", n=9):
+    """simple background extras (no faces), rows of 3-4"""
+    for k in range(int(n)):
+        row, col = divmod(k, 4)
+        x = (col - 1.5) * 0.9 + (0.45 if row % 2 else 0)
+        y = row * 0.8
+        h = 1.15 + 0.12 * ((k * 7) % 3)
+        col_ = c or CROWD_COLS[k % len(CROWD_COLS)]
+        cyl(f"cr_body{k}", col_, (x, y, 0), 0.26, h, g, verts=14)
+        ball(f"cr_head{k}", "#e9d8c4" if k % 3 else "#c99e7c", (x, y, h + 0.24), 0.22, g)
+
+
+def p_money_pile(g, c="#2d9b5a"):
+    k = 0
+    for r, (n, z) in enumerate(((5, 0.0), (4, 0.25), (3, 0.5), (2, 0.75), (1, 1.0))):
+        for i in range(n):
+            box(f"mp_stack{k}", shade(c, 0.92 + 0.06 * (i % 2)), (-0.55 * (n - 1) / 2 * 1.0 + i * 0.55, r * 0.05, z + 0.12), (0.5, 0.26, 0.24), g, bevel=0.01, outline=0.008)
+            box(f"mp_band{k}", "#f2e8cf", (-0.55 * (n - 1) / 2 + i * 0.55, r * 0.05 - 0.131, z + 0.12), (0.1, 0.01, 0.25), g, outline=0, bevel=0)
+            k += 1
+    for i in range(6):
+        cyl(f"mp_coin{i}", "#e9c46a", (-1.6 + (i % 3) * 0.35, -0.4 + (i // 3) * 0.3, 0), 0.14, 0.05 + 0.05 * (i % 3), g, outline=0.006)
+
+
+def p_big_phone(g, c="#1d1f24"):
+    box("ph_body", c, (0, 0, 1.6), (1.6, 0.18, 3.2), g, bevel=0.12)
+    box("ph_screen", glow("#7ec8f2", 1.2), (0, -0.095, 1.6), (1.4, 0.02, 2.85), g, outline=0, bevel=0)
+    for k in range(4):
+        box(f"ph_msg{k}", "#f1faee" if k % 2 else "#2a9d8f", (-0.2 + 0.4 * (k % 2), -0.11, 2.6 - k * 0.55), (0.9, 0.02, 0.35), g, outline=0, bevel=0)
+    box("ph_notch", c, (0, -0.11, 2.95), (0.4, 0.02, 0.08), g, outline=0, bevel=0)
+
+
+def p_newspaper(g, c="#f2ecdc"):
+    """giant front page, no real text: a headline bar, a photo box and column lines"""
+    box("np_page", c, (0, 0, 1.7), (2.4, 0.05, 3.2), g, rot=(0, 0, 0), bevel=0)
+    box("np_head", "#1d1f24", (0, -0.03, 2.9), (2.1, 0.01, 0.4), g, outline=0, bevel=0)
+    box("np_photo", "#8d99ae", (-0.5, -0.03, 1.95), (1.0, 0.01, 1.0), g, outline=0, bevel=0)
+    for k in range(9):
+        box(f"np_line{k}", "#6c757d", (0.6, -0.03, 2.35 - k * 0.14), (0.8, 0.01, 0.05), g, outline=0, bevel=0)
+    for k in range(5):
+        box(f"np_lineb{k}", "#6c757d", (0, -0.03, 1.2 - k * 0.14), (2.0, 0.01, 0.05), g, outline=0, bevel=0)
+
+
+def p_map_board(g, c="#e9dcc0"):
+    box("mb_board", c, (0, 0, 1.9), (2.8, 0.08, 1.9), g)
+    for i, (x, z, w, h, col) in enumerate(((-0.7, 2.1, 0.9, 0.7, "#9cc47a"), (0.3, 1.7, 1.1, 0.8, "#b5cf8e"), (0.9, 2.3, 0.6, 0.5, "#8fbf6a"))):
+        ball(f"mb_land{i}", col, (x, -0.05, z), 1, g, sc=(w / 2, 0.02, h / 2), outline=0)
+    ball("mb_pin", "#e63946", (0.15, -0.1, 1.85), 0.09, g, outline=0)
+    for s in (-1, 1):
+        box(f"mb_leg{s}", "#5e3b2b", (s * 1.1, 0.1, 0.55), (0.08, 0.08, 1.1), g, outline=0)
+
+
 PROPS = {
+    "tank": p_tank, "ship": p_ship, "plane": p_plane, "tower": p_tower, "bridge": p_bridge, "rocket": p_rocket,
+    "wave": p_wave, "crowd": p_crowd, "money_pile": p_money_pile, "big_phone": p_big_phone,
+    "newspaper": p_newspaper, "map_board": p_map_board,
     "sofa": p_sofa, "armchair": p_armchair, "coffee_table": p_coffee_table, "table": p_table, "chair": p_chair,
     "desk": p_desk, "monitor": p_monitor, "laptop": p_laptop, "office_chair": p_office_chair, "tv": p_tv,
     "bookshelf": p_bookshelf, "floor_lamp": p_floor_lamp, "plant": p_plant, "tree": p_tree, "pine": p_pine,

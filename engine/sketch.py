@@ -41,7 +41,20 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from render import MODELS, SR, find_ffmpeg, say, write_wav  # noqa: E402
-from music import music_bed, pick as pick_music  # noqa: E402
+from music import fx_sound, music_bed, pick as pick_music  # noqa: E402
+
+# v3 F8 story events (made in Blender by fx_blender.py; listed here because that file needs Blender)
+FX_DOS = ("appear", "drop", "grow", "move", "burst", "flood", "fire", "smoke", "explode", "rain", "snow", "crowd_run")
+
+
+def clean_fx(v):
+    """beat "fx": up to 3 events {"do", "what", "x", "y", "z", "scale", "color", "n", "level", "stay", "through"}"""
+    out = []
+    for ev in (v if isinstance(v, list) else [v] if isinstance(v, dict) else []):
+        if isinstance(ev, dict) and ev.get("do") in FX_DOS:
+            out.append({k: ev[k] for k in ("do", "what", "x", "y", "z", "scale", "color", "n", "level", "stay", "through", "dark")
+                        if k in ev and ev[k] not in (None, "")})
+    return out[:3]
 
 FPS = 30
 ROOT = os.path.dirname(HERE)
@@ -263,6 +276,7 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Cap,Arial Black,102,&H00FFFFFF,&H00FFFFFF,&H00141414,&H78000000,1,0,0,0,100,100,0,0,1,9,4,2,90,160,590,1
 Style: Hook,Arial Black,76,&H00FFFFFF,&H00FFFFFF,&H003946E6,&H64000000,1,0,0,0,100,100,0,0,3,22,0,8,120,170,380,1
 Style: Tag,Arial Black,40,&H66FFFFFF,&H66FFFFFF,&H55141414,&H00000000,1,0,0,0,100,100,0,0,1,3,0,8,40,170,290,1
+Style: Card,Arial Black,112,&H0000E5FF,&H0000E5FF,&H00141414,&H00000000,1,0,0,0,100,100,2,0,3,26,0,5,60,60,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -280,6 +294,19 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         ev.append(f"Dialogue: 2,{ass_time(0.05)},{ass_time(hend)},Hook,,0,0,0,,"
                   "{\\fad(0,220)\\fscx55\\fscy55\\t(0,150,\\fscx108\\fscy108)\\t(150,240,\\fscx100\\fscy100)}"
                   + wrap_title(hook_title))
+    # v3 F8 fact cards: a short number or date slammed in the middle of the screen for its beat
+    hook_end = min(2.2, end_all) if hook_title else 0
+    for b in beats:
+        card = (b.get("card") or "").upper()
+        if not card:
+            continue
+        a = max(b["t0"] + 0.05, hook_end + 0.05)
+        e = min(b["t1"] - 0.05, a + 2.6)
+        if e - a < 0.4:
+            continue
+        ev.append(f"Dialogue: 2,{ass_time(a)},{ass_time(e)},Card,,0,0,0,,"
+                  "{\\an5\\pos(540,690)\\frz-3\\fad(40,140)\\fscx175\\fscy175\\t(0,110,\\fscx94\\fscy94)\\t(110,190,\\fscx100\\fscy100)}"
+                  + wrap_title(card))
     for b in beats:
         words = (b.get("say") or "").replace("{", "").replace("}", "").split()
         if not words:
@@ -366,7 +393,8 @@ def main():
         act_pad = (0.15 if i == 0 else 0.5) if b.get("action") in ("walk_in",) else 0
         s0t = cur + act_pad
         e = {"who": b["who"], "say": b.get("say", ""), "action": b.get("action") or "talk", "cam": b.get("cam"), "face": b.get("face"),
-             "key": b.get("key"), "show": b.get("show") or "", "t0": cur, "s0t": s0t, "dur": dur, "clip": c}
+             "key": b.get("key"), "show": b.get("show") or "", "t0": cur,
+             "fx": clean_fx(b.get("fx")), "card": " ".join(str(b.get("card") or "").replace("{", "").replace("}", "").split())[:28], "s0t": s0t, "dur": dur, "clip": c}
         if b["who"] == NARRATOR:  # the narrator is not on screen: the shown character acts, nobody lip-syncs
             e["action"] = b.get("action") or ("idle" if not e["show"] else "talk")
         cur = s0t + dur + (0 if i == last else gap) + pause
@@ -414,6 +442,17 @@ def main():
     say("STEP", f"Music: {style}")
     bed = music_bed(total, style, seed, speech, punch, vrms)
     mix[: len(bed)] += bed
+    # v3 F8 story event sounds (boom, rush, crackle ...), about 6 dB under the voices
+    fxlvl = (vrms or 0.1) * 10 ** (-6 / 20) * 3.0
+    for k, e in enumerate(sbeats):
+        for ev in e["fx"]:
+            s = fx_sound(ev["do"], e["t1"] - e["t0"], seed + k)
+            if s is None:
+                continue
+            a = int((e["t0"] + (10 / FPS if ev["do"] == "drop" else 0)) * SR)
+            if a < len(mix):
+                n = min(len(s), len(mix) - a)
+                mix[a:a + n] += s[:n] * fxlvl
     peak = np.max(np.abs(mix)) or 1
     mix = (mix / peak * 0.9)[: int(total * SR)]
     click = min(len(mix), int(0.03 * SR))  # tiny fade so the loop point does not click
@@ -438,7 +477,7 @@ def main():
         "props": [p for p in (job.get("props") or []) if isinstance(p, dict)][:12],
         "cast": cast,
         # narrator beats: "who" = the shown character (or "" for a wide shot of the set), "narr" = voice-over
-        "beats": [{**{k: e[k] for k in ("who", "action", "cam", "face", "f0", "f1", "s0", "env")},
+        "beats": [{**{k: e[k] for k in ("who", "action", "cam", "face", "f0", "f1", "s0", "env", "fx")},
                    **({"who": e["show"], "narr": True} if e["who"] == NARRATOR else {})} for e in sbeats],
         "scale": 50 if preview else 100,
         "samples": 8 if preview else 16,
@@ -473,6 +512,8 @@ def main():
                 say("PROGRESS", int(18 + 74 * min(1, done / nout)))
             if done % 30 == 0:
                 say("STEP", f"Rendering frame {done}/{nout}")
+        elif line.startswith(("FX_", "PROP_UNKNOWN")):  # v3 F8: a story event that could not be made
+            say("STEP", "Note: " + line)
         elif line:
             tailbuf = (tailbuf + [line])[-12:]
     rc = proc.wait()

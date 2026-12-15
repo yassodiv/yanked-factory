@@ -35,18 +35,22 @@ Every script prints lines the app reads:
   "props": [{"name": "crate", "x": 2.4, "y": 1.6, "rot": 0, "scale": 1.0, "color": "#hex"}],
   "quality": "draft | preview | final",
   "mood": "",
-   "music": "auto",
+  "music": "auto",
   "shake": 1,
   "handle": "@yanked.x",
   "caption": "optional, saved next to the video",
   "hook_title": "optional title in a red box at the top, first 2.2 s",
   "cast": [{"id": "max", "name": "Max", "voice": "am_puck", "speed": 1.05, "design": {}}],
-  "beats": [{"who": "max", "say": "line", "action": "talk", "cam": "close", "face": "happy", "pause": 0.0, "key": "optional key word"}],
+  "beats": [{"who": "max", "say": "line", "action": "talk", "cam": "close", "face": "happy", "pause": 0.0, "key": "optional key word",
+             "fx": [{"do": "appear", "what": "tank", "x": 1.5}], "card": "21 DEAD"}],
   "format": "sketch | story",
   "narrator": {"voice": "am_onyx", "speed": 1.05}
 }
 ```
 - Story format (v3 F7): a beat with `"who": "narrator"` is voice-over (voice from `narrator`, not a cast member). `"show": "<cast id>"` = that character acts on screen (its action and face; no lip-sync), empty = the camera moves over the set: auto shots `rise` (crane up, used on beat 1) and `drift` (slow sideways dolly), never the same twice in a row. Narrator key words are amber. Story reels warn at 65 s instead of 45 s. Test renders: `jobs\_f7` (time zones, 14.7 s), `jobs\_f7b` (molasses flood).
+- Story events (v3 F8, `engine\fx_blender.py`, keyframes only, no simulations): a beat's `fx` (up to 3) = things that happen on screen at the start of that beat. `do`: `appear` (pops in), `drop` (falls with a bounce, dust, camera shake), `grow`, `move` (comes in from the far side and stops at `x`; `"through": true` crosses and leaves), `burst` / `explode` (the prop breaks into flying chunks; explode adds a flash and smoke), `flood` (liquid rises with a rolling wave, `color`, `level` 0.2-2 m), `fire` (flickering flames + smoke, on a `what` shown earlier), `smoke`, `rain`, `snow`, `crowd_run`. Other keys: `what` (prop name), `x`, `y`, `z`, `scale`, `color`, `n`, `stay` (fire/smoke/rain/flood keep going to the end of the reel; default only during the beat). A prop made by an event stays for the rest of the reel; a later burst/explode/fire/smoke on the same `what` acts on it (if none was made, it is there from frame 1). Big props stand behind the cast (`FAR`); on indoor sets they come in smaller and in front of the back wall. On auto camera the first event of a beat leads the shot (`fx_blender.shot`, slow push in on the event); drop/burst/explode/flood add camera shake. Each event has a sound made in code (`music.fx_sound`: boom, crash, rush, crackle, hiss, murmur, whoosh, pop), about 6 dB under the voices. Errors show as STEP "Note: FX_..." lines and never stop the render.
+- Story props (v3 F8, `world.py`): tank, ship, plane, tower, bridge, rocket, wave, crowd (`n` extras), money_pile, big_phone, newspaper, map_board. Usable as normal `props` too.
+- `card` (v3 F8): a short number or date (max 28 characters, shown upper case) slammed in the middle of the screen (yellow on a dark box, y 690) for its beat, up to 2.6 s; never over the hook title.
 - `pause`: extra silence in seconds after the line (0-1.5). A beat with no line lasts its pause (or 1.2 s).
 - `quality: "draft"` (v3 F6): grey draft. Workbench engine (`draft_setup`, `draft_greys` in `blender_scene.py`): each material becomes a grey of the same lightness, the inverted-hull ink shells (`ol` solidify) are switched off and Workbench draws its own outline; studio light, cavity, soft shadows, exposure 0.7, no compositor, no depth of field, half size. Only the first whole beats up to 6 s are rendered (`DRAFT_MIN`), cut at 10 s at most (`DRAFT_MAX`); sound and captions are cut to the same length, a red "GREY DRAFT" tag sits top left. The 18.2 s park clip: 6.9 s of draft in about 40 s (voices included).
 - Costumes per sketch are done in the app: it changes the cast member's `stick` spec (headwear, top type, top colour) in the job only; the engine sees a normal `stick` spec.

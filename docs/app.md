@@ -54,3 +54,6 @@ Assisted only. Post buttons copy the caption (or YouTube title), show the video 
 
 ## Music
 Cast & set has a **Music** select (`MUSICS`): Auto, Bouncy, Sneaky, Chill, Tense, Funky, No music. The script writers (sketch and story) ask Claude for "music" (`MUSIC_ASK`) and store it in `e.music`; `update_sketch` accepts it too. The render job sends `music` (`auto` when empty); the engine makes the track (`engine\music.py`, see `docs\engine.md`).
+
+## Story events and cards (v3 F8)
+Script rows have a second line: **event** (`FX_DOS`: appear, drop, grow, move, burst, flood, fire, smoke, explode, rain, snow, crowd run), **prop** (`STORY_PROPS` first, then the kit) and **card** (a number or date on screen, max 28 characters). The row edits the first event of a beat; Claude can give up to 3 (`fixFx` cleans them, "+N more events" shows the rest). Both script writers get `FX_RULE` (the picture must show what the words say; numbers and dates go on cards; the hook beat gets an event or a card) and `FX_ASK` in their JSON. The Black Crown audit sees `{on screen: ...}` and `{card: ...}` per beat and counts "words say X happens, screen shows nothing" as a broken link. The render job sends `fx` and `card` per beat (see `docs\engine.md`).

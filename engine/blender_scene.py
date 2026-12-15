@@ -1207,6 +1207,18 @@ SPLIT = {"push": "close", "pull": "medium", "close": "medium", "medium": "close"
          "orbit": "close", "low": "medium", "high": "close", "face": "medium", "wide": "medium", "drift": "wide", "rise": "wide"}
 
 
+def above_liquid(path, g0, g1):
+    """v3 F8: during a flood the camera stays above the liquid (and looks a little higher)"""
+    lv = max([lv for (a, b, lv) in fx_blender.FLOODS if a <= g1 and b >= g0] or [0])
+    if not lv:
+        return path
+
+    def p(u):
+        c, t = path(u)
+        return (c[0], c[1], max(c[2], lv + 0.45)), (t[0], t[1], max(t[2], lv + 0.25))
+    return p
+
+
 def shake(cam, tgt, spans, amount=1.0):
     """Hand-held feel: a small noise on the camera all the time, stronger on the given (f0, f1) spans."""
     if amount <= 0:
@@ -1260,6 +1272,9 @@ stick.bind(toon=toon, flat=flat, empty=empty, link=link, RNG=RNG, paint=paint, e
 import world  # noqa: E402
 
 world.bind(mesh_obj=mesh_obj, toon=toon, flat=flat, empty=empty, outline_mat=outline_mat, hexrgb=hexrgb, MATS=MATS, LIT=LIT)
+import fx_blender  # noqa: E402
+
+fx_blender.bind(world=world, toon=toon, flat=flat, dust=dust, N=N, FPS=FPS, RNG=RNG, SET=SC.get("set"))
 
 
 def make_char(c, x):
@@ -1356,6 +1371,21 @@ def main():
             keyi(t.root, "location", 0, max(1, b["f0"] - 1), off)
     cam, tgt = camera_setup()
     prev_shot, prev_kind, shake_spans = None, None, []
+    # v3 F8 story events: things happen on the beat; on auto camera the first event of a beat leads the shot
+    fxi = {}
+    for i, b in enumerate(SC["beats"]):
+        for ev in (b.get("fx") or [])[:3]:
+            if not isinstance(ev, dict):
+                continue
+            try:
+                r = fx_blender.run(ev, b["f0"], b["f1"])
+            except Exception as err:  # an event error never stops the render
+                print("FX_ERROR", ev.get("do"), err, flush=True)
+                r = None
+            if r:
+                fxi.setdefault(i, r)
+                if r.get("shake"):
+                    shake_spans.append(r["shake"])
     lips = {cid: [] for cid in toons}
     for i, b in enumerate(SC["beats"]):
         who = toons.get(b["who"])
@@ -1408,6 +1438,12 @@ def main():
             kind = next(k for k in (["rise"] if i == 0 else []) + ["drift", "wide", "rise", "drift"] if k != prev_kind)
         else:
             kind = auto_shot(i, bact, b.get("face") or "", prev_kind, bool(others), len(SC["beats"])) if auto else b["cam"]
+        if auto and i in fxi:  # v3 F8: frame the event
+            path = above_liquid(fx_blender.shot(fxi[i]["focus"], 1 if i % 2 else -1), fs, f1)
+            key_shot(cam, tgt, fs, f1, path)
+            key_fstop(cam, "wide", fs)
+            prev_shot, prev_kind = (("fx", i), path), "wide"
+            continue
         parts = [(fs, f1, kind)]
         if auto and f1 - fs > FPS * 3.6 and bact not in ("walk_in", "walk_out", "dance"):
             mid = (fs + f1) // 2
@@ -1420,6 +1456,7 @@ def main():
                 path = _line(pc1, fwd(pc0, pc1), pt1, fwd(pt0, pt1))
             else:
                 path = shot_path(kd, sx, others, tl, who.head_z if who else 1.25, turn=1 if i % 2 else -1)
+            path = above_liquid(path, g0, g1)
             key_shot(cam, tgt, g0, g1, path)
             key_fstop(cam, kd, g0)
             prev_shot, prev_kind = ((kd, sx), path), kd

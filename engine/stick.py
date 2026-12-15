@@ -669,7 +669,12 @@ class Stick:
             blob(f"{i}_hhridge", R * 0.14, R * 1.0, R * 0.62, shade(hc, 0.9), parent=Hd, loc=(0, 0.0, R * 0.44), outline=0.006)
         elif hat == "cap":
             shell(f"{i}_cap", R * 1.08, R * 1.08, R * 1.08, lambda x, y, z: z > 0.22, hc, thick=0.022, parent=Hd, outline=0.008)
-            blob(f"{i}_brim", R * 0.72, R * 0.55, R * 0.06, hc, parent=Hd, loc=(0, -R * 0.95, R * 0.3), rot=(-8, 0, 0), outline=0.008)
+            # v3 F8: a dark band where the cap meets the head, and a darker brim on light caps, so a white
+            # cap never reads as a bald head
+            hx = col(hc, "#c8423b").lstrip("#")
+            light = sum(int(hx[j:j + 2], 16) for j in (0, 2, 4)) / 765 > 0.62
+            ring(f"{i}_cband", R * 1.07, R * 0.07, shade("#" + hx, 0.45 if light else 0.7), outline=0, parent=Hd, loc=(0, 0, R * 0.27))
+            blob(f"{i}_brim", R * 0.72, R * 0.55, R * 0.06, shade("#" + hx, 0.55) if light else hc, parent=Hd, loc=(0, -R * 0.95, R * 0.3), rot=(-8, 0, 0), outline=0.008)
             blob(f"{i}_cbtn", R * 0.09, R * 0.09, R * 0.05, shade(hc, 0.8), parent=Hd, loc=(0, 0, R * 1.08), outline=0)
         elif hat == "pilot_cap":
             shell(f"{i}_pcap", R * 1.06, R * 1.06, R * 1.06, lambda x, y, z: z > -0.45 and not (y < -0.35 and z < 0.42), hc, thick=0.02, parent=Hd, outline=0.008)
