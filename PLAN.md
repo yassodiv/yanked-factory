@@ -193,6 +193,7 @@ Plan (`app\index.html`; each step: change, browser test on `_test.html`, commit;
 Cost: about 2-3 Claude calls per script instead of 1.
 - **Steps 1-6 done in code 2026-12-15.** `writeSpine`, `coldFix`, `spineHtml`, `linesOnly`, `logicNote` in `app\index.html`; brief "Story logic" rule; audit LOGIC (5 scores, /50, broken links); `cleanTitle` cuts at an inline `#` heading (sketch 3 title becomes "THE LAST MESSAGE"). Docs in `docs\app.md`.
   - Browser test with a fake Claude (`_test.html`, deleted): spine → lines (prompt carries the spine and the logic rule) → cold read (lines only, no premise) → fix rewrote only beat 2 → audit 29/50 with Logic and broken links; Script tab shows the Spine card (cold read badge) and "Re-plan the spine". No JS errors.
+  - **Published + pushed 2026-12-15 (Yasser: "yes publish and push")**: build `b1797310000`, artifact version `1797349028-8f51`.
   - Not tested: real Claude in the installed app. Test: open sketch 3, Re-plan the spine (its story is in Notes), Rewrite script, read the lines; compare with the old script in this plan's diagnosis.
 
 ### Black Crown audit — DONE in code 2026-12-15, NOT published (Yasser: "yes publish, push and start the audit", 2026-12-15; scope as described to him)
