@@ -49,7 +49,8 @@ MOOD_NAME = SC.get("mood") if SC.get("mood") in MOODS else ("studio" if SC.get("
 MOOD = MOODS[MOOD_NAME]
 # depth of field per shot (f-stop; smaller = softer background)
 FSTOP = {"close": 0.55, "over": 0.65, "medium": 0.9, "low": 0.8, "wide": 1.8,  # low = small-world (diorama) blur
-         "push": 0.7, "pull": 1.1, "orbit": 0.75, "high": 1.0, "two": 1.0, "face": 0.5}
+         "push": 0.7, "pull": 1.1, "orbit": 0.75, "high": 1.0, "two": 1.0, "face": 0.5,
+         "drift": 1.6, "rise": 1.4}
 
 
 def hexrgb(h, a=1.0):
@@ -1094,7 +1095,7 @@ def step_fstop(cam):
 
 # v3 F4: every shot is a path p(u) -> (camera, target), u = 0..1 along the shot. The path is sampled every
 # 2 frames with an ease-in-out, so moves start and stop softly and orbits are real arcs; cuts stay hard.
-SHOTS = ("wide", "medium", "close", "over", "low", "push", "pull", "orbit", "high", "two", "face")
+SHOTS = ("wide", "medium", "close", "over", "low", "push", "pull", "orbit", "high", "two", "face", "drift", "rise")
 
 
 def _lerp(a, b, u):
@@ -1145,9 +1146,14 @@ def shot_path(kind, sx, others, toons, hz=1.25, turn=1):
             x = max(-5.5, min(5.5, sx + R * math.sin(a)))
             return (x, -R * math.cos(a), h - 0.08 * u), c
         return orbit
-    # wide (v3 F2: wider and a little higher, so the cast stands in the lower half and the world shows above)
     d = 5.0 + span * 0.62
     hm = sum(t.head_z for t in toons) / max(1, len(toons)) / 1.25
+    if kind == "drift":  # v3 F7: slow sideways dolly across the whole set (narrator over the world)
+        s = turn * (1.6 + span * 0.3)
+        return _line((cx - s, -d - 0.6, 1.9 * hm), (cx + s, -d - 0.3, 1.8 * hm), (cx - s * 0.4, 0.8, 1.2 * hm), (cx + s * 0.4, 0.8, 1.25 * hm))
+    if kind == "rise":  # v3 F7: crane up from low to high, revealing the set (story openers)
+        return _line((cx + turn * 0.8, -d + 1.2, 0.6), (cx + turn * 0.3, -d - 1.2, 3.6 * hm), (cx, 0.8, 1.6 * hm), (cx, 0.4, 0.9 * hm))
+    # wide (v3 F2: wider and a little higher, so the cast stands in the lower half and the world shows above)
     return _line((cx, -d, 1.75 * hm), (cx, -d + 0.45, 1.72 * hm), (cx, 0.6, 1.3 * hm), (cx, 0.6, 1.32 * hm))
 
 
@@ -1198,7 +1204,7 @@ def auto_shot(i, action, face, prev, has_others, n_beats):
 
 
 SPLIT = {"push": "close", "pull": "medium", "close": "medium", "medium": "close", "over": "close", "two": "close",
-         "orbit": "close", "low": "medium", "high": "close", "face": "medium", "wide": "medium"}
+         "orbit": "close", "low": "medium", "high": "close", "face": "medium", "wide": "medium", "drift": "wide", "rise": "wide"}
 
 
 def shake(cam, tgt, spans, amount=1.0):
@@ -1398,7 +1404,10 @@ def main():
         sx = who.home if who else 0
         fs = f0 if i else 1
         auto = b.get("cam") not in SHOTS
-        kind = auto_shot(i, bact, b.get("face") or "", prev_kind, bool(others), len(SC["beats"])) if auto else b["cam"]
+        if auto and not who:  # v3 F7 narrator over the set: establishing moves, never the same twice in a row
+            kind = next(k for k in (["rise"] if i == 0 else []) + ["drift", "wide", "rise", "drift"] if k != prev_kind)
+        else:
+            kind = auto_shot(i, bact, b.get("face") or "", prev_kind, bool(others), len(SC["beats"])) if auto else b["cam"]
         parts = [(fs, f1, kind)]
         if auto and f1 - fs > FPS * 3.6 and bact not in ("walk_in", "walk_out", "dance"):
             mid = (fs + f1) // 2

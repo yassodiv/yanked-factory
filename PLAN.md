@@ -167,7 +167,26 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
     - Open: costumes only for stickman cast members (old looks are skipped); mood is per sketch, not per beat.
 - **Black Crown added 2026-12-15** (Yasser pasted his "BLACK CROWN, ruthless viral content strategist" instructions: "add this to the instructions then publish and push"). Full text in `docs\black-crown.md`; `CLAUDE.md` section "Strategy mode"; app: `BLACK_CROWN` const added to the end of `BRIEF` (every Claude call in the app, ~9 KB more per call). Decided: the project's hard rules win on conflict (no posting, Yasser approves, no real people/brands, never promise income or views).
 - **Published + pushed 2026-12-15**: build `b1797260000`, artifact version `1797301240-1286` (F6 grey draft + mood/shake/costumes + Black Crown brief). Draft button not yet tried inside the installed app.
-- **Next:** Yasser tries the grey draft and the new controls in the installed app. F7 (story format) only if he wants it.
+- **Next:** F7 story format (plan below, OK'd). Grey draft still to be tried in the installed app.
+
+### F7 — Story format: OK'd 2026-12-15, IN PROGRESS (Yasser: "approved, however, do whatever you see will go viral")
+Goal: next to the comedy sketches, a narrated 30-60 s "Why did…?" true-story reel: research with real sources → fact brief (gate) → outline (gate) → narrator script → the same render pipeline.
+
+Found while planning (2026-12-15):
+- The app's Claude (`sample`) has a web search option, but it **does not work on a page with `full-access`** (our manifest has it, the desktop engine needs it). So research cannot use Claude's web search inside the app.
+- Instead: a new engine script fetches real sources (Wikipedia's free API + links Yasser pastes), and Claude writes only from that text. Only the topic is sent to Wikipedia, nothing private.
+- The engine has no narrator yet: every beat needs a cast member who is on screen.
+
+Steps (each: change, test, look at the output, commit; publish only after Yasser says yes):
+1. **Engine narrator** (`engine\sketch.py`, `engine\blender_scene.py`): job field `narrator` {voice, speed}; beat `who: "narrator"` = voice-over, not a cast member; optional `show` = cast id that acts on screen while the narrator talks (action/face go to it), else a wide shot of the set with a slow move; narrator captions white. Check: 20 s test story preview, look at frames.
+2. **Research script** (new `engine\research.py`): topic + optional links → Wikipedia search, top 3 article extracts + text of the pasted links (cleaned, capped) → `sources.json` (id, title, url, text). Check on 2 topics.
+3. **App, story sketch** (`app\index.html`): sketch `format: "sketch" | "story"`; "New story" button; story Idea tab: topic, angle ("Why did…?"), links box, "Research" → sources list (title + link) → Claude writes a **fact brief** (each fact with its source number, hook, payoff); **gate "Brief OK"**.
+4. **Outline gate:** Claude writes a 5-7 part outline (hook in the first 2 s, setup, turn, payoff, loop line); Yasser edits it; **gate "Outline OK"**.
+5. **Story script writer:** 90-150 words, mostly narrator beats + a few short character lines, `show`/action/cam per beat, every claim tied to a source number; a claim not in the sources is flagged in red. YouTube description gets a "Sources" list.
+6. **Narrator voice** in Cast & set (Kokoro voice + speed, "Hear voice"); Claude's brief + Black Crown know the story format and its gates; Magic gets a "Story" option that stops at the brief gate.
+7. **Check:** full story preview reel (time, frames), browser test (`_test.html`, then delete), docs (`docs\engine.md`, `docs\app.md`), commit. Publish waits for Yasser.
+
+**Decided 2026-12-15 (Yasser approved the proposal):** the hard rule says **no real people or brands in sketches**, but true stories are about real events. Proposal: narration may name **historical** people and events; on screen only generic stickman roles ("a soldier", "an engineer"), never a look-alike; no living people and no brands as the subject.
 
 ## DONE: v2 upgrade (debug, fixes, redesign, new features) — Phases A-E done, pushed and published as b1797230000
 Asked 2026-12-13: fix what needs fixing, debug the app, add the features we need, redesign (he does not like the look), fix the reels workflow; goal is to grow the account and later sell the method. Never promise income or views.

@@ -12,7 +12,10 @@ job.json:
              "tie": "#c0392b" or null, "belly": "#ffd8b0" or null, "voice": "am_puck", "speed": 1.05} ],
   "beats": [ {"who": "max", "say": "line of dialogue", "action": "talk|wave|point|shrug|jump|surprised|laugh|angry|sad|facepalm|think|dance|walk_in|walk_out|idle",
               "cam": "wide|medium|close|over|low|push|pull|orbit|high|two|face" (empty = auto shot list), "pause": 0.0 (extra silence after the line, seconds),
-              "key": "optional key word of the line, drawn in the speaker's colour (or mark it *like this* in say)"} ],
+              "key": "optional key word of the line, drawn in the speaker's colour (or mark it *like this* in say)",
+              "show": "story beats only: cast id that acts on screen while the narrator talks (empty = wide shot of the set)"} ],
+  "format": "sketch" | "story",   (story = narrated true story: beats with "who": "narrator" are voice-over)
+  "narrator": {"voice": "am_onyx", "speed": 1.05}   (voice of the "narrator" beats),
   "hook_title": "optional big title in a red box at the top for the first 2.2 s (max 8 words)",
   "caption": "optional caption saved next to the video",
   "quality": "draft" | "preview" | "final",   (draft = grey Workbench render of the first ~6-10 s, about a minute)
@@ -55,6 +58,9 @@ SETS = {
 }
 VOICES = ["am_puck", "af_bella", "am_echo", "af_nicole", "bm_george", "af_sky"]
 LONG_WARN = 45  # seconds: warn when a reel is longer than this
+STORY_WARN = 65  # story reels may run longer
+NARRATOR = "narrator"  # beat speaker id of the voice-over (v3 F7 story format)
+NARR_VOICE = "am_onyx"  # deep, calm storyteller
 DRAFT_MIN, DRAFT_MAX = 6.0, 10.0  # grey draft length: whole beats up to DRAFT_MIN s, cut at DRAFT_MAX s
 
 
@@ -353,8 +359,13 @@ def main():
         raise RuntimeError("The sketch has no beats")
     ids = [c["id"] for c in cast]
     for b in beats:
-        if b["who"] not in ids:
+        if b["who"] not in ids and b["who"] != NARRATOR:
             raise RuntimeError(f"Beat speaker '{b['who']}' is not in the cast")
+        if b["who"] == NARRATOR and b.get("show") not in ids:
+            b["show"] = ""
+    nar = job.get("narrator") or {}
+    narr = {"id": NARRATOR, "name": "Narrator", "voice": nar.get("voice") or NARR_VOICE,
+            "speed": max(0.8, min(1.3, float(nar.get("speed") or 1.05)))}
     n = len(cast)
     marks = {1: [0.0], 2: [-0.8, 0.8], 3: [-1.25, 0.0, 1.25]}.get(n) or [(-1.6 + 3.2 * i / (n - 1)) for i in range(n)]
     for c, x in zip(cast, marks):
@@ -362,7 +373,7 @@ def main():
 
     say("STEP", "Loading voices")
     say("PROGRESS", 1)
-    clips = tts({"cast": cast, "beats": beats})
+    clips = tts({"cast": cast + [narr], "beats": beats})
 
     # timeline
     # short lead so the hook starts at once; no gap after the punchline and a short tail, so the reel loops
@@ -379,20 +390,23 @@ def main():
         act_pad = (0.15 if i == 0 else 0.5) if b.get("action") in ("walk_in",) else 0
         s0t = cur + act_pad
         e = {"who": b["who"], "say": b.get("say", ""), "action": b.get("action") or "talk", "cam": b.get("cam"), "face": b.get("face"),
-             "key": b.get("key"), "t0": cur, "s0t": s0t, "dur": dur, "clip": c}
+             "key": b.get("key"), "show": b.get("show") or "", "t0": cur, "s0t": s0t, "dur": dur, "clip": c}
+        if b["who"] == NARRATOR:  # the narrator is not on screen: the shown character acts, nobody lip-syncs
+            e["action"] = b.get("action") or ("idle" if not e["show"] else "talk")
         cur = s0t + dur + (0 if i == last else gap) + pause
         e["t1"] = cur
         sbeats.append(e)
     total = cur + tail
-    if total > LONG_WARN:
-        say("STEP", f"Note: this reel is {total:.0f} s long. Under {LONG_WARN} s gets rewatched more; consider cutting a beat.")
+    warn = STORY_WARN if job.get("format") == "story" else LONG_WARN
+    if total > warn:
+        say("STEP", f"Note: this reel is {total:.0f} s long. Under {warn} s gets rewatched more; consider cutting a beat.")
     nfr = int(np.ceil(total * FPS))
     for i, e in enumerate(sbeats):
         e["f0"] = max(1, int(round(e["t0"] * FPS)) + 1)
         e["s0"] = int(round(e["s0t"] * FPS)) + 1
         nxt = sbeats[i + 1]["t0"] if i + 1 < len(sbeats) else total
         e["f1"] = max(e["f0"] + 2, int(round(nxt * FPS)))
-        e["env"] = envelope(e["clip"]) if e["clip"] is not None else []
+        e["env"] = envelope(e["clip"]) if e["clip"] is not None and e["who"] != NARRATOR else []
     sbeats[-1]["f1"] = nfr
 
     # v3 F6 grey draft: only the first whole beats up to about 6 s (never more than 10 s)
@@ -442,7 +456,9 @@ def main():
         "set": setname, "set_info": SETS[setname],
         "props": [p for p in (job.get("props") or []) if isinstance(p, dict)][:12],
         "cast": cast,
-        "beats": [{k: e[k] for k in ("who", "action", "cam", "face", "f0", "f1", "s0", "env")} for e in sbeats],
+        # narrator beats: "who" = the shown character (or "" for a wide shot of the set), "narr" = voice-over
+        "beats": [{**{k: e[k] for k in ("who", "action", "cam", "face", "f0", "f1", "s0", "env")},
+                   **({"who": e["show"], "narr": True} if e["who"] == NARRATOR else {})} for e in sbeats],
         "scale": 50 if preview else 100,
         "samples": 8 if preview else 16,
         # v3 look: light mood (day, golden, morning, overcast, night, indoor_warm, indoor_cool, storm);
@@ -493,8 +509,9 @@ def main():
     say("STEP", "Captions and final video")
     say("PROGRESS", 93)
     pal = ["#ff9f1c", "#4cc9f0", "#ff70a6", "#9ef01a", "#c77dff"]  # when a cast member has no main colour
-    colors = {c["id"]: c.get("color") or ((c.get("stick") or {}).get("top") or {}).get("color") or pal[i % len(pal)]
-              for i, c in enumerate(cast)}
+    colors = {NARRATOR: "#ffb703"}  # narrator key words in amber
+    colors.update({c["id"]: c.get("color") or ((c.get("stick") or {}).get("top") or {}).get("color") or pal[i % len(pal)]
+              for i, c in enumerate(cast)})
     write_ass(os.path.join(work, "caps.ass"), sbeats, job.get("handle", "@yanked.x"), job.get("hook_title", ""), colors,
               "GREY DRAFT" if draft else "")
     digits = len(re.search(r"f_(\d+)", os.path.basename(frames[0])).group(1))
