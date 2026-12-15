@@ -41,5 +41,9 @@ Look: "Clean studio" (dark, Inter, red only for the brand and the main action). 
 - Why not Claude's web search: the `sample` web search fails on pages with `full-access`, and the app needs full access for the engine. So the engine fetches the sources and Claude reads them.
 - Magic with True stories: idea -> research -> fact brief, then it stops and waits for Yasser's Brief OK (no render).
 
+## Black Crown audit
+- Script tab "Black Crown audit": Claude scores the script 0-10 on hook, retention, payoff and shareability (Black Crown part 5), verdict ship / fix / kill, the weakest beat and one rewrite ("Use this fix"), up to 3 notes. Saved as `e.audit` with `key` = hash of the beats (`scriptKey`); any script change makes it out of date ("script changed: run it again").
+- Animate tab: a banner when there is no audit, it is out of date, or it is low (`AUD_LOW` = under 24/40, or verdict kill). With a current low audit, Quick preview and Render final need a second tap (`auditGuard`). The grey draft is never blocked. Magic does not run the audit.
+
 ## Posting
 Assisted only. Post buttons copy the caption (or YouTube title), show the video in Explorer, and open the platform's upload page. Yasser pastes the reel link back and types the numbers in by hand in the sketch's Numbers tab. The app does not fetch numbers any more (removed 2026-12-13: Instagram hides views without a login and Yasser chose to type them).

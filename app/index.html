@@ -1030,11 +1030,13 @@ function paneScript(e,P){e.beats=e.beats||[];const st=isStory(e);if((!e.cast||!e
  const words=e.beats.reduce((n,b)=>n+(b.say||'').split(/\s+/).filter(Boolean).length,0);
  P.innerHTML=`${notesBanner(e)}<div class="dim sm" style="margin-bottom:8px">Who · line · action · face · camera. ${words} words ≈ ${Math.round(words/2.5+e.beats.length*0.35+e.beats.reduce((n,b)=>n+pauseOf(b.pause),0))} s ${st?'(story goal 100-140 words, 40-55 s; Narrator = voice-over, "on screen" = who acts while it talks).':'(goal 50-90 words, 20-40 s).'} Change the cast at Cast & set.</div>
  <div class="beats" id="beats">${rows()}</div>
- <div class="acts"><button class="b" id="addB">+ Beat</button>${aiBtn('aiWrite',e.beats.length?'Rewrite script':'Write script')}${st?'':aiBtn('aiPunch','Punch up the jokes')}${aiBtn('aiHook','Check the hook')}${aiBtn('aiHooks','Hook lab: 3 first lines')}</div><div class="ai" id="aiOut"></div>${hookHtml(e)}`;
+ <div class="acts"><button class="b" id="addB">+ Beat</button>${aiBtn('aiWrite',e.beats.length?'Rewrite script':'Write script')}${st?'':aiBtn('aiPunch','Punch up the jokes')}${aiBtn('aiHook','Check the hook')}${aiBtn('aiHooks','Hook lab: 3 first lines')}${e.beats.length?aiBtn('aiAudit',e.audit?'Run the audit again':'Black Crown audit'):''}</div><div class="ai" id="aiOut"></div>${auditHtml(e)}${hookHtml(e)}`;
  P.querySelector('#beats').addEventListener('change',ev=>{const r=ev.target.closest('.bt');if(!r)return;const k=ev.target.dataset.k;e.beats[+r.dataset.i][k]=k==='pause'?pauseOf(ev.target.value):ev.target.value;put(e)});
  P.querySelector('#beats').addEventListener('click',ev=>{const b=ev.target.closest('[data-rm]');if(b){e.beats.splice(+b.dataset.rm,1);put(e);renderBench()}});
  P.querySelector('#addB').onclick=()=>{const last=e.beats.at(-1);const ids=e.cast||[];const nx=ids.find(i=>!last||i!==last.who)||ids[0]||'max';e.beats.push({who:nx,say:'',action:'talk',cam:'auto',pause:0});put(e);renderBench()};
  P.querySelector('#aiWrite')?.addEventListener('click',()=>writeScript(e,'aiOut'));
+ P.querySelector('#aiAudit')?.addEventListener('click',()=>runAudit(e,'aiOut'));
+ P.querySelector('[data-audfix]')?.addEventListener('click',()=>{const a=e.audit,f=a&&a.fix,b=f&&e.beats[f.beat-1];if(!b)return;b.say=f.say;if(f.who&&(castLib[f.who]||(st&&f.who===NARR)))b.who=f.who;a.fixed=true;put(e);renderBench();toast('Beat '+f.beat+' rewritten. Run the audit again to see the new score.')});
  P.querySelector('#aiPunch')?.addEventListener('click',async()=>{const r=await ask(`Punch up this sketch. Keep the structure and cast, make lines shorter and funnier, sharpen the last beat. Same JSON shape as the input beats.
 Return JSON {"beats":[{"who":"","say":"","action":"","cam":"","face":"","pause":0}],"changed":"one sentence"}.
 Cast:\n${castList()}\nScript: ${JSON.stringify(e.beats)}`,'aiOut',true,'complex','punch up');
@@ -1239,6 +1241,44 @@ function paneCast(e,P){e.cast=e.cast||[];
   catch(err){$('stillOut').innerHTML=`<p class="note">${esc(err.message||err)}</p>`}b.disabled=false});
 }
 
+/* ---------- BLACK CROWN AUDIT (part 5: hook, retention, payoff, shareability) before the render ---------- */
+const AUD=[['hook','Hook'],['retention','Retention'],['payoff','Payoff'],['share','Shareability']],AUD_LOW=24;
+function scriptKey(e){const s=JSON.stringify((e.beats||[]).map(b=>[b.who,b.say,b.action,b.show||'']));let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>0;return h.toString(36)}
+const auditOf=e=>e.audit&&e.audit.key===scriptKey(e)?e.audit:null;
+const auditLow=a=>!!a&&(a.total<AUD_LOW||a.verdict==='kill');
+async function runAudit(e,outId){if(!(e.beats||[]).length){toast('Write the script first');return null}const st=isStory(e),key=scriptKey(e);
+ const r=await ask(`BLACK CROWN AUDIT. Judge this ${st?'narrated true-story':'comedy sketch'} reel script before it is rendered, like a ruthless retention strategist. Brutal honesty: a polite 7 is useless; most first drafts deserve 4-6 somewhere.
+Score each 0-10:
+HOOK: does the first frame and first line interrupt scrolling, open an unanswered question, need no intro?
+RETENTION: does every beat add something new, does it escalate, any dead pauses or filler lines, enough progression?
+PAYOFF: does the ending justify the watch, is it memorable, does it invite a replay (does the last line loop back to the first)?
+SHAREABILITY: is it surprising, easy to send to someone, is there a quotable moment or a reaction worth sharing?
+Never confuse artificial suspense with real retention.${st?' Flag any line that promises more than the facts deliver.':''}
+Verdict: "ship" (total 30+ and no score under 6), "fix" (the rewrite and notes can save it), "kill" (the concept itself is weak; say why in the notes).
+Pick the single weakest beat and rewrite its line (same speaker unless a different speaker is clearly better${st?'; facts only from the script and the brief':''}; keep stars around the key word if useful).
+Return JSON {"scores":{"hook":0,"retention":0,"payoff":0,"share":0},"verdict":"ship|fix|kill","weakest":{"beat":1,"why":"under 20 words"},"fix":{"beat":1,"who":"speaker id","say":"the rewritten line"},"notes":["at most 3 blunt points, under 15 words each"]}
+Speaker ids: ${[...(st?[NARR]:[]),...new Set((e.beats||[]).map(b=>b.who))].join(', ')}
+Title: ${e.title||''} · Top title: ${e.hookTitle||'none'} · ${st?'Angle: '+(e.angle||'')+' · Brief facts: '+JSON.stringify(((e.brief||{}).facts||[]).map(f=>f.t)):'Premise: '+(e.premise||'')+' · Twist: '+(e.twist||'')}
+Script (beat number. speaker [action]: line):
+${(e.beats||[]).map((b,i)=>`${i+1}. ${b.who}${b.show?' (on screen: '+b.show+')':''} [${b.action||'talk'}]${b.pause?' +'+b.pause+'s pause':''}: ${b.say}`).join('\n')}`,outId,true,'complex','black crown audit');
+ if(!r||!r.scores)return null;e=live(e);if(!e)return null;const n=(e.beats||[]).length;
+ const sc={};AUD.forEach(([k])=>{const v=Math.round(+r.scores[k]);sc[k]=isFinite(v)?Math.max(0,Math.min(10,v)):0});
+ const bi=v=>{v=Math.round(+v);return v>=1&&v<=n?v:null};const W=r.weakest||{},F=r.fix||{};
+ const fb=bi(F.beat),fix=fb&&F.say?{beat:fb,who:String(F.who||e.beats[fb-1].who),say:String(F.say)}:null;
+ e.audit={key,at:Date.now(),scores:sc,total:AUD.reduce((t,[k])=>t+sc[k],0),verdict:['ship','fix','kill'].includes(r.verdict)?r.verdict:'fix',weakest:bi(W.beat)?{beat:bi(W.beat),why:String(W.why||'')}:null,fix,notes:(Array.isArray(r.notes)?r.notes:[]).slice(0,3).map(String)};
+ await put(e);if(sel===e.id)renderBench();const o=$(outId);if(o)o.textContent=`Black Crown: ${e.audit.total}/40, ${e.audit.verdict}.`;return e.audit}
+function auditHtml(e){const a=e.audit;if(!a||!a.scores)return '';const stale=a.key!==scriptKey(e);
+ return `<div class="card" style="margin-top:12px"><h3 style="font-size:16px;margin-bottom:6px">Black Crown audit <span class="badge ${auditLow(a)?'r':''}">${esc(a.total)}/40 · ${esc(a.verdict)}</span>${stale?' <span class="badge r">script changed: run it again</span>':''}</h3>
+ ${AUD.map(([k,l])=>`<div style="display:grid;grid-template-columns:110px 34px 1fr;gap:8px;align-items:center" class="sm"><span>${l}</span><b>${esc(a.scores[k])}/10</b><div class="prog" style="margin:0"><i style="width:${a.scores[k]*10}%"></i></div></div>`).join('')}
+ ${a.weakest?`<div class="sm" style="margin-top:6px"><b>Weakest:</b> beat ${esc(a.weakest.beat)}: ${esc(a.weakest.why)}</div>`:''}
+ ${a.fix?`<div class="task"><span class="badge">${esc(a.fix.beat)}</span><span><b>${esc(a.fix.who===NARR?'Narrator':(castLib[a.fix.who]||{}).name||a.fix.who)}</b>: ${esc(a.fix.say)}</span><button class="b s" data-audfix="1" ${a.fixed?'disabled':''}>${a.fixed?'Used':'Use this fix'}</button></div>`:''}
+ ${(a.notes||[]).length?`<ul class="sm" style="margin:6px 0 0 18px">${a.notes.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</div>`}
+function auditBanner(e){if(!(e.beats||[]).length)return '';const a=auditOf(e);
+ const t=!e.audit?'No Black Crown audit yet. Run it in the Script tab before you spend time on a render.':!a?`The script changed since the Black Crown audit (${e.audit.total}/40). Run it again in the Script tab.`:auditLow(a)?`Black Crown audit: ${a.total}/40, ${a.verdict}. Fix the script before the render, or tap the render button twice to go anyway.`:'';
+ return t?`<div class="note" style="margin-bottom:10px">${esc(t)} <button class="b s" data-tab="script">Open Script</button></div>`:''}
+function auditGuard(btn,e,go){const a=auditOf(e);if(!auditLow(a)||btn.dataset.sure){go();return}
+ const old=btn.textContent;btn.dataset.sure=1;btn.textContent=`Score ${a.total}/40: tap again to render anyway`;setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent=old}},3500)}
+
 /* ---------- v3 F7 STORY FORMAT: research -> fact brief (gate) -> outline (gate) -> narrator script ---------- */
 function narrBlock(e){if(!isStory(e))return '';const n={...NARR_DEF,...(e.narrator||{})};
  return `<div class="grid2" id="narrBox"><div class="fld"><label for="nVoice">Narrator voice</label><select id="nVoice">${VOICES.map(([v,l])=>opt(v,n.voice,l)).join('')}</select></div>
@@ -1394,7 +1434,7 @@ function paintRender(e){const R=renders[e.id];const b=$('rProg'),s=$('rStep'),l=
 function paneRender(e,P){const r=e.render||{};const R=renders[e.id];
  const st=R&&R.running?`<span class="badge r">Rendering ${R.quality==='final'?'final':R.quality==='draft'?'grey draft':'preview'}</span>`:r.error&&e.stage==='render'?`<span class="badge r">Last render failed</span> <span class="sm dim">${esc(r.error)}</span>`:r.status==='done'?`<span class="badge">Final rendered</span>`:r.status==='changes'?'<span class="badge r">Needs a new render (changes requested)</span>':'<span class="badge">Not rendered</span>';
  const ok=(e.beats||[]).length>0&&castOf(e).length>0;
- P.innerHTML=`${notesBanner(e)}<p>${st}</p>
+ P.innerHTML=`${notesBanner(e)}${auditBanner(e)}<p>${st}</p>
  ${local()?`<div class="note">Animates the sketch in Blender on this laptop: 3D cartoon characters that walk, gesture and lip-sync, voices for each character, music, sound effects and word-by-word captions. Start with a grey draft (the first few seconds in plain grey, about a minute) to check staging, cameras and timing; then a half-size preview, then the final. The final goes to your Videos folder and waits at Approve for your OK.</div>
  <div class="acts"><button class="b rGo" id="rDraft" ${ok?'':'disabled'}>Grey draft (first seconds)</button><button class="b rGo" id="rPrev" ${ok?'':'disabled'}>Quick preview (half size)</button><button class="b r rGo" id="rGo" ${ok?'':'disabled'}>${r.status==='done'?'Render final again':'Render final'}</button>${R&&R.running?'<button class="b" id="rStop">Stop</button>':''}${r.draft?'<button class="b" id="playDraft">Play draft</button>':''}${r.preview?'<button class="b" id="playPrev">Play preview</button>':''}${r.file?'<button class="b" id="openV">Play final</button><button class="b" id="showV">Show in folder</button>':''}</div>
  ${!ok?'<p class="dim sm">Needs a script and a cast first.</p>':''}
@@ -1405,8 +1445,8 @@ function paneRender(e,P){const r=e.render||{};const R=renders[e.id];
  bindFields(e,P,['render.note']);paintRender(e);
  P.querySelector('#rDraft')?.addEventListener('click',()=>renderLocal(e,'draft').catch(err=>toast(err.message||err)));
  P.querySelector('#playDraft')?.addEventListener('click',()=>playPath(r.draft,'Grey draft of sketch '+e.n));
- P.querySelector('#rPrev')?.addEventListener('click',()=>renderLocal(e,'preview').catch(err=>toast(err.message||err)));
- P.querySelector('#rGo')?.addEventListener('click',()=>renderLocal(e,'final').catch(err=>toast(err.message||err)));
+ P.querySelector('#rPrev')?.addEventListener('click',ev=>auditGuard(ev.target,e,()=>renderLocal(e,'preview').catch(err=>toast(err.message||err))));
+ P.querySelector('#rGo')?.addEventListener('click',ev=>auditGuard(ev.target,e,()=>renderLocal(e,'final').catch(err=>toast(err.message||err))));
  P.querySelector('#rStop')?.addEventListener('click',()=>{R&&R.proc&&R.proc.kill().catch(()=>{})});
  P.querySelector('#playPrev')?.addEventListener('click',()=>playPath(r.preview,'Preview of sketch '+e.n));
  P.querySelector('#openV')?.addEventListener('click',()=>playFile(r.file));

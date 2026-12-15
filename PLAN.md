@@ -168,7 +168,18 @@ Decisions from Yasser (2026-12-14): **keep comedy sketches and add the story for
 - **Black Crown added 2026-12-15** (Yasser pasted his "BLACK CROWN, ruthless viral content strategist" instructions: "add this to the instructions then publish and push"). Full text in `docs\black-crown.md`; `CLAUDE.md` section "Strategy mode"; app: `BLACK_CROWN` const added to the end of `BRIEF` (every Claude call in the app, ~9 KB more per call). Decided: the project's hard rules win on conflict (no posting, Yasser approves, no real people/brands, never promise income or views).
 - **Published + pushed 2026-12-15**: build `b1797260000`, artifact version `1797301240-1286` (F6 grey draft + mood/shake/costumes + Black Crown brief). Draft button not yet tried inside the installed app.
 - **Published + pushed 2026-12-15 (Yasser: "yes publish, push and start the audit")**: build `b1797270000`, artifact version `1797305392-de94` (F7 story format). Story flow not yet tried inside the installed app.
-- **Next (order agreed 2026-12-15):** Black Crown audit (in progress, plan below) → story props/effects so the world shows the story → experiment lab (test and kill formats by real numbers) once 5-10 reels are posted. Grey draft still to be tried in the installed app.
+- **Next (order agreed 2026-12-15):** publish the Black Crown audit (waiting for Yasser) → story props/effects so the world shows the story → experiment lab (test and kill formats by real numbers) once 5-10 reels are posted. Grey draft still to be tried in the installed app.
+
+### Black Crown audit — DONE in code 2026-12-15, NOT published (Yasser: "yes publish, push and start the audit", 2026-12-15; scope as described to him)
+Goal: before a render, Claude scores the script on Black Crown part 5 (HOOK, RETENTION, PAYOFF, SHAREABILITY, 0-10 each), names the weakest beat and gives one rewrite; the app warns before a render when the score is low.
+Steps (`app\index.html` only):
+1. `runAudit(e)`: Claude call (BRIEF already holds Black Crown) → `e.audit` {key (hash of the script), scores, total /40, verdict ship|fix|kill, weakest {beat, why}, fix {beat, who, say}, notes}. Story reels: also flag lines that promise more than the facts.
+2. Script tab: "Black Crown audit" button + result card (score bars, verdict, weakest beat, "Use this fix", notes); "script changed: run again" when the script changed after the audit.
+3. Animate tab: banner when there is no audit, it is out of date, or it is low (under 24/40 or "kill"); preview and final buttons need a second tap when the current audit is low. Grey draft is never blocked.
+4. Check: browser test on `_test.html` (then delete), docs (`docs\app.md`), commit. Publish waits for Yasser.
+Not in scope: auto-audit in Magic (costs a Claude call per reel; ask Yasser later).
+- **Steps 1-4 done 2026-12-15.** Functions `runAudit`, `auditHtml`, `auditBanner`, `auditGuard`, `scriptKey` (`app\index.html`), docs in `docs\app.md`. Browser test with a fake Claude answer (`_test.html`, deleted): card with 4 score bars, verdict, weakest beat, "Use this fix" rewrites the beat and marks the audit out of date, Animate banner (low / out of date), final button needs a second tap at 18/40, the prompt carries the Black Crown brief. No JS errors.
+- Not tested: a real Claude audit inside the installed app (how harsh the scores really are).
 
 ### F7 — Story format: OK'd 2026-12-15, IN PROGRESS (Yasser: "approved, however, do whatever you see will go viral")
 Goal: next to the comedy sketches, a narrated 30-60 s "Why did…?" true-story reel: research with real sources → fact brief (gate) → outline (gate) → narrator script → the same render pipeline.
