@@ -20,6 +20,11 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 1. Installed-app checklist (close and reopen the app first): laptop engine connects; Hear voice; grey draft + final from the queue; Stop a render; the 3 Post buttons open the upload pages and copy the caption. A failure here = the only allowed fix work.
 2. ~~Type sketch 3's numbers~~ already typed (checked in the app db 2026-12-17: 2026-12-16 23:25 UTC, 31 h after posting, counts as the 24 h check). Correction: 2 sketches are posted with numbers (sketch 1 and sketch 3), not 1 with missing numbers. Still to do: check sketch 3's YouTube 2 views on YouTube Studio (typo or the short really got no reach).
 
+### Cast + idea bank (2026-12-17, Yasser: "add all the characters, add this idea and delete any old ideas")
+- New stickman cast in the app db: **Nova** (`nova`, human-shaped AI assistant, polite and literal, `af_nicole`), **Brock** (`brock`, gym bro, `am_michael`), **Vince** (`vince`, motivational coach who sells a course, `bm_lewis`). Archetypes only, no look-alikes of famous characters (Yasser asked for look-alikes; refused: hard rule + takedown/strike risk). Recommendation: use only Nova in the next reel (one new variable at a time).
+- Idea bank: all 34 old ideas deleted (Yasser confirmed); backup in `backups\ideas-2026-12-17.jsonl` (not in git). Only idea left: **"The AI Landlord"** (`ideas/i-ailandlord`, Max + Juno + Nova, 8 lines, judge at 24 h: TikTok > 1151, IG skip < 28.6%, ≥ 1 share).
+- Not checked inside the installed app yet (new cast cards, portraits).
+
 ### Every day (target 1 reel a day; 10 in 14 days leaves 4 spare days)
 1. Pick one idea, write the script, read the captions alone as a viewer: does every line follow the one before? Grey draft.
 2. Final render, watch it once full screen, approve, post on TikTok, Instagram and YouTube Shorts.
