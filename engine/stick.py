@@ -420,6 +420,48 @@ class Stick:
         return pill(f"{self.id}_{name}", self.tw * grow, self.td * grow, trz * grow, color, taper=taper, keep=keep, thick=thick,
                     outline=outline, parent=self.tilt, loc=(0, 0, self.L(tcz)))
 
+    def band(self, name, color, xc, hw, zmin, grow=1.035, thick=0.005, outline=0.006, n=72):
+        """A strip that runs over the torso at unit x = xc (half width hw), from the front up over the shoulder and down
+        the back, for every point with unit z >= zmin. Built as one clean quad strip: cutting it out of the torso mesh
+        (layer) leaves loose, jagged pieces on the shoulder cap."""
+        tcz, trz, taper = self.tor
+        e = 0.45
+
+        def surf(x, a):  # point on the unit superellipse pill at sideways x, in direction a of the y-z plane (0 = front)
+            dy, dz = -math.cos(a), math.sin(a)
+            lo, hi = 0.0, 1.5
+            for _ in range(40):
+                m = (lo + hi) / 2
+                v = math.hypot(x, m * dy) ** (2 / e) + abs(m * dz) ** (2 / e)
+                lo, hi = (m, hi) if v < 1 else (lo, m)
+            return x, lo * dy, lo * dz
+
+        def world(p):
+            x, y, z = p
+            t = 1 + taper * z
+            return Vector((x * self.tw * grow * t, y * self.td * grow * t, z * trz * grow))
+
+        rows = []
+        for k in range(n + 1):
+            a = math.pi * k / n
+            pa, pb = surf(xc - hw, a), surf(xc + hw, a)
+            if min(pa[2], pb[2]) >= zmin:
+                rows.append((world(pa), world(pb)))
+        bm = bmesh.new()
+        vs = [(bm.verts.new(a), bm.verts.new(b)) for a, b in rows]
+        for (a0, b0), (a1, b1) in zip(vs, vs[1:]):
+            bm.faces.new((a0, b0, b1, a1))
+        bm.normal_update()
+        if bm.faces and sum(f.normal.dot(f.calc_center_median()) for f in bm.faces) < 0:
+            bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+        o = from_bm(f"{self.id}_{name}", bm)
+        if thick:
+            md = o.modifiers.new("th", "SOLIDIFY")
+            md.thickness = thick
+            md.offset = 1
+            md.use_rim = True
+        return finish(o, color, outline=outline, parent=self.tilt, loc=(0, 0, self.L(tcz)))
+
     def dot(self, name, x, zw, r, color, depth=0.4):
         return blob(f"{self.id}_{name}", r, r * depth, r, color, outline=0, parent=self.tilt, loc=(x, self.front_y(zw, x) - r * 0.15, self.L(zw)))
 
@@ -461,7 +503,8 @@ class Stick:
         if ttype == "overalls":
             zt = zp(sh - 0.12)
             self.layer("bib", tcol, lambda x, y, z: y < 0.05 and abs(x) < 0.52 and z < zt, grow=1.03, thick=0.005)
-            self.layer("straps", tcol, lambda x, y, z: z >= zt - 0.02 and 0.28 < abs(x) < 0.5, grow=1.035, thick=0.005)
+            for s in (-1, 1):
+                self.band(f"strap{s}", tcol, s * 0.39, 0.11, zt - 0.02)
             for s in (-1, 1):
                 self.dot(f"obtn{s}", s * tw * 0.36, sh - 0.13, 0.016, "#e3b448")
         if ttype in ("coat", "labcoat"):

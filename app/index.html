@@ -511,8 +511,8 @@ label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px;font-weight:6
 .m.c .acts{margin-top:8px}
 #chatF{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--ln)}
 #chatF textarea{min-height:48px;max-height:140px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
-.chips button{background:none;border:1px solid var(--ln);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--dim)}
+#chips{padding:0 16px 10px}
+#chips button{background:none;border:1px solid var(--ln);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--dim)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;border:1px solid var(--ln);border-radius:10px;padding:10px 16px;font-size:14px;z-index:60;display:none}
 </style>
 <aside id="drawer" aria-label="Ask the factory">
@@ -851,7 +851,7 @@ const DEF_STAGES=[
  {n:'First product',w:'After 1,000',d:'Kit, English first, refund policy, never promise income.',p:'First paid order'}];
 
 /* ---------- state ---------- */
-let db=null,assets=null,sample=null,desktop=null,art=null,eps={},acct={followers:1,handles:{ig:'yanked.x',tt:'yanked.x',yt:'yanked.x'}},sel=null,tab=null,view='today';
+let db=null,assets=null,sample=null,desktop=null,art=null,eps={},acct={handles:{ig:'yanked.x',tt:'yanked.x',yt:'yanked.x'}},sel=null,tab=null,view='today';
 let todos={},ideas={},notes={},castLib={},useDays={},road={stages:DEF_STAGES,current:0},srcList={};
 let HOME=null,CFG=null;const renders={};let queue=[],qBusy=false,magicBusy=false,magicStop=false,inSel=null,inVid=null,inShown='';
 let trendRep=null,trendBusy=false,epsLoaded=false,qRestored=false;const portraitURL={},portraitBusy=new Set();
@@ -882,7 +882,8 @@ const waitingN=()=>list().filter(e=>e.stage==='approve'&&!e.approved).length;
 const readyN=()=>list().filter(e=>e.stage==='post').length;
 
 /* ---------- followers, check-ins, streak (Today page) ---------- */
-const folOf=()=>{const f=acct.fol||{};return {ig:num(f.ig)??num(acct.followers),tt:num(f.tt),yt:num(f.yt)}};
+// acct.followers is the old single IG field; the old default saved a fake 1 there, so 1 without typed numbers (acct.fol) counts as nothing
+const folOf=()=>{const f=acct.fol||{},old=num(acct.followers);return {ig:num(f.ig)??(acct.fol||old!==1?old:null),tt:num(f.tt),yt:num(f.yt)}};
 const folTotal=()=>{const f=folOf();return (f.ig||0)+(f.tt||0)+(f.yt||0)};
 const dayKey=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const HR=3600e3,DAY=24*HR;
@@ -940,7 +941,7 @@ $('folSave').onclick=()=>{const f={};let any=false;[['folIg','ig'],['folTt','tt'
 
 /* ---------- persistence ---------- */
 const LOCAL='yf-local';
-function saveLocal(){try{localStorage.setItem(LOCAL,JSON.stringify({eps,acct,todos,ideas,notes,road,castLib,trendRep,biz}))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LOCAL,JSON.stringify({eps,acct,todos,ideas,notes,road,castLib,trendRep,biz,useDays}))}catch(e){}}
 const clean=o=>JSON.parse(JSON.stringify(o));
 async function put(e){e.updated=Date.now();eps[e.id]=e;renderAll();
  if(db){try{await db.doc('episodes/'+e.id).set(clean(e))}catch(err){toast('Save failed: '+(err.message||err))}}else saveLocal()}
@@ -952,7 +953,7 @@ async function putBiz(){if(db){try{await db.doc('meta/business').set(clean(biz))
 async function putRoad(){if(db){try{await db.doc('meta/roadmap').set(clean(road))}catch(e){}}else saveLocal();renderView()}
 async function logUse(feature,inC,outC){const d=today();const u=useDays[d]||{id:d,day:d,calls:0,inC:0,outC:0,feat:{}};
  u.calls++;u.inC+=inC||0;u.outC+=outC||0;u.feat[feature]=(u.feat[feature]||0)+1;useDays[d]=u;
- if(db){try{await db.doc('usage/'+d).set(clean(u))}catch(e){}}if(view==='use')renderAppUse()}
+ if(db){try{await db.doc('usage/'+d).set(clean(u))}catch(e){}}else saveLocal();if(view==='use')renderAppUse()}
 
 /* ---------- top + nav ---------- */
 function renderTop(){
@@ -1043,7 +1044,7 @@ Current: ${JSON.stringify({title:e.title,premise:e.premise,twist:e.twist,hook:e.
   if(r){['title','premise','twist','hook','hookTitle'].forEach(k=>{if(r[k])e[k]=r[k]});put(e);renderBench();$('aiOut').textContent=r.why||'Updated.'}});
 }
 /* script */
-function paneScript(e,P){e.beats=e.beats||[];const st=isStory(e);if((!e.cast||!e.cast.length)&&!st)e.cast=Object.keys(castLib).slice(0,2);
+function paneScript(e,P){e.beats=e.beats||[];const st=isStory(e);if((!e.cast||!e.cast.length)&&!st&&Object.keys(castLib).length){e.cast=Object.keys(castLib).slice(0,2);put(e)}
  const who=[...new Set([...(e.cast||[]),...e.beats.flatMap(b=>[b.who,b.show])])].map(id=>castLib[id]).filter(Boolean);
  const rows=()=>e.beats.map((b,i)=>`<div class="bt" data-i="${i}"><span class="nmb">${i+1}</span>${st?'<div style="display:grid;gap:4px">':''}<select aria-label="Who" data-k="who">${st?opt(NARR,b.who,'Narrator'):''}${who.map(c=>opt(c.id,b.who,c.name)).join('')}${!castLib[b.who]&&!(st&&b.who===NARR)?opt(b.who,b.who,b.who+' (unknown)'):''}</select>${st&&b.who===NARR?`<select aria-label="On screen" data-k="show"><option value="">on screen: the set</option>${who.map(c=>opt(c.id,b.show||'','on screen: '+c.name)).join('')}</select></div>`:st?'</div>':''}${st?`<div class="ln"><textarea aria-label="Line" data-k="say">${esc(b.say)}</textarea><div class="sm" style="margin-top:2px">${b.check?'<span class="badge r">not in the sources: check</span> ':''}<span class="dim">${(b.src||[]).length?'sources '+b.src.join(', '):b.who===NARR?'no source':'reenactment'}</span></div></div>`:`<textarea aria-label="Line" data-k="say">${esc(b.say)}</textarea>`}<select aria-label="Action" data-k="action">${ACTIONS.map(a=>opt(a,b.action||'talk',a.replace('_',' '))).join('')}</select><select aria-label="Face" data-k="face">${FACES.map(f=>opt(f,FACES.includes(b.face)?b.face:'',f||'face: auto')).join('')}</select><select aria-label="Camera" data-k="cam">${CAMS.map(a=>opt(a,b.cam||'auto',a==='auto'?'camera: auto':a)).join('')}</select><select aria-label="Pause after the line" data-k="pause">${[...new Set([...PAUSES,pauseOf(b.pause)])].sort((x,y)=>x-y).map(p=>opt(p,pauseOf(b.pause),p?'+'+p+' s pause':'no pause')).join('')}</select><button class="x" data-rm="${i}" aria-label="Remove beat">✕</button><div class="bfx"><select aria-label="On-screen event" data-k="fxdo"><option value="">event: none</option>${FX_DOS.map(d=>opt(d,((b.fx||[])[0]||{}).do||'',d.replace('_',' '))).join('')}</select><select aria-label="Event prop" data-k="fxwhat"><option value="">prop: none</option>${[...new Set([...STORY_PROPS,...PROPS])].map(p=>opt(p,((b.fx||[])[0]||{}).what||'',p.replace(/_/g,' '))).join('')}</select><input aria-label="Card: number or date on screen" data-k="card" placeholder="card, e.g. 21 DEAD" maxlength="28" value="${esc(b.card||'')}">${(b.fx||[]).length>1?`<span class="dim sm">+${b.fx.length-1} more event${b.fx.length>2?'s':''}</span>`:''}</div></div>`).join('');
  const words=e.beats.reduce((n,b)=>n+(b.say||'').split(/\s+/).filter(Boolean).length,0);
@@ -1121,7 +1122,6 @@ function normCast(c){const o=normCastBase(c);if(o.stick)o.color=o.stick.top.colo
 function normCastBase(c){return {id:String(c.id).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16)||uid('c'),name:String(c.name||c.id).slice(0,20),color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#6cc3ff',body:BODIES.includes(c.body)?c.body:'bean',hat:HATS.includes(c.hat)?c.hat:'none',hat_color:/^#[0-9a-f]{6}$/i.test(c.hat_color)?c.hat_color:'#2b2d42',glasses:!!c.glasses,tie:/^#[0-9a-f]{6}$/i.test(c.tie)?c.tie:null,voice:VOICES.some(v=>v[0]===c.voice)?c.voice:'am_echo',speed:Math.min(1.3,Math.max(0.8,+c.speed||1)),bio:String(c.bio||'').slice(0,160),created:Date.now(),...(c.design?{design:normDesign(c.design)}:{}),...(c.stick?{stick:normStick(c.stick)}:{})}}
 /* designed characters: Claude writes this spec from a prompt, engine\figure.py builds it in Blender */
 const DE={kind:['human','animal','robot'],build:['average','slim','stocky','round'],shape:['round','oval','square','long','pear','wide'],eyes:['round','almond','wide','sleepy','dots','led'],brows:['normal','thin','bushy','none'],nose:['button','none','round','long','pointy','big','snout'],ears:['human','none','cat','dog','bunny','bear','mouse','fox'],hair:['short','none','bald','buzz','messy','spiky','quiff','side_part','mohawk','bob','long','ponytail','pigtails','bun','afro','curly','mullet'],facial:['none','stubble','mustache','beard','goatee'],top:['tshirt','hoodie','shirt','suit','jacket','sweater','dress','tank','uniform','labcoat','none'],bottom:['pants','jeans','shorts','skirt','none'],shoes:['sneakers','boots','formal','none'],tail:['none','cat','dog','fox','bunny','devil'],acc:['glasses','sunglasses','tie','bowtie','cap','beanie','tophat','crown','headband','headphones','earrings','necklace','scarf','backpack','watch','freckles','blush','mole','lashes','antenna','badge']};
-const DESIGN_SPEC=`"design":{"kind":"${DE.kind.join('|')}","height":0.7-1.3,"build":"${DE.build.join('|')}","head":{"shape":"${DE.shape.join('|')}","size":0.8-1.4},"skin":"#hex (fur or metal colour for animals and robots)","skin2":"#hex muzzle or belly colour, animals only","eyes":{"style":"${DE.eyes.join('|')}","size":0.7-1.4,"spacing":0.8-1.25,"color":"#hex iris"},"brows":{"style":"${DE.brows.join('|')}","color":"#hex"},"nose":"${DE.nose.join('|')}","ears":"${DE.ears.join('|')}","mouth":{"width":0.7-1.4},"hair":{"style":"${DE.hair.join('|')}","color":"#hex"},"facial_hair":"${DE.facial.join('|')}","top":{"type":"${DE.top.join('|')}","color":"#hex","color2":"#hex shirt under a suit, collar, cuffs"},"bottom":{"type":"${DE.bottom.join('|')}","color":"#hex"},"shoes":{"type":"${DE.shoes.join('|')}","color":"#hex"},"hands":"#hex only for gloves or paws","tail":"${DE.tail.join('|')}","accessories":["any of: ${DE.acc.join(', ')}"],"acc_color":"#hex for hats, tie, scarf, headphones, earrings"}`;
 function normDesign(d){d=d&&typeof d==='object'?d:{};const o=x=>x&&typeof x==='object'?x:{};const pk=(v,a)=>a.includes(v)?v:a[0];const hx=v=>/^#[0-9a-f]{6}$/i.test(v)?v:undefined;
  const cl=(v,a,b)=>{v=+v;return isFinite(v)&&v?Math.min(b,Math.max(a,v)):1};const H=o(d.head),E=o(d.eyes),B=o(d.brows),HR=o(d.hair),T=o(d.top),BO=o(d.bottom),S=o(d.shoes);
  const kind=pk(d.kind,DE.kind),beast=kind!=='human';
@@ -1466,7 +1466,7 @@ async function magicStory(i,n,steer,learn,given){
 /* ---------- LOCAL ENGINE ---------- */
 async function home(){if(HOME)return HOME;HOME=await desktop.os.homedir();return HOME}
 async function cfg(){if(CFG)return CFG;const h=await home();
- CFG={python:h+'\\AppData\\Local\\Programs\\Python\\Python312\\python.exe',engine:h+'\\YankedFactory\\engine\\render.py',videos:h+'\\Videos',jobs:h+'\\YankedFactory\\jobs'};
+ CFG={python:h+'\\AppData\\Local\\Programs\\Python\\Python312\\python.exe',engine:h+'\\YankedFactory\\engine\\sketch.py',videos:h+'\\Videos',jobs:h+'\\YankedFactory\\jobs'};
  let raw=null;try{raw=await desktop.fs.readFile(h+'\\YankedFactory\\config.json','utf8')}catch(e){CFG.warn='config.json was not found'}
  if(raw!=null){try{Object.assign(CFG,JSON.parse(raw.replace(/^\uFEFF/,'')))}catch(e){CFG.warn='config.json could not be read ('+(e.message||e)+')'}}
  if(CFG.warn){CFG.warn+=`, so videos go to ${CFG.videos}. Fix the file, then close and reopen the app.`;toast(CFG.warn)}
@@ -1520,13 +1520,13 @@ async function renderLocal(e,quality){
  }catch(err){R.running=false;R.step='Failed';R.log+=(err.message||err)+'\n';upd();throw err}
 }
 function paintRender(e){const R=renders[e.id];const b=$('rProg'),s=$('rStep'),l=$('rLog');if(!b)return;
- b.style.width=(R?R.pct:0)+'%';s.textContent=R?R.step:'';l.textContent=R?R.log:'';l.scrollTop=1e9;document.querySelectorAll('.rGo').forEach(q=>q.disabled=!!(R&&R.running))}
+ b.style.width=(R?R.pct:0)+'%';s.textContent=R?R.step:'';l.textContent=R?R.log:'';l.scrollTop=1e9;document.querySelectorAll('.rGo').forEach(q=>q.disabled=!!(R&&R.running));const sp=$('rStop');if(sp)sp.hidden=!(R&&R.running)}
 function paneRender(e,P){const r=e.render||{};const R=renders[e.id];
  const st=R&&R.running?`<span class="badge r">Rendering ${R.quality==='final'?'final':R.quality==='draft'?'grey draft':'preview'}</span>`:r.error&&e.stage==='render'?`<span class="badge r">Last render failed</span> <span class="sm dim">${esc(r.error)}</span>`:r.status==='done'?`<span class="badge">Final rendered</span>`:r.status==='changes'?'<span class="badge r">Needs a new render (changes requested)</span>':'<span class="badge">Not rendered</span>';
  const ok=(e.beats||[]).length>0&&castOf(e).length>0;
  P.innerHTML=`${notesBanner(e)}${auditBanner(e)}<p>${st}</p>
  ${local()?`<div class="note">Animates the sketch in Blender on this laptop: 3D cartoon characters that walk, gesture and lip-sync, voices for each character, music, sound effects and word-by-word captions. Start with a grey draft (the first few seconds in plain grey, about a minute) to check staging, cameras and timing; then a half-size preview, then the final. The final goes to your Videos folder and waits at Approve for your OK.</div>
- <div class="acts"><button class="b rGo" id="rDraft" ${ok?'':'disabled'}>Grey draft (first seconds)</button><button class="b rGo" id="rPrev" ${ok?'':'disabled'}>Quick preview (half size)</button><button class="b r rGo" id="rGo" ${ok?'':'disabled'}>${r.status==='done'?'Render final again':'Render final'}</button>${R&&R.running?'<button class="b" id="rStop">Stop</button>':''}${r.draft?'<button class="b" id="playDraft">Play draft</button>':''}${r.preview?'<button class="b" id="playPrev">Play preview</button>':''}${r.file?'<button class="b" id="openV">Play final</button><button class="b" id="showV">Show in folder</button>':''}</div>
+ <div class="acts"><button class="b rGo" id="rDraft" ${ok?'':'disabled'}>Grey draft (first seconds)</button><button class="b rGo" id="rPrev" ${ok?'':'disabled'}>Quick preview (half size)</button><button class="b r rGo" id="rGo" ${ok?'':'disabled'}>${r.status==='done'?'Render final again':'Render final'}</button><button class="b" id="rStop" ${R&&R.running?'':'hidden'}>Stop</button>${r.draft?'<button class="b" id="playDraft">Play draft</button>':''}${r.preview?'<button class="b" id="playPrev">Play preview</button>':''}${r.file?'<button class="b" id="openV">Play final</button><button class="b" id="showV">Show in folder</button>':''}</div>
  ${!ok?'<p class="dim sm">Needs a script and a cast first.</p>':''}
  <div class="prog"><i id="rProg"></i></div><div class="sm dim" id="rStep"></div><div class="log" id="rLog"></div>`
  :`<div class="note">Animating runs in the installed Windows app, which uses Blender on your laptop.</div><div class="acts" id="instHere"></div>`}
@@ -1537,7 +1537,7 @@ function paneRender(e,P){const r=e.render||{};const R=renders[e.id];
  P.querySelector('#playDraft')?.addEventListener('click',()=>playPath(r.draft,'Grey draft of sketch '+e.n));
  P.querySelector('#rPrev')?.addEventListener('click',ev=>auditGuard(ev.target,e,()=>startRender(e,'preview').catch(err=>toast(err.message||err))));
  P.querySelector('#rGo')?.addEventListener('click',ev=>auditGuard(ev.target,e,()=>startRender(e,'final').catch(err=>toast(err.message||err))));
- P.querySelector('#rStop')?.addEventListener('click',()=>{R&&R.proc&&R.proc.kill().catch(()=>{})});
+ P.querySelector('#rStop')?.addEventListener('click',()=>{const R=renders[e.id];R&&R.proc&&R.proc.kill().catch(()=>{})});
  P.querySelector('#playPrev')?.addEventListener('click',()=>playPath(r.preview,'Preview of sketch '+e.n));
  P.querySelector('#openV')?.addEventListener('click',()=>playFile(r.file));
  P.querySelector('#showV')?.addEventListener('click',async()=>{const c=await cfg();desktop.shell.showItemInFolder(c.videos+'\\'+r.file).catch(err=>toast(err.message))});
@@ -1562,10 +1562,10 @@ function paneApprove(e,P){e.qc=e.qc||{};const r=e.render||{};
  P.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{e.qc[c.dataset.k]=c.checked;put(e)});
  bindFields(e,P,['caption','ttCaption','ytTitle','ytDesc']);
  P.querySelector('#openV')?.addEventListener('click',()=>playFile(r.file));
- P.querySelector('#appr')?.addEventListener('click',ev=>{const b=ev.target;const miss=QC.filter(([k])=>!P.querySelector(`[data-k="${k}"]`)?.checked);
+ P.querySelector('#appr')?.addEventListener('click',async ev=>{const b=ev.target;const fm=await finalMissing(e);if(fm){$('apprMsg').textContent=fm;return}const miss=QC.filter(([k])=>!P.querySelector(`[data-k="${k}"]`)?.checked);
   if(miss.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Approve anyway';$('apprMsg').textContent=`${miss.length} checklist item(s) not ticked: ${miss.map(m=>m[1]).join('; ')}. Press again to approve anyway.`;return}
   QC.forEach(([k])=>e.qc[k]=!!P.querySelector(`[data-k="${k}"]`)?.checked);e.approved={at:Date.now(),file:r.file};put(e);renderBench();toast('Approved. Send it to Post when ready.')});
- const sendBack=(to,note)=>{e.reviews=e.reviews||[];if(note)e.reviews.push({at:Date.now(),text:note,to});e.approved=null;e.feedback=note||e.feedback||'';
+ const sendBack=(to,note)=>{e.reviews=e.reviews||[];if(note)e.reviews.push({at:Date.now(),text:note,to});e.approved=null;
   e.render={...(e.render||{}),status:'changes'};e.stage=to;tab=to;put(e);renderBench();toast('Sent back to '+ST[SI[to]].n+(note?' with your notes':''))};
  P.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>sendBack(b.dataset.rv,$('rvNote').value.trim()));
  P.querySelector('#rvFix')?.addEventListener('click',async()=>{const note=$('rvNote').value.trim();if(!note){toast('Write what should change first');return}
@@ -1729,9 +1729,12 @@ $('qList').addEventListener('click',ev=>{const s=ev.target.closest('[data-qstop]
  const r=ev.target.closest('[data-qrm]');if(r){queue=queue.filter(j=>j.id!==r.dataset.qrm);saveQueue();paintQueue();renderTop()}});
 
 /* ---------- APPROVAL INBOX ---------- */
+// Approve only a final that exists on the laptop (off the laptop the file can't be checked, so it is allowed)
+async function finalMissing(e){const f=(e.render||{}).file;if(!f)return 'There is no final video yet. Render the final first.';if(!local())return null;
+ try{const c=await cfg();await desktop.fs.stat(c.videos+'\\'+f);return null}catch(x){return `The final video ${f} is not in ${(await cfg()).videos}. Render the final again.`}}
 const waiting=()=>list().filter(e=>e.stage==='approve'&&!e.approved).sort((a,b)=>((a.render||{}).at||0)-((b.render||{}).at||0));
 async function applyNotes(e,note,outId){
- const r=await ask(`Yasser watched this sketch and wants changes. Apply his notes. Keep what he didn't mention. "pause" is extra silence in seconds after a line (0-1.2). ${EXTRAS_RULE(e)} Return JSON {"beats":[{"who":"","say":"","action":"","cam":"","face":"","pause":0,${extrasAsk(e)}}],"set":"living|kitchen|office|street|park or empty to keep","caption":"updated caption or empty","ytTitle":"updated or empty","changed":"one or two sentences on what you changed"}.
+ const r=await ask(`Yasser watched this sketch and wants changes. Apply his notes. Keep what he didn't mention. "pause" is extra silence in seconds after a line (0-1.2). ${EXTRAS_RULE(e)} Return JSON {"beats":[{"who":"","say":"","action":"","cam":"","face":"","pause":0,${extrasAsk(e)}}],"set":"${SETS.map(x=>x[0]).join('|')} or empty to keep","caption":"updated caption or empty","ytTitle":"updated or empty","changed":"one or two sentences on what you changed"}.
 His notes: """${note}"""
 Cast:\n${castList()}\nSet: ${e.set||'living'}\nScript: ${JSON.stringify(e.beats)}\nCaption: ${e.caption||''}`,outId,true,'complex','fix from notes');
  if(!r||!r.beats)return null;e=live(e);if(!e)return null;
@@ -1763,7 +1766,7 @@ function renderInbox(force){const W=waiting();renderReady();
  <div class="acts" style="margin-top:0">${local()&&sample?'<button class="b r" id="inFix">Claude fixes it and re-renders</button>':''}<button class="b" id="inBack">Send back to Script (I'll edit)</button></div><div class="ai" id="inOut"></div></div></div></div>`;
  [['inCap','caption'],['inTt','ttCaption'],['inYt','ytTitle'],['inYtD','ytDesc']].forEach(([i,k])=>$(i).onchange=()=>{e[k]=$(i).value;put(e)});
  M.querySelectorAll('[data-iqc]').forEach(c=>c.onchange=()=>{e.qc={...(e.qc||{}),[c.dataset.iqc]:c.checked};put(e)});
- $('inOk').onclick=ev=>{const b=ev.target;const miss=QC.filter(([k])=>!M.querySelector(`[data-iqc="${k}"]`)?.checked);
+ $('inOk').onclick=async ev=>{const b=ev.target;const fm=await finalMissing(e);if(fm){$('inMsg').textContent=fm;return}const miss=QC.filter(([k])=>!M.querySelector(`[data-iqc="${k}"]`)?.checked);
   if(miss.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Approve anyway';$('inQC').open=true;$('inMsg').textContent=`${miss.length} checklist item(s) not ticked: ${miss.map(m=>m[1]).join('; ')}. Press again to approve anyway.`;return}
   e.qc=Object.fromEntries(QC.map(([k])=>[k,!!M.querySelector(`[data-iqc="${k}"]`)?.checked]));e.caption=$('inCap').value;e.ttCaption=$('inTt').value;e.ytTitle=$('inYt').value;e.ytDesc=$('inYtD').value;e.approved={at:Date.now(),file:(e.render||{}).file};e.stage='post';put(e);toast(`Sketch ${e.n} approved. It's in Ready to post below.`);inSel=null;renderInbox()};
  $('inSkip').onclick=()=>{const i=W.findIndex(x=>x.id===e.id);inSel=W[(i+1)%W.length].id;if(W.length<2)toast('This is the only reel waiting');renderInbox()};
@@ -1917,7 +1920,7 @@ Google trending searches today (${geo}): ${(raw.searches||[]).map(s=>s.topic+(s.
 Yasser's focus: ${focus||'none'}
 Our cast:\n${castList()}
 Our own numbers so far: ${perfDigest()}
-Return JSON {"trends":[{"name":"short label for the format or topic","what":"what these videos do, concretely","why":"why it is getting views now","evidence":[row indexes],"use":"how a Yanked sketch can ride it with our own characters"}],"ideas":[{"title":"","premise":"","twist":"","hook":"first line","cast":["ids"],"set":"living|kitchen|office|street|park","rides":"the trend name it rides","why":"one line"}],"tips":[{"tip":"short imperative","why":"evidence from this data"}]}
+Return JSON {"trends":[{"name":"short label for the format or topic","what":"what these videos do, concretely","why":"why it is getting views now","evidence":[row indexes],"use":"how a Yanked sketch can ride it with our own characters"}],"ideas":[{"title":"","premise":"","twist":"","hook":"first line","cast":["ids"],"set":"${SETS.map(x=>x[0]).join('|')}","rides":"the trend name it rides","why":"one line"}],"tips":[{"tip":"short imperative","why":"evidence from this data"}]}
 Rules: 4-7 trends, 8 ideas ranked best first, 6-8 tips. Describe formats and topics only: never use other creators' characters, names, fandoms, games, songs or brands in ideas or tips. Use trending searches only as general topics, never about real people. Ideas must work with our engine (standing, gesturing, walking, one set) and our cast ids.`,'tOut',true,'complex','trends');
   $('tOut').textContent='';if(!r||!Array.isArray(r.trends))throw new Error('Claude could not read the data. Try again.');
   const rep={at:Date.now(),geo,focus,count:(raw.shorts||[]).length,shorts:shorts.map(s=>({title:String(s.title||'').slice(0,140),views:s.views,channel:String(s.channel||'').slice(0,60),duration:s.duration,url:/^https:\/\//.test(s.url||'')?s.url:'',query:s.query})),searches:(raw.searches||[]).slice(0,20).map(s=>({topic:s.topic,traffic:s.traffic})),
@@ -2045,8 +2048,8 @@ async function ask(prompt,outId,json,tier,feature,images){
  const out=$(outId);if(!sample){toast('Claude is not available in this view');return null}
  if(out)out.textContent='Thinking…';const full=BRIEF+'\n\n'+prompt;
  try{
-  if(json){const v=await sample.json(full+'\nReply with the JSON only.',{modelTier:tier||'default',images,cache:false});if(out)out.textContent='';logUse(feature||'ask',full.length,JSON.stringify(v||'').length);return v}
-  const r=await sample(full,{modelTier:tier||'default',cache:false,onText:({text})=>{if(out)out.textContent=text}});if(out)out.textContent=r.text;logUse(feature||'ask',full.length,(r.text||'').length);return r.text;
+  if(json){const v=await sample.json(full+'\nReply with the JSON only.',{modelTier:tier||'default',images,cache:false});if(out)out.textContent=v&&typeof v==='object'?'':'Claude returned nothing usable. Try again.';logUse(feature||'ask',full.length,JSON.stringify(v||'').length);return v}
+  const r=await sample(full,{modelTier:tier||'default',cache:false,onText:({text})=>{if(out)out.textContent=text}});if(out)out.textContent=(r.text||'').trim()?r.text:'Claude returned nothing. Try again.';logUse(feature||'ask',full.length,(r.text||'').length);return r.text;
  }catch(err){if(out)out.textContent=err.code==='rate_limited'?'Claude is busy. Try again in a minute.':err.code==='not_granted'?'Claude was not allowed for this page.':'Claude could not answer: '+(err.message||err.code||err);return null}
 }
 
@@ -2139,7 +2142,7 @@ const CHUNK=30000;
 async function loadSource(b){if(!db)throw new Error('The database is not connected');
  let m=(await db.doc('src/'+b).get());
  if(!m.exists&&b===BUILD&&local()){const h=await home();let f='';try{f=await desktop.fs.readFile(h+'\\YankedFactory\\app\\index.html','utf8')}catch(e){}
-  if(f.includes(`content="${BUILD}"`)){await saveSource(BUILD,f.replace(/\r\n/g,'\n'),{summary:'Fixes: renders no longer lost while editing, Inbox checklist, new characters get a real design, pause after a line'});m=await db.doc('src/'+b).get()}}
+  if(f.includes(`content="${BUILD}"`)){await saveSource(BUILD,f.replace(/\r\n/g,'\n'),{summary:'Published from Claude Code on the laptop (see PLAN.md and the GitHub history for what changed)',fromDisk:true});m=await db.doc('src/'+b).get()}}
  if(!m.exists)throw new Error('No saved copy of version '+b+'. Open the installed app once to seed it.');const meta=m.data();let s='';
  for(let i=0;i<meta.parts;i++){const c=await db.doc(`srcchunks/${b}_${i}`).get();if(!c.exists)throw new Error('A piece of version '+b+' is missing');s+=c.data().t}
  return {src:s,meta}}
@@ -2219,8 +2222,8 @@ const need=(o,id,what)=>{if(!o[id])throw new Error('No such '+what);return o[id]
 const TOOLS=[
  {name:'list_sketches',description:'List all sketches with stage, premise, cast, approval, links and numbers.',inputSchema:{type:'object',properties:{}},execute:()=>list().map(slim)},
  {name:'get_sketch',description:'Full details of one sketch, including beats and caption.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:({id})=>need(eps,id,'sketch')},
- {name:'create_sketch',description:'Put a new sketch crate on the belt at the Idea station.',inputSchema:{type:'object',properties:{title:{type:'string'},premise:{type:'string'},twist:{type:'string'},hook:{type:'string'},set:{type:'string'},cast:{type:'array',items:{type:'string'}}},required:['title','premise']},execute:(f)=>{const e=newEp(f);return {created:e.id,n:e.n}}},
- {name:'update_sketch',description:'Change fields of a sketch: title, premise, twist, hook, set, cast [ids], beats [{who, say, action, cam, face, pause (seconds of silence after the line, 0-1.2)}], hookTitle, mood (light: '+MOODS.map(m=>m[0]).join('|')+' or empty), shake (0|1|2), costumes {castId:{hat, top, color}} for this sketch only, caption, ytTitle, notes. Does not change stage or approval.',inputSchema:{type:'object',properties:{id:{type:'string'},fields:{type:'object'}},required:['id','fields']},execute:({id,fields})=>{const e=need(eps,id,'sketch');const ok=['title','premise','twist','hook','hookTitle','set','mood','music','shake','costumes','cast','beats','caption','ytTitle','notes'];Object.keys(fields||{}).forEach(k=>{if(ok.includes(k))e[k]=k==='beats'?fixBeats(fields[k],e):k==='costumes'?fixCostumes(fields[k]):k==='mood'?(MOODS.some(m=>m[0]===fields[k])?fields[k]:''):k==='music'?(MUSICS.some(m=>m[0]===fields[k])?fields[k]:''):k==='shake'?String([0,1,2].includes(+fields[k])?+fields[k]:1):fields[k]});if(fields&&fields.beats&&e.approved)e.approved=null;fixTitle(e);put(e);if(sel===id)renderBench();return {updated:Object.keys(fields).filter(k=>ok.includes(k))}}},
+ {name:'create_sketch',description:'Put a new sketch crate on the belt at the Idea station.',inputSchema:{type:'object',properties:{title:{type:'string'},premise:{type:'string'},twist:{type:'string'},hook:{type:'string'},set:{type:'string'},cast:{type:'array',items:{type:'string'}}},required:['title','premise']},execute:(f)=>{const e=newEp({...f,set:SETS.some(x=>x[0]===f.set)?f.set:''},true);toast(`Sketch ${e.n} "${e.title}" is on the board at Idea`);return {created:e.id,n:e.n}}},
+ {name:'update_sketch',description:'Change fields of a sketch: title, premise, twist, hook, set, cast [ids], beats [{who, say, action, cam, face, pause (seconds of silence after the line, 0-1.2)}], hookTitle, mood (light: '+MOODS.map(m=>m[0]).join('|')+' or empty), shake (0|1|2), costumes {castId:{hat, top, color}} for this sketch only, caption, ytTitle, notes. Does not change stage or approval.',inputSchema:{type:'object',properties:{id:{type:'string'},fields:{type:'object'}},required:['id','fields']},execute:({id,fields})=>{const e=need(eps,id,'sketch');const ok=['title','premise','twist','hook','hookTitle','set','mood','music','shake','costumes','cast','beats','caption','ytTitle','notes'];Object.keys(fields||{}).forEach(k=>{if(ok.includes(k))e[k]=k==='beats'?fixBeats(fields[k],e):k==='costumes'?fixCostumes(fields[k]):k==='mood'?(MOODS.some(m=>m[0]===fields[k])?fields[k]:''):k==='music'?(MUSICS.some(m=>m[0]===fields[k])?fields[k]:''):k==='shake'?String([0,1,2].includes(+fields[k])?+fields[k]:1):k==='cast'?(Array.isArray(fields[k])?fields[k]:[]).filter(x=>castLib[x]):k==='set'?(SETS.some(x=>x[0]===fields[k])?fields[k]:e.set):fields[k]});if(fields&&fields.beats&&e.approved)e.approved=null;fixTitle(e);put(e);if(sel===id)renderBench();return {updated:Object.keys(fields).filter(k=>ok.includes(k))}}},
  {name:'write_script',description:'Have the script writer write or rewrite a sketch\'s beats from its idea.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:async({id})=>{const e=need(eps,id,'sketch');await writeScript(e,'none');return {beats:(eps[id].beats||[]).length}}},
  {name:'move_sketch',description:'Move a sketch to a station: idea, script, cast, render, approve, post, numbers, done. Moving past approve needs Yasser\'s approval first.',inputSchema:{type:'object',properties:{id:{type:'string'},stage:{type:'string'}},required:['id','stage']},execute:({id,stage})=>{const e=need(eps,id,'sketch');if(!(stage in SI)&&stage!=='done')throw new Error('Unknown station');if(SI[stage]>SI.approve&&!e.approved||stage==='done'&&!e.approved)throw new Error('Not approved by Yasser yet; it cannot move past Approve');e.stage=stage;put(e);if(sel===id){tab=stage==='done'?'numbers':stage;renderBench()}return {moved:id,to:stage}}},
  {name:'list_cast',description:'List the cast library (recurring characters) with how many sketches each is in, their lines and the views of those sketches.',inputSchema:{type:'object',properties:{}},execute:()=>Object.values(castLib).map(c=>{const s=charStats(c.id);return {...c,sketches:s.S.map(e=>e.n),lines:s.lines,views:s.views,best:s.best?s.best.title:null}})},
@@ -2258,12 +2261,21 @@ $('chatF').addEventListener('submit',async ev=>{ev.preventDefault();const t=$('c
 
 /* ---------- boot ---------- */
 function renderAll(){renderTop();if(view==='floor'){renderFloor();renderBars()}if(view==='today')renderToday();if(view==='biz')renderBiz()}
-function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LOCAL)||'null');if(s){eps=s.eps||{};acct={...acct,...(s.acct||{})};todos=s.todos||{};ideas=s.ideas||{};notes=s.notes||{};road=s.road||road;castLib=s.castLib||{};stickAll();trendRep=s.trendRep||null;biz={...biz,...(s.biz||{})}}}catch(e){}epsLoaded=true;
- if(!Object.keys(castLib).length)DEF_CAST.forEach(c=>castLib[c.id]={...c});stickAll()}
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LOCAL)||'null');if(s){eps=s.eps||{};acct={...acct,...(s.acct||{})};todos=s.todos||{};ideas=s.ideas||{};notes=s.notes||{};road=s.road||road;castLib=s.castLib||{};stickAll();trendRep=s.trendRep||null;biz={...biz,...(s.biz||{})};useDays=s.useDays||useDays}}catch(e){}epsLoaded=true;
+ if(!Object.keys(castLib).length)DEF_CAST.forEach(c=>castLib[c.id]={...c});stickAll();restoreQueue()}
+/* offline first, database late: what was changed in offline mode is written to the database before its (older) copy is loaded over it */
+let offAt=0,offSnap=null;
+function goOffline(){if(offAt)return;offAt=Date.now();$('status').textContent='Offline mode: saved in this browser only';loadLocal();offSnap={acct:JSON.stringify(acct),biz:JSON.stringify(biz),road:JSON.stringify(road),use:Object.fromEntries(Object.entries(useDays).map(([k,v])=>[k,JSON.stringify(v)])),upd:Object.fromEntries(offStores().flatMap(([c,st])=>Object.values(st).map(o=>[c+'/'+o.id,o.updated])))};renderView()}
+const offStores=()=>[['episodes',eps],['ideas',ideas],['todos',todos],['notes',notes],['cast',castLib]];
+// only what Yasser changed after the offline copy was loaded (loading itself stamps the default cast, which must never overwrite the database's cast)
+async function pushOffline(){const w=[],u=(offSnap&&offSnap.upd)||{};offStores().forEach(([c,st])=>Object.values(st).forEach(o=>{if(o&&o.id&&o.updated&&o.updated!==u[c+'/'+o.id])w.push(db.doc(c+'/'+o.id).set(clean(o)))}));
+ if(offSnap){if(JSON.stringify(acct)!==offSnap.acct)w.push(db.doc('meta/account').set(clean(acct)));if(JSON.stringify(biz)!==offSnap.biz)w.push(db.doc('meta/business').set(clean(biz)));if(JSON.stringify(road)!==offSnap.road)w.push(db.doc('meta/roadmap').set(clean(road)));Object.entries(useDays).forEach(([k,v])=>{if(JSON.stringify(v)!==offSnap.use[k])w.push(db.doc('usage/'+k).set(clean(v)))})}
+ await Promise.all(w.map(p=>p.catch(()=>{})));if(w.length)toast(`Database connected: ${w.length} offline change${w.length>1?'s':''} saved to it`)}
 renderAll();
 (async()=>{
- const tm=setTimeout(()=>{if(!db){$('status').textContent='Offline mode: saved in this browser only';loadLocal();renderView()}},10000);
- use('db').then(d=>{clearTimeout(tm);db=d;if(!db){$('status').textContent='Offline mode: saved in this browser only';loadLocal();renderView();return}
+ const tm=setTimeout(()=>{if(!db)goOffline()},10000);
+ use('db').then(async d=>{clearTimeout(tm);if(!d){goOffline();return}db=d;
+  if(offAt){$('status').textContent='Database connected: saving offline changes…';await pushOffline()}
   $('status').textContent='Machines running';
   /* update sketches in place: screens keep a reference to the sketch they show, so a newer save (e.g. a finished render) must reach that same object, or the next edit would save an old copy over it */
   db.collection('episodes').onSnapshot(s=>{const n={};s.docs.forEach(d=>{const x={...clean(d.data()),id:d.id},cur=eps[d.id];if(cur){Object.keys(cur).forEach(k=>delete cur[k]);Object.assign(cur,x);n[d.id]=cur}else n[d.id]=x});eps=n;Object.values(eps).forEach(e=>{if(!healed.has(e.id)&&fixTitle(e)){healed.add(e.id);put(e)}});renderAll();if(sel&&eps[sel]&&!document.querySelector('#pane :focus'))renderBench();

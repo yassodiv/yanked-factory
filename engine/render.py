@@ -19,7 +19,7 @@ Prints lines the factory app reads:  STEP <text> | PROGRESS <0-100> | DONE <path
 import json, math, os, shutil, subprocess, sys, glob, wave
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
