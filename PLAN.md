@@ -1,6 +1,6 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-17
+Last updated: 2026-12-17 (plan cut: v4 Studio removed, F7 removed, debug closed)
 
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
@@ -41,47 +41,20 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 3. Simplify the app: which pages were really used in the 2 weeks. Candidates to move under a "More" menu or remove: Business, Trends, Ideas, Magic (if not used), Claude usage, Roadmap, Updates. Decide then, not now.
 4. Claude cost: if usage limits were hit, cut calls per script (e.g. merge cold read + audit, shorter Black Crown in the per-call brief).
 
-### Parked until after 2026-12-31
-- Rest of v4 "Studio": style system, long 16:9, SFX library, shot review, reference look, "run without stopping".
-- Experiment lab, CC0 model packs, more story FX, Business page work, any new page.
+### Removed from the plan (2026-12-17, Yasser OK'd after the plan review in chat) — not parked, gone
+- **v4 "Studio" (Brism-like features), all of it:** style system, long 16:9, reference look, shot review, "run without stopping", SFX library. It builds a product, not reels. Comes back only as a new plan, and only if the numbers ask for it.
+- **F7 Story format** as a direction: code stays in the app (no code removal during the freeze) but it is not used or improved. Reopen only if the comedy sketches have numbers and a test is worth it.
+- Experiment lab, CC0 model packs, more story FX, any new page.
+- Full debug: closed (list finished). New problems go to the Blockers log only.
 
-## v4 "Studio" — the factory works like Brism — OK'd 2026-12-14
-Decisions from Yasser (2026-12-14): **order OK**; **the 4 first styles OK**; **Shorts first**: step 4 (long 16:9) is parked until he asks for it. Step 1 = v3 F3 (stickman).
-**Status 2026-12-14 (night):** F3 engine part done in the other session (`749ef7c`, details under "Progress (v3)" → "F3 started"); pushed to GitHub with Yasser's OK (given in chat before he went to sleep). App not published. Yasser (morning): "continue everything, I'm leaving the laptop" → F3 step 5 (app) done in code (`d82663c`), F2 worlds done in code (`cee4a39`); published (`b1797240000`) and pushed after his yes. Now F4 camera and motion. Open bug: `brows()` angry/sad tilt is swapped for the old designed/bean characters.
-Asked 2026-12-14: Yasser sent https://brism.whop.site/ : "this is exactly what I want from you". Rule: same kind of features, our own build, our own name and look; no copy of their product, styles' names or branding. Their view and income numbers are their marketing claims (not checked); never promise views or income.
+### Parked until after 2026-12-31 (needs a number to come back)
+- Business page work. F4/F5/F6 tweaks only if the numbers point at them (weak first 2 s → hooks/captions).
+- Cut Claude calls per script (~6 now): merge cold read + audit into one call. No new calls.
 
-### What Brism is (landing page read 2026-12-14; only that page exists, no docs)
-- Desktop app on top of Claude Code. $49/month or $499 once; extra style kits ($19, e.g. a blocky-game style with a set library, 110 sound effects, slash commands).
-- Flow: type one idea (+ notes, Short 9:16 or Long 16:9, length) → pick a style (3 ready, page lists ~16 style examples) or upload a reference video/photos to copy the look → Claude researches the topic (facts + sources) and studies what already gets views → brief → script → voice → animation → music → render on the computer → "ready to post" file.
-- Approval gates: brief, outline, style test, preview; or "run without stopping". Claude "reviews every shot itself".
-- Voices from Google Cloud (paid by the user). No posting automation.
+## REMOVED: v4 "Studio" (Brism-like) — removed from the plan 2026-12-17
+OK'd 2026-12-14, removed 2026-12-17 after the plan review: it builds the factory, not reels. Full text (Brism notes, gap table, 8 steps) is in git history before this change. Step 1 (F3 stickman + F2 worlds) was done and published and stays.
 
-### Brism vs Yanked Factory now
-| Brism | We have | Gap |
-|---|---|---|
-| Idea → finished video | Magic autopilot: idea → script → cast → voice → Blender → captions | Mostly there |
-| Many styles + style test | One look (v3 lit, old flat) | **Style system** |
-| Reference video/photos → copy the look | — | **Reference → style settings** |
-| Research with facts + sources, true-story scripts | Comedy sketches; F7 story format planned | **Research + story format** |
-| Short 9:16 + Long 16:9 | 9:16 only | **16:9 long format** |
-| Claude reviews every shot | Yasser looks at the preview | **Shot review loop** |
-| Music + sound effect library | Music bed only | **SFX + music library** |
-| Studies what gets views | Trends tab, numbers, playbook | Feed it into the brief |
-| Gates: brief, outline, style test, preview | Approve only at the end | **More gates + "run without stopping"** |
-| Google voices (paid) | Kokoro (free, local) | Keep Kokoro |
-| — | Board, Inbox, Today, Numbers, Business, assisted posting | We are ahead here |
-
-### Proposed order (fits into v3; each step: engine/app change, render a test and look at it, commit; ask before publishing)
-1. Finish v3 F3 (stickman) and F2 (worlds): the base picture quality every style needs.
-2. **Style system**: a style = one bundle (materials, outlines, light mood, camera, captions, character kit). First 4, all must render fast on this laptop: Lit 3D (now), Flat toon (old look), Low poly / blocky, Hand-drawn (ink lines + paper texture). "Style test" = one still before the render.
-3. **Research + story format** (F7): Claude researches the idea (sources listed), writes brief → outline → script; gates in the app.
-4. **Long 16:9**: frame size, camera and caption layout per format; chapters for 3-10 min.
-5. **Sound**: CC0 sound effects + music per mood, placed by beats (ask before each download, name + size).
-6. **Shot review**: after the preview, one frame per shot → Claude checks (cut-off characters, dark faces, empty frames, captions over faces) → fixes the job and re-renders, max 2 rounds. First check if the app's Claude can see images.
-7. **Reference look**: Yasser drops a video/photos → ffmpeg frames → Claude picks the nearest style, palette and light mood (our own look, not a copy of a real channel's characters).
-8. **Run without stopping** option in Magic: all gates skipped until the final reel; Yasser still approves before posting (hard rule).
-
-## CURRENT TASK: v3 "Look upgrade" — reach the picture and animation quality of @segmentzerostories — WAITING FOR YASSER'S OK
+## DONE: v3 "Look upgrade" — F1-F6 done and published (F7 removed from the plan 2026-12-17)
 Asked 2026-12-14: "I want yanked factory to do the same graphics and quality of animation" as https://www.instagram.com/segmentzerostories/ .
 Rule: match the **quality level**, not copy them. Our own cast, our own sets, our own stories; no copies of their characters, films or titles.
 
@@ -237,7 +210,7 @@ Cost: about 2-3 Claude calls per script instead of 1.
   - **Published + pushed 2026-12-15 (Yasser: "yes publish and push")**: build `b1797310000`, artifact version `1797349028-8f51`.
   - Not tested: real Claude in the installed app. Test: open sketch 3, Re-plan the spine (its story is in Notes), Rewrite script, read the lines; compare with the old script in this plan's diagnosis.
 
-### Full debug of the factory (app + engine) — OK'd 2026-12-15 (Yasser: "ابدأ الـ debug"), IN PROGRESS (asked 2026-12-15: "عايزك ت ديباج البرنامج بتاع المصنع كله")
+### Full debug of the factory (app + engine) — OK'd 2026-12-15 (Yasser: "ابدأ الـ debug"), CLOSED 2026-12-17 (list finished; new problems → Blockers log) (asked 2026-12-15: "عايزك ت ديباج البرنامج بتاع المصنع كله")
 Goal: find every bug in `app\index.html` and `engine\`, rank them, fix the ones Yasser picks. Finding = no code changes; fixing starts only after his OK on the bug list.
 Steps:
 1. **Static checks:** `python -m py_compile` on every `engine\*.py` + a name check (unused/undefined names); the app script parsed in the browser pane; look for leftovers (dead functions, old fields, `TODO`).
@@ -341,7 +314,7 @@ Not in scope: auto-audit in Magic (costs a Claude call per reel; ask Yasser late
 - **Steps 1-4 done 2026-12-15.** Functions `runAudit`, `auditHtml`, `auditBanner`, `auditGuard`, `scriptKey` (`app\index.html`), docs in `docs\app.md`. Browser test with a fake Claude answer (`_test.html`, deleted): card with 4 score bars, verdict, weakest beat, "Use this fix" rewrites the beat and marks the audit out of date, Animate banner (low / out of date), final button needs a second tap at 18/40, the prompt carries the Black Crown brief. No JS errors.
 - Not tested: a real Claude audit inside the installed app (how harsh the scores really are).
 
-### F7 — Story format: OK'd 2026-12-15, IN PROGRESS (Yasser: "approved, however, do whatever you see will go viral")
+### F7 — Story format: REMOVED from the plan 2026-12-17 (code stays in the app, not used or improved)
 Goal: next to the comedy sketches, a narrated 30-60 s "Why did…?" true-story reel: research with real sources → fact brief (gate) → outline (gate) → narrator script → the same render pipeline.
 
 Found while planning (2026-12-15):
