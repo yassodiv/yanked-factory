@@ -1480,9 +1480,17 @@ function runPy(script,args,onLine,opts={}){return cfg().then(c=>new Promise((res
  p.on('error',er=>reject(new Error(String(er.message||er).startsWith('ENOENT')?'Python was not found. Check the setup in the Video library tab.':er.message||er)));
  p.on('exit',code=>{if(buf)line(buf);if(result&&!result.error)resolve(result);else if(code===0&&!result)resolve(null);else reject(new Error(errLine||(result&&result.error)||(err.trim().split('\n').pop())||('Stopped with code '+code)))});
 }))}
+// one render at a time: Blender renders share the laptop, so a second one only waits in the queue
+const busyId=()=>Object.keys(renders).find(id=>renders[id]&&renders[id].running)||null;
+function startRender(e,q){if(!local())return Promise.reject(new Error('Rendering runs in the installed app'));
+ if(renders[e.id]&&renders[e.id].running){toast(`Sketch ${e.n} is already rendering`);return Promise.resolve(null)}
+ if(queue.some(j=>j.id===e.id)){toast(`Sketch ${e.n} is already in the render queue`);return Promise.resolve(null)}
+ const b=busyId();if(!b&&!queue.length&&!qBusy)return renderLocal(e,q);
+ enqueue(e,q);toast(`Added to the render queue: starts after ${b?'sketch '+((eps[b]||{}).n||''):'the queue'}`);return Promise.resolve(null)}
 async function renderLocal(e,quality){
  if(!local())throw new Error('Rendering runs in the installed app');
  if(renders[e.id]&&renders[e.id].running)throw new Error('Already rendering');
+ {const b=busyId();if(b)throw new Error(`The laptop is rendering sketch ${(eps[b]||{}).n||''} right now. Wait for it to finish.`)}
  if(!(e.beats||[]).filter(b=>(b.say||'').trim()||b.action!=='talk').length)throw new Error('This sketch has no script yet');
  const cast=castOf(e);e.beats.forEach(b=>[b.who,b.show].forEach(id=>{if(castLib[id]&&!cast.includes(castLib[id]))cast.push(castLib[id])}));
  if(!cast.length)throw new Error('Pick the cast at Cast & set first');
@@ -1525,10 +1533,10 @@ function paneRender(e,P){const r=e.render||{};const R=renders[e.id];
  ${fld('render.note','Notes',r.note,1)}
  ${r.file?`<p class="dim sm">File: Videos\\${esc(r.file)}</p>`:''}`;
  bindFields(e,P,['render.note']);paintRender(e);
- P.querySelector('#rDraft')?.addEventListener('click',()=>renderLocal(e,'draft').catch(err=>toast(err.message||err)));
+ P.querySelector('#rDraft')?.addEventListener('click',()=>startRender(e,'draft').catch(err=>toast(err.message||err)));
  P.querySelector('#playDraft')?.addEventListener('click',()=>playPath(r.draft,'Grey draft of sketch '+e.n));
- P.querySelector('#rPrev')?.addEventListener('click',ev=>auditGuard(ev.target,e,()=>renderLocal(e,'preview').catch(err=>toast(err.message||err))));
- P.querySelector('#rGo')?.addEventListener('click',ev=>auditGuard(ev.target,e,()=>renderLocal(e,'final').catch(err=>toast(err.message||err))));
+ P.querySelector('#rPrev')?.addEventListener('click',ev=>auditGuard(ev.target,e,()=>startRender(e,'preview').catch(err=>toast(err.message||err))));
+ P.querySelector('#rGo')?.addEventListener('click',ev=>auditGuard(ev.target,e,()=>startRender(e,'final').catch(err=>toast(err.message||err))));
  P.querySelector('#rStop')?.addEventListener('click',()=>{R&&R.proc&&R.proc.kill().catch(()=>{})});
  P.querySelector('#playPrev')?.addEventListener('click',()=>playPath(r.preview,'Preview of sketch '+e.n));
  P.querySelector('#openV')?.addEventListener('click',()=>playFile(r.file));
@@ -1651,12 +1659,13 @@ function restoreQueue(){if(qRestored||!local()||!epsLoaded)return;qRestored=true
  let n=0;saved.forEach(j=>{const e=eps[j.id];if(e&&e.stage==='render'){try{if(enqueue(e,j.q))n++}catch(x){}}});if(n)toast(`Picked up ${n} render(s) left in the queue last time`)}
 async function runQueue(){if(qBusy||!local())return;qBusy=true;
  while(queue.length){const j=queue[0];const e=eps[j.id];paintQueue();
-  if(e){try{mlog(`▶ Rendering sketch ${e.n} "${e.title}"…`);await renderLocal(e,j.q);mlog(`✓ Sketch ${e.n} is ready in the Inbox`)}
+  while(busyId())await new Promise(r=>setTimeout(r,2000));
+  if(e){try{mlog(`▶ Rendering sketch ${e.n} "${e.title}"${j.q==='final'?'':' ('+j.q+')'}…`);await renderLocal(e,j.q);mlog(j.q==='final'?`✓ Sketch ${e.n} is ready in the Inbox`:`✓ Sketch ${e.n}: ${j.q==='draft'?'grey draft':'preview'} ready in its Animate tab`)}
    catch(err){mlog(`✗ Sketch ${e.n}: ${err.message||err}`);const cur=live(e);if(cur){cur.render={...(cur.render||{}),error:String(err.message||err).slice(0,300),errorAt:Date.now()};put(cur)}}}
   queue.shift();saveQueue();paintQueue();renderTop();if(view==='inbox')renderInbox()}
  qBusy=false;paintQueue()}
 function paintQueue(){const Q=$('qList');if(!Q)return;
- Q.innerHTML=queue.length?queue.map((j,i)=>{const e=eps[j.id]||{};const R=renders[j.id];return `<div class="qrow"><div><b>Sketch ${esc(e.n)} · ${esc(e.title)}</b><small>${i===0&&R&&R.running?`Rendering ${R.pct}% · ${esc(R.step||'')}`:'Waiting · '+(j.q==='final'?'final':'preview')}</small></div>${i===0&&R&&R.running?`<button class="b s" data-qstop="${esc(j.id)}">Stop</button>`:`<button class="b s" data-qrm="${esc(j.id)}">Remove</button>`}</div>`}).join(''):'<p class="dim">Nothing in the queue.</p>';
+ Q.innerHTML=queue.length?queue.map((j,i)=>{const e=eps[j.id]||{};const R=renders[j.id];return `<div class="qrow"><div><b>Sketch ${esc(e.n)} · ${esc(e.title)}</b><small>${i===0&&R&&R.running?`Rendering ${R.pct}% · ${esc(R.step||'')}`:'Waiting · '+(j.q==='final'?'final':j.q==='draft'?'grey draft':'preview')}</small></div>${i===0&&R&&R.running?`<button class="b s" data-qstop="${esc(j.id)}">Stop</button>`:`<button class="b s" data-qrm="${esc(j.id)}">Remove</button>`}</div>`}).join(''):'<p class="dim">Nothing in the queue.</p>';
  $('cntQ').textContent=queue.length;$('cntQ').classList.toggle('hide',!queue.length);
  const F=list().filter(e=>e.stage==='render'&&e.render&&e.render.error&&!queue.some(j=>j.id===e.id));
  $('qFailed').innerHTML=F.length?`<h3 style="font-size:18px;margin:12px 0 6px">Failed renders</h3>`+F.map(e=>`<div class="qrow"><div><b>Sketch ${esc(e.n)} · ${esc(e.title)}</b><small>${esc(e.render.error)}</small></div><button class="b s r" data-qretry="${esc(e.id)}">Retry</button></div>`).join(''):''}
@@ -2219,7 +2228,7 @@ const TOOLS=[
  {name:'trend_search',description:'Run a fresh deep trend search (about 2 minutes, installed app only): reads this week\'s Shorts and trending searches, then writes a report with trends, ideas and tips.',inputSchema:{type:'object',properties:{focus:{type:'string'},geo:{type:'string'}}},execute:async({focus,geo})=>{const rep=await deepSearch(focus||'',/^[A-Z]{2}$/.test(geo||'')?geo:$('tGeo').value);return rep.report}},
  {name:'add_character',description:'Add a stickman character (the house look) to the cast library. Better: suggest Yasser uses the character studio on the Cast page, where he sees the 3D look before approving. stick follows this spec: '+STICK_SPEC,inputSchema:{type:'object',properties:{id:{type:'string'},name:{type:'string'},voice:{type:'string'},speed:{type:'number'},bio:{type:'string'},stick:{type:'object'}},required:['id','name','bio','stick']},execute:(f)=>{const c=normCast({...f,design:undefined,stick:f.stick||{}});if(castLib[c.id])throw new Error('That id exists');putCast(c,true);return {added:c.id,note:'Yasser can check the look in Characters and press 3D portrait.'}}},
  {name:'render_sketch',description:'Render a sketch on the laptop (installed app only). quality: draft (grey, first few seconds, about a minute: checks staging and timing), preview (half size) or final. Yasser is asked to confirm first.',inputSchema:{type:'object',properties:{id:{type:'string'},quality:{type:'string'}},required:['id']},execute:async({id,quality})=>{const e=need(eps,id,'sketch');if(!local())throw new Error('Rendering works only in the installed Windows app');const q=quality==='final'?'final':quality==='draft'?'draft':'preview';
-   if(!await confirmChat(`Start a ${q} render of sketch ${e.n} "${e.title}" on the laptop?`,'Yes, render'))return {started:false,reason:'Yasser said no'};renderLocal(e,q).catch(err=>toast(err.message||err));return {started:true}}},
+   if(!await confirmChat(`Start a ${q} render of sketch ${e.n} "${e.title}" on the laptop?`,'Yes, render'))return {started:false,reason:'Yasser said no'};const was=busyId()||queue.length;startRender(e,q).catch(err=>toast(err.message||err));return was?{started:false,queued:true,note:'Another render is running: this one waits in the queue'}:{started:true}}},
  {name:'magic_make',description:'Make several reels end to end (ideas, scripts, captions, final animation) so they land in the Approval inbox. Yasser is asked to confirm first.',inputSchema:{type:'object',properties:{count:{type:'number'},steer:{type:'string'},new_ideas_only:{type:'boolean'}},required:['count']},execute:async({count,steer,new_ideas_only})=>{const n=Math.max(1,Math.min(10,count|0));
    if(!await confirmChat(`Make ${n} reel(s)${steer?' about "'+steer+'"':''} and queue them for animation?`,'Yes, make them'))return {started:false,reason:'Yasser said no'};magic(n,steer||'',new_ideas_only?'new':'bank',true);return {started:true,note:'Progress shows in the Magic tab; finished reels go to the Approval inbox.'}}},
  {name:'check_render_setup',description:'Check whether Python, the engine, Blender and the voice model are on the laptop.',inputSchema:{type:'object',properties:{}},execute:async()=>{if(!local())return {installed_app:false};const c=await cfg(),fs=desktop.fs;const r={python:await fs.exists(c.python).catch(()=>false),engine:await fs.exists(c.dir+'\\sketch.py').catch(()=>false),blender_folder:await fs.exists(c.dir.replace(/engine$/,'blender')).catch(()=>false)};try{const x=await desktop.childProcess.exec(`"${c.python}" -c "import kokoro_onnx,PIL,numpy,yt_dlp;print('ok')"`,{timeout:60000});r.packages=x.stdout.trim()==='ok'?'ok':x.stderr.slice(-300)}catch(e){r.packages=String(e.message||e)}return r}},

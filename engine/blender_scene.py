@@ -737,11 +737,11 @@ def brows(t, f, mode):
     if getattr(t, "stick", False):  # stick faces key their own brows (FACES in stick.py)
         return
     for s, b in zip((-1, 1), t.brows):
-        if mode == "angry":
-            keyi(b, "rotation_euler", 1, f, D(s * 22))
+        if mode == "angry":  # inner ends down (checked on a render: the old signs were swapped)
+            keyi(b, "rotation_euler", 1, f, D(-s * 22))
             keyi(b, "location", 2, f, t.bz - 0.03)
         elif mode == "sad":
-            keyi(b, "rotation_euler", 1, f, D(-s * 20))
+            keyi(b, "rotation_euler", 1, f, D(s * 20))  # inner ends up
             keyi(b, "location", 2, f, t.bz)
         elif mode == "up":
             keyi(b, "rotation_euler", 1, f, 0)

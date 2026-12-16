@@ -246,15 +246,17 @@ def run(ev, f0, f1):
         root.keyframe_insert("scale", frame=f0)
         root.scale = (1, 1, level)
         root.keyframe_insert("scale", frame=f0 + rise)
-        # the wave rushes from far behind toward the camera and grows, then the liquid takes over
+        # the wave rushes from far behind toward the cast, stops behind them and sinks while the liquid takes over
+        # (it used to end at y -1.2, in front of the cast, and filled the whole frame for ~0.5 s on close shots)
         wv = world.put("wave", x=0, y=14, s=1.0, color=col)
         if wv is not None:
             hit = f0 + rise
-            _show(_meshes(wv), f0, min(N, hit + 4))
+            _show(_meshes(wv), f0, min(N, hit + 8))
             _loc(wv, f0, 0, 14, 0)
             _sc(wv, f0, 1.4, 0.8)
-            _loc(wv, hit, 0, -1.2, 0)
-            _sc(wv, hit, 1.6, 1.5)
+            _loc(wv, hit, 0, 3.2, 0)
+            _sc(wv, hit, 1.5, 1.1)
+            _sc(wv, hit + 8, 1.5, 0.15)
         root.scale = (1, 1, 0.01)
         root.keyframe_insert("scale", frame=f0 + rise // 2)
         FLOODS.append((f0, end, level))

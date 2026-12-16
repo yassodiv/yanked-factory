@@ -238,7 +238,11 @@ Broad code reading goes to a subagent that brings back only findings (CLAUDE.md 
   6. Script row: new 761-1279 px layout (who + line + ✕ / action-face-camera-pause / event row). Line box: 487 px at 826 (was 31), 433 at 1000 (was 18), 222 at 1279, 223 at 1280 (unchanged 8-column layout), 552 at 700.
   - Decision: Magic auto-picks a hook only because Magic is autopilot; Yasser still approves every render in Inbox.
   - Note: Python rewrites files with CRLF on Windows: write with newline='' / convert back to LF (happened once here, fixed before commit).
-Next: check in the installed app (Magic hook lab + audit, Script row width). Remaining bugs: 5, 7-14 and the low/unsure list.
+**Fixes 2026-12-17 (Yasser: "صلّح 5 و7 و9") — DONE in code and tested, NOT published, NOT pushed:**
+  5. Flood wave (`fx_blender.py`): it now stops at y 3.2 behind the cast (was y -1.2, in front of them) at a smaller size, then sinks while the liquid rises. Rendered `_f8` beats 1-2 at 1.2/1.5/1.8 s: no full-screen wave, the cast stays visible.
+  7. `brows()` (`blender_scene.py`): angry/sad rotation signs swapped. Checked on renders of a bean character before and after: angry now has the inner ends down, sad up (before it was the reverse).
+  9. One render at a time: `busyId()` + `startRender(e,q)`; Animate buttons (draft/preview/final) and chat `render_sketch` call `startRender`, which renders now if the laptop is free and the queue is empty, otherwise adds to the queue (no double entries). `renderLocal` refuses to start while another render runs (a still says "The laptop is rendering sketch N"). `runQueue` waits for a running manual render. Queue log and labels now say grey draft / preview instead of "ready in the Inbox". Tested with a stubbed desktop in `_test.html` (deleted).
+Next: Yasser OK → bump `yf-build`, publish, push; check in the installed app. Remaining bugs: 8, 10-14 and the low/unsure list.
 ### Story FX: the picture shows the story — steps 1-8 DONE 2026-12-15 (Yasser: "ابدأ نفّذ"), published and pushed
 Problem: in a story reel the narrator says "a wave of molasses killed 21 people" and the screen shows a man standing in an empty set. Sound and picture tell two stories, and the viewer swipes. Props today are static per sketch (`job.props`, set once); nothing happens on a beat.
 Goal: every story beat can call an **event** that happens on screen at that moment, made with keyframes (no physics simulations), so a preview render stays about as fast as now.
