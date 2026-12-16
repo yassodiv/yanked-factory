@@ -1,9 +1,49 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-15
+Last updated: 2026-12-17
 
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
+
+## CURRENT: 2-week posting sprint, 2026-12-17 → 2026-12-31 — FEATURE FREEZE (Yasser asked for this plan 2026-12-17)
+**Why:** in 5 days (2026-12-13 → 17): 61 commits, about 8 app publishes, the app is 288 KB with ~13 pages, a script costs ~6 Claude calls. But only 2-3 reels are posted and sketch 3's 24 h numbers were never typed. We were building the factory, not reels. Black Crown says "test and kill by real numbers": that needs numbers first. Yasser agreed (2026-12-17): "the program is growing for nothing and getting complicated".
+**Goal:** 10 reels posted on all 3 platforms by 2026-12-31, each with its 24 h and 7 day numbers typed in. The goal is reels + data, not a view count (never promise views).
+
+### Rules for the 2 weeks
+- **No new features, pages, formats, styles or engine looks.** Only fix what stops a reel from being made or posted (render fails, broken video, app won't open, post button broken). Any other idea goes to "Parked" below, not into the code.
+- **One format: the comedy sketch** (stickman house cast). Story format is parked: slower render (~7 min for 30 s) and not proven yet. (Claude's recommendation; Yasser can switch it, but only one format at a time.)
+- **Same pipeline every day:** idea → script (spine, cold read, hook lab, audit) → grey draft → final → Yasser approves → Yasser posts on all 3.
+- Publishing the app only for a blocking fix, and only after Yasser's yes.
+- Claude's job in the sprint: ideas, scripts, hooks, reading the numbers. Not code.
+
+### Day 0 (2026-12-17)
+1. Installed-app checklist (close and reopen the app first): laptop engine connects; Hear voice; grey draft + final from the queue; Stop a render; the 3 Post buttons open the upload pages and copy the caption. A failure here = the only allowed fix work.
+2. Type sketch 3's numbers in Numbers (24 h was due 2026-12-16; 7 day check-in is due 2026-12-22).
+
+### Every day (target 1 reel a day; 10 in 14 days leaves 4 spare days)
+1. Pick one idea, write the script, read the captions alone as a viewer: does every line follow the one before? Grey draft.
+2. Final render, watch it once full screen, approve, post on TikTok, Instagram and YouTube Shorts.
+3. Post at about the **same time every day** (Yasser picks the slot), so reels compare fairly.
+4. Next day: type the 24 h numbers. After 7 days: the 7 day numbers. Then add a row to the log below.
+5. Per reel also note, where the platform shows it: average watch time / retention % (YouTube Studio, TikTok analytics) and shares. Instagram views are typed by hand.
+
+### Reel log (fill as we go)
+| # | Sketch | Posted (date, time) | Hook (first line) | Length | 24 h views TT / YT / IG | 7 d views TT / YT / IG | Retention / avg watch | Notes |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Sketch 3 "The last message" | 2026-12-15 | | | (missing) | due 2026-12-22 | | posted before the sprint |
+
+### Blockers log (anything that stopped a reel: date, what, fixed?)
+- (none yet)
+
+### Day 14 review (2026-12-31, Black Crown mode)
+1. Rank the reels by 7 day views and retention. What do the top 3 share (hook type, length, cast, topic, set)? What do the bottom 3 share? Kill the bottom pattern.
+2. Decide by the numbers only: keep sketches only or test the story format; what the factory should improve next, only where the numbers point (weak first 2 s → hooks; drop in the middle → length/pacing; low shares → payoff).
+3. Simplify the app: which pages were really used in the 2 weeks. Candidates to move under a "More" menu or remove: Business, Trends, Ideas, Magic (if not used), Claude usage, Roadmap, Updates. Decide then, not now.
+4. Claude cost: if usage limits were hit, cut calls per script (e.g. merge cold read + audit, shorter Black Crown in the per-call brief).
+
+### Parked until after 2026-12-31
+- Rest of v4 "Studio": style system, long 16:9, SFX library, shot review, reference look, "run without stopping".
+- Experiment lab, CC0 model packs, more story FX, Business page work, any new page.
 
 ## v4 "Studio" — the factory works like Brism — OK'd 2026-12-14
 Decisions from Yasser (2026-12-14): **order OK**; **the 4 first styles OK**; **Shorts first**: step 4 (long 16:9) is parked until he asks for it. Step 1 = v3 F3 (stickman).
