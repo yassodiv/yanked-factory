@@ -6,7 +6,7 @@ Last updated: 2026-12-17 (plan cut: v4 Studio removed, F7 removed, debug closed)
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
 
 ## CURRENT: 2-week posting sprint, 2026-12-17 → 2026-12-31 — FEATURE FREEZE (Yasser asked for this plan 2026-12-17)
-**Why:** in 5 days (2026-12-13 → 17): 61 commits, about 8 app publishes, the app is 288 KB with ~13 pages, a script costs ~6 Claude calls. But only 2-3 reels are posted and sketch 3's 24 h numbers were never typed. We were building the factory, not reels. Black Crown says "test and kill by real numbers": that needs numbers first. Yasser agreed (2026-12-17): "the program is growing for nothing and getting complicated".
+**Why:** in 5 days (2026-12-13 → 17): 61 commits, about 8 app publishes, the app is 288 KB with ~13 pages, a script costs ~6 Claude calls. But only 2 comedy sketches are posted (sketch 1 and 3, plus 3 old "Yanked News"/test reels). We were building the factory, not reels. Black Crown says "test and kill by real numbers": that needs numbers first. Yasser agreed (2026-12-17): "the program is growing for nothing and getting complicated".
 **Goal:** 10 reels posted on all 3 platforms by 2026-12-31, each with its 24 h and 7 day numbers typed in. The goal is reels + data, not a view count (never promise views).
 
 ### Rules for the 2 weeks
@@ -18,7 +18,7 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 
 ### Day 0 (2026-12-17)
 1. Installed-app checklist (close and reopen the app first): laptop engine connects; Hear voice; grey draft + final from the queue; Stop a render; the 3 Post buttons open the upload pages and copy the caption. A failure here = the only allowed fix work.
-2. Type sketch 3's numbers in Numbers (24 h was due 2026-12-16; 7 day check-in is due 2026-12-22).
+2. ~~Type sketch 3's numbers~~ already typed (checked in the app db 2026-12-17: 2026-12-16 23:25 UTC, 31 h after posting, counts as the 24 h check). Correction: 2 sketches are posted with numbers (sketch 1 and sketch 3), not 1 with missing numbers. Still to do: check sketch 3's YouTube 2 views on YouTube Studio (typo or the short really got no reach).
 
 ### Every day (target 1 reel a day; 10 in 14 days leaves 4 spare days)
 1. Pick one idea, write the script, read the captions alone as a viewer: does every line follow the one before? Grey draft.
@@ -30,7 +30,8 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 ### Reel log (fill as we go)
 | # | Sketch | Posted (date, time) | Hook (first line) | Length | 24 h views TT / YT / IG | 7 d views TT / YT / IG | Retention / avg watch | Notes |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Sketch 3 "The last message" | 2026-12-15 | | | (missing) | due 2026-12-22 | | posted before the sprint |
+| 1 | Sketch 1 "Eleven Alarms on a Saturday" | 2026-12-13 (no exact time) | "Max, that's your eleventh alarm. It's Saturday." | 36 s | only an early check (~16 h after noon, IG/TT ~4 h): TT 345 / YT 1000 / IG 422 | due 2026-12-19 → 22 | IG skip 28.6%, watch 11 s | posted before the sprint; 0 shares/comments |
+| 2 | Sketch 3 "Max's Side Hustle Empire" (old title "The last message") | 2026-12-15 ~18:35 | "Somebody just paid me five dollars to do absolutely nothing." | | 31 h check: TT 1151 / YT **2** / IG 293 | due 2026-12-21 → 24 | | posted before the sprint; audit 24/50; YT 2 views: check it's not a typo |
 
 ### Blockers log (anything that stopped a reel: date, what, fixed?)
 - (none yet)
