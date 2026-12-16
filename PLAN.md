@@ -242,7 +242,7 @@ Broad code reading goes to a subagent that brings back only findings (CLAUDE.md 
   5. Flood wave (`fx_blender.py`): it now stops at y 3.2 behind the cast (was y -1.2, in front of them) at a smaller size, then sinks while the liquid rises. Rendered `_f8` beats 1-2 at 1.2/1.5/1.8 s: no full-screen wave, the cast stays visible.
   7. `brows()` (`blender_scene.py`): angry/sad rotation signs swapped. Checked on renders of a bean character before and after: angry now has the inner ends down, sad up (before it was the reverse).
   9. One render at a time: `busyId()` + `startRender(e,q)`; Animate buttons (draft/preview/final) and chat `render_sketch` call `startRender`, which renders now if the laptop is free and the queue is empty, otherwise adds to the queue (no double entries). `renderLocal` refuses to start while another render runs (a still says "The laptop is rendering sketch N"). `runQueue` waits for a running manual render. Queue log and labels now say grey draft / preview instead of "ready in the Inbox". Tested with a stubbed desktop in `_test.html` (deleted).
-**Fix ALL remaining bugs — OK'd 2026-12-17 ("كمل تصليح كل ال bugs") — DONE in code and tested, NOT published, NOT pushed:**
+**Fix ALL remaining bugs — OK'd 2026-12-17 ("كمل تصليح كل ال bugs") — DONE, tested; published as build `b1797390000` (artifact version `1797461848-01ef`) and pushed (Yasser: "أرفع رقم الـ build وأنشر التطبيق وأعمل push على GitHub"):**
   - [x] 8 set lists for Claude (Apply notes, trend ideas) built from SETS (9 sets).
   - [x] 10 no fake follower: default `followers:1` removed; an old saved 1 with no typed numbers (`acct.fol`) counts as nothing.
   - [x] 11 version history: a build copied from disk is labelled "Published from Claude Code on the laptop…" (`fromDisk:true`), not an old summary.
@@ -251,7 +251,7 @@ Broad code reading goes to a subagent that brings back only findings (CLAUDE.md 
   - [x] 14 dead code: `DESIGN_SPEC`, `e.feedback`, `render.py` ImageFilter import removed; CFG.engine default now `sketch.py` (only its folder is used). `assets` KEPT: removing `use('assets')` could change the app's declared capabilities.
   - [x] Low: Approve (Inbox and workbench) refuses when there's no final or the file is not in Videos (`finalMissing`, laptop only); Script tab saves the default cast it picks; chat update_sketch drops unknown cast ids and unknown sets. Kept: re-rendering the final resets approval (a new video must be approved again).
   - Tested: all pages and all 7 workbench tabs open with no console errors (offline `_test.html`, deleted); engine scripts compile.
-Next: Yasser OK → bump `yf-build`, publish, push; check in the installed app (Approve file check, Stop button, offline → db). Debug bug list is finished.
+Next: Yasser checks in the installed app (Approve file check, Stop button, Magic hook lab + audit, render queue, offline → db). Debug bug list is finished.
 ### Story FX: the picture shows the story — steps 1-8 DONE 2026-12-15 (Yasser: "ابدأ نفّذ"), published and pushed
 Problem: in a story reel the narrator says "a wave of molasses killed 21 people" and the screen shows a man standing in an empty set. Sound and picture tell two stories, and the viewer swipes. Props today are static per sketch (`job.props`, set once); nothing happens on a beat.
 Goal: every story beat can call an **event** that happens on screen at that moment, made with keyframes (no physics simulations), so a preview render stays about as fast as now.
