@@ -51,6 +51,7 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 ### Parked until after 2026-12-31 (needs a number to come back)
 - Business page work. F4/F5/F6 tweaks only if the numbers point at them (weak first 2 s → hooks/captions).
 - Cut Claude calls per script (~6 now): merge cold read + audit into one call. No new calls.
+- Canva (connector connected 2026-12-17, Yasser: "add it to the design flow if it will help"). Not added: the freeze, and it fixes nothing the numbers point at (bottleneck = hook/retention; the engine already makes the video, captions and hook title; Canva can't build Blender characters). Comes back only if the numbers show a profile problem (profile visits but no follows → reel covers / grid template / profile banner in Canva, done by hand, no app code).
 
 ## REMOVED: v4 "Studio" (Brism-like) — removed from the plan 2026-12-17
 OK'd 2026-12-14, removed 2026-12-17 after the plan review: it builds the factory, not reels. Full text (Brism notes, gap table, 8 steps) is in git history before this change. Step 1 (F3 stickman + F2 worlds) was done and published and stays.
