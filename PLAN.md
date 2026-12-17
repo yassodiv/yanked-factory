@@ -56,6 +56,7 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 ### Parked until after 2026-12-31 (needs a number to come back)
 - Business page work. F4/F5/F6 tweaks only if the numbers point at them (weak first 2 s → hooks/captions).
 - Cut Claude calls per script (~6 now): merge cold read + audit into one call. No new calls.
+- Cast card 3D portrait reads worse than the drawn avatar (Yasser, screenshots 2026-12-17). Cause: the portrait is a 9:16 sketch still (`jobs\_portrait_<id>\still.jpg`, living set, frame 34) shown as a small square crop: character small and low, beige wall/sofa behind an off-white head, the shirt colour (the character's identity) cut off. The full still looks fine. Fix later: tighter full-body framing or a plain dark backdrop for portraits. Also seen: Max's and Dex's caps render like round helmets. Not a blocker for reels.
 - Canva (connector connected 2026-12-17, Yasser: "add it to the design flow if it will help"). Not added: the freeze, and it fixes nothing the numbers point at (bottleneck = hook/retention; the engine already makes the video, captions and hook title; Canva can't build Blender characters). Comes back only if the numbers show a profile problem (profile visits but no follows → reel covers / grid template / profile banner in Canva, done by hand, no app code).
 
 ## REMOVED: v4 "Studio" (Brism-like) — removed from the plan 2026-12-17
