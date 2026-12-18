@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-18-remotion-engine-design.md` (read it first). Reference notes: `docs/reverse-master-animated-shorts.md` (§N below). The skill itself is at `D:\Upgrade Claude Animation-20261218T181015Z-1-001\Upgrade Claude Animation\master-animated-shorts\`; its code may be read and reused (policy changed 2026-12-18), the repo must stay private.
 
-**Start date:** not before 2027-01-01 (feature freeze until 2026-12-31).
+**Start date:** ~~not before 2027-01-01~~ 2026-12-19 01:00 (Yasser lifted the freeze 2026-12-18). Yasser already OK'd the Node install (Task 0 Step 1) and the `npm install` of the listed packages in `engine\v4` (Step 2): do them without asking again. Task 1: Black Crown's #1 is used, the script is written, then STOP for Yasser's OK.
 
 **What comes after this plan (separate plans, written only after Yasser approves the slice's look):** Plan 2 = the rest of v4 (all cast `char` looks + studio sheet, other 3-4 sets, full prop and event kit, library + Library page + sandbox, face-timing and camera-in-set checks, app engine switch, 40-65 s script limits and acting marks in the app prompts, public-figure parody policy in the app prompts). Plan 3 = the switch (archive Blender, remove Story format code, v4 only).
 
