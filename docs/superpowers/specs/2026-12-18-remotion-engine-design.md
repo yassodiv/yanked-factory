@@ -22,7 +22,7 @@ Non-goals
 - Voice stays Kokoro (ElevenLabs maybe later, not in this design). **Y**
 - Music, SFX, mix and loudness stay in Python/ffmpeg as today. **Y**
 - No support for re-rendering old reels or old Blender job files. **Y** ("forget the old reels")
-- Not copying the skill's code or its characters. We may read it as reference; we write our own code. Its real-person costume kits (Einstein, Hitler, etc.) are banned by our hard rules and are not used even as reference. **C**
+- Not a copy of the skill's look (see our twist in 5.2). Its code **may be copied and reused** in our private repo (changed by Yasser 2026-12-18; licence allows changing it for own use). Its real-person costume kits and head shapes may be reused for **parody characters of real public figures**, within the CLAUDE.md limits (no private people, no sexual content, no fake news, no hate symbols). **Y**
 
 Anti-goals (failure even if it "works")
 - Looks like a copy of the skill (same line colour, same heads, same eyes as everyone else using that free skill).
@@ -34,10 +34,11 @@ Anti-goals (failure even if it "works")
 - **Feature freeze until 2026-12-31** (PLAN.md). This document and the plan are written now; **implementation starts 2027-01-01**. **Y**
 - Laptop: Windows 11, RTX 2050 4 GB, 8 GB RAM. Render time is not a concern ("doesn't matter"); renders can run long/overnight. **Y**
 - Node.js is not installed. Yasser approved a normal system install on the laptop (Node LTS) when implementation starts. **Y**
-- Hard rules (CLAUDE.md): no real people, brands or copyrighted characters; Claude never posts; Yasser approves every reel; ask before publishing the app or pushing.
+- Hard rules (CLAUDE.md): real public figures only as cartoon parody within its limits; no brands or copyrighted characters; Claude never posts; Yasser approves every reel; ask before publishing the app or pushing.
 - The app (`app\index.html`, artifact) stays the single control room; it already runs Python on the laptop (`runPy`) and writes `jobs\<id>\job.json`.
 - Remotion licence: free for individuals and companies up to 3 people. Yasser alone = free. **C** (check again if the team grows.)
-- The skill's licence forbids redistributing it: its files stay outside the repo; `docs/reverse-master-animated-shorts.md` holds only our own notes.
+- The skill's licence forbids sharing it, not keeping it privately: its files may be copied into the private repo (e.g. `reference\master-animated-shorts\`) and its code reused. The repo must never be made public. **Y**
+- Parody of real public figures is new for the app: the studio, script writer, trends, BRIEF and QC prompts still say "no real people" and must be updated (in v4 work, or earlier if Yasser asks; needs an app publish).
 
 ## 4. Approaches considered
 

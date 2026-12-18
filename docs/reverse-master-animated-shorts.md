@@ -696,8 +696,9 @@ Used for: voice section, format, host card, in-world screens, render file names.
 **Risks for Yanked Factory specifically:**
 - **Real people:** the painter contains kits and head shapes modelled on real people (a "leader" head shape "from photos",
   a small square mustache with side-parted hair, "Albert" hair and mustache, "Buffett day", a "Kim"-style shape, Mao/KPA
-  outfits) and the face kit is shown on a Napoleon film. Our hard rule bans real people and copyrighted characters, so none
-  of that may be borrowed.
+  outfits) and the face kit is shown on a Napoleon film. Since 2026-12-18 our rules allow real public figures as cartoon
+  parody (CLAUDE.md limits: no private people, no sexual content, no fake news, no hate symbols), so these may be reused
+  for parody characters. Copyrighted characters and brands are still banned.
 - **Style mimicry:** the "locked look" was measured off five specific viral shorts (one asset label even names a creator's
   "oak look"). Copying it too closely could read as imitating another channel. Borrow the principles (stillness, light,
   timing), not the exact character design.
