@@ -1,0 +1,389 @@
+[
+ {
+  "id": "bibi",
+  "name": "Bibi",
+  "bio": "Max's tiny little sister who fixes every adult's phone in four seconds, then sends them an invoice for her consulting fee.",
+  "color": "#c6f432",
+  "voice": "af_sky",
+  "speed": 1.1,
+  "stick": {
+   "acc_color": "#1fb5ad",
+   "age": "adult",
+   "bottom": {
+    "color": "#1fb5ad",
+    "type": "shorts"
+   },
+   "build": "slim",
+   "extras": [
+    "freckles"
+   ],
+   "facial_hair": "none",
+   "glasses": "round",
+   "hair": {
+    "color": "#2b1a12",
+    "style": "ponytail"
+   },
+   "headwear": {
+    "color": "#1fb5ad",
+    "type": "none"
+   },
+   "height": 0.85,
+   "seed": 488213,
+   "shoes": {
+    "color": "#ffffff",
+    "type": "sneakers"
+   },
+   "top": {
+    "color": "#c6f432",
+    "color2": "#1fb5ad",
+    "type": "tshirt"
+   }
+  }
+ },
+ {
+  "id": "brock",
+  "name": "Brock",
+  "bio": "Gym bro. Every problem has the same answer: protein, reps or 'just lift'. Supportive, loud and confidently wrong.",
+  "color": "#e63946",
+  "voice": "am_michael",
+  "speed": 1.05,
+  "stick": {
+   "acc_color": "#e63946",
+   "age": "adult",
+   "bottom": {
+    "color": "#2b2d42",
+    "type": "shorts"
+   },
+   "build": "broad",
+   "extras": [],
+   "facial_hair": "stubble",
+   "glasses": "none",
+   "hair": {
+    "color": "#3a2a1a",
+    "style": "buzz"
+   },
+   "headwear": {
+    "color": "#e63946",
+    "type": "cap"
+   },
+   "height": 1.08,
+   "seed": 284519,
+   "shoes": {
+    "color": "#ffffff",
+    "type": "sneakers"
+   },
+   "top": {
+    "color": "#e63946",
+    "type": "tshirt"
+   }
+  }
+ },
+ {
+  "id": "dex",
+  "name": "Dex",
+  "bio": "Half-asleep rapper who roasts everyone in the room in rhyme, then casually drops the smartest fix nobody else thought of.",
+  "color": "#141414",
+  "voice": "am_echo",
+  "speed": 0.95,
+  "stick": {
+   "acc_color": "#f5c542",
+   "age": "adult",
+   "bottom": {
+    "color": "#1c1c1c",
+    "type": "pants"
+   },
+   "build": "slim",
+   "extras": [
+    "earrings"
+   ],
+   "facial_hair": "stubble",
+   "glasses": "none",
+   "hair": {
+    "color": "#ff4fa3",
+    "style": "long"
+   },
+   "headwear": {
+    "color": "#f5c542",
+    "type": "cap"
+   },
+   "height": 1,
+   "seed": 307888,
+   "shoes": {
+    "color": "#ff4fa3",
+    "type": "sneakers"
+   },
+   "top": {
+    "color": "#141414",
+    "color2": "#2a2a2a",
+    "type": "hoodie"
+   }
+  }
+ },
+ {
+  "id": "juno",
+  "name": "Juno",
+  "bio": "Calm, reads the fine print, roasts Max gently.",
+  "color": "#7b6cf6",
+  "voice": "af_bella",
+  "speed": 1,
+  "stick": {
+   "acc_color": "#ff4f79",
+   "age": "adult",
+   "bottom": {
+    "type": "pants"
+   },
+   "build": "average",
+   "extras": [
+    "lashes",
+    "earrings"
+   ],
+   "facial_hair": "none",
+   "glasses": "round",
+   "hair": {
+    "style": "long"
+   },
+   "headwear": {
+    "color": "#ff4f79",
+    "type": "none"
+   },
+   "height": 1,
+   "seed": 738451,
+   "shoes": {},
+   "top": {
+    "color": "#7b6cf6",
+    "type": "tshirt"
+   }
+  }
+ },
+ {
+  "id": "max",
+  "name": "Max",
+  "bio": "Overconfident, signs up for everything, zero follow-through.",
+  "color": "#ff8c42",
+  "voice": "am_puck",
+  "speed": 1.05,
+  "stick": {
+   "age": "adult",
+   "bottom": {
+    "type": "pants"
+   },
+   "build": "average",
+   "extras": [],
+   "facial_hair": "none",
+   "glasses": "none",
+   "hair": {
+    "style": "short"
+   },
+   "headwear": {
+    "color": "#2b59c3",
+    "type": "cap"
+   },
+   "height": 1,
+   "seed": 316413,
+   "shoes": {},
+   "top": {
+    "color": "#ff8c42",
+    "type": "tshirt"
+   }
+  }
+ },
+ {
+  "id": "nova",
+  "name": "Nova",
+  "bio": "A human-shaped AI assistant. Relentlessly polite and cheerful, opens with 'Great question!', closes with 'Anything else I can help with?', and follows every instruction so literally that it ruins someone's life.",
+  "color": "#3ec7e0",
+  "voice": "af_nicole",
+  "speed": 1,
+  "stick": {
+   "acc_color": "#3ec7e0",
+   "age": "adult",
+   "bottom": {
+    "color": "#3ec7e0",
+    "type": "pants"
+   },
+   "build": "slim",
+   "extras": [
+    "badge"
+   ],
+   "facial_hair": "none",
+   "glasses": "square",
+   "hair": {
+    "color": "#2b2d42",
+    "style": "bun"
+   },
+   "headwear": {
+    "type": "none"
+   },
+   "height": 1,
+   "seed": 613027,
+   "shoes": {
+    "color": "#ffffff",
+    "type": "sneakers"
+   },
+   "top": {
+    "color": "#f4f6f8",
+    "color2": "#3ec7e0",
+    "type": "labcoat"
+   }
+  }
+ },
+ {
+  "id": "otis",
+  "name": "Otis",
+  "bio": "Veteran bus driver who has never once been late by his own timetable, because he rewrites the timetable to match wherever the bus ends up.",
+  "color": "#0f7c80",
+  "voice": "bm_george",
+  "speed": 0.9,
+  "stick": {
+   "acc_color": "#ffd23f",
+   "age": "old",
+   "bottom": {
+    "color": "#1d2b53",
+    "type": "pants"
+   },
+   "build": "broad",
+   "extras": [
+    "tie",
+    "badge"
+   ],
+   "facial_hair": "walrus",
+   "glasses": "square",
+   "hair": {
+    "color": "#5a5650",
+    "style": "short"
+   },
+   "headwear": {
+    "color": "#0f7c80",
+    "type": "cap"
+   },
+   "height": 1.05,
+   "seed": 482441,
+   "shoes": {
+    "color": "#1a1a1a",
+    "type": "boots"
+   },
+   "top": {
+    "color": "#0f7c80",
+    "color2": "#f4f1e8",
+    "type": "uniform"
+   }
+  }
+ },
+ {
+  "id": "ray",
+  "name": "Ray",
+  "bio": "The boss, landlord or any authority. Deadpan, says the worst thing calmly.",
+  "color": "#9aa5b1",
+  "voice": "am_fenrir",
+  "speed": 1.08,
+  "stick": {
+   "acc_color": "#c0392b",
+   "age": "adult",
+   "bottom": {
+    "type": "pants"
+   },
+   "build": "slim",
+   "extras": [],
+   "facial_hair": "none",
+   "glasses": "none",
+   "hair": {
+    "style": "short"
+   },
+   "headwear": {
+    "type": "none"
+   },
+   "height": 1.1,
+   "seed": 321219,
+   "shoes": {},
+   "top": {
+    "color": "#9aa5b1",
+    "type": "suit"
+   }
+  }
+ },
+ {
+  "id": "vince",
+  "name": "Vince",
+  "bio": "Motivational coach. Every disaster is a 'mindset problem', every lesson ends with a link to his course. Calm, smiling, always selling.",
+  "color": "#d4a017",
+  "voice": "bm_lewis",
+  "speed": 1,
+  "stick": {
+   "acc_color": "#2b2d42",
+   "age": "adult",
+   "bottom": {
+    "color": "#2b2d42",
+    "type": "pants"
+   },
+   "build": "average",
+   "extras": [
+    "tie"
+   ],
+   "facial_hair": "beard",
+   "glasses": "none",
+   "hair": {
+    "color": "#3a2a1a",
+    "style": "bald"
+   },
+   "headwear": {
+    "type": "none"
+   },
+   "height": 1,
+   "seed": 905163,
+   "shoes": {
+    "color": "#1a1a1a",
+    "type": "shoes"
+   },
+   "top": {
+    "color": "#d4a017",
+    "color2": "#ffffff",
+    "type": "suit"
+   }
+  }
+ },
+ {
+  "bio": "Small office robot. Polite, emotionless, literal, ruthless.",
+  "id": "clerk9",
+  "name": "Clerk-9",
+  "color": "#3ef0ff",
+  "voice": "am_echo",
+  "speed": 1.05,
+  "voice_fx": "robot",
+  "stick": {
+   "acc_color": "#3ef0ff",
+   "age": "adult",
+   "bottom": {
+    "color": "#e9edf2",
+    "type": "pants"
+   },
+   "build": "slim",
+   "extras": [
+    "badge"
+   ],
+   "facial_hair": "none",
+   "glasses": "none",
+   "hair": {
+    "style": "bald"
+   },
+   "headwear": {
+    "type": "none"
+   },
+   "height": 0.8,
+   "seed": 909009,
+   "shoes": {
+    "color": "#c9d1da",
+    "type": "shoes"
+   },
+   "top": {
+    "color": "#f4f6f8",
+    "color2": "#1a1a1a",
+    "type": "tshirt"
+   }
+  },
+  "char": {
+   "kind": "robot",
+   "head": "rect",
+   "eyes": "#3ef0ff"
+  }
+ }
+]
