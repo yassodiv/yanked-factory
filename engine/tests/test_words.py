@@ -55,6 +55,12 @@ class Align(unittest.TestCase):
         self.assertEqual((r[0]["t0"], r[0]["t1"], r[0]["src"]), (0.0, 0.5, "est"))
 
 
+    def test_a_word_does_not_swallow_the_laugh_before_it(self):
+        r = words.align(["I", "replaced"], [("I", 0.0, 1.1), ("replaced", 1.1, 1.6)])
+        self.assertGreater(r[0]["t0"], 0.5)
+        self.assertEqual((r[0]["t1"], r[1]["t0"]), (1.1, 1.1))
+
+
 class Estimate(unittest.TestCase):
     def test_estimate_sum(self):
         r = words.estimate_times(2.0, ["a", "bbbb"])

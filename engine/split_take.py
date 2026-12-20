@@ -1,6 +1,6 @@
 """Cut one recorded take of a character into the lines of a sketch (engine v4).
 
-Usage: python split_take.py <take.mp3> <job.json> <who> <out folder>
+Usage: python split_take.py <take.mp3> <job.json> <who> <out folder> [longest pause in seconds, default 0.35]
 The take must hold all of that character's lines in order, with a pause between them. Writes line_<beat number>.wav and
 sets "audio" on those beats in the job file. One take for all lines is better acted than a file per line.
 """
@@ -48,10 +48,27 @@ def split(take, sr, words, counts):
     return out
 
 
+def tighten(clip, sr, keep):
+    """Silences inside a line longer than keep seconds are cut down to it."""
+    hop = int(sr * HOP)
+    loud = [np.sqrt(np.mean(clip[i:i + hop] ** 2)) > QUIET for i in range(0, len(clip), hop)]
+    most, out, run = round(keep / HOP), [], []
+    for i, on in enumerate([*loud, True]):
+        if not on:
+            run.append(i)
+            continue
+        if len(run) > most:  # keep the two ends, drop the middle
+            run = run[:most // 2] + run[len(run) - (most - most // 2):]
+        out += run + [i]
+        run = []
+    return np.concatenate([clip[i * hop:(i + 1) * hop] for i in out])
+
+
 def main():
     from words import word_times
 
     src, jobp, who, folder = sys.argv[1:5]
+    keep = float(sys.argv[5]) if len(sys.argv) > 5 else 0.35
     job = json.load(open(jobp, encoding="utf-8"))
     lines = [(i, b) for i, b in enumerate(job["beats"]) if b["who"] == who and b.get("say")]
     take = load_audio(src)
@@ -59,6 +76,7 @@ def main():
     os.makedirs(folder, exist_ok=True)
     for (i, b), clip in zip(lines, split(take, SR, words, [len(b["say"].split()) for _, b in lines])):
         path = os.path.abspath(os.path.join(folder, f"line_{i + 1:02d}.wav"))
+        clip = tighten(clip, SR, keep)
         write_wav(path, clip)
         b["audio"] = os.path.relpath(path, os.path.dirname(os.path.abspath(jobp))).replace("\\", "/")
         print(f"{i + 1:2} {len(clip) / SR:4.1f} s  {b['say']}")

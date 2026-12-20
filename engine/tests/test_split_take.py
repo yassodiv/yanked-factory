@@ -29,6 +29,12 @@ class Split(unittest.TestCase):
         out = split_take.split(take, SR, words, [1, 1])
         self.assertAlmostEqual(len(out[1]) / SR, 1.6, delta=0.12)
 
+    def test_tighten_shortens_only_long_silences(self):
+        clip = sound((1, True), (0.9, False), (1, True), (0.2, False), (1, True))
+        out = split_take.tighten(clip, SR, 0.3)
+        self.assertAlmostEqual(len(out) / SR, 4.1 - 0.6, delta=0.06)
+        self.assertAlmostEqual(float(np.sum(out > 0.1)), float(np.sum(clip > 0.1)), delta=SR * 0.02)
+
 
 if __name__ == "__main__":
     unittest.main()

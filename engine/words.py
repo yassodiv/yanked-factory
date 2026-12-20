@@ -37,6 +37,8 @@ def align(script_words, heard, dur=None):
         for k in range(n):
             t0 = max(prev, float(heard[j + k][1]))
             t1 = prev = max(t0, float(heard[j + k][2]))
+            # whisper starts a word at the laugh or breath before it: no word takes this long to say
+            t0 = max(t0, t1 - 0.35 - 0.12 * len(_norm(script_words[i + k])))
             out[i + k] = {"w": script_words[i + k], "t0": t0, "t1": t1, "src": "whisper"}
     i = 0
     while i < len(out):
