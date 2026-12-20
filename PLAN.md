@@ -64,6 +64,18 @@ Yasser's answers (2026-12-18, in chat):
 - **Captions for Best Manager:** `docs\captions-best-manager.md`. Posting is Yasser's. `final.mp4` has the free-plan ElevenLabs voice (no commercial licence): post `final_kokoro.mp4`, or subscribe to Starter and generate Ray's take again first. Log the reel in the Reel log when posted.
 - "Claude Duet": no such tool found, asked him what it is.
 
+## OVERNIGHT 2026-12-20 (Yasser, about 07:12: "when I wake up I want everything ready and waiting for the new video idea")
+Goal: any idea with our cast can become a v4 video in two commands. First part of Plan 2. How: `docs\engine-v4.md`.
+1. [x] Every kit part painted, all 10 cast members: `docs\v4-cast.png`.
+2. [x] Sets living, kitchen, street (dusk/day/night), park (day/golden/night): `docs\v4-set-*.png`. 25 props, events drop and appear.
+3. [x] 3 finished scripts: `docs\next-ideas.md`, sketches `engine\v4\fixtures\idea_1..3.json`, jobs `jobs\v4_one_chair`, `v4_look_busy`, `v4_free_park`.
+4. [x] Fresh review of the branch: 22 reports, all confirmed by a second reviewer (some double), fixed. A test plays 250 random sketches (3000 lines): the speaker is in the picture in all but at most 2.
+5. [x] App: "Picture engine" choice on the Animate tab, stage directions kept on beats, v4 rules in the script prompts. Browser-tested only. **NOT published.** The file on disk is newer than the live build but still says `b1797400000`: bump it when publishing.
+6. [x] Videos rendered end to end in three sets.
+- **Windows Smart App Control blocks faster-whisper** (`ctranslate2\_ext...pyd`: "An Application Control policy has blocked this file"; it worked the night before). Not bypassed and not turned off: that is Yasser's decision. Fallback `words.times_from_sound` (pauses + letter count): mean difference 0.09 s from whisper on 47 words. `split_take.py` uses the fallback too then: check the cut lines by ear.
+- Not done: Clerk-9 is not in the app's cast; v4 has no station, beach, factory or farm; Library page; studio sheet in v4. The three videos use Kokoro voices (no emotion).
+- Needs his yes: publishing the app, pushing, posting, ElevenLabs credits, installs.
+
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
 
