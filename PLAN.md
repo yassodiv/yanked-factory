@@ -1,6 +1,6 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-20 (app parody prompts done, v4 Tasks 0-1 done on `engine-v4`; Tasks 0-11 done; Yasser likes the look; waiting for his voice decision)
+Last updated: 2026-12-20 (app parody prompts done, v4 Tasks 0-1 done on `engine-v4`; Tasks 0-11 done; Yasser likes the look; waiting for his pick of Ray's ElevenLabs voice)
 
 ## START 2026-12-19 01:00 (Yasser 2026-12-18: "start everything 19/12 1 AM")
 Yasser's answers (2026-12-18, in chat):
@@ -53,7 +53,9 @@ Yasser's answers (2026-12-18, in chat):
 - **Yasser's first verdict 2026-12-20: "really strong, as a start"**, with 3 notes: (1) nobody moves, they face the camera all the time; (2) Ray's angry mouth is a grid of squares, it does not open; (3) the voice is robotic, no feeling.
   - (1) DONE: 3/4 turns, they look at each other, walking with steps, a new gesture per phrase, the camera follows. New beat fields: `move` (x in metres the speaker walks to), `look` (camera/other/away/around), `also` (directions for the others, incl. `walk_out`). This replaces the spec's "dead still between actions" for humans.
   - (2) DONE: angry/rage speech uses a new `snarl` mouth (opens with the voice, teeth top and bottom); clenched teeth only for silent rage.
-  - (3) **WAITING for his decision.** Kokoro has no emotion control. Option: ElevenLabs. Free plan = no commercial licence (their help center), fine for a private test only; Starter lists $6 a month (first month $1) with a commercial licence. Nothing was sent to ElevenLabs yet.
+  - (3) **WAITING: pick Ray's ElevenLabs voice.** Yasser OK'd sending Ray's lines (2026-12-20). 3 samples, model `eleven_v4` with emotion tags, all lines in one take (better acting), words checked with whisper: `jobs\v4_slice\voices\ray_el_1.mp3` Adam `pNInz6obpgDQGcFmaJgB`, `ray_el_2.mp3` Callum `N2lVS1w4EtoT3dr4eOWO`, `ray_el_3.mp3` Roger `CwhRBWXzGAHq8TQ4Fs17`; raw files `el_*.mp3`. Pitch moves 111-314 Hz between quiet and shouting lines. Cost 524 credits each, 1,572 used of about 9,300 left this month.
+  - Free plan = no commercial licence (their help center): these files are for private testing only. Before posting: Starter (listed $6 a month, first month $1), then generate again. Clerk-9 stays on Kokoro + robot effect.
+  - To do after the pick: a job field for ready-made line files (e.g. beat `audio`), split the take into lines, whisper timing as today.
   - Second video: `jobs\v4_slice\final.mp4`, 39.5 s. Failed first: the camera aimed at where people end up, so faces were cut off while walking; now it follows per frame (`Shot.follow`).
 - Next: voice decision -> final with new voices -> his OK on the look -> one fresh reviewer on the branch -> Plan 2.
 - Yasser's other answers 2026-12-20: push was OK'd for the state at `0458d5a` (done); later commits are local, ask again. App publish NOT decided (parody explained in chat). "Claude Duet": no such tool found, asked him what it is.
