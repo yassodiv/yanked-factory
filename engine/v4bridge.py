@@ -7,6 +7,7 @@ import threading
 
 LINE = "#1b2a52"  # outline navy, picked by Yasser 2026-12-20 (same as LINE_DEFAULT in v4/src/char/spec.ts)
 NODE_TIMEOUT = 6 * 3600
+V4_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "v4")
 
 
 def char_from_stick(stick, color):
@@ -31,6 +32,7 @@ def build_timeline(job, sbeats, total, nfr, cast, quality):
         beats.append({
             "who": e["who"], "say": (e.get("say") or "").replace("*", ""), "action": e["action"],
             "face": e.get("face") or None, "cam": e.get("cam") or None, "fx": e.get("fx") or [], "card": e.get("card") or "",
+            "react": e.get("react") or None,
             "t0": e["t0"], "t1": e["t1"], "s0": e["s0t"], "dur": e["dur"],
             "words": [{"w": w["w"].replace("*", ""), "t0": w["t0"], "t1": w["t1"], "key": i == ki} for i, w in enumerate(ws)],
             "env": [float(v) for v in e.get("env") or []],
@@ -43,7 +45,7 @@ def build_timeline(job, sbeats, total, nfr, cast, quality):
         "cast": [{"id": c["id"], "name": c.get("name") or c["id"], "color": c.get("color") or "#ffb703", "x": c["x"],
                   "char": {**char_from_stick(c.get("stick"), c.get("color") or "#ffb703"), **(c.get("char") or {})}} for c in cast],
         "beats": beats, "hookTitle": job.get("hook_title") or "", "handle": job.get("handle") or "@yanked.x",
-        "draftLabel": "GREY DRAFT" if quality == "draft" else "",
+        "draftLabel": "DRAFT" if quality == "draft" else "",
     }
     if job.get("still"):
         t["still"] = max(0, min(nfr - 1, int(job["still"])))
@@ -57,15 +59,21 @@ def find_node():
     return p
 
 
-def run_node(args, work):
-    """Run node in the work folder and return its output lines; on failure raise with the last 6 of them."""
+def run_node(args, work, on_line=None):
+    """Run node in the work folder and return its output lines (each also goes to on_line as it comes);
+    on failure raise with the last 6 of them."""
     p = subprocess.Popen([find_node(), *args], cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          text=True, encoding="utf-8", errors="replace")
     late = threading.Event()
     timer = threading.Timer(NODE_TIMEOUT, lambda: (late.set(), p.kill()))
     timer.start()
     try:
-        lines = [l.rstrip() for l in p.stdout if l.strip()]
+        lines = []
+        for l in p.stdout:
+            if l.strip():
+                lines.append(l.rstrip())
+                if on_line:
+                    on_line(lines[-1])
         rc = p.wait()
     finally:
         timer.cancel()

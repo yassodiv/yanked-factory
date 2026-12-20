@@ -346,6 +346,44 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         fh.write(head + "\n".join(ev) + "\n")
 
 
+def render_v4(ff, job, work, timeline, wav, out, nout, draft):
+    """Picture from the Remotion engine (text is already in it), then the sound is added."""
+    from v4bridge import V4_DIR, run_node
+
+    render = os.path.join(V4_DIR, "render.mjs")
+    if job.get("still"):
+        still = os.path.join(work, "still.png")
+        run_node([render, timeline, still, "--still", str(int(job["still"]))], work)
+        say("DONE", still)
+        return
+    say("STEP", f"Animating ({nout} frames{', draft' if draft else ''})")
+    say("PROGRESS", 18)
+
+    def on_line(line):
+        if line.startswith("FRAME "):
+            n = int(line[6:])
+            if n % 5 == 0 or n == nout:
+                say("PROGRESS", int(18 + 74 * min(1, n / nout)))
+            if n % 30 == 0:
+                say("STEP", f"Rendering frame {n}/{nout}")
+        elif line.startswith(("CHAR_FALLBACK", "PROP_UNKNOWN")):
+            say("STEP", "Note: " + line)
+
+    pic = os.path.join(work, "picture.mp4")
+    run_node([render, timeline, pic, "--frames", str(nout), *(["--draft"] if draft else [])], work, on_line)
+    say("STEP", "Adding the sound")
+    say("PROGRESS", 93)
+    run_ff(ff, ["-i", pic, "-i", wav, "-map", "0:v", "-map", "1:a", "-vf", "scale=1080:1920:flags=lanczos,format=yuv420p",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-profile:v", "high", "-pix_fmt", "yuv420p",
+                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+                "-c:a", "aac", "-b:a", "192k", "-t", f"{nout / FPS:.3f}", "-shortest", "-movflags", "+faststart", out], cwd=work)
+    if job.get("caption"):
+        with open(os.path.splitext(out)[0] + "_caption.txt", "w", encoding="utf-8") as fh:
+            fh.write(job["caption"])
+    say("PROGRESS", 100)
+    say("DONE", out)
+
+
 # ---------------------------------------------------------------- main
 def main():
     jobp = os.path.abspath(sys.argv[1])
@@ -397,7 +435,7 @@ def main():
         act_pad = (0.15 if i == 0 else 0.5) if b.get("action") in ("walk_in",) else 0
         s0t = cur + act_pad
         e = {"who": b["who"], "say": b.get("say", ""), "action": b.get("action") or "talk", "cam": b.get("cam"), "face": b.get("face"),
-             "key": b.get("key"), "show": b.get("show") or "", "t0": cur,
+             "key": b.get("key"), "react": b.get("react"), "show": b.get("show") or "", "t0": cur,
              "fx": clean_fx(b.get("fx")), "card": " ".join(str(b.get("card") or "").replace("{", "").replace("}", "").split())[:28], "s0t": s0t, "dur": dur, "clip": c}
         if b["who"] == NARRATOR:  # the narrator is not on screen: the shown character acts, nobody lip-syncs
             e["action"] = b.get("action") or ("idle" if not e["show"] else "talk")
@@ -418,7 +456,7 @@ def main():
     sbeats[-1]["f1"] = nfr
 
     if v4:
-        from v4bridge import build_timeline
+        from v4bridge import V4_DIR, build_timeline, run_node
         from words import word_times
 
         say("STEP", "Timing every word")
@@ -427,8 +465,10 @@ def main():
         tlp = os.path.join(work, "timeline.json")
         with open(tlp, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(build_timeline(job, sbeats, total, nfr, cast, job.get("quality")), fh, ensure_ascii=False)
-        say("DONE", tlp)  # Plan 1 Task 11 replaces this stop with the render
-        return
+        planp = os.path.join(work, "plan.json")
+        run_node([os.path.join(V4_DIR, "plan.mjs"), tlp, planp], work)
+        with open(planp, encoding="utf-8") as fh:
+            whoosh = json.load(fh)["whoosh"]
 
     # v3 F6 grey draft: only the first whole beats up to about 6 s (never more than 10 s)
     draft = job.get("quality") == "draft"
@@ -470,6 +510,13 @@ def main():
             if a < len(mix):
                 n = min(len(s), len(mix) - a)
                 mix[a:a + n] += s[:n] * fxlvl
+    if v4:  # a whoosh on every fast camera move, about 6 dB under the voices
+        wh = sfx("walk_in")
+        wh = wh * ((vrms or 0.1) * 10 ** (-6 / 20) / (float(np.sqrt(np.mean(wh ** 2))) or 1))
+        for t in whoosh:
+            a = int(t * SR)
+            n = min(len(wh), len(mix) - a)
+            mix[a:a + n] += wh[:n]
     peak = np.max(np.abs(mix)) or 1
     mix = (mix / peak * 0.9)[: int(total * SR)]
     click = min(len(mix), int(0.03 * SR))  # tiny fade so the loop point does not click
@@ -483,6 +530,10 @@ def main():
                 "highpass=f=70,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=90,"
                 "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000",
                 "-ar", "48000", "-ac", "2", wav])
+
+    if v4:
+        render_v4(ff, job, work, tlp, wav, out, nout, draft)
+        return
 
     # scene for Blender (finals use PNG frames: JPEG rings around the black outlines)
     preview = job.get("quality") in ("preview", "draft")

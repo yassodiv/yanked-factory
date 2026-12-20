@@ -51,6 +51,9 @@ class Timeline(unittest.TestCase):
         self.assertEqual([w["w"] for w in b["words"] if w["key"]], ["them"])
         self.assertNotIn("*", b["say"])
 
+    def test_reaction_is_passed_on(self):
+        self.assertEqual(self.build([{**sbeat("Done", 0.12), "react": "scared"}])["beats"][0]["react"], "scared")
+
     def test_silent_beat_has_no_words(self):
         self.assertEqual(self.build([sbeat("", 0.12)])["beats"][0]["words"], [])
 
@@ -62,6 +65,11 @@ class Timeline(unittest.TestCase):
 class Node(unittest.TestCase):
     def test_run_node_returns_the_lines(self):
         self.assertEqual(v4bridge.run_node(["-e", "console.log('a');console.log('b')"], "."), ["a", "b"])
+
+    def test_run_node_passes_each_line_on(self):
+        seen = []
+        v4bridge.run_node(["-e", "console.log('FRAME 1');console.log('FRAME 2')"], ".", seen.append)
+        self.assertEqual(seen, ["FRAME 1", "FRAME 2"])
 
     def test_run_node_error(self):
         with self.assertRaises(RuntimeError) as cm:

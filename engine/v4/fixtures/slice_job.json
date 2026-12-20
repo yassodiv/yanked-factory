@@ -101,7 +101,7 @@
    "who": "ray",
    "say": "I fired twelve people today. Best *manager* in the company.",
    "action": "point",
-   "cam": null,
+   "cam": "push",
    "face": "smug",
    "pause": 0,
    "note": "Ray close, proud. Push in. Twelve empty office chairs behind him."
@@ -110,7 +110,7 @@
    "who": "ray",
    "say": "I replaced them all with *one* robot.",
    "action": "nod",
-   "cam": null,
+   "cam": "pull",
    "face": "smug",
    "pause": 0,
    "note": "The camera pulls back: every chair is empty."
@@ -119,7 +119,7 @@
    "who": "clerk9",
    "say": "Hello, Ray. Your performance *review* is ready.",
    "action": "walk_in",
-   "cam": null,
+   "cam": "two",
    "face": "neutral",
    "pause": 0,
    "note": "A small white robot walks in and stops next to Ray."
@@ -137,7 +137,7 @@
    "who": "clerk9",
    "say": "Your score is *zero*.",
    "action": "talk",
-   "cam": null,
+   "cam": "close",
    "face": "neutral",
    "pause": 0,
    "note": "The robot does not move.",
@@ -147,7 +147,7 @@
    "who": "ray",
    "say": "Zero?! I fired twelve people *today*!",
    "action": "surprised",
-   "cam": null,
+   "cam": "face",
    "face": "surprised",
    "pause": 0,
    "note": "Ray's smile drops."
@@ -156,7 +156,7 @@
    "who": "clerk9",
    "say": "Yes. I did all their work in four *minutes*. Then I looked for yours.",
    "action": "talk",
-   "cam": null,
+   "cam": "over",
    "face": "neutral",
    "pause": 0,
    "note": "Over the shoulder: robot looking up at Ray."
@@ -174,16 +174,17 @@
    "who": "clerk9",
    "say": "I am still *looking*.",
    "action": "talk",
-   "cam": null,
+   "cam": "close",
    "face": "neutral",
    "pause": 0.6,
-   "note": "Robot's cyan eyes, flat. Long hold on Ray."
+   "note": "Robot's cyan eyes, flat. Long hold on Ray.",
+   "react": "embarrassed"
   },
   {
    "who": "ray",
    "say": "I'm the manager! I tell people what to *do*!",
    "action": "angry",
-   "cam": null,
+   "cam": "low",
    "face": "angry",
    "pause": 0,
    "note": "Ray throws his arms out."
@@ -192,16 +193,17 @@
    "who": "clerk9",
    "say": "Which *people*?",
    "action": "point",
-   "cam": null,
+   "cam": "sweep",
    "face": "neutral",
    "pause": 0.6,
-   "note": "The robot points. The camera swings over the twelve empty chairs."
+   "note": "The robot points. The camera swings over the twelve empty chairs.",
+   "react": "confused"
   },
   {
    "who": "ray",
    "say": "You! I tell *you* what to do!",
    "action": "point",
-   "cam": null,
+   "cam": "two",
    "face": "angry",
    "pause": 0,
    "note": "Ray points down at the robot."
@@ -219,7 +221,7 @@
    "who": "ray",
    "say": "Fine! Find the most useless person here and *fire* him!",
    "action": "angry",
-   "cam": null,
+   "cam": "rise",
    "face": "angry",
    "pause": 0,
    "note": "Ray shouts, sure he has won."
@@ -228,93 +230,95 @@
    "who": "clerk9",
    "say": "Done.",
    "action": "idle",
-   "cam": null,
+   "cam": "wide",
    "face": "neutral",
-   "pause": 1.0,
-   "note": "Music cuts. Ray looks around: there is nobody else in the room."
+   "pause": 1.2,
+   "note": "Music cuts. Ray looks around: there is nobody else in the room.",
+   "react": "scared"
   },
   {
    "who": "clerk9",
    "say": "I fired one person today. Best *manager* in the company.",
    "action": "talk",
-   "cam": null,
+   "cam": "push",
    "face": "neutral",
    "pause": 0,
-   "note": "The robot stands in Ray's spot, same framing as frame 1. Loops."
+   "note": "The robot stands in Ray's spot, same framing as frame 1. Loops.",
+   "react": "shock"
   }
  ],
  "props": [
   {
    "name": "office_chair",
-   "x": -3.3,
-   "y": 1.4,
-   "rot": 0
+   "x": -1.8,
+   "y": 1.45,
+   "rot": 8
   },
   {
    "name": "office_chair",
-   "x": -1.1,
-   "y": 1.4,
-   "rot": 0
+   "x": -0.6,
+   "y": 1.45,
+   "rot": -14
   },
   {
    "name": "office_chair",
-   "x": 1.1,
-   "y": 1.4,
-   "rot": 0
+   "x": 0.6,
+   "y": 1.45,
+   "rot": 5
   },
   {
    "name": "office_chair",
-   "x": 3.3,
-   "y": 1.4,
-   "rot": 0
+   "x": 1.8,
+   "y": 1.45,
+   "rot": -6
   },
   {
    "name": "office_chair",
-   "x": -3.3,
+   "x": -1.5,
    "y": 2.4,
-   "rot": 0
+   "rot": 12
   },
   {
    "name": "office_chair",
-   "x": -1.1,
+   "x": -0.3,
    "y": 2.4,
-   "rot": 0
+   "rot": -9
   },
   {
    "name": "office_chair",
-   "x": 1.1,
+   "x": 0.9,
    "y": 2.4,
-   "rot": 0
+   "rot": -12
   },
   {
    "name": "office_chair",
-   "x": 3.3,
+   "x": 2.1,
    "y": 2.4,
-   "rot": 0
+   "rot": 7
   },
   {
    "name": "office_chair",
-   "x": -3.3,
-   "y": 3.4,
-   "rot": 0
+   "x": -1.8,
+   "y": 3.35,
+   "rot": -5
   },
   {
    "name": "office_chair",
-   "x": -1.1,
-   "y": 3.4,
-   "rot": 0
+   "x": -0.6,
+   "y": 3.35,
+   "rot": 10
   },
   {
    "name": "office_chair",
-   "x": 1.1,
-   "y": 3.4,
-   "rot": 0
+   "x": 0.6,
+   "y": 3.35,
+   "rot": -8
   },
   {
    "name": "office_chair",
-   "x": 3.3,
-   "y": 3.4,
-   "rot": 0
+   "x": 1.8,
+   "y": 3.35,
+   "rot": 14
   }
  ]
 }

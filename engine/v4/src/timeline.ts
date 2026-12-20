@@ -14,6 +14,8 @@ export type BeatV4 = {
   cam: string | null;
   fx: { do: string; what?: string; color?: string; stay?: boolean }[];
   card: string;
+  /** The face everyone else makes at this line. */
+  react?: string | null;
   t0: number;
   t1: number;
   s0: number;
