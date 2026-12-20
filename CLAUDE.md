@@ -1,6 +1,6 @@
 # Yanked Factory — project instructions
 
-Yanked Factory runs the **@yanked.x** reels project: short animated 3D cartoon sketches made in Blender on this laptop and posted by Yasser to Instagram, TikTok and YouTube Shorts (same handle on all three). The control room is a claude.ai artifact installed as a Windows app.
+Yanked Factory runs the **@yanked.x** reels project: short animated cartoon sketches (painted characters in lit 3D sets) made by our own engine v4 on this laptop and posted by Yasser to Instagram, TikTok and YouTube Shorts (same handle on all three). The control room is a claude.ai artifact installed as a Windows app.
 
 Read `PLAN.md` first: current status, open items, decisions and failed approaches.
 
@@ -23,8 +23,9 @@ Yasser's permanent strategist instructions are in `docs\black-crown.md`: read th
 | `engine\` | Python engine run by the app (see `docs\engine.md`) |
 | `docs\` | `engine.md`, `app.md`, pictures |
 | `jobs\` | Render work folders (generated, not in git) |
-| `portraits\` | Character portraits `<id>.jpg` (generated, not in git) |
-| `blender\` | Portable Blender 5.3.1 (not in git) |
+| `engine\v4\` | The live video engine (Remotion + three.js, Node; see `docs\engine-v4.md`) |
+| `backups\` | Old data and renders moved away 2026-12-20 (not in git) |
+| `blender\` | Portable Blender 5.3.1, only for the old engine (not in git) |
 | `models\` | Kokoro TTS models (not in git) |
 | `config.json` | Machine paths read by the app (not in git) |
 
@@ -32,6 +33,7 @@ Tools: Python 3.12 at `C:\Users\user1\AppData\Local\Programs\Python\Python312\py
 
 ## How to work here
 - **Engine change:** run the script directly with Python and look at the output images/video before saying it works. Character look: `python engine\design.py <job.json>` (see `docs\engine.md`), then open `sheet.jpg`.
+- **Character painter:** the app draws characters with the engine's painter. After a change in `engine\v4\src\char` run `node engine\v4\build_painter.mjs`; never edit the PAINTER block in the page.
 - **App change:** edit `app\index.html`. The whole app script sits inside one `{ }` block, so a browser JS tool cannot see its `let`/`const`. To test, copy the page to a temporary `_test.html` with a hook placed inside the block (`window.__t={get x(){return x}}` before the closing `}` of the script), test in the browser pane, then delete the copy.
 - `confirm()` is blocked inside the artifact: use tap-again buttons.
 - Long command output: show only the end (`| Select-Object -Last 40`); this is PowerShell, `tail` does not exist.

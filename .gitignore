@@ -24,3 +24,6 @@ app/_test.html
 # Engine v4 (Remotion)
 engine/v4/node_modules/
 engine/v4/out/
+
+# Backups and archives of old data (private, big)
+backups/

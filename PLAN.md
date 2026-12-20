@@ -1,6 +1,26 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-20 (app parody prompts done, v4 Tasks 0-1 done on `engine-v4`; Tasks 0-11 done; Yasser likes the look; waiting for his verdict on the video with Ray's ElevenLabs voice)
+Last updated: 2026-12-20 (factory rebuilt: new look, one workflow, five characters, old data archived)
+
+## FACTORY REBUILT 2026-12-20 (Yasser: clean the old data, new look, one workflow, do not wait for my OK)
+His OK covered everything in this task: deleting old data, publishing the app, pushing. It does not cover posting or approving reels.
+1. [x] **Old data cleaned.** The app's database keeps only the cast of five: Ray, Clerk-9 (the robot), Max, Bibi (his sister), Dex. Nine old reels, ideas, notes, to-dos, the trend report and the other characters are deleted. Full backup first, checked: `backups\db-2026-12-20\*.jsonl` (laptop only, not in git).
+2. [x] **Old files moved, not deleted:** `jobs\*` (except `v4_*`) and `portraits\` to `backups\archive-2026-12-20\`; old videos in `D:\Videos\Yanked Factory` to `_old 2026-12-20\` in the same folder. Yasser can delete these folders to free space.
+3. [x] **New page, written from zero** (`docs\app.md`): Produce, Reels, Cast, More. Idea -> Script -> Cast -> Render -> Final show -> Publish, each step approved or rejected, then the next one opens by itself.
+4. [x] **Characters are painted by the engine's own code inside the page** (`engine\v4\build_painter.mjs`), so they always look like the video. No portrait files any more.
+5. [x] Engine v4 is the only engine the app uses. `voice.py --fx=robot` so Clerk-9 can be heard in the app.
+6. [x] Tested in the browser with a stand-in for Claude and the laptop: every page, the whole workflow, 390 px wide. Independent review: 19 real bugs found and fixed (for example: work typed before the database answered was lost; a queued reel could render lines he had not approved), then a second check of the fixes: 6 more, fixed.
+7. [x] **Page updated 2026-12-20:** build `b1797780000`, artifact version `1797772920-5563`, file checked by sha256. Roll back if needed: version `1797740177-4b0e` (git `b69e14a`).
+
+Decisions:
+- A finished render waits at Render for Yasser's click; only that click approves. Going back clears the approval.
+- Approving the cast starts the render at once on the laptop.
+- Audit, hooks and the checklist are help, not gates.
+- Removed: story format, Blender choice, grey draft, narrator, Today, Inbox, station board.
+Know this:
+- **"Look Busy" (picked as the next reel) uses Nova, "One Chair" uses Brock and Juno: they are not in the cast any more.** The finished videos are still in `jobs\v4_look_busy\final.mp4` and `jobs\v4_one_chair\final.mp4`. "Free Park" (`jobs\v4_free_park\final.mp4`: Max, Bibi, Dex) uses only characters he kept. None of them is in the app's reel list.
+- Not tested: the live page inside the installed app (the test browser is not signed in), real Claude answers with the new prompts, and a render started from the app. A short job in the app's format was rendered by the engine from the command line.
+Next: Yasser opens the app, makes the first reel through the new workflow, and says what feels wrong.
 
 ## START 2026-12-19 01:00 (Yasser 2026-12-18: "start everything 19/12 1 AM")
 Yasser's answers (2026-12-18, in chat):

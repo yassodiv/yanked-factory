@@ -22,7 +22,7 @@ const MIN_HOLD = 8;
 const MAX_HOLD = 30;
 const TILTS = [9, -8, 12, -10, 8, -13].map((d) => (d * Math.PI) / 180);
 /** The face an action implies when the beat does not name one. */
-const ACTION_FACE: Record<string, Mood> = {
+export const ACTION_FACE: Record<string, Mood> = {
   laugh: 'laugh', dance: 'happy', clap: 'happy', angry: 'angry', sad: 'sad', surprised: 'surprised', facepalm: 'tired',
   think: 'confused', shrug: 'smug', cross_arms: 'bored', jump: 'happy',
 };
