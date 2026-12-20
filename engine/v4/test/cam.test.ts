@@ -57,6 +57,12 @@ test('the camera a beat asks for is used, and the same idea never plays twice in
   names.slice(1).forEach((n, i) => expect(n).not.toBe(names[i]));
 });
 
+test('the sweep over the chairs has nobody in front of the lens', () => {
+  const shots = planCamera(NORMAL, info);
+  const s = shots.find((x) => x.name === 'sweep')!;
+  for (let f = s.f0; f < s.f1; f++) expect(camAt(shots, f).pos[2]).toBeLessThan(-0.1);
+});
+
 test('plan.mjs writes the shots and a whoosh for every fast one', () => {
   writeFileSync('out/t_cam.json', JSON.stringify(NORMAL));
   execFileSync(process.execPath, ['plan.mjs', 'out/t_cam.json', 'out/t_plan.json']);

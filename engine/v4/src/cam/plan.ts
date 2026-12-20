@@ -35,8 +35,8 @@ const IDEAS: Record<string, Idea> = {
     { pos: at(s[0] - side * 0.9, 0.5, 1.8), target: at(s[0], s[1] - 0.2, 0), fovV: 70, ap: 10 },
     { pos: at(s[0] - side * 0.25, 0.55, 1.65), target: at(s[0], s[1] - 0.15, 0), fovV: 70, ap: 11 }] },
   over: { make: ({ s, o, side }) => [
-    { pos: at(o[0] + side * 0.75, 1.2, 1.5), target: at(s[0] + side * 0.2, s[1] - 0.2, 0), fovV: 66, ap: 12 },
-    { pos: at(o[0] + side * 0.55, 1.2, 1.35), target: at(s[0] + side * 0.1, s[1] - 0.2, 0), fovV: 64, ap: 12 }] },
+    { pos: at(o[0] - side * 0.62, 1.15, 1.35), target: at(s[0] + side * 0.2, s[1] - 0.2, 0), fovV: 66, ap: 12 },
+    { pos: at(o[0] - side * 0.8, 1.15, 1.2), target: at(s[0] + side * 0.1, s[1] - 0.2, 0), fovV: 64, ap: 12 }] },
   two: { make: ({ mid, side, span }) => [
     { pos: at(mid - side * 0.45, 1.05, 2.1 + span * 0.62), target: at(mid, 0.95, 0), fovV: 66, ap: 6 },
     { pos: at(mid + side * 0.25, 1.0, 1.9 + span * 0.6), target: at(mid, 1, 0), fovV: 66, ap: 7 }] },
@@ -49,10 +49,10 @@ const IDEAS: Record<string, Idea> = {
   rise: { make: ({ s, side }) => [
     { pos: at(s[0] + side * 0.4, 0.5, 2.1), target: at(s[0], s[1] - 0.45, 0), fovV: 68, ap: 9 },
     { pos: at(s[0] + side * 0.3, 1.3, 1.7), target: at(s[0], s[1] - 0.2, 0), fovV: 66, ap: 11 }] },
-  // off the characters and along what the set has to show
+  // from between the characters, along what the set has to show
   sweep: { fast: true, make: ({ mid, reveal, side }) => [
-    { pos: at(mid - side * 0.5, 1.2, 1.1), target: at(reveal[0] - side * 1.7, reveal[1], reveal[2]), fovV: 68, ap: 6 },
-    { pos: at(mid + side * 0.6, 1.1, 0.7), target: at(reveal[0] + side * 1.7, reveal[1], reveal[2]), fovV: 68, ap: 6 }, reveal] },
+    { pos: at(mid - side * 0.25, 1.25, -0.25), target: at(reveal[0] - side * 1.7, reveal[1], reveal[2]), fovV: 68, ap: 6 },
+    { pos: at(mid + side * 0.25, 1.2, -0.35), target: at(reveal[0] + side * 1.7, reveal[1], reveal[2]), fovV: 68, ap: 6 }, reveal] },
 };
 /** The app's older camera names. */
 const ALIAS: Record<string, string> = { medium: 'push', high: 'rise', drift: 'orbit' };

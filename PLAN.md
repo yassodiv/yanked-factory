@@ -1,6 +1,6 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-20 (app parody prompts done, v4 Tasks 0-1 done on `engine-v4`; Tasks 2-3 done, Task 4 waiting for the line colour)
+Last updated: 2026-12-20 (app parody prompts done, v4 Tasks 0-1 done on `engine-v4`; Tasks 2-10 done, waiting for a voice pick before the final render)
 
 ## START 2026-12-19 01:00 (Yasser 2026-12-18: "start everything 19/12 1 AM")
 Yasser's answers (2026-12-18, in chat):
@@ -41,10 +41,17 @@ Yasser's answers (2026-12-18, in chat):
 - [x] **D. Task 2 DONE** `engine\words.py` + tests. faster-whisper and `small.en` (464 MB) installed. All words of the slice got whisper times. Not done: checking two words by ear (Claude cannot listen).
 - [x] **E. Task 3 DONE** `engine\v4bridge.py`, `engine\v4\src\timeline.ts`, `char\spec.ts`, v4 branch in `sketch.py` (stops at `timeline.json` until Task 11). 1202 frames. Old Blender path checked: sketch 3 grey draft renders as before (64 s).
   - Decision: word times are seconds from the start of the line (`beat.s0`), beat times are seconds in the reel.
-- [ ] **F. Task 4: painter written** (`engine\v4\src\char\`), Ray and Clerk-9 painted. **WAITING: Yasser picks the line colour** from `docs\v4-line-colours.png` (1 `#12172b`, 2 `#1b2a52` recommended, 3 `#2b2f73`). Then set `LINE_DEFAULT` in `spec.ts` and `LINE` in `v4bridge.py`.
-  - Decision: the canvas in tests is a fake that records calls (no extra package); looks are checked on the rendered sheet.
+- [x] **F. Tasks 4-10 DONE, Task 11 nearly** (2026-12-20). Line colour 2 `#1b2a52` picked by Yasser. Pictures: `docs\v4-faces.png`, `docs\v4-office.png`. Tests: `npx vitest run` in `engine\v4` (57), `python -m unittest engine.tests.test_v4bridge engine.tests.test_words` (21).
+  - Pipeline works end to end: `python engine\sketch.py <job.json>` with `engine: "v4"`. Full-length draft (no DOF, no floor reflections) looked at on a contact sheet: story reads without sound.
+  - Light kit `engine\v4\src\light\lightkit.tsx` is the skill's file (take `source\src\`, the copy in `light-kit\` is older and has no brightness cap: faces burned out).
+  - Decisions: a robot's head never tilts (deadpan); new beat field `react` = the listener's face; the listener otherwise takes the face of their own next line on the key word; `render.mjs` plans the camera itself (same code as `plan.mjs`), so it does not read `plan.json`; `ap` (blur in pixels) instead of an f-stop; chairs are orange because teal ones vanished on the teal wall.
+  - Fixed after looking: sweep over the chairs went behind Ray's face; SCORE card covered his brows; robot too small in the over-the-shoulder shot.
+- **WAITING: voices.** Yasser 2026-12-20: "I don't like the voices". Samples in `jobs\v4_slice\voices\` (made by a scratch script; recipe):
+  - Ray: 1 `am_fenrir` 1.08, 2 `am_michael` 1.12, 3 `am_fenrir:0.5,bm_george:0.5` 1.08, 4 `am_eric` 1.12.
+  - Clerk-9, all with a robot effect (ffmpeg `afftfilt` phase-zero mixed with the dry voice, highpass 160, light `acrusher`): 1 `af_heart` pitch 1.12, 2 `am_adam` 1.05 strong, 3 `bf_emma`, 4 `am_echo` pitch 1.2. The effect is NOT in the engine yet: add a cast field (e.g. `voice_fx: "robot"`) once he picks.
+  - Other way: ElevenLabs (connected, free plan, 684 of 10,000 monthly characters used). Not used: the design says Kokoro, and the licence of the free plan for posted reels must be checked first.
+- Next: voice pick -> effect in `sketch.py` -> final render (time it) -> contact sheet -> send to Yasser (Task 12) -> one fresh reviewer on the branch.
 - Yasser's other answers 2026-12-20: push was OK'd for the state at `0458d5a` (done); later commits are local, ask again. App publish NOT decided (parody explained in chat). "Claude Duet": no such tool found, asked him what it is.
-- Next after the colour: Task 5 (19 faces + mouths).
 
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.

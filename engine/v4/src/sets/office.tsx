@@ -118,7 +118,7 @@ const Pendant = ({ at: [x, y, z] }: { at: [number, number, number] }) => (
 export const officeLights: StageLight[] = [
   { pos: PENDANTS[0], col: WARM, cardCol: '#fff1dc', i: 26, rim: 2, shadow: true },
   { pos: PENDANTS[1], col: WARM, i: 24, rim: 4 },
-  { pos: PENDANTS[2], col: WARM, i: 22 },
+  { pos: PENDANTS[2], col: WARM, i: 13 },
   { pos: [1.5, 1.8, 1.8], col: '#fff1dc', i: 9, cardOnly: true }, // whoever stands on the right, far from the key
 ];
 

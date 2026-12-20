@@ -59,7 +59,7 @@ const Card = ({ t, now }: { t: Timeline; now: number }) => {
   if (!b) return null;
   const u = now - from(b, t);
   return (
-    <div style={{ position: 'absolute', top: 330, left: 60, right: 60, display: 'flex', justifyContent: 'center' }}>
+    <div style={{ position: 'absolute', bottom: 800, left: 60, right: 60, display: 'flex', justifyContent: 'center' }}>
       <div style={{ background: DARK, border: '9px solid #e64639', borderRadius: 18, color: '#ffe500', fontFamily: FONT, fontSize: 108, lineHeight: 1.1, padding: '10px 38px', textAlign: 'center',
         transform: `rotate(-3deg) scale(${interpolate(u, [0, 0.11, 0.19], [1.75, 0.94, 1], { ...CLAMP, easing: Easing.out(Easing.quad) })})`, opacity: interpolate(u, [0, 0.04], [0, 1], CLAMP) }}>
         {wrapTitle(b.card).map((l) => <div key={l}>{l}</div>)}
