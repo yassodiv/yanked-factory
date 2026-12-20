@@ -113,6 +113,16 @@ test('they look at each other, and the speaker also plays to the camera', () => 
   expect(poseAt(ray, 230, REST).pose.turn).toBeGreaterThan(0.5);
 });
 
+test('with three people, listeners look at the speaker and the speaker at who they answer', () => {
+  const t = tl(beat('bot', 'What did you do now', 0.5, { dur: 2 }), beat('ray', 'Nothing at all my friend', 4, { dur: 2 }));
+  t.cast.push({ ...t.cast[0], id: 'max', name: 'max', x: -2 }); // left of Ray, the robot is right of him
+  expect(poseAt(track(t, 'max'), 60, REST).pose.turn).toBeGreaterThan(0.5);
+  expect(poseAt(track(t, 'ray'), 150, REST).pose.turn).toBeGreaterThan(0.5);
+  expect(poseAt(track(t, 'bot'), 150, REST).pose.turn).toBeLessThan(-0.5);
+  t.cast.reverse(); // whatever the order of the cast list
+  expect(poseAt(track(t, 'ray'), 150, REST).pose.turn).toBeGreaterThan(0.5);
+});
+
 test('nobody on stage yet: the speaker talks to the camera', () => {
   const t = tl(LONG, beat('bot', 'Hello Ray', 6, { action: 'walk_in', s0: 7, dur: 1 }));
   for (let f = 0; f < 120; f++) expect(poseAt(track(t, 'ray'), f, REST).pose.turn).toBe(0);

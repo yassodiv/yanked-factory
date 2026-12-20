@@ -102,7 +102,10 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
     const on = t.beats.filter((b) => frame(b.t1) > f0 + 1 && frame(b.t0) < f1 - 1);
     const b = on[0] ?? t.beats.at(-1)!;
     const s = head(b.who, f0);
-    const other = t.cast.find((c) => c.id !== b.who);
+    // the second person in the shot: whoever spoke just before, or speaks next
+    const bi = t.beats.indexOf(b);
+    const partner = [t.beats[bi - 1], ...t.beats.slice(bi + 1)].find((x) => x && x.who !== b.who)?.who;
+    const other = t.cast.find((c) => c.id === partner) ?? t.cast.find((c) => c.id !== b.who);
     const wish = on.map((x) => x.cam).find((c) => c && c !== 'auto') ?? '';
     let name = ALIAS[wish] ?? wish;
     if (!IDEAS[name] || name === prev) {

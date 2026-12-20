@@ -75,9 +75,12 @@ export const planActing = (t: Timeline): ActTrack[] => {
     while (l.length > 1 && l.at(-1)!.f >= f) l.pop();
     if (l.at(-1)!.turn !== turn) l.push({ f, turn });
   };
-  /** +1 when the other one stands to the right */
+  // who each person has to do with in the current beat: listeners the speaker, the speaker whoever they answer
+  let facing = new Map<Person, string[]>();
+  /** +1 when the one they look at stands to the right */
   const toward = (p: Person) => {
-    const o = people.find((x) => x !== p && x.on);
+    const others = people.filter((x) => x !== p && x.on);
+    const o = (facing.get(p) ?? []).map((id) => others.find((x) => x.c.id === id)).find(Boolean) ?? others[0];
     return o ? (o.c.x + o.at > p.c.x + p.at ? 1 : -1) : 0;
   };
   /** Walks to an offset from the mark, facing the way it goes; returns the frame it arrives. */
@@ -99,6 +102,8 @@ export const planActing = (t: Timeline): ActTrack[] => {
     const end = frame(b.t1);
     const line = s0 + frame(b.dur);
     const p = people.find((x) => x.c.id === b.who)!;
+    const near = [...t.beats.slice(0, i).reverse().slice(0, 3), ...t.beats.slice(i + 1, i + 3)].map((x) => x.who);
+    facing = new Map(people.map((x) => [x, x === p ? near : [b.who]]));
     let ready = s0;
     if (b.action === 'walk_in') {
       p.on = true;
