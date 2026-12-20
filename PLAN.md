@@ -1,6 +1,6 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-20 (app parody prompts done, v4 Tasks 0-1 done on `engine-v4`; Tasks 0-11 done; waiting for Yasser's verdict on the first v4 video)
+Last updated: 2026-12-20 (app parody prompts done, v4 Tasks 0-1 done on `engine-v4`; Tasks 0-11 done; Yasser likes the look; waiting for his voice decision)
 
 ## START 2026-12-19 01:00 (Yasser 2026-12-18: "start everything 19/12 1 AM")
 Yasser's answers (2026-12-18, in chat):
@@ -50,7 +50,12 @@ Yasser's answers (2026-12-18, in chat):
 - [x] **H. Task 11 DONE: final rendered** `jobs\v4_slice\final.mp4`, 38.9 s, 1080x1920, -15.5 LUFS, no frozen or black frames. Looked at on contact sheets (Claude cannot hear it).
   - **Render runs on the RTX 2050 now** (Yasser asked; Chrome was on the Intel graphics, RTX at 0%). Flag `--force_high_performance_gpu`, added in `render.mjs` where Chrome is started. Whole job 342 s -> 234 s. Failed: env `SHIM_MCCOMPAT=0x800000001` (no effect). More than 2 pages at once is not faster and fills the 4 GB.
   - Known, small: in the two-shot Ray and the robot sit close to the frame edges; captions touch Ray's chin in the closest shot.
-- **WAITING (Task 12): Yasser judges the look of the final.** If yes: one fresh reviewer on the branch, then Plan 2. If no: fix and render again (4 minutes).
+- **Yasser's first verdict 2026-12-20: "really strong, as a start"**, with 3 notes: (1) nobody moves, they face the camera all the time; (2) Ray's angry mouth is a grid of squares, it does not open; (3) the voice is robotic, no feeling.
+  - (1) DONE: 3/4 turns, they look at each other, walking with steps, a new gesture per phrase, the camera follows. New beat fields: `move` (x in metres the speaker walks to), `look` (camera/other/away/around), `also` (directions for the others, incl. `walk_out`). This replaces the spec's "dead still between actions" for humans.
+  - (2) DONE: angry/rage speech uses a new `snarl` mouth (opens with the voice, teeth top and bottom); clenched teeth only for silent rage.
+  - (3) **WAITING for his decision.** Kokoro has no emotion control. Option: ElevenLabs. Free plan = no commercial licence (their help center), fine for a private test only; Starter lists $6 a month (first month $1) with a commercial licence. Nothing was sent to ElevenLabs yet.
+  - Second video: `jobs\v4_slice\final.mp4`, 39.5 s. Failed first: the camera aimed at where people end up, so faces were cut off while walking; now it follows per frame (`Shot.follow`).
+- Next: voice decision -> final with new voices -> his OK on the look -> one fresh reviewer on the branch -> Plan 2.
 - Yasser's other answers 2026-12-20: push was OK'd for the state at `0458d5a` (done); later commits are local, ask again. App publish NOT decided (parody explained in chat). "Claude Duet": no such tool found, asked him what it is.
 
 ## Goal

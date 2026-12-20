@@ -32,6 +32,18 @@ test('an unknown part is painted as a fallback and reported once', () => {
   log.mockRestore();
 });
 
+test('turning moves the face toward that side, and a step moves the feet', () => {
+  const calls = (p: Partial<typeof REST>) => {
+    const { ctx, calls } = fakeCtx();
+    paintChar(ctx, ray, { ...REST, ...p }, NEUTRAL, { side: -1 }, 'ray');
+    return calls;
+  };
+  const faceX = (t: number) => Number(calls({ turn: t }).filter((c) => c.startsWith('translate(')).map((c) => c.slice(10, -1).split(',')).filter(([, y]) => Number(y) === 0).at(-1)![0]);
+  expect(faceX(1)).toBeGreaterThan(15);
+  expect(faceX(-1)).toBeLessThan(-15);
+  expect(calls({ gait: 1, stride: 0.25 }).join()).not.toBe(calls({}).join());
+});
+
 test('the robot is painted with its own eye colour', () => {
   const { ctx, fills } = fakeCtx();
   paintChar(ctx, clerk, REST, NEUTRAL, { side: 1 }, 'clerk9');

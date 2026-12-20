@@ -1,10 +1,14 @@
+import { walkAt } from '../act/motion.ts';
+import { planActing } from '../act/plan.ts';
 import type { SetInfo } from '../sets/data.ts';
 import type { Timeline } from '../timeline.ts';
 
 export type V3 = [number, number, number];
 /** fovV = vertical degrees, focus = metres, ap = how much the rest blurs (pixels). */
 export type CamKey = { pos: V3; target: V3; fovV: number; focus: number; ap: number };
-export type Shot = { name: string; f0: number; f1: number; from: CamKey; to: CamKey; fast: boolean; cut: boolean };
+export type Shot = { name: string; f0: number; f1: number; from: CamKey; to: CamKey; fast: boolean; cut: boolean;
+  /** How far the people in the shot have walked since it began, per frame: the camera goes with them. */
+  follow: number[] };
 
 const MIN = 60;
 const MAX = 120;
@@ -38,8 +42,8 @@ const IDEAS: Record<string, Idea> = {
     { pos: at(o[0] - side * 0.62, 1.15, 1.35), target: at(s[0] + side * 0.2, s[1] - 0.2, 0), fovV: 66, ap: 12 },
     { pos: at(o[0] - side * 0.8, 1.15, 1.2), target: at(s[0] + side * 0.1, s[1] - 0.2, 0), fovV: 64, ap: 12 }] },
   two: { make: ({ mid, side, span }) => [
-    { pos: at(mid - side * 0.45, 1.05, 2.1 + span * 0.62), target: at(mid, 0.95, 0), fovV: 66, ap: 6 },
-    { pos: at(mid + side * 0.25, 1.0, 1.9 + span * 0.6), target: at(mid, 1, 0), fovV: 66, ap: 7 }] },
+    { pos: at(mid - side * 0.45, 1.05, 2.35 + span * 0.75), target: at(mid, 0.95, 0), fovV: 66, ap: 6 },
+    { pos: at(mid + side * 0.25, 1.0, 2.15 + span * 0.72), target: at(mid, 1, 0), fovV: 66, ap: 7 }] },
   wide: { make: ({ mid, side, reveal }) => [
     { pos: at(mid + side * 0.6, 1.3, 4.2), target: at(mid, 0.9, reveal[2] / 2), fovV: 70, ap: 4 },
     { pos: at(mid + side * 0.2, 1.25, 3.7), target: at(mid, 0.95, reveal[2] / 2), fovV: 70, ap: 4 }] },
@@ -82,12 +86,14 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
   const worth = (cam: string | null) => (!cam || cam === 'auto' ? 1 : IDEAS[cam]?.fast ? 5 : cam === 'wide' ? 3 : 2);
   const want = new Map(t.beats.map((b) => [frame(b.t0), worth(b.cam)]));
   const at0 = cuts(want, t.frames);
-  const head = (id: string): V3 => {
-    const c = t.cast.find((x) => x.id === id) ?? t.cast[0];
-    return [c.x, (c.char.height ?? 1) * 1.37, 0];
+  const tracks = planActing(t);
+  /** The middle of someone's face at a frame; someone still outside the picture counts as standing on their mark. */
+  const head = (id: string, f: number): V3 => {
+    const i = Math.max(0, t.cast.findIndex((x) => x.id === id));
+    const c = t.cast[i];
+    const { dx } = walkAt(tracks[i], f);
+    return [c.x + (Math.abs(dx) > 1.2 ? 0 : dx), (c.char.height ?? 1) * 1.37, 0];
   };
-  const xs = t.cast.map((c) => c.x);
-  const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
   let auto = 0;
   let prev = '';
   return at0.map((f0, i) => {
@@ -95,7 +101,7 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
     // the beats this shot shows; a shot starts a few frames into rounding, so allow one frame of slack
     const on = t.beats.filter((b) => frame(b.t1) > f0 + 1 && frame(b.t0) < f1 - 1);
     const b = on[0] ?? t.beats.at(-1)!;
-    const s = head(b.who);
+    const s = head(b.who, f0);
     const other = t.cast.find((c) => c.id !== b.who);
     const wish = on.map((x) => x.cam).find((c) => c && c !== 'auto') ?? '';
     let name = ALIAS[wish] ?? wish;
@@ -104,13 +110,22 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
     }
     prev = name;
     const side = (other ? Math.sign(other.x - s[0]) || 1 : i % 2 ? 1 : -1) as -1 | 1;
-    const [from, to, focusOn] = IDEAS[name].make({ s, o: other ? head(other.id) : [s[0] + 1, s[1], 0], mid, side, span: Math.max(...xs) - Math.min(...xs), reveal: info.reveal });
-    const key = (k: Omit<CamKey, 'focus'>): CamKey => {
+    const apart = (f: number) => (other ? Math.abs(head(b.who, f)[0] - head(other.id, f)[0]) : 0);
+    const middle = (f: number) => (other ? (head(b.who, f)[0] + head(other.id, f)[0]) / 2 : head(b.who, f)[0]);
+    const o: V3 = other ? head(other.id, f0) : [s[0] + 1, s[1], 0];
+    const [from, to, focusOn] = IDEAS[name].make({ s, o, mid: middle(f0), side, span: Math.max(apart(f0), apart(f1)), reveal: info.reveal });
+    const where = focusOn ? () => 0 : name === 'two' || name === 'wide' || name === 'pull' ? middle : (f: number) => head(b.who, f)[0];
+    const follow: number[] = [];
+    for (let f = f0, lag = 0; f < f1; f++) {
+      lag += (where(f) - where(f0) - lag) * 0.35; // a touch behind, like a hand on the camera
+      follow.push(Math.round(lag * 1e4) / 1e4);
+    }
+    const key = (k: Omit<CamKey, 'focus'>, on: V3): CamKey => {
       const pos = k.pos.map((v, j) => Math.min(info.bounds.max[j], Math.max(info.bounds.min[j], v))) as V3;
       pos[1] = Math.min(HIGH, Math.max(LOW, pos[1]));
-      return { ...k, pos, focus: dist(pos, focusOn ?? s) };
+      return { ...k, pos, focus: dist(pos, on) };
     };
-    return { name, f0, f1, from: key(from), to: key(to), fast: !!IDEAS[name].fast, cut: i > 0 };
+    return { name, f0, f1, from: key(from, focusOn ?? s), to: key(to, focusOn ?? s), follow, fast: !!IDEAS[name].fast, cut: i > 0 };
   });
 };
 
@@ -123,5 +138,7 @@ export const camAt = (shots: Shot[], f: number): CamKey => {
   const p = s.fast ? 0.8 * snap * snap * (3 - 2 * snap) + 0.2 * u : u;
   const mix = (a: number, b: number) => a + (b - a) * p;
   const v = (a: V3, b: V3) => a.map((x, i) => mix(x, b[i])) as V3;
-  return { pos: v(s.from.pos, s.to.pos), target: v(s.from.target, s.to.target), fovV: mix(s.from.fovV, s.to.fovV), focus: mix(s.from.focus, s.to.focus), ap: mix(s.from.ap, s.to.ap) };
+  const x = s.follow[Math.min(f, s.f1 - 1) - s.f0] ?? 0;
+  const go = ([a, b, c]: V3): V3 => [a + x, b, c];
+  return { pos: go(v(s.from.pos, s.to.pos)), target: go(v(s.from.target, s.to.target)), fovV: mix(s.from.fovV, s.to.fovV), focus: mix(s.from.focus, s.to.focus), ap: mix(s.from.ap, s.to.ap) };
 };

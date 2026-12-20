@@ -437,10 +437,11 @@ def main():
             dur = len(c) / SR
         else:  # a silent beat lasts its pause (or 1.2 s); the pause is not added a second time
             dur, pause = max(0.8, pause or 1.2), 0.0
-        act_pad = (0.15 if i == 0 else 0.5) if b.get("action") in ("walk_in",) else 0
+        act_pad = (0.15 if i == 0 else 1.1 if v4 else 0.5) if b.get("action") in ("walk_in",) else 0
         s0t = cur + act_pad
         e = {"who": b["who"], "say": b.get("say", ""), "action": b.get("action") or "talk", "cam": b.get("cam"), "face": b.get("face"),
-             "key": b.get("key"), "react": b.get("react"), "show": b.get("show") or "", "t0": cur,
+             "key": b.get("key"), "react": b.get("react"),
+             "move": b.get("move"), "look": b.get("look"), "also": b.get("also"), "show": b.get("show") or "", "t0": cur,
              "fx": clean_fx(b.get("fx")), "card": " ".join(str(b.get("card") or "").replace("{", "").replace("}", "").split())[:28], "s0t": s0t, "dur": dur, "clip": c}
         if b["who"] == NARRATOR:  # the narrator is not on screen: the shown character acts, nobody lip-syncs
             e["action"] = b.get("action") or ("idle" if not e["show"] else "talk")

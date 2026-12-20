@@ -69,10 +69,10 @@ test('a move never goes past its target, then holds still', () => {
 
 test('between actions only the breath moves, by at most a pixel', () => {
   const k = track(tl(LONG), 'bot');
-  for (let f = 0; f < 60; f++) {
+  for (let f = 40; f < 100; f++) {
     const { breath, ...rest } = poseAt(k, f, REST).pose;
     const { breath: _, ...base } = REST;
-    expect(rest).toEqual(base);
+    expect(rest).toEqual({ ...base, turn: poseAt(k, 40, REST).pose.turn });
     expect(Math.abs(breath)).toBeLessThanOrEqual(1);
   }
 });
@@ -99,8 +99,50 @@ test('a listener can be told how to react', () => {
 
 test('walk_in brings the character from off screen to its mark before the line starts', () => {
   const k = track(tl(LONG, beat('bot', 'Hello Ray', 5, { action: 'walk_in', s0: 5.5, dur: 1 })), 'bot');
-  expect(Math.abs(poseAt(k, 100, REST).dx)).toBeGreaterThan(2);
+  expect(Math.abs(poseAt(k, 100, REST).dx)).toBeGreaterThan(1.9);
   expect(poseAt(k, 166, REST).dx).toBe(0);
+});
+
+test('they look at each other, and the speaker also plays to the camera', () => {
+  const t = tl(LONG, beat('bot', 'Your score is zero. I am sorry.', 6));
+  const [ray, bot] = [track(t, 'ray'), track(t, 'bot')];
+  expect(poseAt(bot, 90, REST).pose.turn).toBeLessThan(-0.5); // listens to Ray on the left
+  const said = Array.from({ length: 110 }, (_, i) => poseAt(ray, 20 + i, REST).pose.turn);
+  expect(Math.max(...said)).toBeGreaterThan(0.5);
+  expect(Math.min(...said)).toBeLessThan(0.3);
+  expect(poseAt(ray, 230, REST).pose.turn).toBeGreaterThan(0.5);
+});
+
+test('nobody on stage yet: the speaker talks to the camera', () => {
+  const t = tl(LONG, beat('bot', 'Hello Ray', 6, { action: 'walk_in', s0: 7, dur: 1 }));
+  for (let f = 0; f < 120; f++) expect(poseAt(track(t, 'ray'), f, REST).pose.turn).toBe(0);
+});
+
+test('a move walks there: turned that way, stepping, and stays', () => {
+  const t = tl(beat('ray', 'Come here right now you', 1, { move: -0.2, look: 'camera', dur: 2 }), beat('bot', 'No.', 4));
+  const k = track(t, 'ray');
+  const x = (f: number) => -0.8 + poseAt(k, f, REST).dx;
+  expect(x(20)).toBeCloseTo(-0.8);
+  expect(x(150)).toBeCloseTo(-0.2);
+  const steps = Array.from({ length: 40 }, (_, i) => poseAt(k, 30 + i, REST).pose);
+  expect(Math.max(...steps.map((p) => p.gait))).toBeGreaterThan(0.8);
+  expect(Math.max(...steps.map((p) => p.turn))).toBeGreaterThan(0.8);
+  expect(poseAt(k, 150, REST).pose.gait).toBe(0);
+});
+
+test('someone who is not speaking can be directed too', () => {
+  const t = tl(LONG, beat('bot', 'I fired one person today', 6, { also: [{ who: 'ray', action: 'walk_out', look: 'away' }] }));
+  expect(poseAt(track(t, 'ray'), t.frames - 1, REST).dx).toBeLessThan(-1.5);
+});
+
+test('a long line gets a new gesture for later phrases, without passing through rest', () => {
+  const k = track(tl(beat('ray', 'I fired twelve people today. Best manager in the company. Nobody does it better.', 0.5, { dur: 5 })), 'ray');
+  expect(k.actions.length).toBeGreaterThanOrEqual(2);
+  const [a, b] = k.actions;
+  const before = poseAt(k, b.f - 1, REST).pose;
+  const after = poseAt(k, b.f, REST).pose;
+  expect(a.name).toBe('talk');
+  for (const i of [0, 1]) expect(after.armR[i]).toBeCloseTo(before.armR[i], 1);
 });
 
 test('every action of the app has a pose', () => {

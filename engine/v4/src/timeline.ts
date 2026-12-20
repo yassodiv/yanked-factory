@@ -5,6 +5,9 @@ import type { CharSpec } from './char/spec';
 /** t0 and t1 are seconds from the start of the line (Beat.s0). */
 export type Word = { w: string; t0: number; t1: number; key: boolean };
 
+/** Empty = at the person they talk to, now and then at the camera. */
+export type Look = 'camera' | 'other' | 'away' | 'around';
+
 /** t0, t1 and s0 (first sound) are seconds in the reel; env is the mouth opening 0-1, one value per frame from s0. */
 export type BeatV4 = {
   who: string;
@@ -16,6 +19,11 @@ export type BeatV4 = {
   card: string;
   /** The face everyone else makes at this line. */
   react?: string | null;
+  /** The speaker walks to this x (metres, 0 = middle) as the line starts. */
+  move?: number | null;
+  look?: Look | null;
+  /** Stage directions for the others during this line. */
+  also?: { who: string; action?: 'walk_out'; move?: number; look?: Look }[];
   t0: number;
   t1: number;
   s0: number;

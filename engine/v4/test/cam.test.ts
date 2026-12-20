@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { walkAt } from '../src/act/motion';
+import { planActing } from '../src/act/plan';
 import { camAt, planCamera } from '../src/cam/plan';
 import { SET_INFO } from '../src/sets/data';
 import { type BeatV4, EMPTY, type Timeline } from '../src/timeline';
@@ -61,6 +63,18 @@ test('the sweep over the chairs has nobody in front of the lens', () => {
   const shots = planCamera(NORMAL, info);
   const s = shots.find((x) => x.name === 'sweep')!;
   for (let f = s.f0; f < s.f1; f++) expect(camAt(shots, f).pos[2]).toBeLessThan(-0.1);
+});
+
+test('the camera follows someone who walks', () => {
+  const t = tl([[3.5, 'push'], [2, null]]);
+  t.beats[0].move = 0.3;
+  const shots = planCamera(t, info);
+  const ray = planActing(t)[0];
+  for (let f = 0; f < shots[0].f1; f++) {
+    const x = -0.8 + walkAt(ray, f).dx;
+    expect(Math.abs(camAt(shots, f).target[0] - x)).toBeLessThan(0.2); // a face is 0.8 m wide
+  }
+  expect(camAt(shots, shots[0].f1 - 1).target[0]).toBeCloseTo(0.3, 1);
 });
 
 test('plan.mjs writes the shots and a whoosh for every fast one', () => {

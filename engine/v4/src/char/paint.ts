@@ -20,9 +20,14 @@ export type Pose = {
   armR: [number, number];
   legBend: number;
   breath: number;
+  /** -1 = turned to the left of the picture, 0 = to the camera, 1 = to the right */
+  turn: number;
+  /** Walking: where in the step (1 = two steps) and how big the steps are, 0-1. */
+  stride: number;
+  gait: number;
 };
 
-export const REST: Pose = { lean: 0, headTilt: 0, armL: [0.42, -0.2], armR: [0.42, -0.2], legBend: 0, breath: 0 };
+export const REST: Pose = { lean: 0, headTilt: 0, armL: [0.42, -0.2], armR: [0.42, -0.2], legBend: 0, breath: 0, turn: 0, stride: 0, gait: 0 };
 
 const SKIN = '#fcf9f4';
 const SHADE = '#d9d6ea';
@@ -100,18 +105,28 @@ export const paintChar = (
   ctx.translate(CARD_W / 2, FOOT_Y);
   ctx.scale(spec.height ?? 1, spec.height ?? 1);
 
-  // legs: thin noodles planted on the ground, then shoes
-  for (const s of [-1, 1]) {
+  const turn = pose.turn;
+  const side = Math.abs(turn);
+  const way: -1 | 1 = turn < 0 ? -1 : 1;
+  const thin = 1 - 0.2 * side; // a turned body is narrower
+
+  // legs: thin noodles planted on the ground (or stepping), then shoes; turned shoes point the same way
+  for (const s of side > 0.3 ? [way, -way] : [-1, 1]) {
+    const phase = pose.stride * Math.PI * 2 + (s > 0 ? Math.PI : 0);
+    const fx = s * 25 * (1 - 0.45 * side) + way * Math.sin(phase) * 26 * pose.gait;
+    const fy = -Math.max(0, Math.cos(phase)) * 15 * pose.gait;
+    const knee = way * 12 * pose.gait;
     const leg = () => {
-      ctx.moveTo(s * half * 0.46, -legLen - 6);
-      ctx.bezierCurveTo(s * (half * 0.5 + pose.legBend * 26), -legLen * 0.62, s * (21 + pose.legBend * 16), -legLen * 0.35, s * 25, -10);
+      ctx.moveTo(s * half * 0.46 * thin, -legLen - 6);
+      ctx.bezierCurveTo(s * (half * 0.5 * thin + pose.legBend * 26) + knee, -legLen * 0.62, fx + s * pose.legBend * 16 + knee, -legLen * 0.35 + fy, fx, fy - 10);
     };
     stroke(ctx, leg, line, 21);
     stroke(ctx, leg, bottom, 9);
+    const toe = side > 0.3 ? way : s;
     inked(ctx, () => {
-      ctx.moveTo(s * 12, 0);
-      ctx.bezierCurveTo(s * 10, -20, s * 40, -22, s * 48, -5);
-      ctx.quadraticCurveTo(s * 50, 0, s * 44, 0);
+      ctx.moveTo(fx - toe * 13, fy);
+      ctx.bezierCurveTo(fx - toe * 15, fy - 20, fx + toe * 15, fy - 22, fx + toe * 23, fy - 5);
+      ctx.quadraticCurveTo(fx + toe * 25, fy, fx + toe * 19, fy);
       ctx.closePath();
     }, spec.shoes?.color ?? '#3a3f52', line, 6);
   }
@@ -121,7 +136,35 @@ export const paintChar = (
   ctx.rotate(pose.lean);
   ctx.translate(0, -BODY - pose.breath);
 
+  // arms: noodles that bow outward, with a small round mitten
+  const seg = robot ? 36 : 47;
+  const arm = (s: -1 | 1) => {
+    const [lift, bend] = s < 0 ? pose.armL : pose.armR;
+    const sx = s * half * 0.86 * (1 - 0.45 * side);
+    const sy = 16;
+    const ex = sx + s * Math.sin(lift) * seg;
+    const ey = sy + Math.cos(lift) * seg;
+    const hx = ex + s * Math.sin(lift + bend) * seg;
+    const hy = ey + Math.cos(lift + bend) * seg;
+    const bow = 18 * Math.max(0, 1 - Math.abs(bend));
+    const path = () => {
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(2 * ex - (sx + hx) / 2 + s * Math.cos(lift) * bow, 2 * ey - (sy + hy) / 2 - Math.sin(lift) * bow, hx, hy);
+    };
+    stroke(ctx, path, line, 20);
+    stroke(ctx, path, spec.top.color, 8.5);
+    ctx.fillStyle = line;
+    ctx.beginPath();
+    ctx.arc(hx, hy, robot ? 13 : 15, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  // turned, the arm on the side it looks to is behind the body
+  const behind = side > 0.3;
+  if (behind) arm(way);
+
   // body
+  ctx.save();
+  ctx.scale(thin, 1);
   inked(ctx, () => {
     ctx.moveTo(-half * 0.8, -6);
     ctx.bezierCurveTo(-half * 1.04, 22, -half * 1.1, 76, -half, BODY);
@@ -129,32 +172,17 @@ export const paintChar = (
     ctx.bezierCurveTo(half * 1.1, 76, half * 1.04, 22, half * 0.8, -6);
     ctx.closePath();
   }, spec.top.color, line, LINE_W, () => {
+    ctx.translate(turn * 17, 0);
     (robot ? shell : TOPS[spec.top.type ?? 'tshirt'])?.(ctx, spec);
+    ctx.translate(-turn * 17, 0);
     shadeAcross(ctx, light.side, half, -12, BODY + 30);
   });
+  ctx.translate(turn * 15, 0);
   for (const x of spec.extras ?? []) EXTRAS[x]?.(ctx, spec);
+  ctx.restore();
 
-  // arms: noodles that bow outward, with a small round mitten
-  const seg = robot ? 36 : 47;
-  ([[-1, pose.armL], [1, pose.armR]] as const).forEach(([s, [lift, bend]]) => {
-    const sx = s * half * 0.86;
-    const sy = 16;
-    const ex = sx + s * Math.sin(lift) * seg;
-    const ey = sy + Math.cos(lift) * seg;
-    const hx = ex + s * Math.sin(lift + bend) * seg;
-    const hy = ey + Math.cos(lift + bend) * seg;
-    const bow = 18 * Math.max(0, 1 - Math.abs(bend));
-    const arm = () => {
-      ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo(2 * ex - (sx + hx) / 2 + s * Math.cos(lift) * bow, 2 * ey - (sy + hy) / 2 - Math.sin(lift) * bow, hx, hy);
-    };
-    stroke(ctx, arm, line, 20);
-    stroke(ctx, arm, spec.top.color, 8.5);
-    ctx.fillStyle = line;
-    ctx.beginPath();
-    ctx.arc(hx, hy, robot ? 13 : 15, 0, Math.PI * 2);
-    ctx.fill();
-  });
+  arm(behind ? (-way as -1 | 1) : -1);
+  if (!behind) arm(1);
 
   // head sits straight on the body, no neck
   ctx.translate(0, robot ? -54 : -66);
@@ -174,6 +202,9 @@ export const paintChar = (
   } else {
     HAIR[spec.hair?.style ?? 'short']?.(ctx, spec);
   }
+  // the face slides to the side it looks to and gets narrower, like a drawing on a ball
+  ctx.translate(turn * (robot ? 11 : 25), 0);
+  ctx.scale(1 - 0.15 * side, 1);
   paintFace(ctx, spec, face);
   ctx.restore();
 };

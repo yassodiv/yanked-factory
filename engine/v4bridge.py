@@ -32,7 +32,7 @@ def build_timeline(job, sbeats, total, nfr, cast, quality):
         beats.append({
             "who": e["who"], "say": (e.get("say") or "").replace("*", ""), "action": e["action"],
             "face": e.get("face") or None, "cam": e.get("cam") or None, "fx": e.get("fx") or [], "card": e.get("card") or "",
-            "react": e.get("react") or None,
+            "react": e.get("react") or None, "move": e.get("move"), "look": e.get("look") or None, "also": e.get("also") or [],
             "t0": e["t0"], "t1": e["t1"], "s0": e["s0t"], "dur": e["dur"],
             "words": [{"w": w["w"].replace("*", ""), "t0": w["t0"], "t1": w["t1"], "key": i == ki} for i, w in enumerate(ws)],
             "env": [float(v) for v in e.get("env") or []],

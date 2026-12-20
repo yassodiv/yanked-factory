@@ -1,5 +1,5 @@
 import { type Mood, moodFor } from '../char/moods.ts';
-import type { BeatV4, Timeline } from '../timeline.ts';
+import type { BeatV4, Look, Timeline } from '../timeline.ts';
 
 export const FPS = 30;
 export const frame = (t: number) => Math.round(t * FPS);
@@ -11,8 +11,10 @@ export type ActTrack = {
   faces: Face[];
   actions: Action[];
   talk: { f0: number; f1: number; env: number[] }[];
-  /** Frames in which the character crosses to or from its mark; dir = the side it is off screen on. */
-  walks: { f0: number; f1: number; dir: -1 | 1; out: boolean }[];
+  /** Where the character looks from a frame on: -1 left, 0 the camera, 1 right. */
+  looks: { f: number; turn: number }[];
+  /** Walks between two places, in metres from the mark. */
+  moves: { f0: number; f1: number; from: number; to: number }[];
 };
 
 const MIN_HOLD = 8;
@@ -40,52 +42,125 @@ export const phraseStarts = (words: { w: string }[]): number[] => {
 
 const beatMood = (b: BeatV4): Mood => (b.face ? moodFor(b.face) : (ACTION_FACE[b.action] ?? 'neutral'));
 
-/** Who makes which face, gesture and mouth movement, and when. One face per phrase, on its first word. */
-export const planActing = (t: Timeline): ActTrack[] =>
-  t.cast.map((c, ci) => {
-    const robot = c.char.kind === 'robot';
-    const k: ActTrack = { id: c.id, faces: [], actions: [], talk: [], walks: [] };
-    let n = ci;
-    const add = (f: number, mood: Mood) => {
-      const last = k.faces.at(-1);
-      if (last && f - last.f < MIN_HOLD) return false;
-      k.faces.push({ f, mood, tilt: robot ? 0 : TILTS[n++ % TILTS.length] });
-      return true;
-    };
+/** Metres from the mark to just outside the picture. */
+const OFF = 2;
+const SPEED = 1.5 / FPS; // metres a frame
+const TO_OTHER = 0.65;
+const TO_CAMERA = 0.15;
+/** Later phrases of a line get their own gesture, so a long line is not one frozen pose. */
+const MORE: Record<string, string[]> = { angry: ['jab', 'angry'], default: ['open', 'talk2', 'talk'] };
+
+/** Who makes which face, gesture, step, turn and mouth movement, and when. One face per phrase, on its first word. */
+export const planActing = (t: Timeline): ActTrack[] => {
+  const people = t.cast.map((c, ci) => {
     const first = t.beats.find((b) => b.who === c.id);
-    k.faces.push({ f: -MIN_HOLD, mood: first ? beatMood(first) : 'neutral', tilt: 0 });
-
-    t.beats.forEach((b, i) => {
-      const s0 = frame(b.s0);
-      const end = frame(b.t1);
-      if (b.who !== c.id) {
-        // the listener reacts on the key word: as told, or with the face of their own next line
-        const next = t.beats[i + 1]?.who === c.id ? beatMood(t.beats[i + 1]) : null;
-        const mood = b.react ? moodFor(b.react) : next;
-        const word = b.words.find((w) => w.key) ?? b.words.at(-1);
-        if (mood && word && mood !== k.faces.at(-1)!.mood && end - frame(b.s0 + word.t0) > MIN_HOLD) add(s0 + frame(word.t0) + 2, mood);
-        return;
-      }
-      const mood = beatMood(b);
-      const starts = b.words.length ? phraseStarts(b.words).map((w) => s0 + frame(b.words[w].t0)) : [s0];
-      // the line's own first face always wins over a reaction that came just before it
-      while (k.faces.length > 1 && starts[0] - k.faces.at(-1)!.f < MIN_HOLD) k.faces.pop();
-      const line = s0 + frame(b.dur);
-      starts.forEach((f, j) => {
-        if (!add(f, mood)) return;
-        const until = starts[j + 1] ?? line;
-        const parts = Math.ceil((until - f) / MAX_HOLD);
-        for (let p = 1; p < parts; p++) add(f + Math.round(((until - f) * p) / parts), mood);
-      });
-      if (b.words.length) k.talk.push({ f0: s0, f1: s0 + b.env.length, env: b.env });
-
-      const dir = c.x < 0 ? -1 : 1;
-      if (b.action === 'walk_in') k.walks.push({ f0: frame(b.t0), f1: s0, dir, out: false });
-      else if (b.action === 'walk_out') k.walks.push({ f0: s0 + frame(b.dur), f1: end, dir, out: true });
-      if (b.action !== 'idle') {
-        const other = t.cast.find((o) => o.id !== c.id);
-        k.actions.push({ f: starts[0] + 12, name: b.action, wind: 8, move: 5, end, side: (other ? other.x > c.x : i % 2) ? 1 : -1 });
-      }
-    });
-    return k;
+    const enters = first?.action === 'walk_in';
+    const dir = c.x < 0 ? -1 : 1;
+    const k: ActTrack = {
+      id: c.id, actions: [], talk: [], moves: [], looks: [{ f: -MIN_HOLD, turn: 0 }],
+      faces: [{ f: -MIN_HOLD, mood: first ? beatMood(first) : 'neutral', tilt: 0 }],
+    };
+    if (enters) k.moves.push({ f0: -2, f1: -1, from: dir * OFF, to: dir * OFF });
+    return { c, k, dir, robot: c.char.kind === 'robot', n: ci, at: enters ? dir * OFF : 0, on: !enters };
   });
+  type Person = (typeof people)[number];
+
+  const addFace = (p: Person, f: number, mood: Mood) => {
+    if (f - p.k.faces.at(-1)!.f < MIN_HOLD) return false;
+    p.k.faces.push({ f, mood, tilt: p.robot ? 0 : TILTS[p.n++ % TILTS.length] });
+    return true;
+  };
+  const look = (p: Person, f: number, turn: number) => {
+    const l = p.k.looks;
+    while (l.length > 1 && l.at(-1)!.f >= f) l.pop();
+    if (l.at(-1)!.turn !== turn) l.push({ f, turn });
+  };
+  /** +1 when the other one stands to the right */
+  const toward = (p: Person) => {
+    const o = people.find((x) => x !== p && x.on);
+    return o ? (o.c.x + o.at > p.c.x + p.at ? 1 : -1) : 0;
+  };
+  /** Walks to an offset from the mark, facing the way it goes; returns the frame it arrives. */
+  const walk = (p: Person, f0: number, to: number, f1 = f0 + Math.max(10, Math.round(Math.abs(to - p.at) / SPEED))) => {
+    if (Math.abs(to - p.at) < 0.02) return f0;
+    p.k.moves.push({ f0, f1, from: p.at, to });
+    look(p, f0, to > p.at ? 1 : -1);
+    p.at = to;
+    return f1;
+  };
+  const glance = (p: Person, f: number, how: Look | null | undefined, turn: number) => {
+    const d = toward(p) || 1;
+    if (how === 'around') [-0.9, 0.9, -0.6, 0].forEach((v, i) => look(p, f + i * 16, v));
+    else look(p, f, how === 'camera' ? 0 : how === 'away' ? -d * 0.7 : toward(p) * turn);
+  };
+
+  t.beats.forEach((b, i) => {
+    const s0 = frame(b.s0);
+    const end = frame(b.t1);
+    const line = s0 + frame(b.dur);
+    const p = people.find((x) => x.c.id === b.who)!;
+    let ready = s0;
+    if (b.action === 'walk_in') {
+      p.on = true;
+      ready = walk(p, frame(b.t0), b.move == null ? 0 : b.move - p.c.x, s0);
+    } else if (b.move != null) ready = walk(p, s0, b.move - p.c.x);
+
+    // the others
+    for (const q of people) {
+      if (q === p) continue;
+      const told = b.also?.find((a) => a.who === q.c.id);
+      let from = s0 + 5;
+      if (told?.action === 'walk_out') {
+        walk(q, s0 + 4, q.dir * OFF);
+        q.on = false;
+        continue;
+      }
+      if (told?.move != null) from = walk(q, b.action === 'walk_in' ? frame(b.t0) : s0, told.move - q.c.x);
+      if (q.on) glance(q, from, told?.look, 0.75);
+      // a listener reacts on the key word: as told, or with the face of their own next line
+      const next = t.beats[i + 1]?.who === q.c.id ? beatMood(t.beats[i + 1]) : null;
+      const mood = b.react ? moodFor(b.react) : next;
+      const word = b.words.find((w) => w.key) ?? b.words.at(-1);
+      if (mood && word && mood !== q.k.faces.at(-1)!.mood && end - frame(b.s0 + word.t0) > MIN_HOLD) addFace(q, s0 + frame(word.t0) + 2, mood);
+    }
+
+    // the speaker
+    const { k } = p;
+    const mood = beatMood(b);
+    const starts = b.words.length ? phraseStarts(b.words).map((w) => s0 + frame(b.words[w].t0)) : [s0];
+    // the line's own first face always wins over a reaction that came just before it
+    while (k.faces.length > 1 && starts[0] - k.faces.at(-1)!.f < MIN_HOLD) k.faces.pop();
+    starts.forEach((f, j) => {
+      if (!addFace(p, f, mood)) return;
+      const until = starts[j + 1] ?? line;
+      const parts = Math.ceil((until - f) / MAX_HOLD);
+      for (let q = 1; q < parts; q++) addFace(p, f + Math.round(((until - f) * q) / parts), mood);
+    });
+    glance(p, ready, b.look, TO_OTHER);
+    if (!b.look) {
+      starts.forEach((f, j) => {
+        if (j && f > ready + 8) look(p, f, toward(p) * (j % 2 ? TO_CAMERA : TO_OTHER));
+      });
+      if (line > ready + 8) look(p, line, toward(p) * TO_OTHER);
+    }
+    if (b.words.length) k.talk.push({ f0: s0, f1: s0 + b.env.length, env: b.env });
+    if (b.action === 'walk_out') {
+      walk(p, line, p.dir * OFF);
+      p.on = false;
+    }
+
+    if (b.action === 'idle') return;
+    const side = (toward(p) || (i % 2 ? 1 : -1)) as -1 | 1;
+    const more = MORE[b.action] ?? MORE.default;
+    const add = (f: number, name: string) => k.actions.push({ f, name, wind: 8, move: 5, end, side });
+    add(starts[0] + 12, b.action);
+    if (p.robot) return;
+    starts.slice(1).forEach((f) => {
+      const last = k.actions.at(-1)!;
+      if (f + 4 - last.f < 24 || line - f < 18) return;
+      last.end = f + 4;
+      add(f + 4, more[(k.actions.length - 1) % more.length]);
+    });
+  });
+  return people.map((p) => p.k);
+};

@@ -1,14 +1,14 @@
 import type { Mood } from './faces';
 import { stroke } from './ink';
 
-export type MouthShape = 'leaf' | 'smirk' | 'o' | 'squiggle' | 'teeth' | 'grin' | 'open';
+export type MouthShape = 'leaf' | 'smirk' | 'o' | 'squiggle' | 'teeth' | 'grin' | 'open' | 'snarl';
 
 const SHUT: Partial<Record<Mood, MouthShape>> = {
   happy: 'grin', greedy: 'grin', laugh: 'open', sob: 'open', shock: 'open', smug: 'smirk', wink: 'smirk',
-  angry: 'teeth', rage: 'teeth', surprised: 'o', scared: 'squiggle', confused: 'squiggle', embarrassed: 'squiggle',
+  rage: 'teeth', surprised: 'o', scared: 'squiggle', confused: 'squiggle', embarrassed: 'squiggle',
 };
 const OPEN: Partial<Record<Mood, MouthShape>> = {
-  angry: 'teeth', rage: 'teeth', happy: 'grin', laugh: 'grin', greedy: 'grin', smug: 'grin', wink: 'grin',
+  angry: 'snarl', rage: 'snarl', happy: 'grin', laugh: 'grin', greedy: 'grin', smug: 'grin', wink: 'grin',
   scared: 'o', shock: 'o', surprised: 'o',
 };
 
@@ -21,7 +21,7 @@ const INSIDE = '#6a1e2c';
 const TONGUE = '#e0708a';
 const TEETH = '#fffdf8';
 /** Corners of the resting leaf: positive = turned down. */
-const DROOP: Partial<Record<Mood, number>> = { sad: 10, tired: 5, worried: 6, bored: 2, squint: 0, neutral: 0 };
+const DROOP: Partial<Record<Mood, number>> = { sad: 10, tired: 5, worried: 6, angry: 9, bored: 2, squint: 0, neutral: 0 };
 
 const hole = (ctx: CanvasRenderingContext2D, line: string, path: () => void, tongueY: number, teeth: boolean) => {
   ctx.beginPath();
@@ -68,7 +68,7 @@ export const paintMouth = (ctx: CanvasRenderingContext2D, line: string, mood: Mo
       [-14, -5, 5, 14, 24].forEach((x, i) => ctx.lineTo(x, i % 2 ? 29 : 39));
     }, line, 6);
   } else if (shape === 'teeth') {
-    const h = talking ? 15 + 17 * open : 18;
+    const h = 18;
     const box = () => ctx.roundRect(-30, 37 - h / 2, 60, h, 7);
     ctx.fillStyle = TEETH;
     ctx.beginPath();
@@ -83,6 +83,33 @@ export const paintMouth = (ctx: CanvasRenderingContext2D, line: string, mood: Mo
       ctx.lineTo(30, 37);
     }, line, 3.2);
     stroke(ctx, box, line, 6);
+  } else if (shape === 'snarl') {
+    // a shout: corners pulled down and out, teeth along the top and the bottom, dark in between
+    const h = 9 + 33 * o;
+    const top = 33 - h * 0.42;
+    const path = () => {
+      ctx.moveTo(-20, top);
+      ctx.quadraticCurveTo(0, top - 5, 20, top);
+      ctx.bezierCurveTo(31, top + 2, 33 , top + h * 0.8, 27, top + h);
+      ctx.quadraticCurveTo(0, top + h * 0.86, -27, top + h);
+      ctx.bezierCurveTo(-33, top + h * 0.8, -31, top + 2, -20, top);
+      ctx.closePath();
+    };
+    ctx.beginPath();
+    path();
+    ctx.fillStyle = INSIDE;
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = TONGUE;
+    ctx.beginPath();
+    ctx.ellipse(0, top + h * 0.92, 15, h * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = TEETH;
+    ctx.fillRect(-36, top - 6, 72, 6 + Math.min(10, h * 0.3));
+    ctx.fillRect(-36, top + h - Math.min(6, h * 0.16), 72, 12);
+    ctx.restore();
+    stroke(ctx, path, line, 6);
   } else if (shape === 'grin' && !talking) {
     stroke(ctx, () => {
       ctx.moveTo(-31, 22);

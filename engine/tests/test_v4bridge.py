@@ -54,6 +54,11 @@ class Timeline(unittest.TestCase):
     def test_reaction_is_passed_on(self):
         self.assertEqual(self.build([{**sbeat("Done", 0.12), "react": "scared"}])["beats"][0]["react"], "scared")
 
+    def test_stage_directions_are_passed_on(self):
+        b = {**sbeat("Done", 0.12), "move": 0.1, "look": "camera", "also": [{"who": "bot", "move": 0.5}]}
+        out = self.build([b])["beats"][0]
+        self.assertEqual((out["move"], out["look"], out["also"]), (0.1, "camera", [{"who": "bot", "move": 0.5}]))
+
     def test_silent_beat_has_no_words(self):
         self.assertEqual(self.build([sbeat("", 0.12)])["beats"][0]["words"], [])
 

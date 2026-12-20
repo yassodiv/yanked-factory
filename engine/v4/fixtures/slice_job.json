@@ -105,7 +105,8 @@
    "cam": "push",
    "face": "smug",
    "pause": 0,
-   "note": "Ray close, proud. Push in. Twelve empty office chairs behind him."
+   "note": "Ray close, proud. Push in. Twelve empty office chairs behind him.",
+   "look": "camera"
   },
   {
    "who": "ray",
@@ -114,7 +115,9 @@
    "cam": "pull",
    "face": "smug",
    "pause": 0,
-   "note": "The camera pulls back: every chair is empty."
+   "note": "The camera pulls back: every chair is empty.",
+   "move": 0.1,
+   "look": "camera"
   },
   {
    "who": "clerk9",
@@ -123,7 +126,13 @@
    "cam": "two",
    "face": "neutral",
    "pause": 0,
-   "note": "A small white robot walks in and stops next to Ray."
+   "note": "A small white robot walks in and stops next to Ray.",
+   "also": [
+    {
+     "who": "ray",
+     "move": -0.65
+    }
+   ]
   },
   {
    "who": "ray",
@@ -132,7 +141,8 @@
    "cam": null,
    "face": "happy",
    "pause": 0,
-   "note": "Ray beams and turns to the robot."
+   "note": "Ray beams and turns to the robot.",
+   "move": -0.4
   },
   {
    "who": "clerk9",
@@ -151,7 +161,8 @@
    "cam": "face",
    "face": "surprised",
    "pause": 0,
-   "note": "Ray's smile drops."
+   "note": "Ray's smile drops.",
+   "move": -0.85
   },
   {
    "who": "clerk9",
@@ -160,7 +171,8 @@
    "cam": "over",
    "face": "neutral",
    "pause": 0,
-   "note": "Over the shoulder: robot looking up at Ray."
+   "note": "Over the shoulder: robot looking up at Ray.",
+   "move": 0.6
   },
   {
    "who": "ray",
@@ -188,7 +200,8 @@
    "cam": "low",
    "face": "angry",
    "pause": 0,
-   "note": "Ray throws his arms out."
+   "note": "Ray throws his arms out.",
+   "move": -0.25
   },
   {
    "who": "clerk9",
@@ -198,7 +211,8 @@
    "face": "neutral",
    "pause": 0.9,
    "note": "The robot points. The camera swings over the twelve empty chairs.",
-   "react": "confused"
+   "react": "confused",
+   "look": "camera"
   },
   {
    "who": "ray",
@@ -216,7 +230,8 @@
    "cam": null,
    "face": "neutral",
    "pause": 0,
-   "note": "Two-shot. The robot waits."
+   "note": "Two-shot. The robot waits.",
+   "look": "camera"
   },
   {
    "who": "ray",
@@ -225,7 +240,8 @@
    "cam": "rise",
    "face": "angry",
    "pause": 0,
-   "note": "Ray shouts, sure he has won."
+   "note": "Ray shouts, sure he has won.",
+   "move": -0.5
   },
   {
    "who": "clerk9",
@@ -235,7 +251,15 @@
    "face": "neutral",
    "pause": 1.2,
    "note": "Music cuts. Ray looks around: there is nobody else in the room.",
-   "react": "scared"
+   "react": "scared",
+   "look": "camera",
+   "also": [
+    {
+     "who": "ray",
+     "move": -0.75,
+     "look": "around"
+    }
+   ]
   },
   {
    "who": "clerk9",
@@ -245,7 +269,15 @@
    "face": "neutral",
    "pause": 0,
    "note": "The robot stands in Ray's spot, same framing as frame 1. Loops.",
-   "react": "shock"
+   "react": "sob",
+   "look": "camera",
+   "move": 0.1,
+   "also": [
+    {
+     "who": "ray",
+     "action": "walk_out"
+    }
+   ]
   }
  ],
  "props": [

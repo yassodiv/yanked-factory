@@ -26,10 +26,17 @@ test('an unknown or empty face is neutral', () => {
 });
 
 test('the mouth keeps the mood while talking', () => {
-  expect(mouthShape('angry')).toBe('teeth');
-  expect([openShape('angry'), openShape('rage')]).toEqual(['teeth', 'teeth']);
+  expect([openShape('angry'), openShape('rage')]).toEqual(['snarl', 'snarl']);
   expect([openShape('happy'), openShape('laugh')]).toEqual(['grin', 'grin']);
   expect([openShape('scared'), openShape('shock')]).toEqual(['o', 'o']);
+});
+
+test('an angry mouth opens and closes like a mouth: clenched teeth only for silent rage', () => {
+  expect(mouthShape('angry')).toBe('leaf');
+  expect(mouthShape('rage')).toBe('teeth');
+  const grid = 'roundRect(-30,'; // the box of clenched teeth
+  expect(drawn(man, 'rage')).toContain(grid);
+  for (const open of [0.15, 0.5, 1]) expect(drawn(man, 'rage', open)).not.toContain(grid);
 });
 
 test('all moods look different from each other', () => {
