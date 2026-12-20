@@ -1,1 +1,1 @@
-{ "timeline": { "frames": 30 } }
+{ "timeline": { "version": 1, "fps": 30, "frames": 30, "width": 1080, "height": 1920, "quality": "final", "set": "living", "mood": "", "props": [], "cast": [], "beats": [], "hookTitle": "", "handle": "", "draftLabel": "" } }

@@ -74,6 +74,7 @@ SETS = {
 VOICES = ["am_puck", "af_bella", "am_echo", "af_nicole", "bm_george", "af_sky"]
 LONG_WARN = 45  # seconds: warn when a reel is longer than this
 STORY_WARN = 65  # story reels may run longer
+V4_WARN = 65  # engine v4 sketches are 40-65 s
 NARRATOR = "narrator"  # beat speaker id of the voice-over (v3 F7 story format)
 NARR_VOICE = "am_onyx"  # deep, calm storyteller
 DRAFT_MIN, DRAFT_MAX = 6.0, 10.0  # grey draft length: whole beats up to DRAFT_MIN s, cut at DRAFT_MAX s
@@ -353,7 +354,8 @@ def main():
     out = job["out"]
     os.makedirs(os.path.dirname(out), exist_ok=True)
     ff = find_ffmpeg()
-    blender = find_blender()
+    v4 = job.get("engine") == "v4"  # new Remotion picture engine (engine/v4); everything else stays on Blender
+    blender = None if v4 else find_blender()
     cast = job.get("cast") or []
     if not cast:
         raise RuntimeError("The sketch has no cast")
@@ -364,7 +366,7 @@ def main():
         raise RuntimeError("The sketch has no beats")
     ids = [c["id"] for c in cast]
     for b in beats:
-        if b["who"] not in ids and b["who"] != NARRATOR:
+        if b["who"] not in ids and (v4 or b["who"] != NARRATOR):
             raise RuntimeError(f"Beat speaker '{b['who']}' is not in the cast")
         if b["who"] == NARRATOR and b.get("show") not in ids:
             b["show"] = ""
@@ -403,7 +405,7 @@ def main():
         e["t1"] = cur
         sbeats.append(e)
     total = cur + tail
-    warn = STORY_WARN if job.get("format") == "story" else LONG_WARN
+    warn = V4_WARN if v4 else STORY_WARN if job.get("format") == "story" else LONG_WARN
     if total > warn:
         say("STEP", f"Note: this reel is {total:.0f} s long. Under {warn} s gets rewatched more; consider cutting a beat.")
     nfr = int(np.ceil(total * FPS))
@@ -414,6 +416,19 @@ def main():
         e["f1"] = max(e["f0"] + 2, int(round(nxt * FPS)))
         e["env"] = envelope(e["clip"]) if e["clip"] is not None and e["who"] != NARRATOR else []
     sbeats[-1]["f1"] = nfr
+
+    if v4:
+        from v4bridge import build_timeline
+        from words import word_times
+
+        say("STEP", "Timing every word")
+        for e in sbeats:
+            e["words"] = word_times(e["clip"], SR, e["say"]) if e["clip"] is not None else []
+        tlp = os.path.join(work, "timeline.json")
+        with open(tlp, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(build_timeline(job, sbeats, total, nfr, cast, job.get("quality")), fh, ensure_ascii=False)
+        say("DONE", tlp)  # Plan 1 Task 11 replaces this stop with the render
+        return
 
     # v3 F6 grey draft: only the first whole beats up to about 6 s (never more than 10 s)
     draft = job.get("quality") == "draft"

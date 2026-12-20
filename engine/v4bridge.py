@@ -1,0 +1,76 @@
+"""Python side of engine v4: job -> timeline.json, and running the Node engine (engine/v4)."""
+import copy
+import os
+import shutil
+import subprocess
+import threading
+
+LINE = "#1b2440"  # provisional navy outline until Yasser picks one (Plan 1 Task 4)
+NODE_TIMEOUT = 6 * 3600
+
+
+def char_from_stick(stick, color):
+    """v4 look from today's stick spec: same fields + head shape (fixed by the seed) + line colour"""
+    c = copy.deepcopy(stick or {})
+    c["top"] = {"type": "tshirt", **(c.get("top") or {})}
+    c["top"].setdefault("color", color)
+    c["head"] = ("round", "squircle")[int(c.get("seed") or 0) % 2]
+    c["line"] = LINE
+    return c
+
+
+def build_timeline(job, sbeats, total, nfr, cast, quality):
+    """The contract with engine/v4/src/timeline.ts. Beat times are seconds in the reel; word times are seconds
+    from the start of the line (beat.s0); env is one mouth-opening value per frame from s0."""
+    from sketch import key_index
+
+    beats = []
+    for e in sbeats:
+        ws = e.get("words") or []
+        ki = key_index([w["w"] for w in ws], e.get("key")) if ws else -1
+        beats.append({
+            "who": e["who"], "say": (e.get("say") or "").replace("*", ""), "action": e["action"],
+            "face": e.get("face") or None, "cam": e.get("cam") or None, "fx": e.get("fx") or [], "card": e.get("card") or "",
+            "t0": e["t0"], "t1": e["t1"], "s0": e["s0t"], "dur": e["dur"],
+            "words": [{"w": w["w"].replace("*", ""), "t0": w["t0"], "t1": w["t1"], "key": i == ki} for i, w in enumerate(ws)],
+            "env": [float(v) for v in e.get("env") or []],
+        })
+    t = {
+        "version": 1, "fps": 30, "frames": nfr, "width": 1080, "height": 1920,
+        "quality": "draft" if quality == "draft" else "final",
+        "set": job.get("set") or "living", "mood": job.get("mood") or "",
+        "props": [p for p in job.get("props") or [] if isinstance(p, dict)],
+        "cast": [{"id": c["id"], "name": c.get("name") or c["id"], "color": c.get("color") or "#ffb703", "x": c["x"],
+                  "char": {**char_from_stick(c.get("stick"), c.get("color") or "#ffb703"), **(c.get("char") or {})}} for c in cast],
+        "beats": beats, "hookTitle": job.get("hook_title") or "", "handle": job.get("handle") or "@yanked.x",
+        "draftLabel": "GREY DRAFT" if quality == "draft" else "",
+    }
+    if job.get("still"):
+        t["still"] = max(0, min(nfr - 1, int(job["still"])))
+    return t
+
+
+def find_node():
+    p = shutil.which("node") or r"C:\Program Files\nodejs\node.exe"
+    if not os.path.exists(p):
+        raise RuntimeError("v4 render failed: Node.js not found")
+    return p
+
+
+def run_node(args, work):
+    """Run node in the work folder and return its output lines; on failure raise with the last 6 of them."""
+    p = subprocess.Popen([find_node(), *args], cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         text=True, encoding="utf-8", errors="replace")
+    late = threading.Event()
+    timer = threading.Timer(NODE_TIMEOUT, lambda: (late.set(), p.kill()))
+    timer.start()
+    try:
+        lines = [l.rstrip() for l in p.stdout if l.strip()]
+        rc = p.wait()
+    finally:
+        timer.cancel()
+        p.stdout.close()
+    if rc != 0:
+        why = ["timed out"] if late.is_set() else []
+        raise RuntimeError("v4 render failed: " + (" | ".join(why + lines[-6:]) or f"exit code {rc}"))
+    return lines

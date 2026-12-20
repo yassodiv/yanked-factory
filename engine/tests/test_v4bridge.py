@@ -1,0 +1,75 @@
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import v4bridge  # noqa: E402
+
+STICK = {"build": "average", "height": 1, "seed": 316413, "headwear": {"type": "cap", "color": "#2b59c3"},
+         "top": {"type": "tshirt", "color": "#ff8c42"}, "extras": []}
+
+
+def sbeat(say, t0, dur=1.0, who="max"):
+    return {"who": who, "say": say, "action": "talk", "face": "happy", "cam": None, "key": None, "fx": [], "card": "",
+            "t0": t0, "t1": t0 + dur + 0.28, "s0t": t0, "dur": dur, "clip": None, "env": [0.2] * 30,
+            "words": [{"w": w, "t0": i * 0.1, "t1": i * 0.1 + 0.1, "src": "est"} for i, w in enumerate(say.split())]}
+
+
+class Char(unittest.TestCase):
+    def test_char_from_stick_keeps_colours(self):
+        c = v4bridge.char_from_stick(STICK, "#ff8c42")
+        self.assertEqual(c["top"]["color"], "#ff8c42")
+        self.assertEqual(c["headwear"], {"type": "cap", "color": "#2b59c3"})
+        self.assertIn(c["head"], ("round", "squircle"))
+        self.assertRegex(c["line"], r"^#[0-9a-f]{6}$")
+
+    def test_char_from_stick_without_a_top_colour_uses_the_main_colour(self):
+        self.assertEqual(v4bridge.char_from_stick({"seed": 1}, "#112233")["top"]["color"], "#112233")
+
+    def test_char_from_stick_leaves_the_job_alone(self):
+        s = {"seed": 1, "top": {"type": "suit"}}
+        v4bridge.char_from_stick(s, "#112233")
+        self.assertEqual(s, {"seed": 1, "top": {"type": "suit"}})
+
+
+class Timeline(unittest.TestCase):
+    def build(self, beats, **job):
+        cast = [{"id": "max", "name": "Max", "color": "#ff8c42", "x": 0.0, "stick": STICK},
+                {"id": "bot", "name": "Bot", "color": "#3ef0ff", "x": 1.0, "stick": {"seed": 2}, "char": {"kind": "robot", "head": "rect"}}]
+        return v4bridge.build_timeline({"set": "office", "hook_title": "Hi", **job}, beats, 3.0, 90, cast, "final")
+
+    def test_build_timeline_frames(self):
+        t = self.build([sbeat("I tell people what to do", 0.12), sbeat("You fired *them* all today", 1.5)])
+        self.assertEqual((t["version"], t["fps"], t["frames"]), (1, 30, 90))
+        for b in t["beats"]:
+            ts = [w["t0"] for w in b["words"]]
+            self.assertEqual(ts, sorted(ts))
+            self.assertEqual(sum(w["key"] for w in b["words"]), 1)
+
+    def test_starred_word_is_the_key_and_loses_its_stars(self):
+        b = self.build([sbeat("You fired *them* all today", 0.12)])["beats"][0]
+        self.assertEqual([w["w"] for w in b["words"] if w["key"]], ["them"])
+        self.assertNotIn("*", b["say"])
+
+    def test_silent_beat_has_no_words(self):
+        self.assertEqual(self.build([sbeat("", 0.12)])["beats"][0]["words"], [])
+
+    def test_char_block_wins_over_the_stick_look(self):
+        bot = self.build([sbeat("Hi", 0.12)])["cast"][1]
+        self.assertEqual((bot["char"]["kind"], bot["char"]["head"]), ("robot", "rect"))
+
+
+class Node(unittest.TestCase):
+    def test_run_node_returns_the_lines(self):
+        self.assertEqual(v4bridge.run_node(["-e", "console.log('a');console.log('b')"], "."), ["a", "b"])
+
+    def test_run_node_error(self):
+        with self.assertRaises(RuntimeError) as cm:
+            v4bridge.run_node(["-e", "for(let i=1;i<=10;i++)console.log('line '+i);process.exit(1)"], ".")
+        self.assertTrue(str(cm.exception).startswith("v4 render failed"))
+        self.assertIn("line 10", str(cm.exception))
+        self.assertNotIn("line 4 ", str(cm.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()

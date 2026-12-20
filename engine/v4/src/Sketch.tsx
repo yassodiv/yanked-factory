@@ -1,8 +1,8 @@
 import { ThreeCanvas } from '@remotion/three';
 import { AbsoluteFill, useVideoConfig } from 'remotion';
+import type { Timeline } from './timeline';
 
-// Task 3 replaces this with the full Timeline from timeline.ts.
-export type SketchProps = { timeline: { frames: number } };
+export type SketchProps = { timeline: Timeline };
 
 export const Sketch = (_: SketchProps) => {
   const { width, height } = useVideoConfig();
