@@ -1,4 +1,6 @@
-# Engine
+# Engine (Blender, the live one)
+
+The new painted engine is described in `engine-v4.md`.
 
 All scripts are run by the app as `python -u engine\<script> <args>` (see `runPy` in `app\index.html`).
 
