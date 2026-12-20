@@ -118,7 +118,7 @@ def build(sketch, quality="final"):
     cast = [{**{k: v for k, v in known[i].items() if k != "bio"}, "x": at[i]} for i in sketch["cast"]]
     return {"engine": "v4", "out": out, "title": sketch["title"], "set": sketch["set"], "quality": quality,
             "mood": sketch.get("mood") or "", "music": sketch.get("music") or "auto", "shake": 1, "handle": "@yanked.x",
-            "caption": (sketch.get("captions") or {}).get("instagram", ""), "hook_title": sketch.get("hook_title") or "",
+            "caption": (sketch.get("captions") or {}).get("instagram", ""), "hook_title": sketch.get("hook_title") or "", "ending": sketch.get("ending") or "",
             "cast": cast, "beats": sketch["beats"], "props": sketch.get("props") or []}
 
 

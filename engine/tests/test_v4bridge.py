@@ -61,6 +61,16 @@ class Timeline(unittest.TestCase):
         out = self.build([b])["beats"][0]
         self.assertEqual((out["move"], out["look"], out["also"]), (0.1, "camera", [{"who": "bot", "move": 0.5}]))
 
+    def test_a_or_b_ending_holds_only_the_last_card(self):
+        t = self.build([sbeat("One two", 0.12), sbeat("A or B", 1.5)], ending="ab")
+        self.assertEqual([b["hold"] for b in t["beats"]], [False, True])
+        t = self.build([sbeat("One two", 0.12), sbeat("A or B", 1.5)])
+        self.assertEqual([b["hold"] for b in t["beats"]], [False, False])
+
+    def test_a_or_b_ending_leaves_time_to_choose(self):
+        self.assertEqual(v4bridge.tail_of({"ending": "ab"}), 1.5)
+        self.assertEqual(v4bridge.tail_of({}), 0.45)
+
     def test_silent_beat_has_no_words(self):
         self.assertEqual(self.build([sbeat("", 0.12)])["beats"][0]["words"], [])
 

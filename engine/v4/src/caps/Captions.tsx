@@ -49,12 +49,12 @@ const HookTitle = ({ title, now }: { title: string; now: number }) => {
   );
 };
 
-/** A short number or fact slammed on screen for its beat. It lands on the beat's key word, under the captions, where no face can be. */
+/** A short number or fact slammed on screen for its beat. It lands on the beat's key word, under the captions, where no face can be. A `hold` card lands with the line and stays. */
 const Card = ({ t, now }: { t: Timeline; now: number }) => {
   const b = t.beats.find((x) => {
     if (!x.card) return false;
     const a = from(x, t);
-    return now >= a && now < Math.min(x.t1 + 0.5, a + 2.6);
+    return now >= a && (x.hold || now < Math.min(x.t1 + 0.5, a + 2.6));
   });
   if (!b) return null;
   const u = now - from(b, t);
@@ -68,7 +68,7 @@ const Card = ({ t, now }: { t: Timeline; now: number }) => {
   );
 };
 const from = (b: Timeline['beats'][number], t: Timeline) =>
-  Math.max(b.s0 + (b.words.find((w) => w.key)?.t0 ?? 0), t.hookTitle ? HOOK_END + 0.05 : 0);
+  Math.max(b.s0 + (b.hold ? 0 : b.words.find((w) => w.key)?.t0 ?? 0), t.hookTitle ? HOOK_END + 0.05 : 0);
 
 const tag: CSSProperties = { position: 'absolute', fontFamily: FONT, fontSize: 34, color: 'rgba(255,255,255,0.75)', WebkitTextStroke: '5px rgba(20,20,20,0.6)', paintOrder: 'stroke fill' };
 

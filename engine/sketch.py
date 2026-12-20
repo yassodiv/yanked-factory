@@ -438,6 +438,10 @@ def main():
     # timeline
     # short lead so the hook starts at once; no gap after the punchline and a short tail, so the reel loops
     lead, gap, tail = 0.12, 0.28, 0.45
+    if v4:
+        from v4bridge import tail_of
+
+        tail = tail_of(job)
     cur = lead
     sbeats = []
     last = len(beats) - 1

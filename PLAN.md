@@ -655,3 +655,52 @@ Next:
    - Note: in Windows PowerShell 5.1, `gh ... --jq '...'` with quotes inside breaks; pipe `gh api` output to `ConvertFrom-Json` instead.
 5. Yasser opens `C:\Users\user1\YankedFactory` as the folder of a new Claude Code session.
 6. Delete the old folder `C:\Users\user1\Claude Code\Reels project factory UI` (still has the old `factory\index.html`) — only with Yasser's OK.
+
+---
+
+## Phase 1 (2026-12-20): ideas from the reels study, in the app — DONE in code, tested and fixed on the laptop 2026-12-20, real Claude answers still to test, NOT published
+Asked by Yasser (via the supervisor session): apply the best ideas from the ~150 reels he studied. Only the gaps were built; the rest already existed (spine, cold read, audit, first lines, beats with cam/look/react/fx, sets/light/music, engine sounds, part 2 ideas). Done from a cloud session: no shell on the laptop, so no browser test, no Claude call, no render. yf-build NOT bumped. Untouched copies: `backups\phase1-2026-12-20\app\index.html` and `backups\phase1-2026-12-20\PLAN.md`.
+
+What changed (all in `app\index.html`; PAINTER block, self-update, approvals, yf-build and manifest untouched):
+1. **Story engine in the script prompts.** New `STORY_RULE` (dopamine loop: stakes by line 2, a big question in line 1 inside 3 s, a fake-out: expect A, land on B, the punchline lives on the switch, a clear payoff; illusion of novelty: the least expected angle on a familiar situation). Added to `writeSpine` and `writeScript`. BRIEF, BLACK_CROWN and every old rule are unchanged. The spine now also asks for and stores `Angle`, `Stakes`, `Fake-out` lines.
+2. **5 typed first lines with scores.** `hookLab` writes one line of each type (shocking fact, question, contradiction, imagine, cold open), scores each 1-10 on curiosity, clarity, fit, and always marks Claude's pick (`e.hookBest`). Script page: button "5 first lines", each line shows type and scores, "Claude's pick" badge, Yasser taps Use it (the old button) to override. Autopilot still uses Claude's pick. The script itself is not changed until a line is used (same as before).
+3. **"In This Town" format** (`TOWN_RULE`): one impossible rule treated as normal, stated in line 1, fast, the twist comes from the rule. Pick it on the start page (Format, under "Let Claude write it") or per reel on the Idea step. Saved as `e.format = 'town'` and on ideas.
+4. **A or B ending (series mode)** (`AB_RULE`): the payoff lands, then the last short beat asks viewers to choose A or B (card shows both). Pick it on the start page (Ending) or on the Idea step: `e.ending = 'ab'`. The script and captions prompts then ask for captions that end with the A or B question and a `pinned` comment; the Publish step shows "Comment to pin" with Copy. Cold read, audit, punch up, fix-from-notes and the logic fix are told to keep the last beat and not to treat the open choice as a missing ending.
+5. **Part 2 from the winning choice.** On Numbers, "Draft replies and part 2 ideas" on an A or B reel also counts A vs B in the pasted comments (`cmtAi.votes`), shows the result, and the part 2 ideas follow the winner. "Save this idea" keeps the format and puts the Part 1 lines and the winner in the idea's notes, so the spine of Part 2 starts from them.
+- Diff: 37 lines changed, 14 lines added (the three rules and two helpers). Checked in the cloud: the main script parses (`node --check`); the page loads in jsdom with the `_test.html`-style hook and the same console errors as before; with a fake Claude: the rules reach the right prompts (and do not appear for a plain reel), spine fields are stored, 5 hooks with scores, best pick and autopilot pick work, panes show the new selects, badge, pin and vote line, part 2 idea gets format, winner and notes.
+
+NOT tested on the laptop — how to test (Claude Code on the laptop):
+1. Browser pane: copy `app\index.html` to `app\_test.html`, add `window.__t={get eps(){return eps},get ideas(){return ideas}}` before the closing `}` of the main script, open it, check: start page shows Format and Ending; Idea step shows both selects and changing one clears the spine; Script page button says "5 first lines"; Publish shows "Comment to pin" only when a pinned text exists; Numbers shows the A or B line after comments. No new console errors. Delete `_test.html`.
+2. In the installed app (real Claude): make one plain reel and one "In This Town" + A or B reel through the script step. Look at: spine has Angle/Stakes/Fake-out; the town rule is in line 1; the last beat is the A or B question with a card; captions end with A or B; the audit does not punish the open choice; 5 first lines come back with sane scores. Cost: no new Claude calls (same calls, longer prompts).
+3. Render the A or B reel once: check the A/B card is readable and the cut does not come too early after the last line.
+4. Then ask Yasser before publishing (bump yf-build), and update `docs\app.md` (new fields `format`, `ending`, `pinned`, `hookBest`, `cmtAi.votes`).
+
+Not built (proposals only, need Yasser's yes; note: a "style system" and an "SFX library" were removed from the plan on 2026-12-17):
+- Director card per scene: beats already carry cam/look/react/move/also/fx/card, the reel has set/mood/music. Gap is only a one-line "shot note" per beat for Yasser to read; no engine change.
+- Style presets: a saved "series" (cast, set, mood, music, hook title style, format, ending) applied with one tap on the Cast step.
+- Sound: action sounds, drop/appear sounds, camera whooshes, ducked music and a stinger already exist (`engine\sketch.py`, `engine\music.py`). Gap: a quiet ambience bed per set (office hum, street, park birds).
+
+### Test results on the laptop (2026-12-20)
+`_test.html` deleted, yf-build and manifest untouched.
+- [x] **1. Browser (stand-in for Claude): pass, with the bugs below.** Format and Ending on the start page and the Idea step, a change clears the spine, "5 first lines" with scores, badge and Use it, autopilot uses the best one, Comment to pin only when there is text, Copy works, A or B line on Numbers, part 2 idea keeps format, winner and lines. No rules leak into a plain reel. 390 px: nothing runs off the screen. No new console errors (only the blocked font).
+- [ ] **2. Real Claude answers: NOT done.** The installed app runs the published build, and `claude.exe` started from a session has no sign-in. Needs the new build in the app.
+- [x] **3. Render: done, the ending is too quick.** `jobs\test_phase1_ab\final.mp4` (script by Claude Code from hand, job fields as the app writes them, Kokoro voices), 28.7 s. The card is readable and covers no face, but it is on screen for only 1.5 s and the video ends 0.5 s after the last word. The card comes in on the starred word: a star on the second option would leave about 0.85 s.
+
+Bugs found (all FIXED the same day, Yasser OK'd; see below):
+1. `numbers`/`part2`: 0 votes shows "follow A" and saves "viewers picked A" in the part 2 idea; a tie also always says A, while the prompt lets Claude choose.
+2. `pinned` is left over: after switching the ending back to Punchline and writing a new script, and after "Give me a different idea", Publish still shows the old A or B comment.
+3. `hookLab`: if Claude returns an empty line, it is removed but `best` is not moved, so "Claude's pick" (and autopilot) lands on the wrong line.
+4. A or B ending: hold the last beat longer (card from the start of the beat, about 1.5 s after the last word).
+5. `AB_RULE` says the card is max 4 words, its own example has 5.
+- Older, not from Phase 1: the app's length estimate is too long. App vs real: this reel 44 / 28.7 s, Look Busy 52 / 38.3, Free Park 52 / 36.3, One Chair 52 / 39.2. So "Good length" (40-55 s) shows on reels that come out under 40 s.
+
+### Fixes (2026-12-20, Yasser: "اعمل كدا")
+- [x] 1. `winOf(votes)`: no winner on a tie or 0 votes; then part 2 idea 1 follows A and idea 2 follows B, and nothing says "viewers picked A".
+- [x] 2. `pinned` shows only on an A or B reel, and is cleared by a new script from zero and by "Give me a different idea".
+- [x] 3. `hookBest` follows the line Claude picked even when an empty line is dropped; without a usable pick the highest score wins.
+- [x] 4. The app sends `ending: "ab"` to the engine: the card comes in with the line and stays (`hold`), the reel ends 1.5 s after the last word. Other reels keep 0.45 s. The ending is part of `renderKey`, so changing it marks the video as old; old plain reels keep their key.
+- [x] 5. The A or B card may have 5 words, 24 characters.
+- [x] Length estimate: 3.8 words a second + 0.28 s a line (measured on 4 Kokoro reels, within about 2 s). Acted ElevenLabs lines are slower: Best Manager was 47 s.
+- Checked: 44 Python tests, 125 v4 tests, typecheck, every fixed case again in the browser. Rendered again: `jobs\test_phase1_ab\final_fixed.mp4`, 29.7 s, card on screen 3.0 s.
+- Open, Yasser's decision: the prompts ask for 100-135 words and call it 40-55 s, but with Kokoro that is about 33-43 s. Either ask for about 130-165 words, or keep the shorter reels and change the target.
+- Next: his yes to publish (bump yf-build), then test step 2 (real Claude) in the app.

@@ -19,6 +19,7 @@ Quality: `draft` (first seconds, half size, no blur or reflections), `preview` (
 | beat `react` | the listeners' face, from the key word on |
 | beat `also` | directions for the others: `[{"who", "move", "look", "action": "walk_out"}]` |
 | beat `fx` | `{"do": "drop" or "appear", "what": prop, "x", "y", "scale", "text", "n", "stay"}` |
+| `ending` | `"ab"`: the last beat asks the viewer A or B. Its card comes in with the line and stays, and the reel ends 1.5 s after the last word instead of 0.45 |
 | beat `audio` | a recorded line instead of Kokoro, path relative to the job file (made by `split_take.py`) |
 | cast `voice_fx` | `"robot"` |
 | cast `char` | v4-only look on top of `stick`: `{"kind": "robot", "head": "rect", "eyes": "#3ef0ff"}` |

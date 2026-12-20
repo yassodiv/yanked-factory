@@ -17,6 +17,8 @@ export type BeatV4 = {
   cam: string | null;
   fx: { do: string; what?: string; color?: string; stay?: boolean }[];
   card: string;
+  /** The A or B choice: the card comes in with the line and stays to the end of the reel. */
+  hold?: boolean;
   /** The face everyone else makes at this line. */
   react?: string | null;
   /** The speaker walks to this x (metres, 0 = middle) as the line starts. */
