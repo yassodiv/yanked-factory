@@ -30,7 +30,7 @@ const browser = {
   chromiumOptions: { gl: 'angle' },
   timeoutInMilliseconds: 120000,
   ...(existsSync(chrome) ? { browserExecutable: chrome, chromeMode: 'chrome-for-testing' } : {}),
-  onBrowserLog: (l) => (l.type === 'error' || /^(CHAR_FALLBACK|PROP_UNKNOWN)/.test(l.text)) && console.log(l.text.split('\n')[0]),
+  onBrowserLog: (l) => (l.type === 'error' || /^(CHAR_FALLBACK|PROP_UNKNOWN|FX_UNKNOWN)/.test(l.text)) && console.log(l.text.split('\n')[0]),
 };
 const serveUrl = await bundle({ entryPoint: join(here, 'src', 'index.ts') });
 const composition = await selectComposition({ serveUrl, id: 'Sketch', inputProps, ...browser });

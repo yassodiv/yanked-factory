@@ -1,0 +1,326 @@
+{
+ "title": "One Chair",
+ "one_sentence": "Brock bought one chair on a slow page and kept tapping buy, and now the chairs do not stop falling.",
+ "why": "Everyone has tapped a button again because the page was slow. With the sound off you still get it: chair after chair lands in a small kitchen. The number comes from Brock's own gym habit, so he sinks himself with his own words. The slow page is in the first line, so when Juno asks about the fridge page the viewer sees the end one second before it falls. Production: it needs no text on props, so it has the fewest engine risks of the three.",
+ "set": "kitchen",
+ "mood": "indoor_warm",
+ "music": "bouncy",
+ "hook_title": "He only bought one chair",
+ "cast": [
+  "brock",
+  "juno"
+ ],
+ "marks": {
+  "brock": -0.5,
+  "juno": 0.6
+ },
+ "props": [
+  {
+   "name": "table",
+   "x": -2.1,
+   "y": 2.8,
+   "rot": 0
+  }
+ ],
+ "beats": [
+  {
+   "who": "brock",
+   "say": "I bought one *chair* online. The page was a little slow.",
+   "action": "point",
+   "face": "happy",
+   "cam": "push",
+   "note": "A table with no chairs at the back. One chair falls and lands behind Brock. He points at it, proud.",
+   "look": "camera",
+   "move": -0.5,
+   "fx": [
+    {
+     "do": "drop",
+     "what": "chair",
+     "x": 0.05,
+     "y": 1.4,
+     "stay": true
+    }
+   ]
+  },
+  {
+   "who": "juno",
+   "say": "Good. One chair is all we *need*.",
+   "action": "nod",
+   "face": "happy",
+   "cam": "two",
+   "note": "Juno is pleased. Calm kitchen, one chair.",
+   "look": "other"
+  },
+  {
+   "who": "brock",
+   "say": "Great! Because now we have *two*!",
+   "action": "surprised",
+   "face": "surprised",
+   "cam": "wide",
+   "note": "A second chair lands as he speaks. Both look around for where it came from.",
+   "look": "around",
+   "react": "confused",
+   "pause": 0.4,
+   "fx": [
+    {
+     "do": "drop",
+     "what": "chair",
+     "x": 1,
+     "y": 1.5,
+     "stay": true
+    }
+   ]
+  },
+  {
+   "who": "juno",
+   "say": "Brock, how many times did you *tap* the button?",
+   "action": "cross_arms",
+   "face": "squint",
+   "cam": "close",
+   "note": "She turns to him slowly.",
+   "look": "other",
+   "react": "embarrassed"
+  },
+  {
+   "who": "brock",
+   "say": "Once! But nothing happened. So I tapped *again*.",
+   "action": "shrug",
+   "face": "embarrassed",
+   "cam": null,
+   "note": "A third chair lands behind him while he talks.",
+   "move": -0.65,
+   "look": "other",
+   "react": "worried",
+   "fx": [
+    {
+     "do": "drop",
+     "what": "chair",
+     "x": -1,
+     "y": 1.5,
+     "stay": true
+    }
+   ]
+  },
+  {
+   "who": "juno",
+   "say": "*Again* how many times?",
+   "action": "point",
+   "face": "angry",
+   "cam": "over",
+   "note": "She steps closer. He steps back.",
+   "move": 0.3,
+   "look": "other",
+   "react": "worried",
+   "also": [
+    {
+     "who": "brock",
+     "move": -0.9,
+     "look": "other"
+    }
+   ]
+  },
+  {
+   "who": "brock",
+   "say": "You know me. I never do just one *rep*.",
+   "action": "dance",
+   "face": "smug",
+   "cam": "low",
+   "note": "Gym pose to us. Two more chairs land, left and right.",
+   "look": "camera",
+   "react": "shock",
+   "fx": [
+    {
+     "do": "drop",
+     "what": "chair",
+     "x": 1.8,
+     "y": 1.5,
+     "stay": true
+    },
+    {
+     "do": "drop",
+     "what": "chair",
+     "x": -1.9,
+     "y": 1.5,
+     "stay": true
+    }
+   ]
+  },
+  {
+   "who": "juno",
+   "say": "How many *reps*, Brock?",
+   "action": "idle",
+   "face": "scared",
+   "cam": "face",
+   "note": "Very quiet. She already knows the answer is bad.",
+   "look": "other"
+  },
+  {
+   "who": "brock",
+   "say": "Three sets of *ten*.",
+   "action": "nod",
+   "face": "embarrassed",
+   "cam": "close",
+   "note": "He looks away while he says it. Hold on Juno doing the math.",
+   "card": "30 CHAIRS",
+   "look": "away",
+   "react": "shock",
+   "pause": 0.6
+  },
+  {
+   "who": "juno",
+   "say": "That is *thirty* chairs! We are two people!",
+   "action": "angry",
+   "face": "rage",
+   "cam": "rise",
+   "note": "Three chairs land in a second row. She walks back to show him the room.",
+   "move": 0.6,
+   "look": "other",
+   "react": "scared",
+   "fx": [
+    {
+     "do": "drop",
+     "what": "chair",
+     "x": -0.5,
+     "y": 2.05,
+     "stay": true
+    },
+    {
+     "do": "drop",
+     "what": "chair",
+     "x": 0.5,
+     "y": 2.05,
+     "stay": true
+    },
+    {
+     "do": "drop",
+     "what": "chair",
+     "x": 1.45,
+     "y": 2.05,
+     "stay": true
+    }
+   ],
+   "also": [
+    {
+     "who": "brock",
+     "look": "around"
+    }
+   ]
+  },
+  {
+   "who": "brock",
+   "say": "So now we can finally have *friends*!",
+   "action": "clap",
+   "face": "happy",
+   "cam": "two",
+   "note": "He means it. He steps toward her.",
+   "move": -0.5,
+   "look": "other",
+   "react": "bored"
+  },
+  {
+   "who": "juno",
+   "say": "And where will the friends *stand*?",
+   "action": "point",
+   "face": "angry",
+   "cam": "sweep",
+   "note": "The camera swings over the chairs, from wall to wall.",
+   "look": "away",
+   "react": "worried",
+   "pause": 0.4
+  },
+  {
+   "who": "brock",
+   "say": "They can *sit*.",
+   "action": "shrug",
+   "face": "smug",
+   "cam": "close",
+   "note": "He thinks this is a very good answer.",
+   "look": "other",
+   "react": "tired",
+   "pause": 0.6
+  },
+  {
+   "who": "juno",
+   "say": "Please tell me you only bought *chairs*.",
+   "action": "facepalm",
+   "face": "tired",
+   "cam": null,
+   "note": "Hand on her face.",
+   "look": "other",
+   "react": "embarrassed"
+  },
+  {
+   "who": "brock",
+   "say": "Chairs. And one *fridge*.",
+   "action": "talk",
+   "face": "embarrassed",
+   "cam": "two",
+   "note": "A fridge lands between them, at the back. He steps away from it.",
+   "move": -0.8,
+   "look": "away",
+   "react": "shock",
+   "pause": 0.4,
+   "fx": [
+    {
+     "do": "drop",
+     "what": "fridge",
+     "x": 0.05,
+     "y": 2.8,
+     "stay": true
+    }
+   ]
+  },
+  {
+   "who": "juno",
+   "say": "Brock. Was the fridge page *slow* too?",
+   "action": "idle",
+   "face": "scared",
+   "cam": "face",
+   "note": "She does not move. Very quiet.",
+   "look": "other",
+   "react": "worried",
+   "pause": 0.5
+  },
+  {
+   "who": "brock",
+   "say": "Very *slow*.",
+   "action": "nod",
+   "face": "scared",
+   "cam": "wide",
+   "note": "Three more fridges land in a row behind them. Both look around. Cut back to the first chair.",
+   "look": "around",
+   "react": "shock",
+   "pause": 1.2,
+   "fx": [
+    {
+     "do": "drop",
+     "what": "fridge",
+     "x": -0.82,
+     "y": 2.8,
+     "stay": true
+    },
+    {
+     "do": "drop",
+     "what": "fridge",
+     "x": 0.95,
+     "y": 2.8,
+     "stay": true
+    },
+    {
+     "do": "drop",
+     "what": "fridge",
+     "x": 1.85,
+     "y": 2.8,
+     "stay": true
+    }
+   ]
+  }
+ ],
+ "captions": {
+  "instagram": "The page was slow, so Brock tapped the button again. And again. He calls it a workout.\n\nWhat did you buy twice by mistake?\n\n#animation #comedy #onlineshopping #gym",
+  "tiktok": "Never give a gym guy a slow page. What did you buy twice by mistake? #animation #comedy #onlineshopping #gym",
+  "youtube_title": "He tapped the buy button like a workout #Shorts",
+  "youtube_description": "Brock bought one chair. The page was slow, so he tapped again. Original animated comedy by @yanked.x.\n\n#animation #comedy #onlineshopping #gym",
+  "pinned_comment": "What should Brock never buy on a slow page?"
+ }
+}

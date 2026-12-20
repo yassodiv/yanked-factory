@@ -1,0 +1,267 @@
+{
+ "title": "Look Busy",
+ "one_sentence": "Max asks Nova to make him look busy for the boss, and he looks so busy that he gets all the work.",
+ "why": "Pretending to work when the boss walks in is the same joke in every country. The lie is something you can measure: the WORK boxes around Max grow with every sentence. He builds the trap with his own words (very, very busy; I love it; I want more), and Nova, who says the truth, is sent home. The last line is her first question again, and now we are afraid of the answer. Production: the office set still has the BEST MANAGER poster and the STAFF 12 to 1 board from the first reel, so hide or change them, and clean_fx in engine/sketch.py must let the fx field text through, or the boxes will say STUFF.",
+ "set": "office",
+ "mood": "indoor_cool",
+ "music": "sneaky",
+ "hook_title": "The boss is coming",
+ "cast": [
+  "max",
+  "nova",
+  "ray"
+ ],
+ "marks": {
+  "max": -0.2,
+  "nova": -1.2,
+  "ray": 0.9
+ },
+ "props": [
+  {
+   "name": "office_chair",
+   "x": -0.5,
+   "y": 1.4,
+   "rot": 10
+  },
+  {
+   "name": "plant",
+   "x": -2,
+   "y": 2.4,
+   "rot": 0
+  }
+ ],
+ "beats": [
+  {
+   "who": "max",
+   "say": "Nova, the boss is coming! Can you make me look *busy*?",
+   "action": "jump",
+   "face": "scared",
+   "cam": "push",
+   "note": "Max jumps in front of his chair in an empty, clean office.",
+   "look": "other",
+   "move": -0.2
+  },
+  {
+   "who": "nova",
+   "say": "Great question! *How* busy?",
+   "action": "clap",
+   "face": "happy",
+   "cam": "two",
+   "note": "Nova smiles. She has all the time in the world.",
+   "look": "other",
+   "react": "worried"
+  },
+  {
+   "who": "max",
+   "say": "Very, *very* busy!",
+   "action": "wave",
+   "face": "scared",
+   "cam": "face",
+   "note": "He looks at the side where the boss will come in.",
+   "look": "away"
+  },
+  {
+   "who": "nova",
+   "say": "Done! Anything *else*?",
+   "action": "nod",
+   "face": "happy",
+   "cam": "wide",
+   "note": "Two stacks of WORK boxes slam down behind Max.",
+   "look": "camera",
+   "react": "shock",
+   "pause": 0.4,
+   "fx": [
+    {
+     "do": "drop",
+     "what": "box_stack",
+     "x": 0.6,
+     "y": 1.4,
+     "stay": true,
+     "text": "WORK"
+    },
+    {
+     "do": "drop",
+     "what": "box_stack",
+     "x": -0.25,
+     "y": 2.2,
+     "stay": true,
+     "text": "WORK"
+    }
+   ],
+   "also": [
+    {
+     "who": "max",
+     "look": "around"
+    }
+   ]
+  },
+  {
+   "who": "ray",
+   "say": "Max. What is all *this*?",
+   "action": "walk_in",
+   "face": "confused",
+   "cam": "low",
+   "note": "Ray walks in from the right and looks around at the boxes.",
+   "move": 0.9,
+   "look": "around",
+   "react": "worried"
+  },
+  {
+   "who": "max",
+   "say": "My work, boss! I love it! I always want *more*!",
+   "action": "salute",
+   "face": "smug",
+   "cam": "close",
+   "note": "Fake smile. He stands very straight.",
+   "look": "other",
+   "react": "happy",
+   "move": -0.1
+  },
+  {
+   "who": "ray",
+   "say": "*More*? Good. Then you can do mine too.",
+   "action": "nod",
+   "face": "smug",
+   "cam": "two",
+   "note": "Ray's own boxes land behind him.",
+   "look": "other",
+   "fx": [
+    {
+     "do": "drop",
+     "what": "box_stack",
+     "x": 1.55,
+     "y": 2.1,
+     "stay": true,
+     "text": "RAY'S|WORK"
+    }
+   ]
+  },
+  {
+   "who": "max",
+   "say": "Nova! Please! Make me look *less* busy!",
+   "action": "talk",
+   "face": "worried",
+   "cam": "over",
+   "note": "He steps to Nova and asks her quietly.",
+   "move": -0.35,
+   "look": "away"
+  },
+  {
+   "who": "nova",
+   "say": "Sorry! You said very, *very* busy.",
+   "action": "shrug",
+   "face": "happy",
+   "cam": null,
+   "note": "Big smile, normal loud voice. Ray can hear everything.",
+   "look": "other",
+   "react": "squint"
+  },
+  {
+   "who": "ray",
+   "say": "And you, Nova? Are you *busy* too?",
+   "action": "point",
+   "face": "squint",
+   "cam": "close",
+   "note": "Ray points past Max at Nova's empty side of the room.",
+   "look": "other"
+  },
+  {
+   "who": "nova",
+   "say": "No! I did *nothing* all day!",
+   "action": "wave",
+   "face": "happy",
+   "cam": "push",
+   "note": "So proud. Nothing behind her but a plant.",
+   "look": "camera",
+   "react": "surprised",
+   "pause": 0.6
+  },
+  {
+   "who": "ray",
+   "say": "Poor Nova. You must be so *bored*. Please go home early.",
+   "action": "sad",
+   "face": "sad",
+   "cam": "two",
+   "note": "He is really sorry for her.",
+   "look": "other",
+   "also": [
+    {
+     "who": "max",
+     "look": "around"
+    }
+   ]
+  },
+  {
+   "who": "max",
+   "say": "What? I want to go *home* early too!",
+   "action": "angry",
+   "face": "rage",
+   "cam": "low",
+   "note": "He jumps in with both arms.",
+   "move": -0.05,
+   "look": "other"
+  },
+  {
+   "who": "ray",
+   "say": "But you *love* work, Max. See you on Sunday!",
+   "action": "wave",
+   "face": "happy",
+   "cam": "wide",
+   "note": "One giant stack of boxes lands behind Max. Ray is relaxed, ready to leave.",
+   "card": "SEE YOU SUNDAY",
+   "look": "other",
+   "pause": 0.5,
+   "fx": [
+    {
+     "do": "drop",
+     "what": "box_stack",
+     "x": 0.5,
+     "y": 3,
+     "stay": true,
+     "scale": 1.5,
+     "text": "MORE|WORK"
+    }
+   ]
+  },
+  {
+   "who": "max",
+   "say": "Nova. Please. Can you make me look *sick*?",
+   "action": "sad",
+   "face": "sob",
+   "cam": "close",
+   "note": "Ray walks out. Max is small in front of the boxes. Very small voice.",
+   "move": -0.2,
+   "look": "other",
+   "also": [
+    {
+     "who": "ray",
+     "action": "walk_out"
+    }
+   ]
+  },
+  {
+   "who": "nova",
+   "say": "Great question! *How* sick?",
+   "action": "clap",
+   "face": "happy",
+   "cam": "push",
+   "note": "Same smile as beat 2, straight to us. Max slowly looks around, waiting for something to fall.",
+   "look": "camera",
+   "react": "scared",
+   "pause": 1,
+   "also": [
+    {
+     "who": "max",
+     "look": "around"
+    }
+   ]
+  }
+ ],
+ "captions": {
+  "instagram": "Max only wanted to look busy for one minute. Nova is very good at her job.\n\nWhat do you do when the boss walks in?\n\n#animation #comedy #office #worklife",
+  "tiktok": "Never look too busy. What do you do when the boss walks in? #animation #comedy #office #worklife",
+  "youtube_title": "He asked her to make him look busy #Shorts",
+  "youtube_description": "The boss is coming and Max has done nothing all day. Nova can help, a little too much. Original animated comedy by @yanked.x.\n\n#animation #comedy #office #worklife",
+  "pinned_comment": "How sick should Nova make him look?"
+ }
+}

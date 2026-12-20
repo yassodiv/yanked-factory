@@ -52,7 +52,7 @@ def clean_fx(v):
     out = []
     for ev in (v if isinstance(v, list) else [v] if isinstance(v, dict) else []):
         if isinstance(ev, dict) and ev.get("do") in FX_DOS:
-            out.append({k: ev[k] for k in ("do", "what", "x", "y", "z", "scale", "color", "n", "level", "stay", "through", "dark")
+            out.append({k: ev[k] for k in ("do", "what", "x", "y", "z", "scale", "color", "n", "level", "stay", "through", "dark", "text", "rot")
                         if k in ev and ev[k] not in (None, "")})
     return out[:3]
 
@@ -371,7 +371,7 @@ def render_v4(ff, job, work, timeline, wav, out, nout, draft):
                 say("PROGRESS", int(18 + 74 * min(1, n / nout)))
             if n % 30 == 0:
                 say("STEP", f"Rendering frame {n}/{nout}")
-        elif line.startswith(("CHAR_FALLBACK", "PROP_UNKNOWN")):
+        elif line.startswith(("CHAR_FALLBACK", "PROP_UNKNOWN", "FX_UNKNOWN")):
             say("STEP", "Note: " + line)
 
     pic = os.path.join(work, "picture.mp4")

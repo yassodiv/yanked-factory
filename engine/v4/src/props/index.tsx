@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react';
 import type { Timeline } from '../timeline';
+import { Armchair, Chair, CoffeeTable, Door, FloorLamp, Fridge, Plant, Sofa, Table, Tv } from './furniture';
 import { Block, Tube } from './kit';
+import { Bench, Bush, BusStop, Car, Rock, Sign, StreetLamp, TrafficCone, TrashCan, Tree } from './outdoor';
+import { BoxStack, Crate, Crowd, MoneyPile } from './things';
 
-type Look = { color?: string };
+/** What a job may say about a prop besides its place. Every prop stands on y = 0 and faces the camera. */
+export type Look = { color?: string; text?: string; n?: number };
 
 const OfficeChair = ({ color = '#f2a233' }: Look) => (
   <>
@@ -31,7 +35,11 @@ const OfficeChair = ({ color = '#f2a233' }: Look) => (
   </>
 );
 
-export const PROPS: Record<string, (p: Look) => ReactNode> = { office_chair: OfficeChair };
+export const PROPS: Record<string, (p: Look) => ReactNode> = {
+  office_chair: OfficeChair, sofa: Sofa, armchair: Armchair, coffee_table: CoffeeTable, table: Table, chair: Chair, tv: Tv, fridge: Fridge, door: Door,
+  plant: Plant, floor_lamp: FloorLamp, bench: Bench, street_lamp: StreetLamp, car: Car, bus_stop: BusStop, sign: Sign, crate: Crate, box_stack: BoxStack,
+  trash_can: TrashCan, traffic_cone: TrafficCone, tree: Tree, bush: Bush, rock: Rock, money_pile: MoneyPile, crowd: Crowd,
+};
 
 const reported = new Set<string>();
 
@@ -40,6 +48,7 @@ export const Props = ({ list }: { list: Timeline['props'] }) => (
   <>
     {list.map((p, i) => {
       const One = PROPS[p.name];
+      const { text, n } = p as Look;
       if (!One) {
         if (!reported.has(p.name)) console.log(`PROP_UNKNOWN ${p.name}`);
         reported.add(p.name);
@@ -47,7 +56,7 @@ export const Props = ({ list }: { list: Timeline['props'] }) => (
       }
       return (
         <group key={i} position={[p.x ?? 0, 0, -(p.y ?? 2)]} rotation={[0, ((p.rot ?? 0) * Math.PI) / 180, 0]} scale={p.scale ?? 1}>
-          <One color={p.color} />
+          <One color={p.color} text={text} n={n} />
         </group>
       );
     })}

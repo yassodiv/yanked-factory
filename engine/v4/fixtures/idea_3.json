@@ -1,0 +1,289 @@
+{
+ "title": "Free Park",
+ "one_sentence": "Bibi makes her brother Max pay for everything in a free park, so he buys the whole park from her.",
+ "why": "Everything costs money now, and people everywhere feel it. The price signs land one by one, so the trick is clear with no sound. People are on Max's side until he sees the money and wants to be the one who takes it, and then they want him to lose. Nobody pushes the last deal on him: he asks for it. His own first line comes back from Dex, and then Bibi takes the other half. Production: the joke lives on the signs, and clean_fx in engine/sketch.py removes the fx field text today, so every falling sign would say NOPE until text is allowed there.",
+ "set": "park",
+ "mood": "day",
+ "music": "funky",
+ "hook_title": "She sells the sun",
+ "cast": [
+  "max",
+  "bibi",
+  "dex"
+ ],
+ "marks": {
+  "max": -0.9,
+  "bibi": 0.9,
+  "dex": -1.3
+ },
+ "props": [
+  {
+   "name": "bench",
+   "x": -0.35,
+   "y": 1.3,
+   "rot": 0
+  },
+  {
+   "name": "tree",
+   "x": -1.5,
+   "y": 2.7,
+   "rot": 0
+  }
+ ],
+ "beats": [
+  {
+   "who": "max",
+   "say": "I love the park. Everything here is *free*.",
+   "action": "dance",
+   "face": "happy",
+   "cam": "push",
+   "note": "Max relaxed next to the tree, in front of the bench.",
+   "look": "camera",
+   "move": -0.9
+  },
+  {
+   "who": "bibi",
+   "say": "Not the *bench*. The bench is one dollar.",
+   "action": "walk_in",
+   "face": "happy",
+   "cam": "two",
+   "note": "Tiny Bibi walks in from the right. A sign lands behind the bench.",
+   "move": 0.9,
+   "look": "other",
+   "react": "surprised",
+   "fx": [
+    {
+     "do": "drop",
+     "what": "sign",
+     "x": -0.1,
+     "y": 1.9,
+     "stay": true,
+     "text": "BENCH|$1"
+    }
+   ]
+  },
+  {
+   "who": "max",
+   "say": "Then I will *stand*. Standing is free!",
+   "action": "cross_arms",
+   "face": "smug",
+   "cam": null,
+   "note": "He turns away from the bench, very pleased.",
+   "look": "away"
+  },
+  {
+   "who": "bibi",
+   "say": "Not under the *tree*. The tree is two.",
+   "action": "point",
+   "face": "neutral",
+   "cam": "over",
+   "note": "A second sign lands by the tree.",
+   "look": "other",
+   "react": "shock",
+   "fx": [
+    {
+     "do": "drop",
+     "what": "sign",
+     "x": -1.35,
+     "y": 1.9,
+     "stay": true,
+     "text": "TREE|$2"
+    }
+   ]
+  },
+  {
+   "who": "max",
+   "say": "I'm not even *using* the tree!",
+   "action": "angry",
+   "face": "angry",
+   "cam": "low",
+   "note": "Arms wide.",
+   "look": "other"
+  },
+  {
+   "who": "bibi",
+   "say": "You are standing in its *shade*.",
+   "action": "nod",
+   "face": "smug",
+   "cam": "close",
+   "note": "She says it like a lawyer. Max looks around him.",
+   "look": "other",
+   "pause": 0.4,
+   "react": "confused",
+   "also": [
+    {
+     "who": "max",
+     "look": "around"
+    }
+   ]
+  },
+  {
+   "who": "max",
+   "say": "Fine! Now I'm in the *sun*!",
+   "action": "jump",
+   "face": "laugh",
+   "cam": "wide",
+   "note": "He walks out of the shade, sure he has won.",
+   "move": 0,
+   "look": "camera"
+  },
+  {
+   "who": "bibi",
+   "say": "The sun is *three*.",
+   "action": "talk",
+   "face": "neutral",
+   "cam": "close",
+   "note": "One more sign lands behind them.",
+   "look": "other",
+   "pause": 0.6,
+   "react": "rage",
+   "fx": [
+    {
+     "do": "drop",
+     "what": "sign",
+     "x": 1.15,
+     "y": 2.3,
+     "stay": true,
+     "text": "SUN|$3"
+    }
+   ]
+  },
+  {
+   "who": "max",
+   "say": "Three? Wait. How much *money* do you make here?",
+   "action": "think",
+   "face": "greedy",
+   "cam": "push",
+   "note": "A pile of money lands behind Bibi. His face changes.",
+   "look": "other",
+   "fx": [
+    {
+     "do": "drop",
+     "what": "money_pile",
+     "x": 1.45,
+     "y": 1.4,
+     "stay": true,
+     "scale": 0.6
+    }
+   ]
+  },
+  {
+   "who": "bibi",
+   "say": "Two hundred a *day*.",
+   "action": "shrug",
+   "face": "bored",
+   "cam": null,
+   "note": "Like it is nothing.",
+   "look": "camera",
+   "react": "shock"
+  },
+  {
+   "who": "max",
+   "say": "I want to *buy* it! The bench, the tree, the sun!",
+   "action": "point",
+   "face": "greedy",
+   "cam": "two",
+   "note": "He points everywhere at once.",
+   "look": "other",
+   "react": "squint"
+  },
+  {
+   "who": "bibi",
+   "say": "For my *brother*? Five hundred.",
+   "action": "think",
+   "face": "wink",
+   "cam": "close",
+   "note": "A quick wink to us.",
+   "look": "camera",
+   "card": "PARK: $500",
+   "react": "happy"
+  },
+  {
+   "who": "max",
+   "say": "Deal! I *own* the park!",
+   "action": "dance",
+   "face": "laugh",
+   "cam": "rise",
+   "note": "The money pile behind Bibi gets much bigger. Max dances in front of the signs.",
+   "move": 0.05,
+   "look": "camera",
+   "react": "smug",
+   "fx": [
+    {
+     "do": "drop",
+     "what": "money_pile",
+     "x": 1.5,
+     "y": 1.4,
+     "stay": true,
+     "scale": 0.95
+    }
+   ],
+   "also": [
+    {
+     "who": "bibi",
+     "move": 1.2
+    }
+   ]
+  },
+  {
+   "who": "dex",
+   "say": "Cool. Can I *sit* here?",
+   "action": "walk_in",
+   "face": "tired",
+   "cam": "wide",
+   "note": "Dex walks in half asleep from the left and stops by the bench.",
+   "move": -0.9,
+   "look": "other",
+   "react": "happy"
+  },
+  {
+   "who": "max",
+   "say": "Sure! That is one *dollar*, sir!",
+   "action": "point",
+   "face": "greedy",
+   "cam": "two",
+   "note": "His first customer. Big smile.",
+   "look": "other",
+   "react": "confused"
+  },
+  {
+   "who": "dex",
+   "say": "It's a park, man. Everything here is *free*.",
+   "action": "shrug",
+   "face": "bored",
+   "cam": "over",
+   "note": "Max's smile dies slowly. He looks around at the signs.",
+   "look": "other",
+   "pause": 1,
+   "react": "shock",
+   "also": [
+    {
+     "who": "max",
+     "look": "around"
+    },
+    {
+     "who": "bibi",
+     "look": "camera"
+    }
+   ]
+  },
+  {
+   "who": "bibi",
+   "say": "I love the *park*.",
+   "action": "dance",
+   "face": "happy",
+   "cam": "push",
+   "note": "Bibi in front of her money. Same dance and same shot as beat 1. Loops.",
+   "look": "camera",
+   "react": "sob",
+   "pause": 0.3
+  }
+ ],
+ "captions": {
+  "instagram": "The bench is one dollar. The tree is two. The sun is three. Then Max had a better idea.\n\nWhich one would you pay for?\n\n#animation #comedy #park #business",
+  "tiktok": "She sold him the sun and he asked for more. Bench, tree or sun: what would you pay for? #animation #comedy #park #business",
+  "youtube_title": "She made her brother pay for the sun #Shorts",
+  "youtube_description": "Max loves the park because everything is free. Then his sister Bibi brings the price signs. Original animated comedy by @yanked.x.\n\n#animation #comedy #park #business",
+  "pinned_comment": "What should Bibi sell next?"
+ }
+}

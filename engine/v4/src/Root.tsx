@@ -3,7 +3,7 @@ import { LINE_DEFAULT } from './char/spec';
 import { Sketch, type SketchProps } from './Sketch';
 import { EMPTY } from './timeline';
 import { CardTest } from './tools/CardTest';
-import { CharSheet } from './tools/CharSheet';
+import { CharSheet, charSheetSize } from './tools/CharSheet';
 import { FaceSheet } from './tools/FaceSheet';
 import { SET_TEST_DEFAULTS, SetTest } from './tools/SetTest';
 
@@ -23,7 +23,7 @@ export const Root = () => (
       defaultProps={{ timeline: EMPTY }}
       calculateMetadata={sketchMetadata}
     />
-    <Still id="CharSheet" component={CharSheet} width={2700} height={1000} defaultProps={{ cast: [], lines: [LINE_DEFAULT] }} />
+    <Still id="CharSheet" component={CharSheet} width={2700} height={1000} defaultProps={{ cast: [], lines: [LINE_DEFAULT] }} calculateMetadata={charSheetSize} />
     <Still id="FaceSheet" component={FaceSheet} width={2400} height={1520} defaultProps={{ cast: [] }} />
     <Still id="CardTest" component={CardTest} width={1080} height={1920} defaultProps={{ cast: [], side: 'left' }} />
     <Still id="SetTest" component={SetTest} width={1080} height={1920} defaultProps={SET_TEST_DEFAULTS} />

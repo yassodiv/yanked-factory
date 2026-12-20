@@ -1,5 +1,6 @@
 import { walkAt } from '../act/motion.ts';
 import { planActing } from '../act/plan.ts';
+import { headHeight } from '../char/size.ts';
 import type { SetInfo } from '../sets/data.ts';
 import type { Timeline } from '../timeline.ts';
 
@@ -92,7 +93,7 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
     const i = Math.max(0, t.cast.findIndex((x) => x.id === id));
     const c = t.cast[i];
     const { dx } = walkAt(tracks[i], f);
-    return [c.x + (Math.abs(dx) > 1.2 ? 0 : dx), (c.char.height ?? 1) * 1.37, 0];
+    return [c.x + (Math.abs(dx) > 1.2 ? 0 : dx), headHeight(c.char), 0];
   };
   let auto = 0;
   let prev = '';

@@ -6,6 +6,7 @@ import { planActing } from './act/plan';
 import { camAt, planCamera } from './cam/plan';
 import { Captions } from './caps/Captions';
 import { REST } from './char/paint';
+import { Events } from './fx/Events';
 import { LIGHT_PRESETS, MOOD_TO_PRESET } from './light/kit';
 import { Props } from './props';
 import { setFor } from './sets';
@@ -22,7 +23,7 @@ export const Sketch = ({ timeline: t }: SketchProps) => {
   const shots = useMemo(() => (t.beats.length ? planCamera(t, SET_INFO[t.set]) : []), [t]);
   if (!shots.length) return <AbsoluteFill style={{ backgroundColor: '#808080' }} />;
 
-  const set = setFor(t.set);
+  const set = setFor(t.set, t.mood);
   const draft = t.quality === 'draft';
   const cam = camAt(shots, f);
   // whoever the camera is closest to is metered, so they always read well
@@ -48,6 +49,7 @@ export const Sketch = ({ timeline: t }: SketchProps) => {
         >
           <set.Build />
           <Props list={t.props} />
+          <Events timeline={t} frame={f} />
         </Stage>
       </ThreeCanvas>
       <Captions timeline={t} />
