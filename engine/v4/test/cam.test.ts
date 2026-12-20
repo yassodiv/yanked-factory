@@ -24,7 +24,7 @@ const NORMAL = tl([[3.5, 'push'], [2.1, 'pull'], [2.5, null], [2.1, null], [1.3,
 const QUICK = tl(Array.from({ length: 24 }, () => [0.45, null] as [number, null]), 0.1);
 const LONGLINE = tl([[11, null], [2, null]]);
 
-test.each([['normal', NORMAL], ['quick back and forth', QUICK], ['one long line', LONGLINE]])('%s: 2-4 s per shot, no gaps, no double cuts', (_, t) => {
+test.each([['normal', NORMAL], ['quick back and forth', QUICK], ['one long line', LONGLINE]])('%s: 1.3-4 s per shot, no gaps, no double cuts', (_, t) => {
   const shots = planCamera(t, info);
   expect(shots[0].f0).toBe(0);
   expect(shots.at(-1)!.f1).toBe(t.frames);
@@ -32,7 +32,7 @@ test.each([['normal', NORMAL], ['quick back and forth', QUICK], ['one long line'
     if (i) expect(s.f0).toBe(shots[i - 1].f1);
     const n = s.f1 - s.f0;
     expect(n).toBeLessThanOrEqual(120);
-    expect(n).toBeGreaterThanOrEqual(i < shots.length - 1 ? 60 : 30);
+    expect(n).toBeGreaterThanOrEqual(i < shots.length - 1 ? 40 : 30);
   });
 });
 
@@ -57,6 +57,21 @@ test('the camera a beat asks for is used, and the same idea never plays twice in
   const names = planCamera(NORMAL, info).map((s) => s.name);
   for (const n of ['push', 'pull', 'sweep', 'wide']) expect(names).toContain(n);
   names.slice(1).forEach((n, i) => expect(n).not.toBe(names[i]));
+});
+
+test('nobody says a whole line while the camera is on someone else alone', () => {
+  for (const t of [NORMAL, QUICK, tl([[3, 'push'], [1.5, 'close'], [1.4, 'close'], [0.8, 'face'], [2, null], [1, 'low'], [2.5, null]])]) {
+    const shots = planCamera(t, info);
+    for (const b of t.beats) {
+      const mid = Math.round((b.s0 + b.dur / 2) * 30);
+      const s = shots.findLast((x) => mid >= x.f0)!;
+      if (['two', 'wide', 'pull', 'sweep'].includes(s.name)) continue;
+      const c = camAt(shots, mid);
+      const me = t.cast.find((x) => x.id === b.who)!.x;
+      const other = t.cast.find((x) => x.id !== b.who)!.x;
+      expect(Math.abs(c.target[0] - me)).toBeLessThan(Math.abs(c.target[0] - other));
+    }
+  }
 });
 
 test('the sweep over the chairs has nobody in front of the lens', () => {

@@ -11,8 +11,8 @@
   "juno"
  ],
  "marks": {
-  "brock": -0.5,
-  "juno": 0.6
+  "brock": -0.55,
+  "juno": 0.95
  },
  "props": [
   {
@@ -28,17 +28,18 @@
    "say": "I bought one *chair* online. The page was a little slow.",
    "action": "point",
    "face": "happy",
-   "cam": "push",
+   "cam": "two",
    "note": "A table with no chairs at the back. One chair falls and lands behind Brock. He points at it, proud.",
    "look": "camera",
-   "move": -0.5,
+   "move": null,
    "fx": [
     {
      "do": "drop",
      "what": "chair",
-     "x": 0.05,
-     "y": 1.4,
-     "stay": true
+     "x": 0.2,
+     "y": 1.3,
+     "stay": true,
+     "color": "#ff5fa2"
     }
    ]
   },
@@ -47,7 +48,7 @@
    "say": "Good. One chair is all we *need*.",
    "action": "nod",
    "face": "happy",
-   "cam": "two",
+   "cam": "close",
    "note": "Juno is pleased. Calm kitchen, one chair.",
    "look": "other"
   },
@@ -65,9 +66,10 @@
     {
      "do": "drop",
      "what": "chair",
-     "x": 1,
-     "y": 1.5,
-     "stay": true
+     "x": -0.05,
+     "y": 2.0,
+     "stay": true,
+     "color": "#ff5fa2"
     }
    ]
   },
@@ -86,7 +88,7 @@
    "say": "Once! But nothing happened. So I tapped *again*.",
    "action": "shrug",
    "face": "embarrassed",
-   "cam": null,
+   "cam": "wide",
    "note": "A third chair lands behind him while he talks.",
    "move": -0.65,
    "look": "other",
@@ -97,7 +99,8 @@
      "what": "chair",
      "x": -1,
      "y": 1.5,
-     "stay": true
+     "stay": true,
+     "color": "#ff5fa2"
     }
    ]
   },
@@ -108,7 +111,7 @@
    "face": "angry",
    "cam": "over",
    "note": "She steps closer. He steps back.",
-   "move": 0.3,
+   "move": 0.6,
    "look": "other",
    "react": "worried",
    "also": [
@@ -134,14 +137,16 @@
      "what": "chair",
      "x": 1.8,
      "y": 1.5,
-     "stay": true
+     "stay": true,
+     "color": "#ff5fa2"
     },
     {
      "do": "drop",
      "what": "chair",
      "x": -1.9,
      "y": 1.5,
-     "stay": true
+     "stay": true,
+     "color": "#ff5fa2"
     }
    ]
   },
@@ -171,7 +176,7 @@
    "say": "That is *thirty* chairs! We are two people!",
    "action": "angry",
    "face": "rage",
-   "cam": "rise",
+   "cam": "wide",
    "note": "Three chairs land in a second row. She walks back to show him the room.",
    "move": 0.6,
    "look": "other",
@@ -182,21 +187,24 @@
      "what": "chair",
      "x": -0.5,
      "y": 2.05,
-     "stay": true
+     "stay": true,
+     "color": "#ff5fa2"
     },
     {
      "do": "drop",
      "what": "chair",
      "x": 0.5,
      "y": 2.05,
-     "stay": true
+     "stay": true,
+     "color": "#ff5fa2"
     },
     {
      "do": "drop",
      "what": "chair",
      "x": 1.45,
      "y": 2.05,
-     "stay": true
+     "stay": true,
+     "color": "#ff5fa2"
     }
    ],
    "also": [
@@ -266,7 +274,8 @@
      "what": "fridge",
      "x": 0.05,
      "y": 2.8,
-     "stay": true
+     "stay": true,
+     "color": "#e8f1ff"
     }
    ]
   },
@@ -297,21 +306,24 @@
      "what": "fridge",
      "x": -0.82,
      "y": 2.8,
-     "stay": true
+     "stay": true,
+     "color": "#e8f1ff"
     },
     {
      "do": "drop",
      "what": "fridge",
      "x": 0.95,
      "y": 2.8,
-     "stay": true
+     "stay": true,
+     "color": "#e8f1ff"
     },
     {
      "do": "drop",
      "what": "fridge",
      "x": 1.85,
      "y": 2.8,
-     "stay": true
+     "stay": true,
+     "color": "#e8f1ff"
     }
    ]
   }

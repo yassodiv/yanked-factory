@@ -71,13 +71,37 @@ class Estimate(unittest.TestCase):
         self.assertEqual(words.estimate_times(1.0, []), [])
 
 
+class FromSound(unittest.TestCase):
+    """the fallback when whisper cannot run: phrases start where the voice starts again"""
+    SR = 24000
+
+    def clip(self, *parts):
+        return np.concatenate([np.full(int(s * self.SR), 0.2 if on else 0.0, dtype=np.float32) for s, on in parts])
+
+    def test_the_next_sentence_starts_after_the_pause(self):
+        c = self.clip((1.0, 1), (0.6, 0), (1.0, 1))
+        r = words.times_from_sound(c, self.SR, ["Fine!", "Find", "the", "person"])
+        self.assertAlmostEqual(r[0]["t1"], 1.0, delta=0.05)
+        self.assertAlmostEqual(r[1]["t0"], 1.6, delta=0.05)
+        self.assertAlmostEqual(r[-1]["t1"], 2.6, delta=0.05)
+
+    def test_with_more_pauses_than_sentences_the_likely_one_is_used(self):
+        c = self.clip((0.3, 1), (0.15, 0), (1.5, 1), (0.5, 0), (0.6, 1))
+        r = words.times_from_sound(c, self.SR, "I tell all people what. Now".split())
+        self.assertAlmostEqual(r[-1]["t0"], 2.45, delta=0.05)
+
+    def test_no_pause_is_the_plain_estimate(self):
+        c = self.clip((2.0, 1))
+        self.assertAlmostEqual(words.times_from_sound(c, self.SR, ["a", "bbbb"])[-1]["t1"], 2.0, delta=0.05)
+
+
 class WordTimes(unittest.TestCase):
     def test_whisper_failure_gives_the_estimate_and_says_so(self):
         out = io.StringIO()
         with mock.patch.object(words, "_model", side_effect=RuntimeError("no model")), contextlib.redirect_stdout(out):
             r = words.word_times(np.zeros(24000, dtype=np.float32), 24000, "Best *manager* here")
         self.assertEqual([x["w"] for x in r], ["Best", "*manager*", "here"])
-        self.assertEqual(r[-1]["t1"], 1.0)
+        self.assertLessEqual(r[-1]["t1"], 1.0)
         self.assertIn("WORDS_ESTIMATED", out.getvalue())
 
 

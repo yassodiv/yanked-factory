@@ -11,7 +11,7 @@ export type Shot = { name: string; f0: number; f1: number; from: CamKey; to: Cam
   /** How far the people in the shot have walked since it began, per frame: the camera goes with them. */
   follow: number[] };
 
-const MIN = 60;
+const MIN = 40;
 const MAX = 120;
 const LOW = 0.5; // camera height, metres
 const HIGH = 1.3;
@@ -63,9 +63,12 @@ const IDEAS: Record<string, Idea> = {
 const ALIAS: Record<string, string> = { medium: 'push', high: 'rise', drift: 'orbit' };
 const AUTO = ['close', 'over', 'low', 'two', 'orbit', 'push', 'rise'];
 
+/** Shots that hold more than one person, or nobody in particular. */
+const SHARED = ['two', 'wide', 'pull', 'sweep'];
+
 const dist = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-/** Cut points with every shot 2-4 s long (the last may be 1-4 s), chosen to land on as many wanted frames as possible. */
+/** Cut points with every shot 1.3-4 s long (the last may be 1-4 s), chosen to land on as many wanted frames as possible. */
 const cuts = (want: Map<number, number>, frames: number): number[] => {
   const best: { score: number; prev: number }[] = [{ score: 0, prev: -1 }];
   const reach = (f: number, min: number) => {
@@ -109,7 +112,10 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
     const other = t.cast.find((c) => c.id === partner) ?? t.cast.find((c) => c.id !== b.who);
     const wish = on.map((x) => x.cam).find((c) => c && c !== 'auto') ?? '';
     let name = ALIAS[wish] ?? wish;
-    if (!IDEAS[name] || name === prev) {
+    // a shot on one face must not run over somebody else's line
+    const shared = on.some((x) => x.who !== b.who && frame(x.s0 + x.dur / 2) < f1);
+    if (shared && !SHARED.includes(name)) name = prev === 'two' ? 'wide' : 'two';
+    else if (!IDEAS[name] || name === prev) {
       do name = AUTO[auto++ % AUTO.length]; while (name === prev || (!other && (name === 'over' || name === 'two')));
     }
     prev = name;
@@ -118,7 +124,7 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
     const middle = (f: number) => (other ? (head(b.who, f)[0] + head(other.id, f)[0]) / 2 : head(b.who, f)[0]);
     const o: V3 = other ? head(other.id, f0) : [s[0] + 1, s[1], 0];
     const [from, to, focusOn] = IDEAS[name].make({ s, o, mid: middle(f0), side, span: Math.max(apart(f0), apart(f1)), reveal: info.reveal });
-    const where = focusOn ? () => 0 : name === 'two' || name === 'wide' || name === 'pull' ? middle : (f: number) => head(b.who, f)[0];
+    const where = focusOn ? () => 0 : SHARED.includes(name) ? middle : (f: number) => head(b.who, f)[0];
     const follow: number[] = [];
     for (let f = f0, lag = 0; f < f1; f++) {
       lag += (where(f) - where(f0) - lag) * 0.35; // a touch behind, like a hand on the camera

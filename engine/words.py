@@ -27,6 +27,34 @@ def estimate_times(dur, words):
     return _spread(words, 0.0, float(dur)) if words else []
 
 
+def times_from_sound(clip, sr, words):
+    """Without whisper: pauses in the sound are matched to the punctuation, words share each phrase by letter count."""
+    if not words:
+        return []
+    hop = int(sr * 0.01)
+    env = np.array([np.sqrt(np.mean(clip[i:i + hop] ** 2)) for i in range(0, len(clip), hop)])
+    loud = np.where(env > 0.06 * (np.percentile(env, 95) or 1))[0]
+    if not len(loud):
+        return estimate_times(len(clip) / sr, words)
+    start, end = loud[0] * 0.01, (loud[-1] + 1) * 0.01
+    gaps = [(a * 0.01 + 0.01, b * 0.01) for a, b in zip(loud, loud[1:]) if b - a > 10]
+    plain = _spread(words, start, end)
+    breaks = [i for i, w in enumerate(words[:-1]) if re.search(r"[.!?,;:\u2026]\*?$", w)]
+    # best way to give breaks to pauses, both in order: long pauses matter most, far from the expected place costs
+    best = {(-1, -1): (0.0, [])}
+    for bi, w in enumerate(breaks):
+        for gi, (a, b) in enumerate(gaps):
+            gain = min(b - a, 0.6) * 2 - abs((a + b) / 2 - plain[w]["t1"])
+            score, path = max((v for (x, y), v in best.items() if x < bi and y < gi), key=lambda v: v[0])
+            best[(bi, gi)] = (score + gain, path + [(w, a, b)])
+    path = max(best.values(), key=lambda v: v[0])[1]
+    out, first, t = [], 0, start
+    for w, a, b in path:
+        out += _spread(words[first:w + 1], t, a)
+        first, t = w + 1, b
+    return out + _spread(words[first:], t, end)
+
+
 def align(script_words, heard, dur=None):
     """One entry per script word, in order. Words whisper did not hear share the time between matched neighbours."""
     end = float(dur if dur is not None else (heard[-1][2] if heard else 0.0))
@@ -85,5 +113,5 @@ def word_times(clip, sr, text):
         heard = [(w.word, w.start, min(w.end, dur)) for s in segs for w in (s.words or [])]
     except Exception as ex:
         print(f"WORDS_ESTIMATED {ex}", flush=True)
-        return estimate_times(dur, ws)
+        return times_from_sound(clip, sr, ws)
     return align(ws, heard, dur)
