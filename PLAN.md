@@ -75,6 +75,7 @@ Goal: any idea with our cast can become a v4 video in two commands. First part o
 - **Windows Smart App Control blocks faster-whisper** (`ctranslate2\_ext...pyd`: "An Application Control policy has blocked this file"; it worked the night before). Not bypassed and not turned off: that is Yasser's decision. Fallback `words.times_from_sound` (pauses + letter count): mean difference 0.09 s from whisper on 47 words. `split_take.py` uses the fallback too then: check the cut lines by ear.
 - Not done: Clerk-9 is not in the app's cast; v4 has no station, beach, factory or farm; Library page; studio sheet in v4. The three videos use Kokoro voices (no emotion).
 - Needs his yes: publishing the app, pushing, posting, ElevenLabs credits, installs.
+- **Next reel: "Look Busy"** (Max, Nova, Ray). Yasser picked it 2026-12-20 as the best of the three. File `jobs\v4_look_busy\final.mp4` (38.3 s, Kokoro voices), captions in `docs\next-ideas.md`. Waiting for: final approval as it is, or emotional voices first (ElevenLabs: needs a paid plan for commercial use and his yes). Small leftover: the STAFF 12 to 1 board from Best Manager is still on the office wall. Free Park and One Chair stay in reserve.
 
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
