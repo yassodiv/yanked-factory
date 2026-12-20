@@ -419,6 +419,11 @@ def main():
     say("STEP", "Loading voices")
     say("PROGRESS", 1)
     clips = tts({"cast": cast + [narr], "beats": beats})
+    if v4:
+        import voicefx
+
+        fx_of = {c["id"]: c.get("voice_fx") for c in cast}
+        clips = voicefx.level([c if c is None else voicefx.apply(c, fx_of[b["who"]]) for b, c in zip(beats, clips)])
 
     # timeline
     # short lead so the hook starts at once; no gap after the punchline and a short tail, so the reel loops

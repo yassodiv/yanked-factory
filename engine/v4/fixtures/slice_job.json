@@ -20,8 +20,8 @@
    "hat_color": null,
    "glasses": false,
    "tie": "#c0392b",
-   "voice": "am_onyx",
-   "speed": 0.95,
+   "voice": "am_fenrir",
+   "speed": 1.08,
    "stick": {
     "acc_color": "#c0392b",
     "age": "adult",
@@ -56,8 +56,8 @@
    "hat_color": "#2b2d42",
    "glasses": false,
    "tie": null,
-   "voice": "am_adam",
-   "speed": 0.95,
+   "voice": "am_echo",
+   "speed": 1.05,
    "stick": {
     "acc_color": "#3ef0ff",
     "age": "adult",
@@ -93,7 +93,8 @@
     "kind": "robot",
     "head": "rect",
     "eyes": "#3ef0ff"
-   }
+   },
+   "voice_fx": "robot"
   }
  ],
  "beats": [
