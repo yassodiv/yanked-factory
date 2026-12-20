@@ -1,10 +1,20 @@
 // node render.mjs <timeline.json> <out.mp4|png> [--still N] [--frames N] [--draft]
 // Renders the silent picture of a sketch. Prints FRAME <n> per frame, like the Blender engine.
+import childProcess from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundle } from '@remotion/bundler';
-import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
+
+// Windows gives Chrome the slow Intel graphics. Remotion has no option for extra Chrome flags, so the one that asks
+// for the NVIDIA card is added where Chrome is started (before Remotion loads). Measured: 120 frames 36 s -> 25 s.
+// More than 2 pages at once fills the card's 4 GB and is not faster.
+const spawn = childProcess.spawn;
+childProcess.spawn = (cmd, args, options) =>
+  spawn(cmd, /chrome[^\\/]*\.exe$/i.test(cmd) ? ['--force_high_performance_gpu', ...args] : args, options);
+syncBuiltinESMExports();
+const { bundle } = await import('@remotion/bundler');
+const { renderMedia, renderStill, selectComposition } = await import('@remotion/renderer');
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);

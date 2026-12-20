@@ -1,6 +1,6 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-20 (app parody prompts done, v4 Tasks 0-1 done on `engine-v4`; Tasks 2-10 done, waiting for a voice pick before the final render)
+Last updated: 2026-12-20 (app parody prompts done, v4 Tasks 0-1 done on `engine-v4`; Tasks 0-11 done; waiting for Yasser's verdict on the first v4 video)
 
 ## START 2026-12-19 01:00 (Yasser 2026-12-18: "start everything 19/12 1 AM")
 Yasser's answers (2026-12-18, in chat):
@@ -46,11 +46,11 @@ Yasser's answers (2026-12-18, in chat):
   - Light kit `engine\v4\src\light\lightkit.tsx` is the skill's file (take `source\src\`, the copy in `light-kit\` is older and has no brightness cap: faces burned out).
   - Decisions: a robot's head never tilts (deadpan); new beat field `react` = the listener's face; the listener otherwise takes the face of their own next line on the key word; `render.mjs` plans the camera itself (same code as `plan.mjs`), so it does not read `plan.json`; `ap` (blur in pixels) instead of an f-stop; chairs are orange because teal ones vanished on the teal wall.
   - Fixed after looking: sweep over the chairs went behind Ray's face; SCORE card covered his brows; robot too small in the over-the-shoulder shot.
-- **WAITING: voices.** Yasser 2026-12-20: "I don't like the voices". Samples in `jobs\v4_slice\voices\` (made by a scratch script; recipe):
-  - Ray: 1 `am_fenrir` 1.08, 2 `am_michael` 1.12, 3 `am_fenrir:0.5,bm_george:0.5` 1.08, 4 `am_eric` 1.12.
-  - Clerk-9, all with a robot effect (ffmpeg `afftfilt` phase-zero mixed with the dry voice, highpass 160, light `acrusher`): 1 `af_heart` pitch 1.12, 2 `am_adam` 1.05 strong, 3 `bf_emma`, 4 `am_echo` pitch 1.2. The effect is NOT in the engine yet: add a cast field (e.g. `voice_fx: "robot"`) once he picks.
-  - Other way: ElevenLabs (connected, free plan, 684 of 10,000 monthly characters used). Not used: the design says Kokoro, and the licence of the free plan for posted reels must be checked first.
-- Next: voice pick -> effect in `sketch.py` -> final render (time it) -> contact sheet -> send to Yasser (Task 12) -> one fresh reviewer on the branch.
+- [x] **G. Voices picked by Yasser 2026-12-20:** Ray `am_fenrir` 1.08, Clerk-9 `am_echo` 1.05 + cast field `voice_fx: "robot"` (`engine\voicefx.py`). All v4 lines are levelled to the same loudness. ElevenLabs was offered, not used.
+- [x] **H. Task 11 DONE: final rendered** `jobs\v4_slice\final.mp4`, 38.9 s, 1080x1920, -15.5 LUFS, no frozen or black frames. Looked at on contact sheets (Claude cannot hear it).
+  - **Render runs on the RTX 2050 now** (Yasser asked; Chrome was on the Intel graphics, RTX at 0%). Flag `--force_high_performance_gpu`, added in `render.mjs` where Chrome is started. Whole job 342 s -> 234 s. Failed: env `SHIM_MCCOMPAT=0x800000001` (no effect). More than 2 pages at once is not faster and fills the 4 GB.
+  - Known, small: in the two-shot Ray and the robot sit close to the frame edges; captions touch Ray's chin in the closest shot.
+- **WAITING (Task 12): Yasser judges the look of the final.** If yes: one fresh reviewer on the branch, then Plan 2. If no: fix and render again (4 minutes).
 - Yasser's other answers 2026-12-20: push was OK'd for the state at `0458d5a` (done); later commits are local, ask again. App publish NOT decided (parody explained in chat). "Claude Duet": no such tool found, asked him what it is.
 
 ## Goal
