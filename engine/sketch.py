@@ -419,7 +419,7 @@ def main():
     n = len(cast)
     marks = {1: [0.0], 2: [-0.8, 0.8], 3: [-1.25, 0.0, 1.25]}.get(n) or [(-1.6 + 3.2 * i / (n - 1)) for i in range(n)]
     for c, x in zip(cast, marks):
-        c["x"] = x
+        c["x"] = float(c["x"]) if v4 and c.get("x") is not None else x
 
     say("STEP", "Loading voices")
     say("PROGRESS", 1)
