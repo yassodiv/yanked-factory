@@ -27,6 +27,12 @@ def apply(clip, name):
     return np.frombuffer(p.stdout, dtype=np.float32).copy()
 
 
-def level(clips, rms=0.1):
-    """every spoken line equally loud, so a quiet voice does not disappear next to a strong one"""
-    return [None if c is None else (c * (rms / (float(np.sqrt(np.mean(c ** 2))) or 1))).astype(np.float32) for c in clips]
+def level(clips, who, rms=0.1):
+    """Every speaker equally loud over all their lines, so a quiet voice does not disappear next to a strong one.
+    One gain per speaker: inside a voice, a shout stays louder than a whisper."""
+    gain = {}
+    for w in set(who):
+        said = [c for c, x in zip(clips, who) if x == w and c is not None]
+        if said:
+            gain[w] = rms / (float(np.sqrt(np.mean(np.concatenate(said) ** 2))) or 1)
+    return [None if c is None else (c * gain[w]).astype(np.float32) for c, w in zip(clips, who)]

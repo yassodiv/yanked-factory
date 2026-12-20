@@ -1,0 +1,34 @@
+import os
+import sys
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import split_take  # noqa: E402
+
+SR = 24000
+
+
+def sound(*parts):
+    """(seconds, loud) pieces"""
+    return np.concatenate([np.full(int(s * SR), 0.2 if loud else 0.0, dtype=np.float32) for s, loud in parts])
+
+
+class Split(unittest.TestCase):
+    def test_each_line_gets_its_own_sound_without_the_silence(self):
+        take = sound((1, True), (1.5, False), (0.5, True), (1.2, False), (2, True))
+        words = [{"t0": 0.0, "t1": 1.0}, {"t0": 2.5, "t1": 3.0}, {"t0": 4.2, "t1": 6.2}]
+        out = split_take.split(take, SR, words, [1, 1, 1])
+        for clip, want in zip(out, (1, 0.5, 2)):
+            self.assertAlmostEqual(len(clip) / SR, want, delta=0.12)
+
+    def test_a_chuckle_before_a_line_stays_with_it(self):
+        take = sound((1, True), (1.2, False), (0.4, True), (0.2, False), (1, True))
+        words = [{"t0": 0.0, "t1": 1.0}, {"t0": 2.8, "t1": 3.8}]
+        out = split_take.split(take, SR, words, [1, 1])
+        self.assertAlmostEqual(len(out[1]) / SR, 1.6, delta=0.12)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -31,10 +31,11 @@ class VoiceFx(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "whale"):
             voicefx.apply(VOICE, "whale")
 
-    def test_level_makes_every_line_as_loud_and_skips_silent_beats(self):
-        out = voicefx.level([VOICE, VOICE * 0.2, None])
-        self.assertAlmostEqual(rms(out[0]), rms(out[1]), places=4)
-        self.assertIsNone(out[2])
+    def test_level_makes_speakers_equal_but_keeps_a_shout_louder_than_a_whisper(self):
+        out = voicefx.level([VOICE, VOICE * 0.3, VOICE * 0.1, None], ["ray", "ray", "bot", "bot"])
+        self.assertAlmostEqual(rms(out[1]) / rms(out[0]), 0.3, places=3)
+        self.assertAlmostEqual(rms(np.concatenate(out[:2])), rms(out[2]), places=3)
+        self.assertIsNone(out[3])
 
 
 if __name__ == "__main__":
