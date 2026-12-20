@@ -1,7 +1,9 @@
 import { Composition, Still } from 'remotion';
+import { LINE_DEFAULT } from './char/spec';
 import { Sketch, type SketchProps } from './Sketch';
 import { EMPTY } from './timeline';
 import { CharSheet } from './tools/CharSheet';
+import { FaceSheet } from './tools/FaceSheet';
 
 export const sketchMetadata = ({ props }: { props: SketchProps }) => ({
   durationInFrames: props.timeline.frames,
@@ -19,6 +21,7 @@ export const Root = () => (
       defaultProps={{ timeline: EMPTY }}
       calculateMetadata={sketchMetadata}
     />
-    <Still id="CharSheet" component={CharSheet} width={2700} height={1000} defaultProps={{ cast: [], lines: ['#1b2440'] }} />
+    <Still id="CharSheet" component={CharSheet} width={2700} height={1000} defaultProps={{ cast: [], lines: [LINE_DEFAULT] }} />
+    <Still id="FaceSheet" component={FaceSheet} width={2400} height={1520} defaultProps={{ cast: [] }} />
   </>
 );

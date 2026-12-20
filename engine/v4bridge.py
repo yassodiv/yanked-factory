@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import threading
 
-LINE = "#1b2440"  # provisional navy outline until Yasser picks one (Plan 1 Task 4)
+LINE = "#1b2a52"  # outline navy, picked by Yasser 2026-12-20 (same as LINE_DEFAULT in v4/src/char/spec.ts)
 NODE_TIMEOUT = 6 * 3600
 
 

@@ -20,3 +20,6 @@ export type CharSpec = {
   eyes?: string;
   seed?: number;
 };
+
+/** Outline navy, picked by Yasser 2026-12-20 (same as LINE in engine/v4bridge.py). */
+export const LINE_DEFAULT = '#1b2a52';

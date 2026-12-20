@@ -2,26 +2,12 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import job from '../fixtures/slice_job.json';
 import { NEUTRAL } from '../src/char/faces';
 import { REST, forgetFallbacks, knownParts, paintChar } from '../src/char/paint';
-import type { CharSpec } from '../src/char/spec';
+import { LINE_DEFAULT, type CharSpec } from '../src/char/spec';
+import { fakeCtx } from './fakeCtx';
 
 const [ray, clerk] = job.cast.map(
-  (c) => ({ head: 'round', line: '#1b2440', ...c.stick, ...('char' in c ? c.char : {}) }) as CharSpec,
+  (c) => ({ head: 'round', line: LINE_DEFAULT, ...c.stick, ...('char' in c ? c.char : {}) }) as CharSpec,
 );
-
-/** A 2D context that accepts every call and remembers the fill colours it was given. */
-const fakeCtx = () => {
-  const fills: unknown[] = [];
-  const ctx = new Proxy({} as Record<string, unknown>, {
-    get: (t, k: string) =>
-      k in t ? t[k] : k.startsWith('create') ? () => ({ addColorStop: () => {} }) : () => {},
-    set: (t, k: string, v) => {
-      if (k === 'fillStyle') fills.push(v);
-      t[k] = v;
-      return true;
-    },
-  }) as unknown as CanvasRenderingContext2D;
-  return { ctx, fills };
-};
 
 beforeEach(forgetFallbacks);
 
