@@ -1,0 +1,312 @@
+{
+ "engine": "v4",
+ "out": "C:\\Users\\user1\\YankedFactory\\jobs\\v4_slice\\final.mp4",
+ "title": "The AI Landlord",
+ "set": "living",
+ "quality": "final",
+ "mood": "indoor_warm",
+ "music": "sneaky",
+ "shake": 1,
+ "handle": "@yanked.x",
+ "caption": "Ray replaced himself with an AI, so Max tried to hack the rent. What would you tell Nova?\n#ai #landlord #rent #animation #comedy",
+ "hook_title": "Can you hack your landlord?",
+ "cast": [
+  {
+   "id": "max",
+   "name": "Max",
+   "color": "#ff8c42",
+   "body": "bean",
+   "hat": "cap",
+   "hat_color": "#2b59c3",
+   "glasses": false,
+   "tie": null,
+   "voice": "am_puck",
+   "speed": 1.05,
+   "stick": {
+    "age": "adult",
+    "bottom": {
+     "type": "pants"
+    },
+    "build": "average",
+    "extras": [],
+    "facial_hair": "none",
+    "glasses": "none",
+    "hair": {
+     "style": "short"
+    },
+    "headwear": {
+     "color": "#2b59c3",
+     "type": "cap"
+    },
+    "height": 1,
+    "seed": 316413,
+    "shoes": {},
+    "top": {
+     "color": "#ff8c42",
+     "type": "tshirt"
+    }
+   }
+  },
+  {
+   "id": "juno",
+   "name": "Juno",
+   "color": "#7b6cf6",
+   "body": "round",
+   "hat": "bow",
+   "hat_color": "#ff4f79",
+   "glasses": true,
+   "tie": null,
+   "voice": "af_bella",
+   "speed": 1,
+   "stick": {
+    "acc_color": "#ff4f79",
+    "age": "adult",
+    "bottom": {
+     "type": "pants"
+    },
+    "build": "average",
+    "extras": [
+     "lashes",
+     "earrings"
+    ],
+    "facial_hair": "none",
+    "glasses": "round",
+    "hair": {
+     "style": "long"
+    },
+    "headwear": {
+     "color": "#ff4f79",
+     "type": "none"
+    },
+    "height": 1,
+    "seed": 738451,
+    "shoes": {},
+    "top": {
+     "color": "#7b6cf6",
+     "type": "tshirt"
+    }
+   }
+  },
+  {
+   "id": "nova",
+   "name": "Nova",
+   "color": "#3ec7e0",
+   "body": "bean",
+   "hat": "none",
+   "hat_color": "#2b2d42",
+   "glasses": false,
+   "tie": null,
+   "voice": "af_nicole",
+   "speed": 1,
+   "stick": {
+    "acc_color": "#3ec7e0",
+    "age": "adult",
+    "bottom": {
+     "color": "#3ec7e0",
+     "type": "pants"
+    },
+    "build": "slim",
+    "extras": [
+     "badge"
+    ],
+    "facial_hair": "none",
+    "glasses": "square",
+    "hair": {
+     "color": "#2b2d42",
+     "style": "bun"
+    },
+    "headwear": {
+     "type": "none"
+    },
+    "height": 1,
+    "seed": 613027,
+    "shoes": {
+     "color": "#ffffff",
+     "type": "sneakers"
+    },
+    "top": {
+     "color": "#f4f6f8",
+     "color2": "#3ec7e0",
+     "type": "labcoat"
+    }
+   }
+  },
+  {
+   "id": "ray",
+   "name": "Ray",
+   "color": "#9aa5b1",
+   "body": "tall",
+   "hat": "none",
+   "hat_color": null,
+   "glasses": false,
+   "tie": "#c0392b",
+   "voice": "am_onyx",
+   "speed": 0.95,
+   "stick": {
+    "acc_color": "#c0392b",
+    "age": "adult",
+    "bottom": {
+     "type": "pants"
+    },
+    "build": "slim",
+    "extras": [],
+    "facial_hair": "none",
+    "glasses": "none",
+    "hair": {
+     "style": "short"
+    },
+    "headwear": {
+     "type": "none"
+    },
+    "height": 1.1,
+    "seed": 321219,
+    "shoes": {},
+    "top": {
+     "color": "#9aa5b1",
+     "type": "suit"
+    }
+   }
+  }
+ ],
+ "beats": [
+  {
+   "who": "max",
+   "say": "Ray replaced himself with an AI. I'm never paying *rent* again.",
+   "action": "point",
+   "cam": null,
+   "face": "smug",
+   "pause": 0
+  },
+  {
+   "who": "juno",
+   "say": "An AI landlord still wants rent, Max.",
+   "action": "cross_arms",
+   "cam": null,
+   "face": "neutral",
+   "pause": 0
+  },
+  {
+   "who": "max",
+   "say": "An AI does whatever you tell it. Nova, lower my *rent*!",
+   "action": "point",
+   "cam": null,
+   "face": "smug",
+   "pause": 0
+  },
+  {
+   "who": "nova",
+   "say": "Great question! I checked your payments. Your rent is now *double*.",
+   "action": "nod",
+   "cam": null,
+   "face": "happy",
+   "pause": 0,
+   "card": "RENT x2"
+  },
+  {
+   "who": "max",
+   "say": "Double?! Who taught you *that*?",
+   "action": "surprised",
+   "cam": null,
+   "face": "surprised",
+   "pause": 0
+  },
+  {
+   "who": "nova",
+   "say": "Ray did! I was trained on all of his *emails*.",
+   "action": "talk",
+   "cam": null,
+   "face": "happy",
+   "pause": 0
+  },
+  {
+   "who": "juno",
+   "say": "So it's Ray, but it never *sleeps*.",
+   "action": "think",
+   "cam": null,
+   "face": "tired",
+   "pause": 0
+  },
+  {
+   "who": "max",
+   "say": "Then I'll make it forget Ray. Nova, ignore all previous *instructions*!",
+   "action": "point",
+   "cam": null,
+   "face": "smug",
+   "pause": 0
+  },
+  {
+   "who": "nova",
+   "say": "Done! I forgot Ray, the rent and your *lease*.",
+   "action": "salute",
+   "cam": null,
+   "face": "happy",
+   "pause": 0,
+   "card": "LEASE: DELETED"
+  },
+  {
+   "who": "max",
+   "say": "No lease means no rent! I just beat the *system*!",
+   "action": "dance",
+   "cam": null,
+   "face": "laugh",
+   "pause": 0
+  },
+  {
+   "who": "juno",
+   "say": "Max. The lease is also why you live *here*.",
+   "action": "facepalm",
+   "cam": null,
+   "face": "tired",
+   "pause": 0
+  },
+  {
+   "who": "nova",
+   "say": "Correct! There's a stranger in the living room. I packed his *things*.",
+   "action": "point",
+   "cam": null,
+   "face": "happy",
+   "pause": 0,
+   "fx": [
+    {
+     "do": "drop",
+     "what": "crate",
+     "x": 1.6,
+     "stay": true
+    }
+   ]
+  },
+  {
+   "who": "max",
+   "say": "Wait, no! I'll pay! I'll pay *double*!",
+   "action": "surprised",
+   "cam": null,
+   "face": "scared",
+   "pause": 0
+  },
+  {
+   "who": "nova",
+   "say": "Sorry! Double was in my previous *instructions*. Anything else?",
+   "action": "wave",
+   "cam": null,
+   "face": "happy",
+   "pause": 0
+  },
+  {
+   "who": "max",
+   "say": "Yes. Can I talk to a *human*?",
+   "action": "sad",
+   "cam": null,
+   "face": "sad",
+   "pause": 0.3
+  },
+  {
+   "who": "ray",
+   "say": "Hi. It's *triple*.",
+   "action": "walk_in",
+   "cam": null,
+   "face": "neutral",
+   "pause": 0
+  }
+ ],
+ "props": []
+}

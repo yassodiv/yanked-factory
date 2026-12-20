@@ -47,20 +47,20 @@
 **Interfaces:**
 - Produces: composition id `"Sketch"` taking `inputProps: { timeline: Timeline }` (type in Task 3), size 1080x1920, fps 30, `durationInFrames = timeline.frames` via `calculateMetadata`.
 
-- [ ] **Step 1:** Ask Yasser to confirm, then install Node.js LTS system-wide (`winget install OpenJS.NodeJS.LTS`, approved in the design). Verify: `node --version` prints v22 or later.
-- [ ] **Step 2:** Ask Yasser before `npm install` in `engine\v4` (local packages only): `remotion@4 @remotion/cli@4 @remotion/renderer@4 @remotion/bundler@4 @remotion/three@4 @react-three/fiber@9 three@0.180 react@19 react-dom@19`, dev: `typescript vitest @types/three @types/react`.
-- [ ] **Step 3:** Write `test\smoke.test.ts`: imports `Root` and asserts the module exports a function. Run `npx vitest run` → PASS.
-- [ ] **Step 4:** Render a still of an empty `Sketch` (grey background, a three.js cube) with `npx remotion still Sketch out\smoke.png --props=fixtures\empty.json`. Open the PNG and look: a cube on grey, 1080x1920.
-- [ ] **Step 5:** Commit `engine/v4` scaffold + `.gitignore`.
+- [x] **Step 1:** Ask Yasser to confirm, then install Node.js LTS system-wide (`winget install OpenJS.NodeJS.LTS`, approved in the design). Verify: `node --version` prints v22 or later.
+- [x] **Step 2:** Ask Yasser before `npm install` in `engine\v4` (local packages only): `remotion@4 @remotion/cli@4 @remotion/renderer@4 @remotion/bundler@4 @remotion/three@4 @react-three/fiber@9 three@0.180 react@19 react-dom@19`, dev: `typescript vitest @types/three @types/react`.
+- [x] **Step 3:** Write `test\smoke.test.ts`: imports `Root` and asserts the module exports a function. Run `npx vitest run` → PASS.
+- [x] **Step 4:** Render a still of an empty `Sketch` (grey background, a three.js cube) with `npx remotion still Sketch out\smoke.png --props=fixtures\empty.json`. Open the PNG and look: a cube on grey, 1080x1920.
+- [x] **Step 5:** Commit `engine/v4` scaffold + `.gitignore`.
 
 ### Task 1: Pick the idea and write the slice script
 
 **Files:**
 - Create: `engine\v4\fixtures\slice_job.json` (the job the slice renders; same fields as an app job from `renderLocal` in `app\index.html` ~line 1503, plus `"engine": "v4"`)
 
-- [ ] **Step 1:** Read the idea bank and recent reel numbers from the artifact db (`ideas/`, `sketches/` collections of slug `56dfd669-…`). Rank the top 3 ideas with Black Crown rules (`docs\black-crown.md`), each with one line why. Ask Yasser to pick (Black Crown's #1 recommended).
-- [ ] **Step 2:** Write the script with the app's rules (spine BUT/THEREFORE, every line follows the one before, punchline planted, ends on the punchline) but the v4 length: 40-65 s ≈ 100-160 words, 10-18 beats, max 2 sets of events. One set only, from: living, kitchen, office, street, park, station, beach, factory, farm. Use existing cast ids with their current `stick` specs copied from the `cast/` collection. Show the script to Yasser and wait for his OK.
-- [ ] **Step 3:** Save `slice_job.json` with `engine:"v4"`, `quality:"final"`, `out` under `jobs\v4_slice\`. Commit the fixture.
+- [x] **Step 1:** Read the idea bank and recent reel numbers from the artifact db (`ideas/`, `sketches/` collections of slug `56dfd669-…`). Rank the top 3 ideas with Black Crown rules (`docs\black-crown.md`), each with one line why. Ask Yasser to pick (Black Crown's #1 recommended).
+- [ ] **Step 2 (written, waiting for his OK):** Write the script with the app's rules (spine BUT/THEREFORE, every line follows the one before, punchline planted, ends on the punchline) but the v4 length: 40-65 s ≈ 100-160 words, 10-18 beats, max 2 sets of events. One set only, from: living, kitchen, office, street, park, station, beach, factory, farm. Use existing cast ids with their current `stick` specs copied from the `cast/` collection. Show the script to Yasser and wait for his OK.
+- [x] **Step 3:** Save `slice_job.json` with `engine:"v4"`, `quality:"final"`, `out` under `jobs\v4_slice\`. Commit the fixture.
 
 ### Task 2: Word timestamps (Python)
 
