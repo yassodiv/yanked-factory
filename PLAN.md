@@ -17,29 +17,29 @@ Yasser's answers (2026-12-18, in chat):
 - [x] **B. v4 Plan 1 Task 0 DONE** on branch `engine-v4`. Node v26.15.1 + npm 11.21.3 installed with winget (restart open terminals / the app so they see `node`). Remotion 4.0.550, three 0.180, React 19, vitest; only the Task 0 package list was installed. vitest 2/2 pass, typecheck clean. Smoke still opened and looked at: red cube on grey, 1080x1920.
   - Decision: `remotion.config.ts` uses the Chrome already on the laptop (`--chrome-mode=chrome-for-testing`), because by default Remotion downloads its own browser, and that download was not approved.
   - Known: npm skipped esbuild's postinstall script (npm's allowScripts rule); bundling works without it. `npm audit`: 5 moderate issues in `@remotion/bundler` / `studio-server` (`semver`), dev tools on this laptop only; not forced.
-- [x] **C. v4 Plan 1 Task 1: idea picked, script written, fixture saved (`engine\v4\fixtures\slice_job.json`). STOPPED HERE: waiting for Yasser's OK on the script. Do not start Task 2 before it.**
-  - Source: the artifact db. `sketches/` is empty; the reels live in `episodes/`. Numbers unchanged since 2026-12-16 (sketch 3: TT 1151, IG 293, YT 2; sketch 1: YT 1000, IG 422, TT 345). Two data points only, so the ranking is a hypothesis. Sketch 1's 7 day numbers are due 2026-12-19 to 22.
-  - Ranking (Black Crown): 1 **The AI Landlord** (same hook type as sketch 3, our best TikTok; a known AI meme; one indoor set); 2 **The Fire Has a Free Trial** (`sk05`, everyone hates cancelling a subscription; but caveman costumes + fire make it an expensive first slice); 3 **I Fired Twelve Employees** (strong first line; but the robot Clerk-9 is not in the cast, and "AI replaces the boss" overlaps with #1). Not ranked: "cave humans discovered fire" (it became #2), `sk04` Timetable (two twists fighting each other).
-  - Changes from the bank version (8 lines, ~22 s): 16 beats, 4 cast (Ray added for the last line), new ending: "Can I talk to a human?" -> Ray: "It's triple." Beat 8 plants "previous instructions", beat 14 pays it off. One event (beat 12: a crate drops), two cards, living set.
-  - Length measured with the real Kokoro voices, gaps included: **54.2 s**, 139 words (target 40-65 s). Nova's voice (`af_nicole`) is slow, so her beat 14 was cut from "Anything else I can help with?" to "Anything else?" (it sat 7 s right before the punchline).
+- [x] **C. v4 Plan 1 Task 1: script v2 written, fixture saved (`engine\v4\fixtures\slice_job.json`). WAITING for Yasser's OK on the script. Do not start Task 2 before it.**
+  - Script v1 "The AI Landlord" **rejected by Yasser 2026-12-20** ("the lines have nothing to do with each other, I want a really good idea"). Why it failed: abstract wordplay (lease, "previous instructions"), nothing visible happens. It is in git at `0458d5a`. Lesson: one everyday situation that reads with the sound off; every line answers the one before; trouble grows on screen.
+  - v2 **"The Late Key"**: chosen by a panel (3 writers + 1 judge). Scores /60: The Late Key 51, The Line 46 (a queue for nothing; Max ends up selling his spot: good backup), The Locked Door 42, Of Course I Remember You 38.
+  - Measured with the real Kokoro voices: **42.5 s**, 127 words, 15 beats. Street set, morning; cast Max, Juno, Otis, Ray. `note` on each beat = what the viewer sees.
+  - Build needs: a key jingle sound (new, loud: keys can't be shown), a crowd that grows in 4 steps (beats 3, 5, 6, 7), a door and a BAKERY sign.
   - Script:
-    1. Max: Ray replaced himself with an AI. I'm never paying *rent* again.
-    2. Juno: An AI landlord still wants rent, Max.
-    3. Max: An AI does whatever you tell it. Nova, lower my *rent*!
-    4. Nova: Great question! I checked your payments. Your rent is now *double*.
-    5. Max: Double?! Who taught you *that*?
-    6. Nova: Ray did! I was trained on all of his *emails*.
-    7. Juno: So it's Ray, but it never *sleeps*.
-    8. Max: Then I'll make it forget Ray. Nova, ignore all previous *instructions*!
-    9. Nova: Done! I forgot Ray, the rent and your *lease*.
-    10. Max: No lease means no rent! I just beat the *system*!
-    11. Juno: Max. The lease is also why you live *here*.
-    12. Nova: Correct! There's a stranger in the living room. I packed his *things*.
-    13. Max: Wait, no! I'll pay! I'll pay *double*!
-    14. Nova: Sorry! Double was in my previous *instructions*. Anything else?
-    15. Max: Yes. Can I talk to a *human*?
-    16. Ray: Hi. It's *triple*.
-  - Next: Yasser OKs or edits the script -> Task 2 (needs his yes for `pip install faster-whisper` and the ~0.5 GB model).
+    1. Max: Nine *o'clock*! Why is this bakery still closed?
+    2. Juno: Maybe the person with the *key* is sick.
+    3. Max: No, *lazy*! It's my first day working here, and I'm locked out!
+    4. Juno: First day? So who has the *key*?
+    5. Max: Some lazy person, still *sleeping*, while we stand here hungry!
+    6. Otis: Sleeping? I drove a bus forty years, *never* late. Fire him!
+    7. Max: Yes! Fire him! No *second* chances!
+    8. Juno: Max, what is that *noise* in your pocket?
+    9. Max: Just some *keys* my new boss gave me. Why?
+    10. Juno: No *reason*. Look, here comes your boss.
+    11. Ray: Why are fifty people standing *outside* my bakery?
+    12. Max: Boss! Somebody forgot to open the *door*. You must fire him!
+    13. Ray: Max. What is the *job* I gave you?
+    14. Max: Easy! Every morning at eight, I open the... *door*.
+    15. Max: So... who likes *second* chances?
+  - Yasser's other answers 2026-12-20: faster-whisper install + model OK (pip package installed; check the model finished downloading); push OK (main + `engine-v4` pushed at `a3e9ac4` / `0458d5a`; later commits are local). App publish NOT decided: he asked what parody means, explained in chat. He asked to be reached through "Claude Duet": no such tool found, asked him what it is.
+  - Next: Yasser OKs or edits the script -> Task 2.
 
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.

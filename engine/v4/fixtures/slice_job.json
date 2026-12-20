@@ -1,15 +1,15 @@
 {
  "engine": "v4",
  "out": "C:\\Users\\user1\\YankedFactory\\jobs\\v4_slice\\final.mp4",
- "title": "The AI Landlord",
- "set": "living",
+ "title": "The Late Key",
+ "set": "street",
  "quality": "final",
- "mood": "indoor_warm",
+ "mood": "morning",
  "music": "sneaky",
  "shake": 1,
  "handle": "@yanked.x",
- "caption": "Ray replaced himself with an AI, so Max tried to hack the rent. What would you tell Nova?\n#ai #landlord #rent #animation #comedy",
- "hook_title": "Can you hack your landlord?",
+ "caption": "First day at the bakery. Max is furious at whoever forgot to open the door. Tag the friend who does this.\n#firstday #work #relatable #animation #comedy",
+ "hook_title": "Who didn't open the bakery?",
  "cast": [
   {
    "id": "max",
@@ -88,46 +88,48 @@
    }
   },
   {
-   "id": "nova",
-   "name": "Nova",
-   "color": "#3ec7e0",
+   "id": "otis",
+   "name": "Otis",
+   "color": "#0f7c80",
    "body": "bean",
    "hat": "none",
    "hat_color": "#2b2d42",
    "glasses": false,
    "tie": null,
-   "voice": "af_nicole",
-   "speed": 1,
+   "voice": "bm_george",
+   "speed": 0.9,
    "stick": {
-    "acc_color": "#3ec7e0",
-    "age": "adult",
+    "acc_color": "#ffd23f",
+    "age": "old",
     "bottom": {
-     "color": "#3ec7e0",
+     "color": "#1d2b53",
      "type": "pants"
     },
-    "build": "slim",
+    "build": "broad",
     "extras": [
+     "tie",
      "badge"
     ],
-    "facial_hair": "none",
+    "facial_hair": "walrus",
     "glasses": "square",
     "hair": {
-     "color": "#2b2d42",
-     "style": "bun"
+     "color": "#5a5650",
+     "style": "short"
     },
     "headwear": {
-     "type": "none"
+     "color": "#0f7c80",
+     "type": "cap"
     },
-    "height": 1,
-    "seed": 613027,
+    "height": 1.05,
+    "seed": 482441,
     "shoes": {
-     "color": "#ffffff",
-     "type": "sneakers"
+     "color": "#1a1a1a",
+     "type": "boots"
     },
     "top": {
-     "color": "#f4f6f8",
-     "color2": "#3ec7e0",
-     "type": "labcoat"
+     "color": "#0f7c80",
+     "color2": "#f4f1e8",
+     "type": "uniform"
     }
    }
   },
@@ -171,142 +173,186 @@
  "beats": [
   {
    "who": "max",
-   "say": "Ray replaced himself with an AI. I'm never paying *rent* again.",
-   "action": "point",
+   "say": "Nine *o'clock*! Why is this bakery still closed?",
+   "action": "angry",
    "cam": null,
-   "face": "smug",
-   "pause": 0
+   "face": "angry",
+   "pause": 0,
+   "note": "Max shouts at a closed door under a BAKERY sign. Juno stands calmly behind him. They are the only two people in line.",
+   "card": "OPENS 8:00. NOW IT'S 9:00"
   },
   {
    "who": "juno",
-   "say": "An AI landlord still wants rent, Max.",
-   "action": "cross_arms",
+   "say": "Maybe the person with the *key* is sick.",
+   "action": "shrug",
    "cam": null,
    "face": "neutral",
-   "pause": 0
+   "pause": 0,
+   "note": "Juno shrugs. Max spins away from the door to face her."
   },
   {
    "who": "max",
-   "say": "An AI does whatever you tell it. Nova, lower my *rent*!",
+   "say": "No, *lazy*! It's my first day working here, and I'm locked out!",
    "action": "point",
    "cam": null,
-   "face": "smug",
-   "pause": 0
-  },
-  {
-   "who": "nova",
-   "say": "Great question! I checked your payments. Your rent is now *double*.",
-   "action": "nod",
-   "cam": null,
-   "face": "happy",
+   "face": "angry",
    "pause": 0,
-   "card": "RENT x2"
-  },
-  {
-   "who": "max",
-   "say": "Double?! Who taught you *that*?",
-   "action": "surprised",
-   "cam": null,
-   "face": "surprised",
-   "pause": 0
-  },
-  {
-   "who": "nova",
-   "say": "Ray did! I was trained on all of his *emails*.",
-   "action": "talk",
-   "cam": null,
-   "face": "happy",
-   "pause": 0
-  },
-  {
-   "who": "juno",
-   "say": "So it's Ray, but it never *sleeps*.",
-   "action": "think",
-   "cam": null,
-   "face": "tired",
-   "pause": 0
-  },
-  {
-   "who": "max",
-   "say": "Then I'll make it forget Ray. Nova, ignore all previous *instructions*!",
-   "action": "point",
-   "cam": null,
-   "face": "smug",
-   "pause": 0
-  },
-  {
-   "who": "nova",
-   "say": "Done! I forgot Ray, the rent and your *lease*.",
-   "action": "salute",
-   "cam": null,
-   "face": "happy",
-   "pause": 0,
-   "card": "LEASE: DELETED"
-  },
-  {
-   "who": "max",
-   "say": "No lease means no rent! I just beat the *system*!",
-   "action": "dance",
-   "cam": null,
-   "face": "laugh",
-   "pause": 0
-  },
-  {
-   "who": "juno",
-   "say": "Max. The lease is also why you live *here*.",
-   "action": "facepalm",
-   "cam": null,
-   "face": "tired",
-   "pause": 0
-  },
-  {
-   "who": "nova",
-   "say": "Correct! There's a stranger in the living room. I packed his *things*.",
-   "action": "point",
-   "cam": null,
-   "face": "happy",
-   "pause": 0,
+   "note": "Max points at himself, then at the closed door right beside him. Two hungry people join the line behind Juno.",
    "fx": [
     {
-     "do": "drop",
-     "what": "crate",
-     "x": 1.6,
+     "do": "appear",
+     "what": "crowd",
+     "n": 2,
+     "stay": true
+    }
+   ]
+  },
+  {
+   "who": "juno",
+   "say": "First day? So who has the *key*?",
+   "action": "think",
+   "cam": null,
+   "face": "confused",
+   "pause": 0,
+   "note": "Juno tilts her head and looks Max up and down, starting to wonder."
+  },
+  {
+   "who": "max",
+   "say": "Some lazy person, still *sleeping*, while we stand here hungry!",
+   "action": "angry",
+   "cam": null,
+   "face": "angry",
+   "pause": 0,
+   "note": "Max turns to the line and throws his arms up like he is giving a speech. More people stop to listen. The line is now a small crowd.",
+   "fx": [
+    {
+     "do": "appear",
+     "what": "crowd",
+     "n": 5,
+     "stay": true
+    }
+   ]
+  },
+  {
+   "who": "otis",
+   "say": "Sleeping? I drove a bus forty years, *never* late. Fire him!",
+   "action": "walk_in",
+   "cam": null,
+   "face": "angry",
+   "pause": 0,
+   "note": "Old Otis walks in slowly, stops next to Max and shakes with anger. The crowd behind him doubles.",
+   "fx": [
+    {
+     "do": "appear",
+     "what": "crowd",
+     "n": 9,
      "stay": true
     }
    ]
   },
   {
    "who": "max",
-   "say": "Wait, no! I'll pay! I'll pay *double*!",
-   "action": "surprised",
-   "cam": null,
-   "face": "scared",
-   "pause": 0
-  },
-  {
-   "who": "nova",
-   "say": "Sorry! Double was in my previous *instructions*. Anything else?",
-   "action": "wave",
+   "say": "Yes! Fire him! No *second* chances!",
+   "action": "jump",
    "cam": null,
    "face": "happy",
-   "pause": 0
+   "pause": 0,
+   "note": "Max jumps up and down like a leader and the whole crowd, now filling the street, jumps with him. Max's pocket jingles on every jump.",
+   "card": "JINGLE JINGLE",
+   "fx": [
+    {
+     "do": "appear",
+     "what": "crowd",
+     "n": 16,
+     "stay": true
+    }
+   ]
+  },
+  {
+   "who": "juno",
+   "say": "Max, what is that *noise* in your pocket?",
+   "action": "point",
+   "cam": null,
+   "face": "confused",
+   "pause": 0,
+   "note": "Everybody stops jumping at once. Juno points at Max's pocket and the camera pushes in on it."
   },
   {
    "who": "max",
-   "say": "Yes. Can I talk to a *human*?",
-   "action": "sad",
+   "say": "Just some *keys* my new boss gave me. Why?",
+   "action": "shrug",
    "cam": null,
-   "face": "sad",
-   "pause": 0.3
+   "face": "happy",
+   "pause": 0,
+   "note": "Max shrugs with a big innocent smile. The locked door is exactly behind his head. Juno slowly looks from his pocket to the door."
+  },
+  {
+   "who": "juno",
+   "say": "No *reason*. Look, here comes your boss.",
+   "action": "point",
+   "cam": null,
+   "face": "smug",
+   "pause": 0,
+   "note": "Juno takes one slow step away from Max and points to the side of the street. All heads turn that way."
   },
   {
    "who": "ray",
-   "say": "Hi. It's *triple*.",
+   "say": "Why are fifty people standing *outside* my bakery?",
    "action": "walk_in",
    "cam": null,
+   "face": "angry",
+   "pause": 0,
+   "note": "Ray walks in and the crowd opens to let him pass. He stops face to face with Max, in front of the closed door."
+  },
+  {
+   "who": "max",
+   "say": "Boss! Somebody forgot to open the *door*. You must fire him!",
+   "action": "salute",
+   "cam": null,
+   "face": "smug",
+   "pause": 0,
+   "note": "Max salutes proudly. Behind him Otis and the crowd nod hard. Juno covers her face."
+  },
+  {
+   "who": "ray",
+   "say": "Max. What is the *job* I gave you?",
+   "action": "cross_arms",
+   "cam": null,
    "face": "neutral",
-   "pause": 0
+   "pause": 0,
+   "note": "Ray crosses his arms and stares with no expression. The crowd stops nodding."
+  },
+  {
+   "who": "max",
+   "say": "Easy! Every morning at eight, I open the... *door*.",
+   "action": "surprised",
+   "cam": null,
+   "face": "scared",
+   "pause": 1.0,
+   "note": "Max starts with a proud smile. It freezes, then drops on the last word. Two seconds of silence. Every head in the crowd turns to him together."
+  },
+  {
+   "who": "max",
+   "say": "So... who likes *second* chances?",
+   "action": "shrug",
+   "cam": null,
+   "face": "embarrassed",
+   "pause": 0,
+   "note": "Max gives a tiny shrug and a weak smile. Otis, Juno, Ray and the whole crowd cross their arms at the same moment. One last small jingle, then cut to black."
   }
  ],
- "props": []
+ "props": [
+  {
+   "name": "door",
+   "x": 0,
+   "y": 2.4,
+   "rot": 0
+  },
+  {
+   "name": "sign",
+   "x": 1.2,
+   "y": 2.4,
+   "rot": 0
+  }
+ ]
 }
