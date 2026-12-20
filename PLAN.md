@@ -99,6 +99,7 @@ One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3
 |---|---|---|---|---|---|---|---|---|
 | 1 | Sketch 1 "Eleven Alarms on a Saturday" | 2026-12-13 (no exact time) | "Max, that's your eleventh alarm. It's Saturday." | 36 s | only an early check (~16 h after noon, IG/TT ~4 h): TT 345 / YT 1000 / IG 422 | due 2026-12-19 → 22 | IG skip 28.6%, watch 11 s | posted before the sprint; 0 shares/comments |
 | 2 | Sketch 3 "Max's Side Hustle Empire" (old title "The last message") | 2026-12-15 ~18:35 | "Somebody just paid me five dollars to do absolutely nothing." | | 31 h check: TT 1151 / YT **2** / IG 293 | due 2026-12-21 → 24 | | posted before the sprint; audit 24/50; YT 2 views: check it's not a typo |
+| 3 | **Best Manager** (first v4 reel, Ray + Clerk-9) | 2026-12-20 07:12 or a little before (Yasser said "uploaded"; exact time and links asked) | "I fired twelve people today. Best manager in the company." | 39.5 s if the Kokoro file (asked which file) | due 24 h after posting | due 7 days after posting | | new look + new character + new format length: three new variables at once, so read the numbers as a first signal only. Beat: TT 1151, IG skip < 28.6%, IG watch > 11 s, 1+ share |
 
 ### Blockers log (anything that stopped a reel: date, what, fixed?)
 - (none yet)
