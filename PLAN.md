@@ -14,6 +14,9 @@ Yasser's answers (2026-12-18, in chat):
 - [x] **A. App prompts: public-figure parody policy. DONE in code on main, NOT published, yf-build not bumped.** `app\index.html`: BRIEF hard rules, studio rule (+ the `name` hint, which said "not a famous person"), trends rule, QC item `safe`.
   - Tested with `_test.html` (deleted): page starts, every section opens, no JS errors (only the blocked font); BRIEF, QC and the studio prompt carry the new text. The trends prompt is a text edit only (Deep search needs the installed app). No real Claude call was made.
   - Left as is: Story format lines (generic roles only, parked format) and the media kit prompt ("original characters only, no real people"), which is not one of the 4 listed places. Yasser may want the media kit line changed once a parody reel is posted.
+- [x] **B. v4 Plan 1 Task 0 DONE** on branch `engine-v4`. Node v26.15.1 + npm 11.21.3 installed with winget (restart open terminals / the app so they see `node`). Remotion 4.0.550, three 0.180, React 19, vitest; only the Task 0 package list was installed. vitest 2/2 pass, typecheck clean. Smoke still opened and looked at: red cube on grey, 1080x1920.
+  - Decision: `remotion.config.ts` uses the Chrome already on the laptop (`--chrome-mode=chrome-for-testing`), because by default Remotion downloads its own browser, and that download was not approved.
+  - Known: npm skipped esbuild's postinstall script (npm's allowScripts rule); bundling works without it. `npm audit`: 5 moderate issues in `@remotion/bundler` / `studio-server` (`semver`), dev tools on this laptop only; not forced.
 
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.

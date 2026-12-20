@@ -20,3 +20,7 @@ desktop.ini
 
 # Temporary test copies of the app
 app/_test.html
+
+# Engine v4 (Remotion)
+engine/v4/node_modules/
+engine/v4/out/
