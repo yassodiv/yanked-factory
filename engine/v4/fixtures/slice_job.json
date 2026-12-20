@@ -1,138 +1,16 @@
 {
  "engine": "v4",
  "out": "C:\\Users\\user1\\YankedFactory\\jobs\\v4_slice\\final.mp4",
- "title": "The Late Key",
- "set": "street",
+ "title": "Best Manager",
+ "set": "office",
  "quality": "final",
- "mood": "morning",
- "music": "sneaky",
+ "mood": "indoor_cool",
+ "music": "bouncy",
  "shake": 1,
  "handle": "@yanked.x",
- "caption": "First day at the bakery. Max is furious at whoever forgot to open the door. Tag the friend who does this.\n#firstday #work #relatable #animation #comedy",
- "hook_title": "Who didn't open the bakery?",
+ "caption": "He fired twelve people and hired one robot. Then he gave it an order. Tag a manager.\n#office #manager #robot #animation #comedy",
+ "hook_title": "12 people out. 1 robot in.",
  "cast": [
-  {
-   "id": "max",
-   "name": "Max",
-   "color": "#ff8c42",
-   "body": "bean",
-   "hat": "cap",
-   "hat_color": "#2b59c3",
-   "glasses": false,
-   "tie": null,
-   "voice": "am_puck",
-   "speed": 1.05,
-   "stick": {
-    "age": "adult",
-    "bottom": {
-     "type": "pants"
-    },
-    "build": "average",
-    "extras": [],
-    "facial_hair": "none",
-    "glasses": "none",
-    "hair": {
-     "style": "short"
-    },
-    "headwear": {
-     "color": "#2b59c3",
-     "type": "cap"
-    },
-    "height": 1,
-    "seed": 316413,
-    "shoes": {},
-    "top": {
-     "color": "#ff8c42",
-     "type": "tshirt"
-    }
-   }
-  },
-  {
-   "id": "juno",
-   "name": "Juno",
-   "color": "#7b6cf6",
-   "body": "round",
-   "hat": "bow",
-   "hat_color": "#ff4f79",
-   "glasses": true,
-   "tie": null,
-   "voice": "af_bella",
-   "speed": 1,
-   "stick": {
-    "acc_color": "#ff4f79",
-    "age": "adult",
-    "bottom": {
-     "type": "pants"
-    },
-    "build": "average",
-    "extras": [
-     "lashes",
-     "earrings"
-    ],
-    "facial_hair": "none",
-    "glasses": "round",
-    "hair": {
-     "style": "long"
-    },
-    "headwear": {
-     "color": "#ff4f79",
-     "type": "none"
-    },
-    "height": 1,
-    "seed": 738451,
-    "shoes": {},
-    "top": {
-     "color": "#7b6cf6",
-     "type": "tshirt"
-    }
-   }
-  },
-  {
-   "id": "otis",
-   "name": "Otis",
-   "color": "#0f7c80",
-   "body": "bean",
-   "hat": "none",
-   "hat_color": "#2b2d42",
-   "glasses": false,
-   "tie": null,
-   "voice": "bm_george",
-   "speed": 0.9,
-   "stick": {
-    "acc_color": "#ffd23f",
-    "age": "old",
-    "bottom": {
-     "color": "#1d2b53",
-     "type": "pants"
-    },
-    "build": "broad",
-    "extras": [
-     "tie",
-     "badge"
-    ],
-    "facial_hair": "walrus",
-    "glasses": "square",
-    "hair": {
-     "color": "#5a5650",
-     "style": "short"
-    },
-    "headwear": {
-     "color": "#0f7c80",
-     "type": "cap"
-    },
-    "height": 1.05,
-    "seed": 482441,
-    "shoes": {
-     "color": "#1a1a1a",
-     "type": "boots"
-    },
-    "top": {
-     "color": "#0f7c80",
-     "color2": "#f4f1e8",
-     "type": "uniform"
-    }
-   }
-  },
   {
    "id": "ray",
    "name": "Ray",
@@ -168,190 +46,274 @@
      "type": "suit"
     }
    }
+  },
+  {
+   "id": "clerk9",
+   "name": "Clerk-9",
+   "color": "#3ef0ff",
+   "body": "bean",
+   "hat": "none",
+   "hat_color": "#2b2d42",
+   "glasses": false,
+   "tie": null,
+   "voice": "am_adam",
+   "speed": 0.95,
+   "stick": {
+    "acc_color": "#3ef0ff",
+    "age": "adult",
+    "bottom": {
+     "color": "#e9edf2",
+     "type": "pants"
+    },
+    "build": "slim",
+    "extras": [
+     "badge"
+    ],
+    "facial_hair": "none",
+    "glasses": "none",
+    "hair": {
+     "style": "bald"
+    },
+    "headwear": {
+     "type": "none"
+    },
+    "height": 0.8,
+    "seed": 909009,
+    "shoes": {
+     "color": "#c9d1da",
+     "type": "shoes"
+    },
+    "top": {
+     "color": "#f4f6f8",
+     "color2": "#1a1a1a",
+     "type": "tshirt"
+    }
+   },
+   "char": {
+    "kind": "robot",
+    "head": "rect",
+    "eyes": "#3ef0ff"
+   }
   }
  ],
  "beats": [
   {
-   "who": "max",
-   "say": "Nine *o'clock*! Why is this bakery still closed?",
-   "action": "angry",
-   "cam": null,
-   "face": "angry",
-   "pause": 0,
-   "note": "Max shouts at a closed door under a BAKERY sign. Juno stands calmly behind him. They are the only two people in line.",
-   "card": "OPENS 8:00. NOW IT'S 9:00"
-  },
-  {
-   "who": "juno",
-   "say": "Maybe the person with the *key* is sick.",
-   "action": "shrug",
-   "cam": null,
-   "face": "neutral",
-   "pause": 0,
-   "note": "Juno shrugs. Max spins away from the door to face her."
-  },
-  {
-   "who": "max",
-   "say": "No, *lazy*! It's my first day working here, and I'm locked out!",
-   "action": "point",
-   "cam": null,
-   "face": "angry",
-   "pause": 0,
-   "note": "Max points at himself, then at the closed door right beside him. Two hungry people join the line behind Juno.",
-   "fx": [
-    {
-     "do": "appear",
-     "what": "crowd",
-     "n": 2,
-     "stay": true
-    }
-   ]
-  },
-  {
-   "who": "juno",
-   "say": "First day? So who has the *key*?",
-   "action": "think",
-   "cam": null,
-   "face": "confused",
-   "pause": 0,
-   "note": "Juno tilts her head and looks Max up and down, starting to wonder."
-  },
-  {
-   "who": "max",
-   "say": "Some lazy person, still *sleeping*, while we stand here hungry!",
-   "action": "angry",
-   "cam": null,
-   "face": "angry",
-   "pause": 0,
-   "note": "Max turns to the line and throws his arms up like he is giving a speech. More people stop to listen. The line is now a small crowd.",
-   "fx": [
-    {
-     "do": "appear",
-     "what": "crowd",
-     "n": 5,
-     "stay": true
-    }
-   ]
-  },
-  {
-   "who": "otis",
-   "say": "Sleeping? I drove a bus forty years, *never* late. Fire him!",
-   "action": "walk_in",
-   "cam": null,
-   "face": "angry",
-   "pause": 0,
-   "note": "Old Otis walks in slowly, stops next to Max and shakes with anger. The crowd behind him doubles.",
-   "fx": [
-    {
-     "do": "appear",
-     "what": "crowd",
-     "n": 9,
-     "stay": true
-    }
-   ]
-  },
-  {
-   "who": "max",
-   "say": "Yes! Fire him! No *second* chances!",
-   "action": "jump",
-   "cam": null,
-   "face": "happy",
-   "pause": 0,
-   "note": "Max jumps up and down like a leader and the whole crowd, now filling the street, jumps with him. Max's pocket jingles on every jump.",
-   "card": "JINGLE JINGLE",
-   "fx": [
-    {
-     "do": "appear",
-     "what": "crowd",
-     "n": 16,
-     "stay": true
-    }
-   ]
-  },
-  {
-   "who": "juno",
-   "say": "Max, what is that *noise* in your pocket?",
-   "action": "point",
-   "cam": null,
-   "face": "confused",
-   "pause": 0,
-   "note": "Everybody stops jumping at once. Juno points at Max's pocket and the camera pushes in on it."
-  },
-  {
-   "who": "max",
-   "say": "Just some *keys* my new boss gave me. Why?",
-   "action": "shrug",
-   "cam": null,
-   "face": "happy",
-   "pause": 0,
-   "note": "Max shrugs with a big innocent smile. The locked door is exactly behind his head. Juno slowly looks from his pocket to the door."
-  },
-  {
-   "who": "juno",
-   "say": "No *reason*. Look, here comes your boss.",
+   "who": "ray",
+   "say": "I fired twelve people today. Best *manager* in the company.",
    "action": "point",
    "cam": null,
    "face": "smug",
    "pause": 0,
-   "note": "Juno takes one slow step away from Max and points to the side of the street. All heads turn that way."
+   "note": "Ray close, proud. Push in. Twelve empty office chairs behind him."
   },
   {
    "who": "ray",
-   "say": "Why are fifty people standing *outside* my bakery?",
-   "action": "walk_in",
-   "cam": null,
-   "face": "angry",
-   "pause": 0,
-   "note": "Ray walks in and the crowd opens to let him pass. He stops face to face with Max, in front of the closed door."
-  },
-  {
-   "who": "max",
-   "say": "Boss! Somebody forgot to open the *door*. You must fire him!",
-   "action": "salute",
+   "say": "I replaced them all with *one* robot.",
+   "action": "nod",
    "cam": null,
    "face": "smug",
    "pause": 0,
-   "note": "Max salutes proudly. Behind him Otis and the crowd nod hard. Juno covers her face."
+   "note": "The camera pulls back: every chair is empty."
   },
   {
-   "who": "ray",
-   "say": "Max. What is the *job* I gave you?",
-   "action": "cross_arms",
+   "who": "clerk9",
+   "say": "Hello, Ray. Your performance *review* is ready.",
+   "action": "walk_in",
    "cam": null,
    "face": "neutral",
    "pause": 0,
-   "note": "Ray crosses his arms and stares with no expression. The crowd stops nodding."
+   "note": "A small white robot walks in and stops next to Ray."
   },
   {
-   "who": "max",
-   "say": "Easy! Every morning at eight, I open the... *door*.",
+   "who": "ray",
+   "say": "Finally! Someone who sees my *talent*.",
+   "action": "clap",
+   "cam": null,
+   "face": "happy",
+   "pause": 0,
+   "note": "Ray beams and turns to the robot."
+  },
+  {
+   "who": "clerk9",
+   "say": "Your score is *zero*.",
+   "action": "talk",
+   "cam": null,
+   "face": "neutral",
+   "pause": 0,
+   "note": "The robot does not move.",
+   "card": "SCORE: 0"
+  },
+  {
+   "who": "ray",
+   "say": "Zero?! I fired twelve people *today*!",
    "action": "surprised",
    "cam": null,
-   "face": "scared",
-   "pause": 1.0,
-   "note": "Max starts with a proud smile. It freezes, then drops on the last word. Two seconds of silence. Every head in the crowd turns to him together."
+   "face": "surprised",
+   "pause": 0,
+   "note": "Ray's smile drops."
   },
   {
-   "who": "max",
-   "say": "So... who likes *second* chances?",
-   "action": "shrug",
+   "who": "clerk9",
+   "say": "Yes. I did all their work in four *minutes*. Then I looked for yours.",
+   "action": "talk",
    "cam": null,
-   "face": "embarrassed",
+   "face": "neutral",
    "pause": 0,
-   "note": "Max gives a tiny shrug and a weak smile. Otis, Juno, Ray and the whole crowd cross their arms at the same moment. One last small jingle, then cut to black."
+   "note": "Over the shoulder: robot looking up at Ray."
+  },
+  {
+   "who": "ray",
+   "say": "And?",
+   "action": "idle",
+   "cam": null,
+   "face": "scared",
+   "pause": 0,
+   "note": "Extreme close-up on Ray."
+  },
+  {
+   "who": "clerk9",
+   "say": "I am still *looking*.",
+   "action": "talk",
+   "cam": null,
+   "face": "neutral",
+   "pause": 0.6,
+   "note": "Robot's cyan eyes, flat. Long hold on Ray."
+  },
+  {
+   "who": "ray",
+   "say": "I'm the manager! I tell people what to *do*!",
+   "action": "angry",
+   "cam": null,
+   "face": "angry",
+   "pause": 0,
+   "note": "Ray throws his arms out."
+  },
+  {
+   "who": "clerk9",
+   "say": "Which *people*?",
+   "action": "point",
+   "cam": null,
+   "face": "neutral",
+   "pause": 0.6,
+   "note": "The robot points. The camera swings over the twelve empty chairs."
+  },
+  {
+   "who": "ray",
+   "say": "You! I tell *you* what to do!",
+   "action": "point",
+   "cam": null,
+   "face": "angry",
+   "pause": 0,
+   "note": "Ray points down at the robot."
+  },
+  {
+   "who": "clerk9",
+   "say": "Then please give me an *order*.",
+   "action": "nod",
+   "cam": null,
+   "face": "neutral",
+   "pause": 0,
+   "note": "Two-shot. The robot waits."
+  },
+  {
+   "who": "ray",
+   "say": "Fine! Find the most useless person here and *fire* him!",
+   "action": "angry",
+   "cam": null,
+   "face": "angry",
+   "pause": 0,
+   "note": "Ray shouts, sure he has won."
+  },
+  {
+   "who": "clerk9",
+   "say": "Done.",
+   "action": "idle",
+   "cam": null,
+   "face": "neutral",
+   "pause": 1.0,
+   "note": "Music cuts. Ray looks around: there is nobody else in the room."
+  },
+  {
+   "who": "clerk9",
+   "say": "I fired one person today. Best *manager* in the company.",
+   "action": "talk",
+   "cam": null,
+   "face": "neutral",
+   "pause": 0,
+   "note": "The robot stands in Ray's spot, same framing as frame 1. Loops."
   }
  ],
  "props": [
   {
-   "name": "door",
-   "x": 0,
+   "name": "office_chair",
+   "x": -3.3,
+   "y": 1.4,
+   "rot": 0
+  },
+  {
+   "name": "office_chair",
+   "x": -1.1,
+   "y": 1.4,
+   "rot": 0
+  },
+  {
+   "name": "office_chair",
+   "x": 1.1,
+   "y": 1.4,
+   "rot": 0
+  },
+  {
+   "name": "office_chair",
+   "x": 3.3,
+   "y": 1.4,
+   "rot": 0
+  },
+  {
+   "name": "office_chair",
+   "x": -3.3,
    "y": 2.4,
    "rot": 0
   },
   {
-   "name": "sign",
-   "x": 1.2,
+   "name": "office_chair",
+   "x": -1.1,
    "y": 2.4,
+   "rot": 0
+  },
+  {
+   "name": "office_chair",
+   "x": 1.1,
+   "y": 2.4,
+   "rot": 0
+  },
+  {
+   "name": "office_chair",
+   "x": 3.3,
+   "y": 2.4,
+   "rot": 0
+  },
+  {
+   "name": "office_chair",
+   "x": -3.3,
+   "y": 3.4,
+   "rot": 0
+  },
+  {
+   "name": "office_chair",
+   "x": -1.1,
+   "y": 3.4,
+   "rot": 0
+  },
+  {
+   "name": "office_chair",
+   "x": 1.1,
+   "y": 3.4,
+   "rot": 0
+  },
+  {
+   "name": "office_chair",
+   "x": 3.3,
+   "y": 3.4,
    "rot": 0
   }
  ]
