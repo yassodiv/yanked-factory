@@ -357,7 +357,9 @@ def render_v4(ff, job, work, timeline, wav, out, nout, draft):
 
     render = os.path.join(V4_DIR, "render.mjs")
     if job.get("still"):
-        still = os.path.join(work, "still.png")
+        still = os.path.join(work, "still.jpg")  # the app reads this name
+        if os.path.exists(still):
+            os.remove(still)
         run_node([render, timeline, still, "--still", str(int(job["still"]))], work)
         say("DONE", still)
         return
@@ -517,10 +519,12 @@ def main():
     fxlvl = (vrms or 0.1) * 10 ** (-6 / 20) * 3.0
     for k, e in enumerate(sbeats):
         for ev in e["fx"]:
+            if v4 and ev["do"] not in ("appear", "drop"):  # v4 does not draw the others: no sound without a picture
+                continue
             s = fx_sound(ev["do"], e["t1"] - e["t0"], seed + k)
             if s is None:
                 continue
-            a = int((e["t0"] + (10 / FPS if ev["do"] == "drop" else 0)) * SR)
+            a = int((e["s0t" if v4 else "t0"] + (10 / FPS if ev["do"] == "drop" else 0)) * SR)
             if a < len(mix):
                 n = min(len(s), len(mix) - a)
                 mix[a:a + n] += s[:n] * fxlvl

@@ -35,6 +35,28 @@ class MakeJob(unittest.TestCase):
     def test_a_good_sketch_has_no_problems(self):
         self.assertEqual(make_job.problems(sketch(*[beat("max" if i % 2 else "juno", "one two three four *five* six seven eight") for i in range(14)])), [])
 
+    def test_props_events_and_mood_are_checked(self):
+        bad = sketch(beat("max", "Hi", fx=[{"do": "explode", "what": "sofa"}, {"do": "drop", "what": "piano"}]), props=[{"name": "whiteboard"}], mood="foggy")
+        text = "\n".join(make_job.problems(bad))
+        for word in ("explode", "piano", "whiteboard", "foggy"):
+            self.assertIn(word, text)
+
+    def test_speaking_after_leaving_is_fine_but_moving_the_absent_is_named(self):
+        s = sketch(beat("max", "Bye", action="walk_out"), beat("juno", "Good", also=[{"who": "max", "look": "around"}]))
+        self.assertIn("has left", "\n".join(make_job.problems(s)))
+
+    def test_every_title_gets_its_own_folder(self):
+        names = {make_job.slug(t) for t in ("\u0643\u0631\u0633\u064a", "\u0628\u0627\u0628", "a" * 50, "a" * 51, "One Chair")}
+        self.assertEqual(len(names), 5)
+        self.assertEqual(make_job.slug("One Chair"), "one_chair")
+
+    def test_recorded_lines_survive_a_new_job(self):
+        old = {"beats": [{"who": "max", "say": "Hi", "audio": "a.wav"}, {"who": "max", "say": "Gone", "audio": "b.wav"}]}
+        new = {"beats": [beat("juno", "New"), beat("max", "Hi")]}
+        self.assertEqual(make_job.keep_audio(new, old), ["Gone"])
+        self.assertEqual(new["beats"][1]["audio"], "a.wav")
+        self.assertNotIn("audio", new["beats"][0])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -78,3 +78,11 @@ test.each(['appear', 'drop'] as const)('%s: gone after the beat, unless it stays
   expect(fxAt(kind, 160, 100, 160, false)).toBeNull();
   expect(fxAt(kind, 900, 100, 160, true)).toEqual(STILL);
 });
+
+test('outdoor sets without a mood, or with an indoor one, keep their own light', () => {
+  expect(setFor('park').preset).toBe('day');
+  expect(setFor('park', 'indoor_warm').preset).toBe('day');
+  expect(setFor('street').preset).toBe('dusk');
+  expect(setFor('street', 'night').preset).toBe('night');
+  expect(setFor('office', 'day').preset).toBe('lamp');
+});

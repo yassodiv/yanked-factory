@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sys
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -17,6 +18,9 @@ ACTIONS = ("talk wave point shrug jump surprised laugh angry sad facepalm think 
 FACES = ("neutral happy laugh sad angry rage scared shock surprised smug confused tired embarrassed worried greedy wink squint "
          "sob bored").split()
 CAMS = "push pull close face low over two wide orbit rise sweep auto".split()
+PROPS = ("office_chair sofa armchair coffee_table table chair tv fridge door plant floor_lamp bench street_lamp car bus_stop sign "
+         "crate box_stack trash_can traffic_cone tree bush rock money_pile crowd").split()
+MOODS = ("", "day", "morning", "overcast", "golden", "storm", "night", "indoor_warm", "indoor_cool")
 LOOKS = ("camera", "other", "away", "around")
 NEAR = 0.8  # metres: closer than this two heads overlap
 
@@ -40,6 +44,9 @@ def problems(sketch):
     out += [f"cast: '{i}' does not exist" for i in ids if i not in known]
     if sketch.get("set") not in SETS:
         out.append(f"set: '{sketch.get('set')}' is not built yet ({', '.join(SETS)})")
+    if (sketch.get("mood") or "") not in MOODS:
+        out.append(f"mood: unknown '{sketch['mood']}'")
+    out += [f"props: v4 has no '{p.get('name')}'" for p in sketch.get("props") or [] if p.get("name") not in PROPS]
     at = marks(sketch) if ids else {}
     on = {i: not any(b["who"] == i for b in sketch["beats"]) or next(b for b in sketch["beats"] if b["who"] == i).get("action") != "walk_in"
           for i in ids}
@@ -57,8 +64,12 @@ def problems(sketch):
             out.append("beat 1: walk_in leaves the first frame empty")
         if len(say.split()) > 16:
             out.append(f"beat {n}: {len(say.split())} words is too long for one line")
-        if b.get("action") == "walk_in":
-            on[who] = True
+        for f in b.get("fx") or []:
+            if f.get("do") not in ("appear", "drop"):
+                out.append(f"beat {n}: v4 cannot show the event '{f.get('do')}'")
+            if f.get("what") not in PROPS:
+                out.append(f"beat {n}: v4 has no '{f.get('what')}'")
+        on[who] = True  # who speaks comes in by themselves if they were out
         if b.get("move") is not None:
             at[who] = float(b["move"])
         for a in b.get("also") or []:
@@ -68,6 +79,9 @@ def problems(sketch):
                 on[a["who"]] = False
             elif a.get("move") is not None:
                 at[a["who"]] = float(a["move"])
+                on[a["who"]] = True
+            elif not on.get(a["who"]):
+                out.append(f"beat {n}: '{a['who']}' has left the scene and cannot be directed")
         if b.get("action") == "walk_out":
             on[who] = False
         here = sorted((at[i], i) for i in ids if on.get(i))
@@ -78,11 +92,29 @@ def problems(sketch):
     return out
 
 
+def slug(title):
+    """folder name; titles that are cut or have no Latin letters get a number so two sketches never share a folder"""
+    s = re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")
+    return s if s and len(s) <= 40 else f"{s[:32]}_{zlib.crc32(title.encode('utf-8')) % 100000}".strip("_")
+
+
+def keep_audio(job, old):
+    """carry recorded lines over from the job file that is being replaced; returns the lines that no longer fit"""
+    lost = []
+    for o in old.get("beats") or []:
+        if o.get("audio"):
+            hit = next((b for b in job["beats"] if b["who"] == o["who"] and b["say"] == o["say"] and "audio" not in b), None)
+            if hit:
+                hit["audio"] = o["audio"]
+            else:
+                lost.append(o["say"])
+    return lost
+
+
 def build(sketch, quality="final"):
     known = cast_list()
     at = marks(sketch)
-    slug = re.sub(r"[^a-z0-9]+", "_", sketch["title"].lower()).strip("_")[:40]
-    out = os.path.join(ROOT, "jobs", f"v4_{slug}", {"final": "final.mp4", "draft": "draft.mp4"}.get(quality, "preview.mp4"))
+    out = os.path.join(ROOT, "jobs", f"v4_{slug(sketch['title'])}", {"final": "final.mp4", "draft": "draft.mp4"}.get(quality, "preview.mp4"))
     cast = [{**{k: v for k, v in known[i].items() if k != "bio"}, "x": at[i]} for i in sketch["cast"]]
     return {"engine": "v4", "out": out, "title": sketch["title"], "set": sketch["set"], "quality": quality,
             "mood": sketch.get("mood") or "", "music": sketch.get("music") or "auto", "shake": 1, "handle": "@yanked.x",
@@ -100,6 +132,10 @@ def main():
     job = build(sketch, sys.argv[2] if len(sys.argv) > 2 else "final")
     path = os.path.join(os.path.dirname(job["out"]), "job.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            for say in keep_audio(job, json.load(fh)):
+                print("RECORDING LOST (the line changed):", say)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(job, indent=1, ensure_ascii=False) + "\n")
     print(path)

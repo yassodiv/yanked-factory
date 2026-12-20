@@ -1,10 +1,12 @@
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import v4bridge  # noqa: E402
 
+TMP = tempfile.gettempdir()
 STICK = {"build": "average", "height": 1, "seed": 316413, "headwear": {"type": "cap", "color": "#2b59c3"},
          "top": {"type": "tshirt", "color": "#ff8c42"}, "extras": []}
 
@@ -69,19 +71,25 @@ class Timeline(unittest.TestCase):
 
 class Node(unittest.TestCase):
     def test_run_node_returns_the_lines(self):
-        self.assertEqual(v4bridge.run_node(["-e", "console.log('a');console.log('b')"], "."), ["a", "b"])
+        self.assertEqual(v4bridge.run_node(["-e", "console.log('a');console.log('b')"], TMP), ["a", "b"])
 
     def test_run_node_passes_each_line_on(self):
         seen = []
-        v4bridge.run_node(["-e", "console.log('FRAME 1');console.log('FRAME 2')"], ".", seen.append)
+        v4bridge.run_node(["-e", "console.log('FRAME 1');console.log('FRAME 2')"], TMP, seen.append)
         self.assertEqual(seen, ["FRAME 1", "FRAME 2"])
 
     def test_run_node_error(self):
         with self.assertRaises(RuntimeError) as cm:
-            v4bridge.run_node(["-e", "for(let i=1;i<=10;i++)console.log('line '+i);process.exit(1)"], ".")
+            v4bridge.run_node(["-e", "for(let i=1;i<=10;i++)console.log('line '+i);process.exit(1)"], TMP)
         self.assertTrue(str(cm.exception).startswith("v4 render failed"))
         self.assertIn("line 10", str(cm.exception))
         self.assertNotIn("line 4 ", str(cm.exception))
+
+    def test_the_reason_comes_before_the_stack(self):
+        with self.assertRaises(RuntimeError) as cm:
+            v4bridge.run_node(["-e", "function a(n){if(n)return a(n-1);throw new Error('no set called moon')}a(9)"], TMP)
+        self.assertIn("no set called moon", str(cm.exception))
+        self.assertNotIn("    at ", str(cm.exception))
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+import { walkAt } from './motion.ts';
 import { type Mood, moodFor } from '../char/moods.ts';
 import type { BeatV4, Look, Timeline } from '../timeline.ts';
 
@@ -42,8 +43,10 @@ export const phraseStarts = (words: { w: string }[]): number[] => {
 
 const beatMood = (b: BeatV4): Mood => (b.face ? moodFor(b.face) : (ACTION_FACE[b.action] ?? 'neutral'));
 
-/** Metres from the mark to just outside the picture. */
-const OFF = 2;
+/** Where people wait outside the picture, metres from the middle of the set. */
+export const OFF = 3.4;
+/** Frames someone gets to come back in when they speak after leaving. */
+const RETURN = 26;
 const SPEED = 1.5 / FPS; // metres a frame
 const TO_OTHER = 0.65;
 const TO_CAMERA = 0.15;
@@ -56,12 +59,13 @@ export const planActing = (t: Timeline): ActTrack[] => {
     const first = t.beats.find((b) => b.who === c.id);
     const enters = first?.action === 'walk_in';
     const dir = c.x < 0 ? -1 : 1;
+    const off = dir * OFF - c.x;
     const k: ActTrack = {
       id: c.id, actions: [], talk: [], moves: [], looks: [{ f: -MIN_HOLD, turn: 0 }],
       faces: [{ f: -MIN_HOLD, mood: first ? beatMood(first) : 'neutral', tilt: 0 }],
     };
-    if (enters) k.moves.push({ f0: -2, f1: -1, from: dir * OFF, to: dir * OFF });
-    return { c, k, dir, robot: c.char.kind === 'robot', n: ci, at: enters ? dir * OFF : 0, on: !enters };
+    if (enters) k.moves.push({ f0: -2, f1: -1, from: off, to: off });
+    return { c, k, off, robot: c.char.kind === 'robot', n: ci, at: enters ? off : 0, on: !enters };
   });
   type Person = (typeof people)[number];
 
@@ -84,11 +88,14 @@ export const planActing = (t: Timeline): ActTrack[] => {
     return o ? (o.c.x + o.at > p.c.x + p.at ? 1 : -1) : 0;
   };
   /** Walks to an offset from the mark, facing the way it goes; returns the frame it arrives. */
-  const walk = (p: Person, f0: number, to: number, f1 = f0 + Math.max(10, Math.round(Math.abs(to - p.at) / SPEED))) => {
-    if (Math.abs(to - p.at) < 0.02) return f0;
-    p.k.moves.push({ f0, f1, from: p.at, to });
-    look(p, f0, to > p.at ? 1 : -1);
+  const walk = (p: Person, f0: number, to: number, arrive?: number) => {
+    while (p.k.moves.length && p.k.moves.at(-1)!.f0 >= f0) p.k.moves.pop(); // plans this one overtakes
+    const from = walkAt(p.k, f0).dx; // the walk before this one may still be going on
     p.at = to;
+    if (Math.abs(to - from) < 0.02) return f0;
+    const f1 = arrive ?? f0 + Math.max(10, Math.round(Math.abs(to - from) / SPEED));
+    p.k.moves.push({ f0, f1, from, to });
+    look(p, f0, to > from ? 1 : -1);
     return f1;
   };
   const glance = (p: Person, f: number, how: Look | null | undefined, turn: number) => {
@@ -105,9 +112,11 @@ export const planActing = (t: Timeline): ActTrack[] => {
     const near = [...t.beats.slice(0, i).reverse().slice(0, 3), ...t.beats.slice(i + 1, i + 3)].map((x) => x.who);
     facing = new Map(people.map((x) => [x, x === p ? near : [b.who]]));
     let ready = s0;
-    if (b.action === 'walk_in') {
+    if (b.action === 'walk_in' || !p.on) {
+      // someone who left and speaks again without a walk_in hurries back before the line
+      const f0 = b.action === 'walk_in' && s0 - frame(b.t0) > 10 ? frame(b.t0) : Math.max(0, s0 - RETURN);
       p.on = true;
-      ready = walk(p, frame(b.t0), b.move == null ? 0 : b.move - p.c.x, s0);
+      ready = walk(p, f0, b.move == null ? 0 : b.move - p.c.x, Math.max(f0 + 1, s0));
     } else if (b.move != null) ready = walk(p, s0, b.move - p.c.x);
 
     // the others
@@ -116,11 +125,14 @@ export const planActing = (t: Timeline): ActTrack[] => {
       const told = b.also?.find((a) => a.who === q.c.id);
       let from = s0 + 5;
       if (told?.action === 'walk_out') {
-        walk(q, s0 + 4, q.dir * OFF);
+        if (q.on) walk(q, s0 + 4, q.off);
         q.on = false;
         continue;
       }
-      if (told?.move != null) from = walk(q, b.action === 'walk_in' ? frame(b.t0) : s0, told.move - q.c.x);
+      if (told?.move != null) {
+        q.on = true;
+        from = walk(q, b.action === 'walk_in' ? frame(b.t0) : s0, told.move - q.c.x);
+      }
       if (q.on) glance(q, from, told?.look, 0.75);
       // a listener reacts on the key word: as told, or with the face of their own next line
       const next = t.beats[i + 1]?.who === q.c.id ? beatMood(t.beats[i + 1]) : null;
@@ -150,7 +162,7 @@ export const planActing = (t: Timeline): ActTrack[] => {
     }
     if (b.words.length) k.talk.push({ f0: s0, f1: s0 + b.env.length, env: b.env });
     if (b.action === 'walk_out') {
-      walk(p, line, p.dir * OFF);
+      walk(p, line, p.off);
       p.on = false;
     }
 

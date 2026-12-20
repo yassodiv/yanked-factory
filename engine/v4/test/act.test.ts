@@ -155,6 +155,18 @@ test('a long line gets a new gesture for later phrases, without passing through 
   for (const i of [0, 1]) expect(after.armR[i]).toBeCloseTo(before.armR[i], 1);
 });
 
+test('someone who left and speaks again comes back to the picture first', () => {
+  const t = tl(beat('bot', 'I am leaving now', 0.5, { action: 'walk_out' }), beat('ray', 'Good, now it is quiet', 5), beat('bot', 'I am back', 9));
+  const k = track(t, 'bot');
+  expect(0.8 + poseAt(k, 140, REST).dx).toBeGreaterThan(3); // out of every shot
+  expect(poseAt(k, 271, REST).dx).toBeCloseTo(0);
+});
+
+test('a second walk starts from where the first one was', () => {
+  const k = track(tl(beat('ray', 'Go', 1, { move: 0.4, dur: 0.3 }), beat('ray', 'No', 1.4, { move: -1.4, dur: 3 })), 'ray');
+  for (let f = 20; f < 120; f++) expect(Math.abs(poseAt(k, f + 1, REST).dx - poseAt(k, f, REST).dx)).toBeLessThan(0.25);
+});
+
 test('every action of the app has a pose', () => {
   const APP = ['talk', 'wave', 'point', 'shrug', 'jump', 'surprised', 'laugh', 'angry', 'sad', 'facepalm', 'think', 'dance', 'walk_in', 'walk_out', 'idle', 'nod', 'salute', 'clap', 'cross_arms'];
   expect(APP.filter((a) => !(a in ACTIONS))).toEqual([]);

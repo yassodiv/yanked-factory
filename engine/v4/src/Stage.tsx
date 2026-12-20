@@ -35,6 +35,8 @@ export type StageProps = {
   /** The first light throws the characters' shadows. */
   lights: StageLight[];
   actors: ActorProps[];
+  /** Where the light on the characters is measured; without it, at the first one. */
+  meterAt?: number;
   /** Names of the polished floor materials. */
   floors: string[];
   /** A point in the room for what metal reflects, and a key that changes with the set. */
@@ -45,9 +47,9 @@ export type StageProps = {
 };
 
 /** The 3D world of one frame: set, lights, painted characters and the light kit's camera effects. */
-export const Stage = ({ cam, preset, lights, actors, floors, probe, setKey, background, children }: StageProps) => {
+export const Stage = ({ cam, preset, lights, actors, meterAt, floors, probe, setKey, background, children }: StageProps) => {
   const lead = actors[0];
-  setCardLights(lights, { amb: preset.amb, ambI: preset.ambI, level: preset.level, at: lead ? [lead.x, 0, lead.z] : [0, 0, 0] });
+  setCardLights(lights, { amb: preset.amb, ambI: preset.ambI, level: preset.level, at: [meterAt ?? lead?.x ?? 0, 0, lead?.z ?? 0] });
   return (
     <>
       <Setup cam={cam} />

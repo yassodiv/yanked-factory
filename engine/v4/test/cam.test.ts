@@ -74,6 +74,45 @@ test('nobody says a whole line while the camera is on someone else alone', () =>
   }
 });
 
+/** Half the width of the 9:16 picture at distance d, for a vertical field of view in degrees. */
+const inPicture = (c: ReturnType<typeof camAt>, x: number) => {
+  const [dx, dz] = [c.target[0] - c.pos[0], c.target[2] - c.pos[2]];
+  const len = Math.hypot(dx, dz);
+  const [vx, vz] = [x - c.pos[0], -c.pos[2]];
+  const ahead = (vx * dx + vz * dz) / len;
+  const aside = Math.abs(vx * dz - vz * dx) / len;
+  return ahead > 0 && aside < ahead * Math.tan((c.fovV * Math.PI) / 360) * (9 / 16);
+};
+
+test('in any sketch, whoever speaks is in the picture', () => {
+  let seed = 7;
+  const rnd = (n: number) => (seed = (seed * 16807) % 2147483647) % n;
+  const cams = [null, null, 'two', 'wide', 'pull', 'close', 'push', 'low', 'over', 'face'];
+  const missed: string[] = [];
+  for (let k = 0; k < 250; k++) {
+    const n = 1 + rnd(3);
+    const marks = [[0], [-0.8, 0.8], [-1.25, 0, 1.25]][n - 1];
+    const t = tl(Array.from({ length: 12 }, () => [0.5 + rnd(30) / 10, cams[rnd(cams.length)]] as [number, string | null]));
+    t.cast = marks.map((x, i) => ({ ...t.cast[0], id: 'abc'[i], name: 'abc'[i], x }));
+    t.beats.forEach((b, i) => {
+      b.who = 'abc'[rnd(n)];
+      if (rnd(5) === 0) b.move = (rnd(31) - 15) / 10;
+      if (i && rnd(9) === 0) b.action = 'walk_in';
+      if (rnd(12) === 0) b.action = 'walk_out';
+      if (n > 1 && rnd(10) === 0) b.also = [{ who: 'abc'[('abc'.indexOf(b.who) + 1) % n], action: 'walk_out' }];
+    });
+    const shots = planCamera(t, info);
+    const tracks = planActing(t);
+    for (const b of t.beats) {
+      const mid = Math.round((b.s0 + b.dur * 0.6) * 30);
+      const i = t.cast.findIndex((c) => c.id === b.who);
+      const s = shots.findLast((x) => mid >= x.f0)!;
+      if (!inPicture(camAt(shots, mid), t.cast[i].x + walkAt(tracks[i], mid).dx)) missed.push(`${k}/${t.beats.indexOf(b)} ${s.name} ${b.action} n${n} x${(t.cast[i].x + walkAt(tracks[i], mid).dx).toFixed(1)} cam${camAt(shots, mid).target[0].toFixed(1)} z${camAt(shots, mid).pos[2].toFixed(1)}`);
+    }
+  }
+  expect(missed.length, missed.join('\n')).toBeLessThanOrEqual(2); // of 3000 lines
+});
+
 test('the sweep over the chairs has nobody in front of the lens', () => {
   const shots = planCamera(NORMAL, info);
   const s = shots.find((x) => x.name === 'sweep')!;

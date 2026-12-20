@@ -36,7 +36,7 @@ const serveUrl = await bundle({ entryPoint: join(here, 'src', 'index.ts') });
 const composition = await selectComposition({ serveUrl, id: 'Sketch', inputProps, ...browser });
 const still = opt('--still');
 if (still !== undefined) {
-  await renderStill({ serveUrl, composition, inputProps, frame: still, output: resolve(out), ...browser });
+  await renderStill({ serveUrl, composition, inputProps, frame: Math.max(0, Math.min(composition.durationInFrames - 1, still)), imageFormat: /\.jpe?g$/.test(out) ? 'jpeg' : 'png', output: resolve(out), ...browser });
 } else {
   let last = 0;
   await renderMedia({

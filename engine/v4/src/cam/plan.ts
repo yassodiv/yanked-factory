@@ -1,5 +1,5 @@
 import { walkAt } from '../act/motion.ts';
-import { planActing } from '../act/plan.ts';
+import { OFF, planActing } from '../act/plan.ts';
 import { headHeight } from '../char/size.ts';
 import type { SetInfo } from '../sets/data.ts';
 import type { Timeline } from '../timeline.ts';
@@ -27,9 +27,9 @@ const IDEAS: Record<string, Idea> = {
   push: { make: ({ s, side }) => [
     { pos: at(s[0] + side * 0.35, 1.1, 2.5), target: at(s[0], s[1] - 0.25, 0), fovV: 66, ap: 9 },
     { pos: at(s[0] + side * 0.1, 1.15, 1.55), target: at(s[0], s[1] - 0.16, 0), fovV: 64, ap: 13 }] },
-  pull: { fast: true, make: ({ s, mid, reveal }) => [
+  pull: { fast: true, make: ({ s, mid, reveal, span }) => [
     { pos: at(s[0], 1.15, 1.5), target: at(s[0], s[1] - 0.2, 0), fovV: 64, ap: 10 },
-    { pos: at(mid + 0.5, 1.3, 4.1), target: at(reveal[0], 0.95, reveal[2]), fovV: 72, ap: 4 }] },
+    { pos: at(mid + 0.4, 1.3, Math.max(4.1, 2.8 + span * 0.95)), target: at(mid + (reveal[0] - mid) * 0.4, 0.95, reveal[2]), fovV: 72, ap: 4 }] },
   close: { make: ({ s, side }) => [
     { pos: at(s[0] - side * 0.35, s[1] - 0.05, 1.55), target: at(s[0], s[1] - 0.17, 0), fovV: 64, ap: 13 },
     { pos: at(s[0] - side * 0.1, s[1] - 0.05, 1.35), target: at(s[0], s[1] - 0.15, 0), fovV: 64, ap: 14 }] },
@@ -43,11 +43,11 @@ const IDEAS: Record<string, Idea> = {
     { pos: at(o[0] - side * 0.62, 1.15, 1.35), target: at(s[0] + side * 0.2, s[1] - 0.2, 0), fovV: 66, ap: 12 },
     { pos: at(o[0] - side * 0.8, 1.15, 1.2), target: at(s[0] + side * 0.1, s[1] - 0.2, 0), fovV: 64, ap: 12 }] },
   two: { make: ({ mid, side, span }) => [
-    { pos: at(mid - side * 0.45, 1.05, 2.35 + span * 0.75), target: at(mid, 0.95, 0), fovV: 66, ap: 6 },
-    { pos: at(mid + side * 0.25, 1.0, 2.15 + span * 0.72), target: at(mid, 1, 0), fovV: 66, ap: 7 }] },
-  wide: { make: ({ mid, side, reveal }) => [
-    { pos: at(mid + side * 0.6, 1.3, 4.2), target: at(mid, 0.9, reveal[2] / 2), fovV: 70, ap: 4 },
-    { pos: at(mid + side * 0.2, 1.25, 3.7), target: at(mid, 0.95, reveal[2] / 2), fovV: 70, ap: 4 }] },
+    { pos: at(mid - side * 0.4, 1.05, 2.4 + span * 0.95), target: at(mid, 0.95, 0), fovV: 66, ap: 6 },
+    { pos: at(mid + side * 0.25, 1.0, 2.2 + span * 0.92), target: at(mid, 1, 0), fovV: 66, ap: 7 }] },
+  wide: { make: ({ mid, side, reveal, span }) => [
+    { pos: at(mid + side * 0.4, 1.3, Math.max(4.2, 2.9 + span * 0.95)), target: at(mid, 0.9, reveal[2] / 2), fovV: 70, ap: 4 },
+    { pos: at(mid + side * 0.15, 1.25, Math.max(3.7, 2.6 + span * 0.9)), target: at(mid, 0.95, reveal[2] / 2), fovV: 70, ap: 4 }] },
   orbit: { make: ({ s, side }) => [
     { pos: at(s[0] - side * 1.1, 1.1, 1.45), target: at(s[0], s[1] - 0.2, 0), fovV: 66, ap: 11 },
     { pos: at(s[0] + side * 0.7, 1.15, 1.7), target: at(s[0], s[1] - 0.2, 0), fovV: 66, ap: 11 }] },
@@ -91,12 +91,17 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
   const want = new Map(t.beats.map((b) => [frame(b.t0), worth(b.cam)]));
   const at0 = cuts(want, t.frames);
   const tracks = planActing(t);
-  /** The middle of someone's face at a frame; someone still outside the picture counts as standing on their mark. */
+  /** The middle of someone's face at a frame. Someone coming in counts as already there, someone leaving as not yet gone. */
   const head = (id: string, f: number): V3 => {
     const i = Math.max(0, t.cast.findIndex((x) => x.id === id));
     const c = t.cast[i];
-    const { dx } = walkAt(tracks[i], f);
-    return [c.x + (Math.abs(dx) > 1.2 ? 0 : dx), headHeight(c.char), 0];
+    const out = (dx: number) => Math.abs(c.x + dx) > OFF - 0.1;
+    const { moves } = tracks[i];
+    const m = moves.findLast((x) => f >= x.f0);
+    let { dx } = walkAt(tracks[i], f);
+    if (m && out(m.to)) dx = out(m.from) ? (moves.find((x) => x.f0 > f)?.to ?? 0) : m.from;
+    else if (m && out(m.from) && f < m.f1) dx = m.to;
+    return [c.x + (out(dx) ? 0 : dx), headHeight(c.char), 0];
   };
   let auto = 0;
   let prev = '';
@@ -109,21 +114,29 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
     // the second person in the shot: whoever spoke just before, or speaks next
     const bi = t.beats.indexOf(b);
     const partner = [t.beats[bi - 1], ...t.beats.slice(bi + 1)].find((x) => x && x.who !== b.who)?.who;
-    const other = t.cast.find((c) => c.id === partner) ?? t.cast.find((c) => c.id !== b.who);
+    // everybody who says a line in this shot has to be in it
+    const speaking = [...new Set(on.filter((x) => x.who !== b.who && frame(x.s0 + x.dur * 0.4) < f1).map((x) => x.who))];
+    const shared = speaking.length > 0;
+    const other = t.cast.find((c) => c.id === (speaking[0] ?? partner)) ?? t.cast.find((c) => c.id !== b.who);
+    const group = [b.who, ...(shared ? speaking : other ? [other.id] : [])];
     const wish = on.map((x) => x.cam).find((c) => c && c !== 'auto') ?? '';
     let name = ALIAS[wish] ?? wish;
     // a shot on one face must not run over somebody else's line
-    const shared = on.some((x) => x.who !== b.who && frame(x.s0 + x.dur / 2) < f1);
-    if (shared && !SHARED.includes(name)) name = prev === 'two' ? 'wide' : 'two';
-    else if (!IDEAS[name] || name === prev) {
+    if (shared) {
+      const asked = name === 'sweep' && b.cam === 'sweep'; // a reveal may run a little into the next line
+      if (!asked && (name === 'sweep' || !SHARED.includes(name) || name === prev)) name = prev === 'two' ? 'wide' : 'two';
+    } else if (!IDEAS[name] || name === prev) {
       do name = AUTO[auto++ % AUTO.length]; while (name === prev || (!other && (name === 'over' || name === 'two')));
     }
     prev = name;
     const side = (other ? Math.sign(other.x - s[0]) || 1 : i % 2 ? 1 : -1) as -1 | 1;
-    const apart = (f: number) => (other ? Math.abs(head(b.who, f)[0] - head(other.id, f)[0]) : 0);
-    const middle = (f: number) => (other ? (head(b.who, f)[0] + head(other.id, f)[0]) / 2 : head(b.who, f)[0]);
+    const xs = (f: number) => group.map((id) => head(id, f)[0]);
+    const apart = (f: number) => Math.max(...xs(f)) - Math.min(...xs(f));
+    const middle = (f: number) => (Math.max(...xs(f)) + Math.min(...xs(f))) / 2;
+    // room for the widest they stand during the shot
+    const span = Math.max(...Array.from({ length: Math.ceil((f1 - f0) / 6) + 1 }, (_, k) => apart(Math.min(f1, f0 + k * 6))));
     const o: V3 = other ? head(other.id, f0) : [s[0] + 1, s[1], 0];
-    const [from, to, focusOn] = IDEAS[name].make({ s, o, mid: middle(f0), side, span: Math.max(apart(f0), apart(f1)), reveal: info.reveal });
+    const [from, to, focusOn] = IDEAS[name].make({ s, o, mid: middle(f0), side, span, reveal: info.reveal });
     const where = focusOn ? () => 0 : SHARED.includes(name) ? middle : (f: number) => head(b.who, f)[0];
     const follow: number[] = [];
     for (let f = f0, lag = 0; f < f1; f++) {

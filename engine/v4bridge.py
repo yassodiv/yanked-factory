@@ -1,6 +1,7 @@
 """Python side of engine v4: job -> timeline.json, and running the Node engine (engine/v4)."""
 import copy
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -79,6 +80,11 @@ def run_node(args, work, on_line=None):
         timer.cancel()
         p.stdout.close()
     if rc != 0:
+        with open(os.path.join(work, "node.log"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(lines))
+        # node prints the reason first and a long stack after it: keep the reason
+        said = [l for l in lines if not re.match(r"\s+at |Node\.js v|FRAME ", l)]
+        reason = [l for l in said if re.match(r"\w*Error\b", l)][-1:]
         why = ["timed out"] if late.is_set() else []
-        raise RuntimeError("v4 render failed: " + (" | ".join(why + lines[-6:]) or f"exit code {rc}"))
+        raise RuntimeError("v4 render failed: " + (" | ".join(why + reason + [l for l in said[-6:] if l not in reason]) or f"exit code {rc}"))
     return lines

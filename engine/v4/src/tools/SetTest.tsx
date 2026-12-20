@@ -3,7 +3,7 @@ import { AbsoluteFill } from 'remotion';
 import { type FaceState, NEUTRAL } from '../char/faces';
 import { type Pose, REST } from '../char/paint';
 import { Events } from '../fx/Events';
-import { LIGHT_PRESETS, MOOD_TO_PRESET } from '../light/kit';
+import { LIGHT_PRESETS } from '../light/kit';
 import { Props } from '../props';
 import { setFor } from '../sets';
 import { type CamState, Stage } from '../Stage';
@@ -28,7 +28,7 @@ export const SetTest = ({ timeline: t, shot, who = {}, frame = 0 }: { timeline: 
       <ThreeCanvas width={1080} height={1920} dpr={1} gl={{ antialias: false, preserveDrawingBuffer: true }} shadows>
         <Stage
           cam={SHOTS[shot]}
-          preset={LIGHT_PRESETS[MOOD_TO_PRESET[t.mood] ?? 'lamp']}
+          preset={LIGHT_PRESETS[set.preset]}
           lights={set.lights}
           floors={set.floors}
           probe={set.probe}
