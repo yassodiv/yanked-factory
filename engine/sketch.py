@@ -375,7 +375,7 @@ def render_v4(ff, job, work, timeline, wav, out, nout, draft):
             say("STEP", "Note: " + line)
 
     pic = os.path.join(work, "picture.mp4")
-    run_node([render, timeline, pic, "--frames", str(nout), *(["--draft"] if draft else [])], work, on_line)
+    run_node([render, timeline, pic, "--frames", str(nout), *(["--draft"] if draft else ["--half"] if job.get("quality") == "preview" else [])], work, on_line)
     say("STEP", "Adding the sound")
     say("PROGRESS", 93)
     run_ff(ff, ["-i", pic, "-i", wav, "-map", "0:v", "-map", "1:a", "-vf", "scale=1080:1920:flags=lanczos,format=yuv420p",
