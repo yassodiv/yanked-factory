@@ -59,7 +59,7 @@
 - Create: `engine\v4\fixtures\slice_job.json` (the job the slice renders; same fields as an app job from `renderLocal` in `app\index.html` ~line 1503, plus `"engine": "v4"`)
 
 - [x] **Step 1:** Read the idea bank and recent reel numbers from the artifact db (`ideas/`, `sketches/` collections of slug `56dfd669-…`). Rank the top 3 ideas with Black Crown rules (`docs\black-crown.md`), each with one line why. Ask Yasser to pick (Black Crown's #1 recommended).
-- [ ] **Step 2 (written, waiting for his OK):** Write the script with the app's rules (spine BUT/THEREFORE, every line follows the one before, punchline planted, ends on the punchline) but the v4 length: 40-65 s ≈ 100-160 words, 10-18 beats, max 2 sets of events. One set only, from: living, kitchen, office, street, park, station, beach, factory, farm. Use existing cast ids with their current `stick` specs copied from the `cast/` collection. Show the script to Yasser and wait for his OK.
+- [x] **Step 2 (approved 2026-12-20):** Write the script with the app's rules (spine BUT/THEREFORE, every line follows the one before, punchline planted, ends on the punchline) but the v4 length: 40-65 s ≈ 100-160 words, 10-18 beats, max 2 sets of events. One set only, from: living, kitchen, office, street, park, station, beach, factory, farm. Use existing cast ids with their current `stick` specs copied from the `cast/` collection. Show the script to Yasser and wait for his OK.
 - [x] **Step 3:** Save `slice_job.json` with `engine:"v4"`, `quality:"final"`, `out` under `jobs\v4_slice\`. Commit the fixture.
 
 ### Task 2: Word timestamps (Python)
@@ -70,15 +70,15 @@
 **Interfaces:**
 - Produces: `word_times(clip: np.ndarray, sr: int, text: str) -> list[dict]` → one dict per script word, in order: `{"w": str, "t0": float, "t1": float, "src": "whisper"|"est"}`, times in seconds from clip start. `estimate_times(dur: float, words: list[str]) -> list[dict]` (letter-count split, same idea as `sketch.py` lines 310-320, `src:"est"`). `align(script_words: list[str], heard: list[tuple[str,float,float]]) -> list[dict]` (pure; difflib on normalised lowercase words without punctuation; unmatched script words get times interpolated between matched neighbours).
 
-- [ ] **Step 1: Write failing tests** (`python -m unittest engine.tests.test_words`):
+- [x] **Step 1: Write failing tests** (`python -m unittest engine.tests.test_words`):
   - `test_align_exact`: script `["Rent","is","due"]`, heard `[("rent",0.0,0.3),("is",0.3,0.4),("due",0.4,0.8)]` → t0s `[0.0,0.3,0.4]`, all `src=="whisper"`.
   - `test_align_mismatch` (Review Focus 1): script `["I","owe","20","dollars"]`, heard `[("i",0,0.1),("owe",0.1,0.3),("twenty",0.3,0.6),("dollars",0.6,1.0)]` → 4 results, `"20"` gets t0 0.3 t1 0.6, times strictly non-decreasing.
   - `test_align_missing_word`: script 3 words, heard only the first and last → middle word interpolated between them, `src=="est"`.
   - `test_estimate_sum`: `estimate_times(2.0, ["a","bbbb"])` → last t1 == 2.0, longer word gets the longer slot.
-- [ ] **Step 2:** Run → FAIL (module missing).
-- [ ] **Step 3:** Implement `words.py`. `word_times` runs faster-whisper `small.en` (CPU, `int8`, `word_timestamps=True`) once per clip (model loaded lazily and cached), then `align`. If faster-whisper is not installed or fails, return `estimate_times` and print `WORDS_ESTIMATED`. Ask Yasser before `pip install faster-whisper` and before the model download (~0.5 GB).
-- [ ] **Step 4:** Run tests → PASS. Then run `word_times` on one real Kokoro clip of a slice line and print the words with times; listen-check two words in an audio player.
-- [ ] **Step 5:** Commit.
+- [x] **Step 2:** Run → FAIL (module missing).
+- [x] **Step 3:** Implement `words.py`. `word_times` runs faster-whisper `small.en` (CPU, `int8`, `word_timestamps=True`) once per clip (model loaded lazily and cached), then `align`. If faster-whisper is not installed or fails, return `estimate_times` and print `WORDS_ESTIMATED`. Ask Yasser before `pip install faster-whisper` and before the model download (~0.5 GB).
+- [x] **Step 4:** Run tests → PASS. Then run `word_times` on one real Kokoro clip of a slice line and print the words with times; listen-check two words in an audio player (NOT done: needs ears).
+- [x] **Step 5:** Commit.
 
 ### Task 3: Timeline (Python ⇄ Node contract) and the `sketch.py` v4 branch, render stubbed
 
@@ -101,12 +101,12 @@
 - Produces (Python): `char_from_stick(stick: dict, color: str) -> dict` (CharSpec as dict: same fields as `stick` + `head: "round"|"squircle"` chosen from the seed, `line: <navy hex from Task 4>`); `build_timeline(job: dict, sbeats: list, total: float, nfr: int, cast: list, quality: str) -> dict`; `run_node(args: list[str], work: str) -> list[str]` (stdout lines; raises `RuntimeError("v4 render failed: " + last 6 lines)` on non-zero exit, timeout 6 h).
 - Consumes: `words.word_times` (Task 2), `sketch.key_index` (existing) to set `Word.key`.
 
-- [ ] **Step 1: Failing tests:** `test_char_from_stick_keeps_colours` (top colour and hat survive, `head` in `{"round","squircle"}`); `test_build_timeline_frames` (frames == `nfr`, every beat has `words` with non-decreasing t0, exactly one `key` word on lines of 4+ words); `test_run_node_error` (a command that exits 1 → `RuntimeError` starting `"v4 render failed"`).
-- [ ] **Step 2:** Run → FAIL.
-- [ ] **Step 3:** Implement `v4bridge.py`. In `sketch.py` main: when `job.get("engine") == "v4"`, use `V4_WARN`, compute `words` per spoken beat with `word_times` (narrator beats are not used in v4), write `timeline.json` next to `job.json`, and for now stop with `say("DONE", timeline_path)`.
-- [ ] **Step 4:** Run tests → PASS. Run `python engine\sketch.py engine\v4\fixtures\slice_job.json` and open `timeline.json`: words look right, frames ≈ total × 30.
-- [ ] **Step 5:** Run one old-style job (no `engine` field, `quality:"draft"`) to prove Blender is untouched: it renders as before.
-- [ ] **Step 6:** Commit.
+- [x] **Step 1: Failing tests:** `test_char_from_stick_keeps_colours` (top colour and hat survive, `head` in `{"round","squircle"}`); `test_build_timeline_frames` (frames == `nfr`, every beat has `words` with non-decreasing t0, exactly one `key` word on lines of 4+ words); `test_run_node_error` (a command that exits 1 → `RuntimeError` starting `"v4 render failed"`).
+- [x] **Step 2:** Run → FAIL.
+- [x] **Step 3:** Implement `v4bridge.py`. In `sketch.py` main: when `job.get("engine") == "v4"`, use `V4_WARN`, compute `words` per spoken beat with `word_times` (narrator beats are not used in v4), write `timeline.json` next to `job.json`, and for now stop with `say("DONE", timeline_path)`.
+- [x] **Step 4:** Run tests → PASS. Run `python engine\sketch.py engine\v4\fixtures\slice_job.json` and open `timeline.json`: words look right, frames ≈ total × 30.
+- [x] **Step 5:** Run one old-style job (no `engine` field, `quality:"draft"`) to prove Blender is untouched: it renders as before.
+- [x] **Step 6:** Commit.
 
 ### Task 4: Character painter + line colour pick
 
@@ -118,10 +118,10 @@
 - Produces: `type Pose = { lean: number; headTilt: number; armL: [number,number]; armR: [number,number]; legBend: number; breath: number }` (radians/0-1); `paintChar(ctx: CanvasRenderingContext2D, spec: CharSpec, pose: Pose, face: FaceState, light: {side: -1|1}) : void` paints into a 448x576 canvas at 2x (896x1152); `CARD_PX_PER_M = 220`. `knownParts(spec): {field: string; value: string; known: boolean}[]`.
 - Consumes: `FaceState` from Task 5 (until Task 5 lands, a neutral face).
 
-- [ ] **Step 1: Failing tests:** `knownParts` lists every set field of a spec; an unknown `top.type` (`"tank"`) is `known:false` (Review Focus 3); `paintChar` with an unknown part does not throw (jsdom/`@napi-rs/canvas` canvas) and logs `CHAR_FALLBACK <id> top.type=tank`.
-- [ ] **Step 2:** Run → FAIL.
-- [ ] **Step 3:** Implement the body plan (Global Constraints) and the parts the slice cast needs. Head fill `#FCF9F4`-ish off-white, side shade on the side away from `light.side`, outline in `spec.line`, drawn twice with the bottom pass offset down-right (~1.2/2.8 px).
-- [ ] **Step 4:** Tests → PASS. Render `CharSheet` stills: each slice cast member front, in **three candidate navy line colours** side by side. Look at them; fix anything off.
+- [x] **Step 1: Failing tests:** `knownParts` lists every set field of a spec; an unknown `top.type` (`"tank"`) is `known:false` (Review Focus 3); `paintChar` with an unknown part does not throw (jsdom/`@napi-rs/canvas` canvas) and logs `CHAR_FALLBACK <id> top.type=tank`.
+- [x] **Step 2:** Run → FAIL.
+- [x] **Step 3:** Implement the body plan (Global Constraints) and the parts the slice cast needs. Head fill `#FCF9F4`-ish off-white, side shade on the side away from `light.side`, outline in `spec.line`, drawn twice with the bottom pass offset down-right (~1.2/2.8 px).
+- [x] **Step 4:** Tests → PASS. Render `CharSheet` stills: each slice cast member front, in **three candidate navy line colours** side by side. Look at them; fix anything off.
 - [ ] **Step 5:** **Checkpoint: Yasser picks the line colour** from the sheet. Put it in `spec.ts` as `LINE_DEFAULT` and in `v4bridge.char_from_stick`. Commit.
 
 ### Task 5: Face kit (19 moods) and mood mouths

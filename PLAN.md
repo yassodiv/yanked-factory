@@ -1,6 +1,6 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-20 (app parody prompts done, v4 Tasks 0-1 done on `engine-v4`; waiting for Yasser's OK on the slice script)
+Last updated: 2026-12-20 (app parody prompts done, v4 Tasks 0-1 done on `engine-v4`; Tasks 2-3 done, Task 4 waiting for the line colour)
 
 ## START 2026-12-19 01:00 (Yasser 2026-12-18: "start everything 19/12 1 AM")
 Yasser's answers (2026-12-18, in chat):
@@ -17,29 +17,34 @@ Yasser's answers (2026-12-18, in chat):
 - [x] **B. v4 Plan 1 Task 0 DONE** on branch `engine-v4`. Node v26.15.1 + npm 11.21.3 installed with winget (restart open terminals / the app so they see `node`). Remotion 4.0.550, three 0.180, React 19, vitest; only the Task 0 package list was installed. vitest 2/2 pass, typecheck clean. Smoke still opened and looked at: red cube on grey, 1080x1920.
   - Decision: `remotion.config.ts` uses the Chrome already on the laptop (`--chrome-mode=chrome-for-testing`), because by default Remotion downloads its own browser, and that download was not approved.
   - Known: npm skipped esbuild's postinstall script (npm's allowScripts rule); bundling works without it. `npm audit`: 5 moderate issues in `@remotion/bundler` / `studio-server` (`semver`), dev tools on this laptop only; not forced.
-- [x] **C. v4 Plan 1 Task 1: script v2 written, fixture saved (`engine\v4\fixtures\slice_job.json`). WAITING for Yasser's OK on the script. Do not start Task 2 before it.**
-  - Script v1 "The AI Landlord" **rejected by Yasser 2026-12-20** ("the lines have nothing to do with each other, I want a really good idea"). Why it failed: abstract wordplay (lease, "previous instructions"), nothing visible happens. It is in git at `0458d5a`. Lesson: one everyday situation that reads with the sound off; every line answers the one before; trouble grows on screen.
-  - v2 **"The Late Key"**: chosen by a panel (3 writers + 1 judge). Scores /60: The Late Key 51, The Line 46 (a queue for nothing; Max ends up selling his spot: good backup), The Locked Door 42, Of Course I Remember You 38.
-  - Measured with the real Kokoro voices: **42.5 s**, 127 words, 15 beats. Street set, morning; cast Max, Juno, Otis, Ray. `note` on each beat = what the viewer sees.
-  - Build needs: a key jingle sound (new, loud: keys can't be shown), a crowd that grows in 4 steps (beats 3, 5, 6, 7), a door and a BAKERY sign.
+- [x] **C. v4 Plan 1 Task 1 DONE: script "Best Manager" APPROVED by Yasser 2026-12-20.** Fixture `engine\v4\fixtures\slice_job.json`, 16 beats, 2 cast, office with 12 empty chairs, 40.1 s with the real voices.
+  - Yasser brought the idea ("My boss got replaced", Ray vs the robot Clerk-9); Claude rewrote it and he picked the rewrite. Rejected before it: "The AI Landlord" (abstract wordplay, nothing visible) and "The Late Key" (do not bring it back).
+  - Lesson: one situation that reads with the sound off, every line answers the one before, trouble grows on screen, ending planted early.
+  - Clerk-9 is new: voice `am_adam` 0.95 (Claude's pick, Yasser has not judged it), look in the job's `char` block (`kind: robot`, `head: rect`, an exception to the round/squircle rule). Not added to the app's cast yet.
   - Script:
-    1. Max: Nine *o'clock*! Why is this bakery still closed?
-    2. Juno: Maybe the person with the *key* is sick.
-    3. Max: No, *lazy*! It's my first day working here, and I'm locked out!
-    4. Juno: First day? So who has the *key*?
-    5. Max: Some lazy person, still *sleeping*, while we stand here hungry!
-    6. Otis: Sleeping? I drove a bus forty years, *never* late. Fire him!
-    7. Max: Yes! Fire him! No *second* chances!
-    8. Juno: Max, what is that *noise* in your pocket?
-    9. Max: Just some *keys* my new boss gave me. Why?
-    10. Juno: No *reason*. Look, here comes your boss.
-    11. Ray: Why are fifty people standing *outside* my bakery?
-    12. Max: Boss! Somebody forgot to open the *door*. You must fire him!
-    13. Ray: Max. What is the *job* I gave you?
-    14. Max: Easy! Every morning at eight, I open the... *door*.
-    15. Max: So... who likes *second* chances?
-  - Yasser's other answers 2026-12-20: faster-whisper install + model OK (pip package installed; check the model finished downloading); push OK (main + `engine-v4` pushed at `a3e9ac4` / `0458d5a`; later commits are local). App publish NOT decided: he asked what parody means, explained in chat. He asked to be reached through "Claude Duet": no such tool found, asked him what it is.
-  - Next: Yasser OKs or edits the script -> Task 2.
+    1. Ray: I fired twelve people today. Best *manager* in the company.
+    2. Ray: I replaced them all with *one* robot.
+    3. Clerk9: Hello, Ray. Your performance *review* is ready.
+    4. Ray: Finally! Someone who sees my *talent*.
+    5. Clerk9: Your score is *zero*.
+    6. Ray: Zero?! I fired twelve people *today*!
+    7. Clerk9: Yes. I did all their work in four *minutes*. Then I looked for yours.
+    8. Ray: And?
+    9. Clerk9: I am still *looking*.
+    10. Ray: I'm the manager! I tell people what to *do*!
+    11. Clerk9: Which *people*?
+    12. Ray: You! I tell *you* what to do!
+    13. Clerk9: Then please give me an *order*.
+    14. Ray: Fine! Find the most useless person here and *fire* him!
+    15. Clerk9: Done.
+    16. Clerk9: I fired one person today. Best *manager* in the company.
+- [x] **D. Task 2 DONE** `engine\words.py` + tests. faster-whisper and `small.en` (464 MB) installed. All words of the slice got whisper times. Not done: checking two words by ear (Claude cannot listen).
+- [x] **E. Task 3 DONE** `engine\v4bridge.py`, `engine\v4\src\timeline.ts`, `char\spec.ts`, v4 branch in `sketch.py` (stops at `timeline.json` until Task 11). 1202 frames. Old Blender path checked: sketch 3 grey draft renders as before (64 s).
+  - Decision: word times are seconds from the start of the line (`beat.s0`), beat times are seconds in the reel.
+- [ ] **F. Task 4: painter written** (`engine\v4\src\char\`), Ray and Clerk-9 painted. **WAITING: Yasser picks the line colour** from `docs\v4-line-colours.png` (1 `#12172b`, 2 `#1b2a52` recommended, 3 `#2b2f73`). Then set `LINE_DEFAULT` in `spec.ts` and `LINE` in `v4bridge.py`.
+  - Decision: the canvas in tests is a fake that records calls (no extra package); looks are checked on the rendered sheet.
+- Yasser's other answers 2026-12-20: push was OK'd for the state at `0458d5a` (done); later commits are local, ask again. App publish NOT decided (parody explained in chat). "Claude Duet": no such tool found, asked him what it is.
+- Next after the colour: Task 5 (19 faces + mouths).
 
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
