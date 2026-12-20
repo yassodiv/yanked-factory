@@ -10,6 +10,11 @@ Yasser's answers (2026-12-18, in chat):
 - Still needs Yasser's yes: publishing the app (the parody prompt edit is made and tested, not published) and pushing to GitHub.
 - How it starts: local scheduled task `v4-start-2026-12-19` (Claude desktop app, fires 2026-12-19 01:00 +02:00; runs only if the app is open and the laptop awake, else on next launch).
 
+### Progress of the scheduled run (ran 2026-12-20 03:32, a day late: the laptop/app was not open at 01:00 on the 19th)
+- [x] **A. App prompts: public-figure parody policy. DONE in code on main, NOT published, yf-build not bumped.** `app\index.html`: BRIEF hard rules, studio rule (+ the `name` hint, which said "not a famous person"), trends rule, QC item `safe`.
+  - Tested with `_test.html` (deleted): page starts, every section opens, no JS errors (only the blocked font); BRIEF, QC and the studio prompt carry the new text. The trends prompt is a text edit only (Deep search needs the installed app). No real Claude call was made.
+  - Left as is: Story format lines (generic roles only, parked format) and the media kit prompt ("original characters only, no real people"), which is not one of the 4 listed places. Yasser may want the media kit line changed once a parody reel is posted.
+
 ## Goal
 One app (Yanked Factory) that runs the whole @yanked.x reels project: animated 3D cartoon sketches made in Blender on this laptop, posted by Yasser to Instagram, TikTok and YouTube Shorts. Claude helps with ideas, scripts, characters and trends. Yasser approves every reel and presses Post himself.
 
