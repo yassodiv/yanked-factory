@@ -658,7 +658,7 @@ Next:
 
 ---
 
-## Phase 1 (2026-12-20): ideas from the reels study, in the app — DONE in code, tested and fixed on the laptop 2026-12-20, real Claude answers still to test, NOT published
+## Phase 1 (2026-12-20): ideas from the reels study, in the app — DONE in code, tested and fixed on the laptop 2026-12-20, PUBLISHED 2026-12-21 (build `b1797810000`), real Claude answers still to test
 Asked by Yasser (via the supervisor session): apply the best ideas from the ~150 reels he studied. Only the gaps were built; the rest already existed (spine, cold read, audit, first lines, beats with cam/look/react/fx, sets/light/music, engine sounds, part 2 ideas). Done from a cloud session: no shell on the laptop, so no browser test, no Claude call, no render. yf-build NOT bumped. Untouched copies: `backups\phase1-2026-12-20\app\index.html` and `backups\phase1-2026-12-20\PLAN.md`.
 
 What changed (all in `app\index.html`; PAINTER block, self-update, approvals, yf-build and manifest untouched):
@@ -703,4 +703,5 @@ Bugs found (all FIXED the same day, Yasser OK'd; see below):
 - [x] Length estimate: 3.8 words a second + 0.28 s a line (measured on 4 Kokoro reels, within about 2 s). Acted ElevenLabs lines are slower: Best Manager was 47 s.
 - Checked: 44 Python tests, 125 v4 tests, typecheck, every fixed case again in the browser. Rendered again: `jobs\test_phase1_ab\final_fixed.mp4`, 29.7 s, card on screen 3.0 s.
 - Open, Yasser's decision: the prompts ask for 100-135 words and call it 40-55 s, but with Kokoro that is about 33-43 s. Either ask for about 130-165 words, or keep the shorter reels and change the target.
-- Next: his yes to publish (bump yf-build), then test step 2 (real Claude) in the app.
+- **Published 2026-12-21** (Yasser: "publish the new version ... and push engine-v4"): build `b1797810000`, artifact version `1797815786-a74f`, live file checked by sha256 against the local file. The replaced live file was checked first: same as git `10f4c2d`. Roll back if needed: version `1797772920-5563`. `engine-v4` pushed.
+- Next: step 2 in the installed app (close and reopen it so it loads the new build): one plain reel and one "In This Town" + A or B reel up to the script. Then the length decision above.
