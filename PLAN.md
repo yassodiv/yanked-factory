@@ -736,9 +736,20 @@ Yasser asked again (2026-12-21): external card always when it is there, built-in
 Rejected: setting Windows' GPU choice for chrome.exe (Settings, Graphics): it would also change his normal Chrome.
 Files: `engine\v4\gpu.mjs` (new), `engine\v4\render.mjs`, `engine\v4\test\`, `engine\sketch.py`, `app\index.html`, `docs\engine-v4.md`, `docs\app.md`, `PLAN.md`.
 
-## Frame rate choice per reel (asked by Yasser 2026-12-21) — audit running, plan not written yet
-- Choices: 24 / 30 / 60 / 120 / 144 fps; 30 stays the default so old reels do not change (Yasser added 30).
-- Told him: Instagram, TikTok and Shorts play at most 60 fps (120/144 get brought down by the platform); render time grows with fps (35 s reel: ~6.5 min at 30, ~13 at 60, ~26 at 120, ~31 at 144).
-- Known 30 fps spots so far: `engine\sketch.py` FPS = 30 (lip-sync hop = SR // FPS; 24000/144 is not whole), `engine\v4bridge.py` fps 30, `engine\v4\src\act\plan.ts` FPS/SPEED, `engine\v4\src\Root.tsx` fps={30}, `engine\v4\src\timeline.ts` fps: 30 type. The app's `var FPS = 30` is in the PAINTER block (generated, never edit by hand).
-- A read-only audit workflow (run wf_34a28bbe-624) is listing every spot; the plan goes here after it, then waits for his OK.
+## Frame rate choice per reel (asked by Yasser 2026-12-21) — PLAN, waiting for his OK
+Goal: each reel can be rendered at 24 / 30 / 60 / 120 / 144 fps (Yasser added 30); 30 stays the default so old reels and approved files do not change. Engine v4 only; the old Blender engine stays at 30.
+Told him: Instagram, TikTok and Shorts play at most 60 fps (120/144 get brought down by the platform); render time grows with fps (35 s reel: ~6.5 min at 30, ~13 at 60, ~26 at 120, ~31 at 144); file size grows about 2-3x at 120/144.
 
+Audit (read-only workflow wf_34a28bbe-624, 2026-12-21): the single FPS literal is the small part. About 30 timing constants are counted in frames, so at other fps the acting, blinks, camera cuts and pop/land effects would run faster or slower.
+- Python: `sketch.py` FPS = 30 (nfr, nout, ffmpeg -t, progress every 30, drop thump 10/FPS, lip-sync hop SR // FPS: 24000/144 is not whole, so the mouth lags at 144), `v4bridge.py` fps 30, `make_job.py` sends no fps. Times are otherwise in seconds already.
+- v4: `timeline.ts` fps: 30 literal type; `Root.tsx` calculateMetadata does not return fps (Remotion 4.0.550 allows it); two separate seconds->frames helpers (`act/plan.ts` FPS/SPEED, `cam/plan.ts` round(t*30)); frame constants in `act/plan.ts` (holds, wind/move, look-around, walk minimum), `act/motion.ts` (BACK, TILT/TURN, blink 4 of 97, breath /16, env per frame), `cam/plan.ts` (shot MIN 40 / MAX 120, last 30, snap, lag smoothing 0.35 per frame), `fx/timing.ts` (POP, LAND, SQUASH), `plan.mjs` (f0/30).
+- App: picker missing; job has no fps; renderKey; job.still = beats*45 is a frame number; update_reel tool; the PAINTER copy of plan.ts (regenerate with build_painter.mjs, never by hand).
+
+Steps:
+1. **v4 engine:** fps in the timeline (type 24|30|60|120|144), Root returns it; one helper `sec(s, fps)`; every frame constant written as seconds = old frames / 30, so at 30 fps every frame lands exactly where it does now; lag smoothing made fps-independent (1-(1-0.35)^(30/fps)); env read by time. Rebuild the painter (`node engine\v4\build_painter.mjs`). vitest: the same timings in seconds at 24/30/60/144, and a 30 fps plan identical to today's.
+2. **Python:** `make_job.py` passes fps (anything else is a PROBLEM); `sketch.py` reads job fps (v4 only, default 30), lip-sync by fractional sample bounds and smoothing sized in seconds, nfr/nout/-t/progress/drop thump from fps, still sent in seconds and turned into a frame; `v4bridge.py` writes fps. Python tests incl. an envelope of exactly fps values per second at 144.
+3. **App** (`app\index.html`): a "Frame rate" select next to Light and Music (24 / 30 / 60 / 120 / 144, default 30) with a warning above 60 (platforms play 60 at most; render time x fps/30) and the time estimate scaled; saved as a number; job gets fps; renderKey adds fps only when it is not 30 (old reels stay approved); still by seconds; update_reel tool knows fps; small preview stays at 30 so it is quick. Docs `app.md`, `engine-v4.md`.
+4. **Checks:** 30 fps render of `jobs\test_phase1_ab` compared frame by frame with today's file (must match); renders at 24, 60 and 144 with contact sheets, lip-sync and timing checks, render time and file size per fps; `_test.html` browser test of the picker; independent review workflow; all tests.
+5. Local commit; publish the app only after his yes (bump yf-build).
+Files: `engine\v4\src\timeline.ts`, `Root.tsx`, `act\plan.ts`, `act\motion.ts`, `cam\plan.ts`, `fx\timing.ts`, `engine\v4\plan.mjs`, `engine\v4\test\*`, `engine\sketch.py`, `engine\v4bridge.py`, `engine\make_job.py`, `engine\tests\*`, `app\index.html` (+ regenerated PAINTER), `docs\app.md`, `docs\engine-v4.md`, `PLAN.md`.
+Side note from the audit (not fps): renderKey hashes e.shake but the job never sends shake; to check.
