@@ -56,7 +56,9 @@ def clean_fx(v):
                         if k in ev and ev[k] not in (None, "")})
     return out[:3]
 
-FPS = 30
+BLENDER_FPS = 30  # the old Blender engine always renders at 30 fps; engine v4 takes the job fps (v4bridge.job_fps)
+DROP_LAND = 1 / 3  # seconds from a drop to its landing thump (= the v4 LAND effect; 10 frames at 30 fps)
+ENV_SMOOTH = 1 / 30  # mouth smoothing half-width in seconds: the old 3-tap kernel at 30 fps, about 0.1 s in all
 ROOT = os.path.dirname(HERE)
 
 SETS = {
@@ -145,15 +147,24 @@ def tts(job):
     return clips
 
 
-def envelope(clip):
-    hop = SR // FPS
-    n = int(np.ceil(len(clip) / hop))
-    e = np.array([np.sqrt(np.mean(clip[i * hop:(i + 1) * hop] ** 2) + 1e-9) for i in range(n)])
+def envelope(clip, fps=BLENDER_FPS):
+    """One mouth-opening value (0-1) per frame at fps. The frame edges are fractional in samples (24000 / 144 is
+    not whole), so the mouth never drifts from the voice; at 30 fps this is exactly the old hop of 800 samples."""
+    size = len(clip)
+    hop = SR / fps
+    n = int(np.ceil(size * fps / SR))
+    bounds = []
+    for i in range(n):
+        a = min(int(round(i * hop)), size - 1)
+        bounds.append((a, max(a + 1, int(round((i + 1) * hop)))))
+    e = np.array([np.sqrt(np.mean(clip[a:b] ** 2) + 1e-9) for a, b in bounds])
     ref = np.percentile(e, 92) or 1
     e = np.clip(e / ref, 0, 1)
     e = np.where(e < 0.12, 0, e)
-    # smooth a little so the mouth doesn't flicker
-    e = np.convolve(e, [0.25, 0.5, 0.25], mode="same")
+    # smooth a little so the mouth doesn't flicker: a triangle over the same time at every fps ([1, 2, 1] / 4 at 24 and 30)
+    half = max(1, int(round(ENV_SMOOTH * fps)))
+    k = np.array([half + 1 - abs(j) for j in range(-half, half + 1)], dtype=float)
+    e = np.convolve(e, k / k.sum(), mode="same")
     return [round(float(v), 3) for v in e]
 
 
@@ -351,17 +362,17 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         fh.write(head + "\n".join(ev) + "\n")
 
 
-def render_v4(ff, job, work, timeline, wav, out, nout, draft):
+def render_v4(ff, job, work, timeline, wav, out, nout, draft, fps, still):
     """Picture from the Remotion engine (text is already in it), then the sound is added."""
     from v4bridge import V4_DIR, run_node
 
     render = os.path.join(V4_DIR, "render.mjs")
-    if job.get("still"):
-        still = os.path.join(work, "still.jpg")  # the app reads this name
-        if os.path.exists(still):
-            os.remove(still)
-        run_node([render, timeline, still, "--still", str(int(job["still"]))], work)
-        say("DONE", still)
+    if still is not None:  # still = a frame number at fps (from still_sec, or an old job's still at 30 fps)
+        pic = os.path.join(work, "still.jpg")  # the app reads this name
+        if os.path.exists(pic):
+            os.remove(pic)
+        run_node([render, timeline, pic, "--still", str(still)], work)
+        say("DONE", pic)
         return
     say("STEP", f"Animating ({nout} frames{', draft' if draft else ''})")
     say("PROGRESS", 18)
@@ -371,7 +382,7 @@ def render_v4(ff, job, work, timeline, wav, out, nout, draft):
             n = int(line[6:])
             if n % 5 == 0 or n == nout:
                 say("PROGRESS", int(18 + 74 * min(1, n / nout)))
-            if n % 30 == 0:
+            if n % fps == 0:  # about once a second of reel
                 say("STEP", f"Rendering frame {n}/{nout}")
         elif line.startswith(("CHAR_FALLBACK", "PROP_UNKNOWN", "FX_UNKNOWN")):
             say("STEP", "Note: " + line)
@@ -383,7 +394,7 @@ def render_v4(ff, job, work, timeline, wav, out, nout, draft):
     run_ff(ff, ["-i", pic, "-i", wav, "-map", "0:v", "-map", "1:a", "-vf", "scale=1080:1920:flags=lanczos,format=yuv420p",
                 "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-profile:v", "high", "-pix_fmt", "yuv420p",
                 "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-                "-c:a", "aac", "-b:a", "192k", "-t", f"{nout / FPS:.3f}", "-shortest", "-movflags", "+faststart", out], cwd=work)
+                "-c:a", "aac", "-b:a", "192k", "-t", f"{nout / fps:.3f}", "-shortest", "-movflags", "+faststart", out], cwd=work)
     if job.get("caption"):
         with open(os.path.splitext(out)[0] + "_caption.txt", "w", encoding="utf-8") as fh:
             fh.write(job["caption"])
@@ -400,6 +411,9 @@ def main():
     os.makedirs(os.path.dirname(out), exist_ok=True)
     ff = find_ffmpeg()
     v4 = job.get("engine") == "v4"  # new Remotion picture engine (engine/v4); everything else stays on Blender
+    from v4bridge import job_fps, still_frame
+
+    fps = job_fps(job) if v4 else BLENDER_FPS  # engine v4 only: 24, 30, 60, 120 or 144 (missing = 30)
     blender = None if v4 else find_blender()
     cast = job.get("cast") or []
     if not cast:
@@ -466,13 +480,13 @@ def main():
     warn = V4_WARN if v4 else STORY_WARN if job.get("format") == "story" else LONG_WARN
     if total > warn:
         say("STEP", f"Note: this reel is {total:.0f} s long. Under {warn} s gets rewatched more; consider cutting a beat.")
-    nfr = int(np.ceil(total * FPS))
-    for i, e in enumerate(sbeats):
-        e["f0"] = max(1, int(round(e["t0"] * FPS)) + 1)
-        e["s0"] = int(round(e["s0t"] * FPS)) + 1
+    nfr = int(np.ceil(total * fps))
+    for i, e in enumerate(sbeats):  # f0/s0/f1 are only read by the Blender path (always 30 fps there)
+        e["f0"] = max(1, int(round(e["t0"] * fps)) + 1)
+        e["s0"] = int(round(e["s0t"] * fps)) + 1
         nxt = sbeats[i + 1]["t0"] if i + 1 < len(sbeats) else total
-        e["f1"] = max(e["f0"] + 2, int(round(nxt * FPS)))
-        e["env"] = envelope(e["clip"]) if e["clip"] is not None and e["who"] != NARRATOR else []
+        e["f1"] = max(e["f0"] + 2, int(round(nxt * fps)))
+        e["env"] = envelope(e["clip"], fps) if e["clip"] is not None and e["who"] != NARRATOR else []
     sbeats[-1]["f1"] = nfr
 
     if v4:
@@ -496,7 +510,7 @@ def main():
     if draft:
         cut = next((e["t1"] for e in sbeats if e["t1"] >= DRAFT_MIN), total)
         cut = min(cut, DRAFT_MAX, total)
-    nout = min(nfr, int(np.ceil(cut * FPS)))
+    nout = min(nfr, int(np.ceil(cut * fps)))
 
     # audio mix
     say("STEP", "Mixing sound")
@@ -528,7 +542,7 @@ def main():
             s = fx_sound(ev["do"], e["t1"] - e["t0"], seed + k)
             if s is None:
                 continue
-            a = int((e["s0t" if v4 else "t0"] + (10 / FPS if ev["do"] == "drop" else 0)) * SR)
+            a = int((e["s0t" if v4 else "t0"] + (DROP_LAND if ev["do"] == "drop" else 0)) * SR)
             if a < len(mix):
                 n = min(len(s), len(mix) - a)
                 mix[a:a + n] += s[:n] * fxlvl
@@ -554,14 +568,14 @@ def main():
                 "-ar", "48000", "-ac", "2", wav])
 
     if v4:
-        render_v4(ff, job, work, tlp, wav, out, nout, draft)
+        render_v4(ff, job, work, tlp, wav, out, nout, draft, fps, still_frame(job, fps, nfr))
         return
 
     # scene for Blender (finals use PNG frames: JPEG rings around the black outlines)
     preview = job.get("quality") in ("preview", "draft")
     setname = job.get("set") if job.get("set") in SETS else "living"
     scene = {
-        "fps": FPS, "frames": nfr, "seed": zlib.crc32(str(job.get("title", "")).encode("utf-8")) % 1000,
+        "fps": BLENDER_FPS, "frames": nfr, "seed": zlib.crc32(str(job.get("title", "")).encode("utf-8")) % 1000,
         "frame_format": "JPEG" if preview else "PNG",
         "set": setname, "set_info": SETS[setname],
         "props": [p for p in (job.get("props") or []) if isinstance(p, dict)][:12],
@@ -581,8 +595,9 @@ def main():
     if draft:
         scene["draft"] = True
         scene["frame_end"] = nout
-    if job.get("still"):
-        scene["still"] = max(1, min(nfr, int(job["still"])))
+    bstill = still_frame(job, BLENDER_FPS, nfr, first=1)  # Blender frames start at 1
+    if bstill is not None:
+        scene["still"] = bstill
     scp = os.path.join(work, "scene.json")
     json.dump(scene, open(scp, "w", encoding="utf-8"))
     fdir = os.path.join(work, "frames")
@@ -600,7 +615,7 @@ def main():
             done += 1
             if done % 5 == 0 or done == nout:
                 say("PROGRESS", int(18 + 74 * min(1, done / nout)))
-            if done % 30 == 0:
+            if done % BLENDER_FPS == 0:
                 say("STEP", f"Rendering frame {done}/{nout}")
         elif line.startswith(("FX_", "PROP_UNKNOWN")):  # v3 F8: a story event that could not be made
             say("STEP", "Note: " + line)
@@ -609,9 +624,9 @@ def main():
     rc = proc.wait()
     ext = "jpg" if scene["frame_format"] == "JPEG" else "png"
     frames = sorted(glob.glob(os.path.join(fdir, f"f_*.{ext}")))
-    if rc != 0 or (not job.get("still") and not frames):
+    if rc != 0 or (bstill is None and not frames):
         raise RuntimeError("Blender failed: " + " | ".join(tailbuf[-6:]))
-    if job.get("still"):
+    if bstill is not None:
         still = os.path.join(work, "still.jpg")
         if not os.path.exists(still):
             raise RuntimeError("Blender did not write the still frame: " + " | ".join(tailbuf[-4:]))
@@ -630,11 +645,11 @@ def main():
     # captions are drawn on the RGB frames, then one conversion to bt709 video (tagged, so phones show the right colours)
     vf = ("scale=1080:1920:flags=lanczos,subtitles=caps.ass,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,"
           "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv")  # PNG frames say sRGB otherwise
-    run_ff(ff, ["-framerate", str(FPS), "-start_number", "1",
+    run_ff(ff, ["-framerate", str(BLENDER_FPS), "-start_number", "1",
                 "-i", os.path.join("frames", f"f_%0{digits}d.{ext}"), "-i", "mix.wav", "-vf", vf,
                 "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-profile:v", "high", "-pix_fmt", "yuv420p",
                 "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-                "-c:a", "aac", "-b:a", "192k", "-t", f"{nout / FPS:.3f}", "-shortest", "-movflags", "+faststart", out], cwd=work)
+                "-c:a", "aac", "-b:a", "192k", "-t", f"{nout / BLENDER_FPS:.3f}", "-shortest", "-movflags", "+faststart", out], cwd=work)
     if job.get("caption"):
         with open(os.path.splitext(out)[0] + "_caption.txt", "w", encoding="utf-8") as fh:
             fh.write(job["caption"])

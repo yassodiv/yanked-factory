@@ -1,5 +1,6 @@
 """Python side of engine v4: job -> timeline.json, and running the Node engine (engine/v4)."""
 import copy
+import math
 import os
 import re
 import shutil
@@ -9,6 +10,49 @@ import threading
 LINE = "#1b2a52"  # outline navy, picked by Yasser 2026-12-20 (same as LINE_DEFAULT in v4/src/char/spec.ts)
 NODE_TIMEOUT = 6 * 3600
 V4_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "v4")
+
+
+FPS_OPTIONS = (24, 30, 60, 120, 144)  # frame rates a reel can be rendered at (engine v4); 30 = the default and the old output
+STILL_FPS = 30  # old jobs give "still" as a frame number at 30 fps
+
+
+def job_fps(job):
+    """The reel's frame rate from job.json: missing = 30; anything outside FPS_OPTIONS is an error."""
+    v = job.get("fps")
+    if v is None or v == "":
+        return 30
+    try:
+        f = float(v)
+        if not math.isfinite(f):
+            f = None
+    except (TypeError, ValueError):
+        f = None
+    if isinstance(v, bool) or f is None or f != int(f) or int(f) not in FPS_OPTIONS:
+        raise RuntimeError(f"Frame rate '{v}' is not allowed: use one of {', '.join(map(str, FPS_OPTIONS))} fps")
+    return int(f)
+
+
+def frames_of(total, fps):
+    """Frames for a reel of total seconds."""
+    return int(math.ceil(total * fps))
+
+
+def still_sec(job):
+    """Seconds of the thumbnail still, or None when no still is asked for. "still_sec" wins; old jobs carry
+    "still" as a frame number at 30 fps (0 or missing = no still, as before)."""
+    if job.get("still_sec") is not None and job.get("still_sec") != "":
+        return max(0.0, float(job["still_sec"]))
+    if job.get("still"):
+        return float(job["still"]) / STILL_FPS
+    return None
+
+
+def still_frame(job, fps, nfr, first=0):
+    """The still as a frame number at fps, inside [first, nfr - 1 + first]; None when no still is asked for."""
+    s = still_sec(job)
+    if s is None:
+        return None
+    return max(first, min(nfr - 1 + first, int(round(s * fps))))
 
 
 def char_from_stick(stick, color):
@@ -28,8 +72,10 @@ def tail_of(job):
 
 def build_timeline(job, sbeats, total, nfr, cast, quality):
     """The contract with engine/v4/src/timeline.ts. Beat times are seconds in the reel; word times are seconds
-    from the start of the line (beat.s0); env is one mouth-opening value per frame from s0."""
+    from the start of the line (beat.s0); env is one mouth-opening value per frame (at the timeline fps) from s0."""
     from sketch import key_index
+
+    fps = job_fps(job)
 
     beats = []
     for e in sbeats:
@@ -45,7 +91,7 @@ def build_timeline(job, sbeats, total, nfr, cast, quality):
             "env": [float(v) for v in e.get("env") or []],
         })
     t = {
-        "version": 1, "fps": 30, "frames": nfr, "width": 1080, "height": 1920,
+        "version": 1, "fps": fps, "frames": nfr, "width": 1080, "height": 1920,
         "quality": "draft" if quality == "draft" else "final",
         "set": job.get("set") or "living", "mood": job.get("mood") or "",
         "props": [p for p in job.get("props") or [] if isinstance(p, dict)],
@@ -54,8 +100,9 @@ def build_timeline(job, sbeats, total, nfr, cast, quality):
         "beats": beats, "hookTitle": job.get("hook_title") or "", "handle": job.get("handle") or "@yanked.x",
         "draftLabel": "DRAFT" if quality == "draft" else "",
     }
-    if job.get("still"):
-        t["still"] = max(0, min(nfr - 1, int(job["still"])))
+    still = still_frame(job, fps, nfr)
+    if still is not None:  # not read by v4 (render.mjs takes --still); kept as the same frame number
+        t["still"] = still
     return t
 
 

@@ -19,7 +19,7 @@ export const Events = ({ timeline: t, frame: f }: { timeline: Timeline; frame: n
     {t.beats.flatMap((b, i) => (b.fx as Fx[]).map((e, k) => {
       const One = PROPS[e.what ?? ''];
       if (!One || (e.do !== 'appear' && e.do !== 'drop')) return unknown(e);
-      const s = fxAt(e.do as FxKind, f, Math.round(b.s0 * t.fps), Math.round(b.t1 * t.fps), !!e.stay);
+      const s = fxAt(e.do as FxKind, f, Math.round(b.s0 * t.fps), Math.round(b.t1 * t.fps), !!e.stay, t.fps);
       if (!s) return null;
       const size = e.scale ?? 1;
       return (

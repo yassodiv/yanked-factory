@@ -22,6 +22,8 @@ input,textarea,select{background:#fff;border:2px solid var(--ink);border-radius:
 input::placeholder,textarea::placeholder{color:#69769b}
 input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--ink)}
 input[type=color]{padding:4px}
+input[type=range]{border:0;padding:0;background:none;accent-color:var(--ink);min-height:44px;cursor:pointer}
+.ticks{display:flex;justify-content:space-between;font-size:14px;margin-top:-6px}.ticks span{min-width:3ch;text-align:center}
 textarea{min-height:92px;resize:vertical}
 fieldset{border:0;margin:0;padding:0}
 fieldset:disabled input,fieldset:disabled textarea,fieldset:disabled select{background:var(--p2);border-color:var(--ln)}
@@ -538,7 +540,6 @@ var YFPaint = (() => {
   var moodFor = (face) => FACE_ALIAS[face ?? ""] ?? MOODS.find((m) => m === face) ?? "neutral";
 
   // src/act/plan.ts
-  var FPS = 30;
   var TILTS = [9, -8, 12, -10, 8, -13].map((d) => d * Math.PI / 180);
   var ACTION_FACE = {
     laugh: "laugh",
@@ -553,7 +554,6 @@ var YFPaint = (() => {
     cross_arms: "bored",
     jump: "happy"
   };
-  var SPEED = 1.5 / FPS;
 
   // src/char/ink.ts
   var rgba = (hex2, a) => `rgba(${[1, 3, 5].map((i) => parseInt(hex2.slice(i, i + 2), 16)).join(",")},${a})`;
@@ -2433,8 +2433,12 @@ requestAnimationFrame(lineLoop);
 const running=e=>!!(renders[e.id]&&renders[e.id].running);
 const queued=e=>queue.some(j=>j.id===e.id);
 const finalReady=e=>!!(e.render&&e.render.status==='done'&&e.render.file);
+/* frame rate per reel: 30 is the default and gives today's video, so old reels keep their key */
+const FPS_OK=[24,30,60,120,144];
+const fpsOf=e=>FPS_OK.includes(+(e||{}).fps)?+e.fps:30;
+const fpsNote=f=>f>60?`Instagram, TikTok and Shorts play at most 60 fps, so the extra frames are not seen. The render takes about ${+(f/30).toFixed(1)} times as long.`:f!==30?`The render takes about ${+(f/30).toFixed(1)} times as long as at 30 fps.`:'30 fps is the normal choice.';
 /* everything the picture and sound are made from: when it changes after a render, that video is old */
-const renderKey=e=>hash(stable([e.cast||[],(e.beats||[]).map(b=>({...b,src:undefined})),e.set||'',e.mood||'',e.music||'',e.props||[],fixCostumes(e.costumes),String(e.hookTitle||''),String(e.shake??1),...(e.ending==='ab'?['ab']:[])]));
+const renderKey=e=>hash(stable([e.cast||[],(e.beats||[]).map(b=>({...b,src:undefined})),e.set||'',e.mood||'',e.music||'',e.props||[],fixCostumes(e.costumes),String(e.hookTitle||''),String(e.shake??1),...(e.ending==='ab'?['ab']:[]),...(fpsOf(e)!==30?['fps'+fpsOf(e)]:[])]));
 const staleFinal=e=>finalReady(e)&&!!e.render.key&&e.render.key!==renderKey(e);
 const stepOf=e=>e.stage==='done'?'numbers':e.stage==='approve'&&!e.approved?'render':e.stage in SI?e.stage:'idea';
 const waiting=()=>list().filter(e=>stepOf(e)==='render'&&finalReady(e)&&!staleFinal(e)&&!running(e)&&!queued(e));
@@ -2787,6 +2791,8 @@ function renderBench(force){
 const bar=(e,text,yes,rej,opts)=>{const w=working[e.id],o=opts||{};return `<div class="decide"><div class="bar"><span>${w?`<b>${esc(w)}</b> You can leave this page, it carries on.`:text}</span>${rej?`<button class="b${o.no?'':' no'}" data-do="reject" aria-controls="rejBox" ${w?'disabled':''}>${o.no||'Reject'}</button>`:''}${yes?`<button class="b yes" data-do="${yes[1]}" ${w||yes[2]?'disabled':''}>${yes[0]}</button>`:''}</div>${rej?`<div class="rejbox" id="rejBox" hidden>${rej}</div>`:''}</div>`};
 const rejNote=(lab,ph)=>`<div class="fld"><label for="rejNote">${lab}</label><textarea id="rejNote" data-keep placeholder="${esc(ph)}"></textarea></div>`;
 const lookBack=(e,what)=>`<div class="decide"><div class="bar"><span>${posted(e)?'This reel is already posted, so this step is only for reading.':`${e.auto&&SI[tab]<SI.render?'Autopilot did this step.':'You approved this step.'} Changing ${what} means the steps after it need your approval again.`}</span>${posted(e)?'':'<button class="b" data-do="reopen">Change it</button>'}<button class="b yes" data-do="forward">Back to ${esc(ST[SI[stepOf(e)]].n)}</button></div></div>`;
+/* the frame rate slider in the Script step: 5 stops, saved as e.fps */
+const fpsField=e=>{const f=fpsOf(e);return `<div class="fld"><label for="f-fps">Frame rate: <span id="fpsVal">${f} fps</span></label><input type="range" id="f-fps" data-fps min="0" max="${FPS_OK.length-1}" step="1" value="${FPS_OK.indexOf(f)}" aria-valuetext="${f} fps" aria-describedby="fpsNote"><div class="ticks" aria-hidden="true">${FPS_OK.map(v=>`<span>${v}</span>`).join('')}</div><p id="fpsNote" class="sm ${f>60?'err':'dim'}" style="margin:6px 0 0">${esc(fpsNote(f))}</p></div>`};
 const locked=(back,html)=>`<fieldset ${back?'disabled':''}>${html}</fieldset>`;
 
 const PANES={
@@ -2818,6 +2824,7 @@ script(e,back){const B=e.beats||[];
  ${(e.hooks||[]).length?`<div class="card" style="margin-top:14px"><h3 style="margin-bottom:4px">Other first lines</h3>${e.hooks.map((h,i)=>`<div class="task">${head(castLib[h.who])}<span><b>${esc(h.say)}</b>${e.hookBest===i&&h.scores?' <span class="badge y">Claude\'s pick</span>':''}<br><span class="dim sm">${h.type?esc(HOOK_T[h.type])+' · ':''}${h.scores?`curiosity ${esc(h.scores.curiosity)}, clarity ${esc(h.scores.clarity)}, fit ${esc(h.scores.fit)} · `:''}${esc(h.why)}</span></span><button class="b s" data-do="useHook" data-i="${i}" ${e.hookPick===i?'disabled':''}>${e.hookPick===i?'In use':'Use it'}</button></div>`).join('')}</div>`:''}
  ${auditHtml(e)}
  <div class="card" style="margin-top:14px">${fld('hookTitle','Big title on screen for the first 2 seconds (6 words at most)',e.hookTitle,0,'e.g. He fired the wrong one')}
+ ${fpsField(e)}
  <details data-open="spine"><summary>The story plan behind the lines</summary>${fld('spine','The plan Claude wrote the lines from',e.spine,1)}${e.logic&&e.logic.story?`<p class="dim">What a cold reader understood: ${esc(e.logic.story)}</p>`:''}</details></div>`),
  bar:back?lookBack(e,'the script'):bar(e,stop?'<b class="err">Fix the lines marked in red first.</b>':auditLow(a)?`<b>Audit: ${a.total} of 50, ${esc(a.verdict)}.</b> You can still approve it.`:'<b>Does it make you laugh?</b> Approve it and you go to the cast.',['Approve the script','okScript',stop],`${rejNote('What is wrong with it?','e.g. the ending is weak, Ray should stay calm, cut the middle')}<div class="acts">${claudeBtn('scriptNote','Rewrite it with my note',e)}${claudeBtn('scriptFresh','Write a new one from zero',e)}<button class="b s" data-do="toIdea">Go back to the idea</button></div>`)}},
 
@@ -2844,7 +2851,7 @@ render(e,back){const r=e.render||{},R=renders[e.id],run=running(e),q=queued(e),o
  const main=run?`<h2 id="rStep">Rendering</h2><div class="prog"><i id="rProg"></i></div><p class="dim">It runs on this laptop. You can work on another reel, but keep the app open.</p><div class="acts"><button class="b s" data-do="stop">Stop</button></div>`
   :q?'<h2>In the queue</h2><p>Another reel is rendering. This one starts by itself after it.</p><div class="acts"><button class="b s" data-do="unqueue">Take it out of the queue</button></div>'
   :!local()?'<h2>Rendering happens on the laptop</h2><p>Open the installed Yanked Factory app on Windows to make the video. Everything is saved.</p><div class="acts" id="instHere"></div>'
-  :`<h2>${r.error?'The render stopped':old?'The video is out of date':'Ready to render'}</h2>${r.error?`<p class="err">${esc(r.error)}</p>`:old?'<p>You changed the reel after this video was made, so it needs a new render.</p>':'<p>Painted characters, voices, music, sounds and captions, full size. A reel takes several minutes.</p>'}<div class="acts"><button class="b r xl" data-do="render" ${ok?'':'disabled'}>${r.error||old?'Render it again':'Render the reel'}</button><button class="b" data-do="preview" ${ok?'':'disabled'}>Small preview first</button></div>${ok?'':'<p class="err">It needs a script and a cast first.</p>'}`;
+  :`<h2>${r.error?'The render stopped':old?'The video is out of date':'Ready to render'}</h2>${r.error?`<p class="err">${esc(r.error)}</p>`:old?'<p>You changed the reel after this video was made, so it needs a new render.</p>':'<p>Painted characters, voices, music, sounds and captions, full size. A reel takes several minutes.</p>'}${fpsOf(e)!==30?`<p class="${fpsOf(e)>60?'err':'dim'} sm">This reel renders at ${fpsOf(e)} fps (set in the Script step), so the full render takes about ${+(fpsOf(e)/30).toFixed(1)} times as long as at 30 fps. The small preview stays at 30 fps.</p>`:''}<div class="acts"><button class="b r xl" data-do="render" ${ok?'':'disabled'}>${r.error||old?'Render it again':'Render the reel'}</button><button class="b" data-do="preview" ${ok?'':'disabled'}>Small preview first</button></div>${ok?'':'<p class="err">It needs a script and a cast first.</p>'}`;
  return {html:`<div class="show"><div class="screen">${r.preview&&!run&&local()?`<div id="vidBox" data-file="${esc(r.preview)}" data-at="${esc(r.previewAt||'')}" style="width:100%"></div>`:`<div>${heads(e.cast)}<p>${run?'The video shows up here when it is done.':'No video yet.'}</p></div>`}</div><div class="card">${main}<details data-open="log" ${r.error&&!run?'open':''}><summary>Details</summary><div class="log" id="rLog"></div></details></div></div>`,
   bar:bar(e,run?'You approve or reject the reel when the video is ready.':'After the render you watch it, then approve or reject it.',null,run?'':'<div class="acts" style="margin-top:0"><button class="b s" data-do="backScript">Go back to the script</button><button class="b s" data-do="backCast">Go back to the cast</button></div>',{no:'Back'})}},
 
@@ -2955,7 +2962,11 @@ $('bench').addEventListener('click',ev=>{const e=eps[sel];if(!e)return;
  DO[b.dataset.do](e,b)});
 /* the story plan is made from these, so a change needs a new plan */
 const IDEA_F=['premise','twist','hook','notes','format','ending'];
+/* the frame rate slider shows its value while it moves; it is saved on change */
+const fpsShow=t=>{const f=FPS_OK[+t.value]||30,l=$('fpsVal'),n=$('fpsNote');t.setAttribute('aria-valuetext',f+' fps');if(l)l.textContent=f+' fps';if(n){n.textContent=fpsNote(f);n.className='sm '+(f>60?'err':'dim')}return f};
+$('bench').addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.fps!=null)fpsShow(t)});
 $('bench').addEventListener('change',ev=>{const e=eps[sel],t=ev.target,d=t.dataset;if(!e)return;const v=t.value;
+ if(d.fps!=null){e.fps=fpsShow(t);put(e);return}
  if(d.f){const p=d.f.split('.');let o=e;for(let i=0;i<p.length-1;i++)o=o[p[i]]=o[p[i]]||{};o[p.at(-1)]=t.type==='number'?num(v):v;if(d.f==='title')fixTitle(e);if(IDEA_F.includes(d.f)){e.spine='';e.ideaChanged=!!(e.beats||[]).length}put(e);return}
  if(d.k&&d.b!=null){const b=e.beats[+d.b],k=d.k;if(!b)return;
   if(k==='fxdo'||k==='fxwhat'){const f0={...((b.fx||[])[0]||{})};if(k==='fxdo'){if(v){f0.do=v;f0.what=f0.what||'money_pile'}else delete f0.do}else if(v){f0.what=v;f0.do=f0.do||'appear'}else delete f0.do;const fx=fixFx([...(f0.do?[f0]:[]),...(b.fx||[]).slice(1)]);if(fx.length)b.fx=fx;else delete b.fx}
@@ -3023,9 +3034,10 @@ async function renderLocal(e,quality){
   const c=await cfg(),fs=desktop.fs,dir=c.jobs+'\\'+id;await fs.mkdir(dir,{recursive:true});
   const name=`Yanked_${String(e.n).padStart(2,'0')}_${slug(e.title)}.mp4`,out=quality==='final'?c.videos+'\\'+name:dir+'\\preview.mp4';
   const beats=fixBeats(e.beats,e).map(b=>({...b,cam:b.cam==='auto'?null:b.cam}));
-  const job={engine:'v4',out,title:e.title,set:SETS.some(s=>s[0]===e.set)?e.set:'living',quality:quality==='final'?'final':'preview',...(e.ending==='ab'?{ending:'ab'}:{}),mood:MOODS.some(m=>m[0]===e.mood)?e.mood:'',music:MUSICS.some(m=>m[0]===e.music)?e.music:'auto',handle:'@'+((acct.handles||{}).ig||'yanked.x'),caption:quality==='final'?(e.caption||''):'',
+  const job={engine:'v4',out,title:e.title,set:SETS.some(s=>s[0]===e.set)?e.set:'living',quality:quality==='final'?'final':'preview',...(e.ending==='ab'?{ending:'ab'}:{}),...(quality==='final'&&fpsOf(e)!==30?{fps:fpsOf(e)}:{}),mood:MOODS.some(m=>m[0]===e.mood)?e.mood:'',music:MUSICS.some(m=>m[0]===e.music)?e.music:'auto',handle:'@'+((acct.handles||{}).ig||'yanked.x'),caption:quality==='final'?(e.caption||''):'',
    hook_title:String(e.hookTitle||'').split(/\s+/).filter(Boolean).slice(0,8).join(' '),cast:cast.map(x=>castJob(dressed(x,e))),beats,props:fixProps(e.props)};
-  if(quality==='still')job.still=Math.max(20,Math.round(beats.length*45));
+  /* the thumbnail moment in seconds (the engine turns it into a frame at the reel's fps); preview and still stay at 30 fps */
+  if(quality==='still')job.still_sec=Math.max(20/30,beats.length*1.5);
   await fs.writeFile(dir+'\\job.json',JSON.stringify(job,null,1),'utf8');
   if(R.stopped)throw new Error('Stopped');
   await runPy('sketch.py',[dir+'\\job.json'],l=>{if(l.startsWith('PROGRESS '))R.pct=+l.slice(9)||R.pct;else if(l.startsWith('STEP ')){R.step=l.slice(5);R.log+=l.slice(5)+'\n'}else if(l.startsWith('DONE '))R.log+='Saved '+l.slice(5)+'\n';else R.log+=l+'\n';if(R.log.length>8000)R.log=R.log.slice(-8000);upd()},{cwd:dir,hold:p=>{R.proc=p;if(R.stopped)p.kill().catch(()=>{})}});
@@ -3523,16 +3535,16 @@ function bubble(cls,t){const d=document.createElement('div');d.className='m '+cl
 function confirmChat(text,yes){return new Promise(res=>{const d=bubble('c','');const p=document.createElement('div');p.textContent=text;d.append(p);const a=document.createElement('div');a.className='acts';
  const y=document.createElement('button');y.className='b s yes';y.textContent=yes||'Yes, go ahead';const n=document.createElement('button');n.className='b s no';n.textContent='No';a.append(y,n);d.append(a);$('msgs').scrollTop=1e9;
  const end=(v,t)=>{a.remove();d.append(Object.assign(document.createElement('div'),{className:'dim sm',textContent:t}));res(v)};y.onclick=()=>end(true,'You said yes.');n.onclick=()=>end(false,'You said no.')})}
-const slim=e=>({id:e.id,title:e.title,step:stepOf(e),status:statusOf(e),premise:e.premise,twist:e.twist,set:e.set,cast:e.cast,lines:(e.beats||[]).length,seconds:secondsOf(e),file:fileOf(e),approved_by_yasser:!!e.approved,links:e.links,views:views(e),stats:e.stats,ig:e.ig,diagnosis:e.diag});
+const slim=e=>({id:e.id,title:e.title,step:stepOf(e),status:statusOf(e),premise:e.premise,twist:e.twist,set:e.set,cast:e.cast,lines:(e.beats||[]).length,seconds:secondsOf(e),fps:fpsOf(e),file:fileOf(e),approved_by_yasser:!!e.approved,links:e.links,views:views(e),stats:e.stats,ig:e.ig,diagnosis:e.diag});
 const need=(o,id,what)=>{if(!o[id])throw new Error('No such '+what);return o[id]};
 const obj=(properties,required)=>({type:'object',properties,...(required?{required}:{})}),str={type:'string'};
 const TOOLS=[
  {name:'list_reels',description:'List all reels with their step, idea, cast, approval, links and numbers.',inputSchema:obj({}),execute:()=>list().map(slim)},
- {name:'get_reel',description:'Full details of one reel, including every line and the captions.',inputSchema:obj({id:str},['id']),execute:({id})=>need(eps,id,'reel')},
+ {name:'get_reel',description:'Full details of one reel, including every line and the captions.',inputSchema:obj({id:str},['id']),execute:({id})=>{const e=need(eps,id,'reel');return {...e,fps:fpsOf(e)}}},
  {name:'create_reel',description:'Start a new reel at the Idea step. Yasser approves the idea on the Produce page.',inputSchema:obj({title:str,premise:str,twist:str,hook:str,set:{type:'string',description:SETS.map(s=>s[0]).join(', ')},cast:{type:'array',items:str}},['title','premise']),execute:f=>{const e=newEp(f,true);toast(`"${e.title}" is on the Produce page`);return {created:e.id}}},
- {name:'update_reel',description:'Change a reel that is not posted yet: title, premise, twist, hook, hookTitle, set, mood, music, cast [ids], beats [{who, say, action, cam, face, pause, fx, card, move, look, react, also; what you leave out of an unchanged line is kept}], costumes {castId:{hat, top, color}} for this reel only, caption, ttCaption, ytTitle, ytDesc, notes. Changing the script, cast or set of an approved reel takes the approval back. It never approves anything.',inputSchema:obj({id:str,fields:{type:'object'}},['id','fields']),execute:({id,fields})=>{const e=need(eps,id,'reel'),F=fields||{},text=['caption','ttCaption','ytTitle','ytDesc'],ok=['title','premise','twist','hook','hookTitle','set','mood','music','costumes','cast','beats','notes',...text],keys=Object.keys(F).filter(k=>ok.includes(k));
-   if(posted(e)&&keys.some(k=>!text.includes(k)))throw new Error('This reel is already posted; only its captions can change');if(running(e)||working[id])throw new Error('This reel is busy right now; wait for it');const was=renderKey(e),sk=()=>stable([(e.beats||[]).map(b=>({...b,src:undefined})),String(e.hookTitle||'')]),sw=sk();
-   keys.forEach(k=>{const v=F[k];if(k==='beats'){if(!Array.isArray(v))return;e.beats=fixBeats(keepExtras(e.beats,v),e);everyoneIn(e)}else if(k==='costumes')e.costumes=fixCostumes(v);else if(k==='mood')e.mood=MOODS.some(m=>m[0]===v)?v:'';else if(k==='music')e.music=MUSICS.some(m=>m[0]===v)?v:'';else if(k==='cast')e.cast=(Array.isArray(v)?v:[]).filter(x=>castLib[x]);else if(k==='set')e.set=SETS.some(s=>s[0]===v)?v:e.set;else e[k]=String(v??'')});
+ {name:'update_reel',description:'Change a reel that is not posted yet: title, premise, twist, hook, hookTitle, set, mood, music, cast [ids], beats [{who, say, action, cam, face, pause, fx, card, move, look, react, also; what you leave out of an unchanged line is kept}], costumes {castId:{hat, top, color}} for this reel only, fps (frame rate, one of 24, 30, 60, 120, 144; 30 is normal and the default; above 60 Instagram, TikTok and Shorts show no difference and the render takes about fps/30 times as long), caption, ttCaption, ytTitle, ytDesc, notes. Changing the script, cast or set of an approved reel takes the approval back. It never approves anything.',inputSchema:obj({id:str,fields:{type:'object'}},['id','fields']),execute:({id,fields})=>{const e=need(eps,id,'reel'),F=fields||{},text=['caption','ttCaption','ytTitle','ytDesc'],ok=['title','premise','twist','hook','hookTitle','set','mood','music','costumes','cast','beats','notes','fps',...text],keys=Object.keys(F).filter(k=>ok.includes(k));
+   if(posted(e)&&keys.some(k=>!text.includes(k)))throw new Error('This reel is already posted; only its captions can change');if(running(e)||working[id])throw new Error('This reel is busy right now; wait for it');if(keys.includes('fps')&&!FPS_OK.includes(+F.fps))throw new Error('fps must be one of '+FPS_OK.join(', '));const was=renderKey(e),sk=()=>stable([(e.beats||[]).map(b=>({...b,src:undefined})),String(e.hookTitle||'')]),sw=sk();
+   keys.forEach(k=>{const v=F[k];if(k==='beats'){if(!Array.isArray(v))return;e.beats=fixBeats(keepExtras(e.beats,v),e);everyoneIn(e)}else if(k==='costumes')e.costumes=fixCostumes(v);else if(k==='mood')e.mood=MOODS.some(m=>m[0]===v)?v:'';else if(k==='music')e.music=MUSICS.some(m=>m[0]===v)?v:'';else if(k==='cast')e.cast=(Array.isArray(v)?v:[]).filter(x=>castLib[x]);else if(k==='set')e.set=SETS.some(s=>s[0]===v)?v:e.set;else if(k==='fps')e.fps=+v;else e[k]=String(v??'')});
    everyoneIn(e);if(keys.some(k=>IDEA_F.includes(k))){e.spine='';if(!keys.includes('beats'))e.ideaChanged=!!(e.beats||[]).length}
    if((sk()!==sw&&SI[e.stage]>SI.script)||(renderKey(e)!==was&&SI[e.stage]>=SI.render))reopen(e,'script');fixTitle(e);put(e);return {updated:keys,step:stepOf(e)}}},
  {name:'write_script',description:"Have the script writer write or rewrite a reel's lines from its idea. Yasser approves the script on the Produce page.",inputSchema:obj({id:str},['id']),execute:async({id})=>{const e=need(eps,id,'reel');if(posted(e))throw new Error('This reel is already posted');if(running(e)||working[id])throw new Error('This reel is busy right now');unqueue(id);const r=await work(e,'Claude is writing the script.',async o=>{const x=await writeScript(e,o,!!(e.beats||[]).length);if(x&&SI[stepOf(x)]>SI.script){reopen(x,'script');await put(x)}return x});if(!r)throw new Error('No script came back');return {lines:r.beats.length,script:scriptText(r)}}},

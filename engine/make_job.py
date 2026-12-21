@@ -2,7 +2,8 @@
 
 Usage: python make_job.py <sketch.json> [final|preview|draft]
 Writes jobs/v4_<title>/job.json; then: python sketch.py <that job.json>
-Sketch: title, set, mood, music, hook_title, cast [ids], marks {id: x}, props, beats, captions.instagram
+Sketch: title, set, mood, music, hook_title, cast [ids], marks {id: x}, props, beats, captions.instagram,
+        fps (24, 30, 60, 120 or 144; missing = 30)
 """
 import json
 import os
@@ -22,6 +23,7 @@ PROPS = ("office_chair sofa armchair coffee_table table chair tv fridge door pla
          "crate box_stack trash_can traffic_cone tree bush rock money_pile crowd").split()
 MOODS = ("", "day", "morning", "overcast", "golden", "storm", "night", "indoor_warm", "indoor_cool")
 LOOKS = ("camera", "other", "away", "around")
+FPS_OPTIONS = (24, 30, 60, 120, 144)  # same list as v4bridge.FPS_OPTIONS
 NEAR = 0.8  # metres: closer than this two heads overlap
 
 
@@ -46,6 +48,9 @@ def problems(sketch):
         out.append(f"set: '{sketch.get('set')}' is not built yet ({', '.join(SETS)})")
     if (sketch.get("mood") or "") not in MOODS:
         out.append(f"mood: unknown '{sketch['mood']}'")
+    fps = sketch.get("fps")
+    if fps not in (None, "") and (isinstance(fps, bool) or not isinstance(fps, (int, float)) or fps not in FPS_OPTIONS):
+        out.append(f"fps: '{fps}' is not allowed ({', '.join(map(str, FPS_OPTIONS))})")
     out += [f"props: v4 has no '{p.get('name')}'" for p in sketch.get("props") or [] if p.get("name") not in PROPS]
     at = marks(sketch) if ids else {}
     on = {i: not any(b["who"] == i for b in sketch["beats"]) or next(b for b in sketch["beats"] if b["who"] == i).get("action") != "walk_in"
@@ -116,10 +121,13 @@ def build(sketch, quality="final"):
     at = marks(sketch)
     out = os.path.join(ROOT, "jobs", f"v4_{slug(sketch['title'])}", {"final": "final.mp4", "draft": "draft.mp4"}.get(quality, "preview.mp4"))
     cast = [{**{k: v for k, v in known[i].items() if k != "bio"}, "x": at[i]} for i in sketch["cast"]]
-    return {"engine": "v4", "out": out, "title": sketch["title"], "set": sketch["set"], "quality": quality,
+    job = {"engine": "v4", "out": out, "title": sketch["title"], "set": sketch["set"], "quality": quality,
             "mood": sketch.get("mood") or "", "music": sketch.get("music") or "auto", "shake": 1, "handle": "@yanked.x",
             "caption": (sketch.get("captions") or {}).get("instagram", ""), "hook_title": sketch.get("hook_title") or "", "ending": sketch.get("ending") or "",
             "cast": cast, "beats": sketch["beats"], "props": sketch.get("props") or []}
+    if sketch.get("fps") not in (None, ""):  # no fps = 30 (old sketches give the same job as before)
+        job["fps"] = int(sketch["fps"])
+    return job
 
 
 def main():

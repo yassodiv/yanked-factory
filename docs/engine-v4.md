@@ -20,6 +20,7 @@ Quality: `draft` (first seconds, half size, no blur or reflections), `preview` (
 | beat `also` | directions for the others: `[{"who", "move", "look", "action": "walk_out"}]` |
 | beat `fx` | `{"do": "drop" or "appear", "what": prop, "x", "y", "scale", "text", "n", "stay"}` |
 | `ending` | `"ab"`: the last beat asks the viewer A or B. Its card comes in with the line and stays, and the reel ends 1.5 s after the last word instead of 0.45 |
+| `fps` | frame rate of the video: 24, 30, 60, 120 or 144 (default 30, which gives exactly the frames reels always had). Render time grows with it (about x fps/30: 60 takes twice as long, 144 almost five times). Instagram, TikTok and Shorts play 60 at most, so 120 and 144 are only for other uses |
 | beat `audio` | a recorded line instead of Kokoro, path relative to the job file (made by `split_take.py`) |
 | cast `voice_fx` | `"robot"` |
 | cast `char` | v4-only look on top of `stick`: `{"kind": "robot", "head": "rect", "eyes": "#3ef0ff"}` |
@@ -27,6 +28,9 @@ Quality: `draft` (first seconds, half size, no blur or reflections), `preview` (
 Sets: office, living, kitchen, street (dusk, day, night), park (day, golden, night).
 Cameras: push, pull, close, face, low, over, two, wide, orbit, rise, sweep (shows the telling part of the set).
 Faces: the 19 moods in `src\char\moods.ts`. Props: `src\props\index.tsx`. Cast: `fixtures\cast.json`.
+
+## Frame rate
+Every timing in `act\`, `cam\` and `fx\` is in seconds: the old frame counts were tuned at 30 fps and `at30(n, fps)` in `src\time.ts` turns them into frames at the reel's rate (`sec(s, fps)` for seconds), so a face is still held 0.27-1 s, the body follows 0.4 s later, a blink is 0.13 s, a shot is 1.33-4 s and a drop falls 1/3 s at any fps. `timeline.json` carries `fps`, `frames` = ceil(seconds x fps) and one mouth value per frame at that fps; `render.mjs --still/--frames` take frames at that fps. The plans carry the fps (`ActTrack.fps`, `Shot.fps`) so `poseAt` and `camAt` need no timeline. `test\fps.test.ts` holds a hash of every plan and frame of three real 30 fps reels made before the change: if it fails, approved reels would render differently.
 
 ## Recorded voices
 `python engine\split_take.py <take.mp3> <job.json> <who> <folder>` cuts one take with all of a character's lines (in order, with pauses) into files and sets `audio` on the beats.

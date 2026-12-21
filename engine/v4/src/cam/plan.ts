@@ -3,19 +3,25 @@ import { OFF, planActing } from '../act/plan.ts';
 import { headHeight } from '../char/size.ts';
 import type { SetInfo } from '../sets/data.ts';
 import type { Timeline } from '../timeline.ts';
+import { at30, sec } from '../time.ts';
 
 export type V3 = [number, number, number];
 /** fovV = vertical degrees, focus = metres, ap = how much the rest blurs (pixels). */
 export type CamKey = { pos: V3; target: V3; fovV: number; focus: number; ap: number };
 export type Shot = { name: string; f0: number; f1: number; from: CamKey; to: CamKey; fast: boolean; cut: boolean;
+  /** The timeline's frame rate: f0, f1 and follow are in frames at this rate. */
+  fps: number;
   /** How far the people in the shot have walked since it began, per frame: the camera goes with them. */
   follow: number[] };
 
+// frames at 30 fps (1.33 s and 4 s), turned into frames at the timeline's rate by at30
 const MIN = 40;
 const MAX = 120;
+const LAST = 30;
 const LOW = 0.5; // camera height, metres
 const HIGH = 1.3;
-const frame = (t: number) => Math.round(t * 30);
+/** How much of the gap the camera closes each 1/30 s when it goes with someone walking. */
+const LAG = 0.35;
 
 /** s = the one the shot is about, o = the other one (or a spot beside s when alone) */
 type Ctx = { s: V3; o: V3; mid: number; side: -1 | 1; span: number; reveal: V3 };
@@ -69,27 +75,34 @@ const SHARED = ['two', 'wide', 'pull', 'sweep'];
 const dist = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /** Cut points with every shot 1.3-4 s long (the last may be 1-4 s), chosen to land on as many wanted frames as possible. */
-const cuts = (want: Map<number, number>, frames: number): number[] => {
+const cuts = (want: Map<number, number>, frames: number, fps: number): number[] => {
+  const max = at30(MAX, fps);
   const best: { score: number; prev: number }[] = [{ score: 0, prev: -1 }];
   const reach = (f: number, min: number) => {
     let top = { score: -Infinity, prev: 0 };
-    for (let a = Math.max(0, f - MAX); a <= f - min; a++) {
+    for (let a = Math.max(0, f - max); a <= f - min; a++) {
       const score = (best[a]?.score ?? -Infinity) + (f < frames ? (want.get(f) ?? -0.6) : 0);
       if (score > top.score) top = { score, prev: a };
     }
     return top;
   };
-  for (let f = 1; f < frames; f++) best[f] = reach(f, MIN);
+  const min = at30(MIN, fps);
+  for (let f = 1; f < frames; f++) best[f] = reach(f, min);
   const out: number[] = [];
-  for (let f = reach(frames, 30).prev; f > 0; f = best[f].prev) out.unshift(f);
+  for (let f = reach(frames, at30(LAST, fps)).prev; f > 0; f = best[f].prev) out.unshift(f);
   return [0, ...out];
 };
 
 export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
+  const fps = t.fps ?? 30;
+  const frame = (s: number) => sec(s, fps);
+  // the same lag per second at any frame rate; exactly 0.35 at 30 so 30 fps reels keep their frames
+  const lagK = fps === 30 ? LAG : 1 - (1 - LAG) ** (30 / fps);
+  const step = at30(6, fps); // how often the shot checks how far apart its people stand
   // a cut belongs on the start of a line; most of all where the beat asks for a camera, above all for a reveal
   const worth = (cam: string | null) => (!cam || cam === 'auto' ? 1 : IDEAS[cam]?.fast ? 5 : cam === 'wide' ? 3 : 2);
   const want = new Map(t.beats.map((b) => [frame(b.t0), worth(b.cam)]));
-  const at0 = cuts(want, t.frames);
+  const at0 = cuts(want, t.frames, fps);
   const tracks = planActing(t);
   /** The middle of someone's face at a frame. Someone coming in counts as already there, someone leaving as not yet gone. */
   const head = (id: string, f: number): V3 => {
@@ -134,13 +147,13 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
     const apart = (f: number) => Math.max(...xs(f)) - Math.min(...xs(f));
     const middle = (f: number) => (Math.max(...xs(f)) + Math.min(...xs(f))) / 2;
     // room for the widest they stand during the shot
-    const span = Math.max(...Array.from({ length: Math.ceil((f1 - f0) / 6) + 1 }, (_, k) => apart(Math.min(f1, f0 + k * 6))));
+    const span = Math.max(...Array.from({ length: Math.ceil((f1 - f0) / step) + 1 }, (_, k) => apart(Math.min(f1, f0 + k * step))));
     const o: V3 = other ? head(other.id, f0) : [s[0] + 1, s[1], 0];
     const [from, to, focusOn] = IDEAS[name].make({ s, o, mid: middle(f0), side, span, reveal: info.reveal });
     const where = focusOn ? () => 0 : SHARED.includes(name) ? middle : (f: number) => head(b.who, f)[0];
     const follow: number[] = [];
     for (let f = f0, lag = 0; f < f1; f++) {
-      lag += (where(f) - where(f0) - lag) * 0.35; // a touch behind, like a hand on the camera
+      lag += (where(f) - where(f0) - lag) * lagK; // a touch behind, like a hand on the camera
       follow.push(Math.round(lag * 1e4) / 1e4);
     }
     const key = (k: Omit<CamKey, 'focus'>, on: V3): CamKey => {
@@ -148,7 +161,7 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
       pos[1] = Math.min(HIGH, Math.max(LOW, pos[1]));
       return { ...k, pos, focus: dist(pos, on) };
     };
-    return { name, f0, f1, from: key(from, focusOn ?? s), to: key(to, focusOn ?? s), follow, fast: !!IDEAS[name].fast, cut: i > 0 };
+    return { name, f0, f1, from: key(from, focusOn ?? s), to: key(to, focusOn ?? s), follow, fast: !!IDEAS[name].fast, cut: i > 0, fps };
   });
 };
 
@@ -157,7 +170,7 @@ export const camAt = (shots: Shot[], f: number): CamKey => {
   const s = shots.findLast((x) => f >= x.f0) ?? shots[0];
   const n = s.f1 - s.f0;
   const u = (f - s.f0) / n;
-  const snap = Math.min(1, (f - s.f0) / 14);
+  const snap = Math.min(1, (f - s.f0) / at30(14, s.fps ?? 30));
   const p = s.fast ? 0.8 * snap * snap * (3 - 2 * snap) + 0.2 * u : u;
   const mix = (a: number, b: number) => a + (b - a) * p;
   const v = (a: V3, b: V3) => a.map((x, i) => mix(x, b[i])) as V3;

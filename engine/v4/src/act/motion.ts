@@ -1,5 +1,6 @@
 import type { FaceState } from '../char/faces';
 import type { Pose } from '../char/paint';
+import { at30 } from '../time.ts';
 import type { ActTrack, Action } from './plan';
 
 /** The pose an action ends in; side = the side the other character stands on. */
@@ -32,7 +33,8 @@ export const ACTIONS: Record<string, Target> = {
   cross_arms: () => both([0.62, -2.15]),
 };
 
-const BACK = 9; // frames to return to rest
+// frames at 30 fps, turned into frames at the track's rate by at30
+const BACK = 9; // to return to rest
 const TILT_MOVE = 4;
 const TURN_MOVE = 6;
 const STEP = 0.62; // metres in two steps
@@ -51,19 +53,19 @@ const mix = (base: Pose, to: Partial<Pose>, k: number): Pose => {
   return p;
 };
 
-const bodyAt = (actions: Action[], i: number, f: number, base: Pose): Pose => {
+const bodyAt = (actions: Action[], i: number, f: number, base: Pose, fps: number): Pose => {
   const a = actions[i];
   if (!a) return base;
   // an action starts from wherever the one before it left the body
-  const start = i ? bodyAt(actions, i - 1, a.f, base) : base;
+  const start = i ? bodyAt(actions, i - 1, a.f, base, fps) : base;
   const to = { ...base, ...ACTIONS[a.name]?.(a.side) };
   const hit = a.f + a.wind;
   // a short line may end before the move does: the pose still lands, then goes back
-  const leave = Math.max(a.end, hit + a.move + 4);
+  const leave = Math.max(a.end, hit + a.move + at30(4, fps));
   // wind-up: a little the other way, then straight to the target, then hold
   if (f < hit) return mix(start, to, -0.14 * ease((f - a.f) / a.wind));
   if (f <= leave || actions[i + 1]?.f === a.end) return mix(start, to, -0.14 + 1.14 * ease((f - hit) / a.move));
-  return mix(to, base, ease((f - leave) / BACK));
+  return mix(to, base, ease((f - leave) / at30(BACK, fps)));
 };
 
 /** Metres from the mark at a frame, and the walk it is in. */
@@ -77,30 +79,33 @@ export const walkAt = (t: ActTrack, f: number) => {
 
 /** Pose, face and sideways offset (metres from the mark) of one character at a frame. */
 export const poseAt = (t: ActTrack, f: number, base: Pose): { pose: Pose; face: FaceState; dx: number } => {
-  const pose = bodyAt(t.actions, t.actions.findLastIndex((x) => f >= x.f), f, base);
+  const fps = t.fps ?? 30;
+  const pose = bodyAt(t.actions, t.actions.findLastIndex((x) => f >= x.f), f, base, fps);
 
   const i = Math.max(0, t.faces.findLastIndex((x) => f >= x.f));
   const face = t.faces[i];
   const was = t.faces[i - 1]?.tilt ?? face.tilt;
-  const headTilt = base.headTilt + was + (face.tilt - was) * ease((f - face.f) / TILT_MOVE);
+  const headTilt = base.headTilt + was + (face.tilt - was) * ease((f - face.f) / at30(TILT_MOVE, fps));
 
   const j = Math.max(0, t.looks.findLastIndex((x) => f >= x.f));
   const l = t.looks[j];
   const wasTurn = t.looks[j - 1]?.turn ?? l.turn;
-  const turn = wasTurn + (l.turn - wasTurn) * ease((f - l.f) / TURN_MOVE);
+  const turn = wasTurn + (l.turn - wasTurn) * ease((f - l.f) / at30(TURN_MOVE, fps));
 
   const w = walkAt(t, f);
   const gait = w.p < 1 && f >= 0 ? Math.min(1, (1 - w.p) * 3, w.p * 8 + 0.3) : 0;
   const stride = w.dist / STEP;
 
   const talk = t.talk.find((x) => f >= x.f0 && f < x.f1);
-  const env = talk?.env[f - talk.f0] ?? 0;
-  // a blink of 4 frames every 3 seconds or so, at a different time for each character, and on every big turn
+  const env = talk?.env[f - talk.f0] ?? 0; // one mouth value per frame at the timeline's fps
+  // the clock in 30ths of a second, so blinks and breaths take the same time at any frame rate (u = f at 30)
+  const u = fps === 30 ? f : (f * 30) / fps;
+  // a blink of 4/30 s every 97/30 s (about 3 s), at a different time for each character, and on every big turn
   const seed = [...t.id].reduce((s, ch) => s + ch.charCodeAt(0), 0);
-  const turning = Math.abs(l.turn - wasTurn) > 0.9 && f - l.f < 4;
-  const blink = turning || (f + seed * 13) % 97 < 4 ? 1 : 0;
+  const turning = Math.abs(l.turn - wasTurn) > 0.9 && f - l.f < at30(4, fps);
+  const blink = turning || (u + seed * 13) % 97 < 4 ? 1 : 0;
   return {
-    pose: { ...pose, headTilt, turn, gait, stride: gait ? stride : 0, breath: gait ? Math.abs(Math.cos(stride * Math.PI * 2)) * 5 * gait : Math.sin((f + seed * 7) / 16) * 0.9 },
+    pose: { ...pose, headTilt, turn, gait, stride: gait ? stride : 0, breath: gait ? Math.abs(Math.cos(stride * Math.PI * 2)) * 5 * gait : Math.sin((u + seed * 7) / 16) * 0.9 },
     face: { mood: face.mood, open: env < 0.12 ? 0 : env, blink },
     dx: w.dx,
   };

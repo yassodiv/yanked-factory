@@ -1,3 +1,4 @@
+import math
 import os
 import sys
 import tempfile
@@ -73,6 +74,35 @@ class Timeline(unittest.TestCase):
 
     def test_silent_beat_has_no_words(self):
         self.assertEqual(self.build([sbeat("", 0.12)])["beats"][0]["words"], [])
+
+    def test_old_jobs_stay_at_30_fps(self):
+        self.assertEqual(self.build([sbeat("Hi", 0.12)])["fps"], 30)
+
+    def test_every_frame_rate_reaches_the_timeline(self):
+        cast = [{"id": "max", "name": "Max", "color": "#ff8c42", "x": 0.0, "stick": STICK}]
+        for fps in (24, 30, 60, 120, 144):
+            nfr = v4bridge.frames_of(3.0, fps)
+            t = v4bridge.build_timeline({"set": "office", "fps": fps}, [sbeat("Hi there", 0.12)], 3.0, nfr, cast, "final")
+            self.assertEqual((t["fps"], t["frames"]), (fps, math.ceil(3.0 * fps)))
+
+    def test_a_bad_frame_rate_is_refused(self):
+        for bad in (25, 29.97, "fast", 0, True, float("inf"), float("nan"), "Infinity"):
+            with self.assertRaises(RuntimeError) as cm:
+                v4bridge.job_fps({"fps": bad})
+            self.assertIn("24, 30, 60, 120, 144", str(cm.exception))
+        self.assertEqual([v4bridge.job_fps({"fps": f}) for f in (None, "", 60, 60.0, "120")], [30, 30, 60, 60, 120])
+
+    def test_still_is_seconds_and_old_jobs_give_a_frame_at_30(self):
+        self.assertIsNone(v4bridge.still_frame({}, 60, 100))
+        self.assertIsNone(v4bridge.still_frame({"still": 0}, 60, 100))
+        self.assertEqual(v4bridge.still_frame({"still": 45}, 30, 900), 45)  # today's frame
+        self.assertEqual(v4bridge.still_frame({"still": 45}, 60, 900), 90)  # same moment at 60 fps
+        self.assertEqual(v4bridge.still_frame({"still_sec": 1.5, "still": 10}, 144, 900), 216)
+        self.assertEqual(v4bridge.still_frame({"still_sec": 99}, 24, 72), 71)
+        self.assertEqual(v4bridge.still_frame({"still_sec": 0}, 24, 72), 0)
+        self.assertEqual(v4bridge.still_frame({"still": 5000}, 30, 90, first=1), 90)  # Blender frames start at 1
+        t = self.build([sbeat("Hi", 0.12)], still=45)
+        self.assertEqual(t["still"], 45)
 
     def test_char_block_wins_over_the_stick_look(self):
         bot = self.build([sbeat("Hi", 0.12)])["cast"][1]

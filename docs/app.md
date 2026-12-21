@@ -16,7 +16,7 @@ Look: cartoon ink. Mint page, yellow bar, navy outlines (`--ink`), orange main a
 Stages in `e.stage`: `idea` -> `script` -> `cast` -> `render` -> `approve` (shown as **Final show**) -> `post` (shown as **Publish**) -> `numbers` -> `done` (archive). `PANES` draws a step, `DO` holds what its buttons do.
 
 1. **Idea**: write or generate, Approve / Reject (note to Claude, another idea, delete).
-2. **Script**: generate (`writeScript`: spine, lines, cold read, one fix) or paste your own lines (`Name: line`). Audit, first lines and punch up are optional. Approve / Reject with a note.
+2. **Script**: generate (`writeScript`: spine, lines, cold read, one fix) or paste your own lines (`Name: line`). Audit, first lines and punch up are optional. A **Frame rate** slider (24, 30, 60, 120, 144 fps; default 30) sits under the big title and saves `e.fps`; above 60 it warns that Instagram, TikTok and Shorts play at most 60 fps and that the render takes about fps/30 times as long. Approve / Reject with a note.
 3. **Cast**: who, costume for this reel, set, light, music, props. On the laptop, approving starts the final render.
 4. **Render**: progress, then the video. Approve / Reject (Claude fixes the script from the note and renders again; or edit the script or cast).
 5. **Final show**: the video with its captions. Approve goes to Publish.
@@ -25,7 +25,7 @@ Stages in `e.stage`: `idea` -> `script` -> `cast` -> `render` -> `approve` (show
 
 Rules in the code:
 - Only `DO.okRender` (Yasser's click, and the file must exist) sets `e.approved = {at, file}`. A new final render, or going back (`reopen`), clears it. Claude's chat tools can move a reel back, never forward.
-- `renderKey(e)` is a hash of everything the video is made from. If it differs from `e.render.key`, the video is out of date and cannot be approved.
+- `renderKey(e)` is a hash of everything the video is made from. If it differs from `e.render.key`, the video is out of date and cannot be approved. `'fps'+fps` is added to it only when the reel's fps is not 30 (like `'ab'`), so reels made at 30 fps keep their keys and their approval.
 - A posted reel is read only, except captions, links and numbers.
 - One render at a time; the rest wait in the queue (kept in `localStorage`, picked up at the next start).
 
@@ -35,7 +35,7 @@ Rules in the code:
 Studio: Claude returns `{name, bio, voice, speed, stick, note}`, `normStick()` cleans it, the painter shows it at once. Nobody joins the cast before Approve. A reel can ask for a new character (`studio.forEp`). Clerk-9 (`char: {kind: "robot"}`) is not redesigned there.
 
 ## Database (artifact db)
-`episodes/` (`kind: 'sketch'`; `beats` `{who, say, action, face, cam, pause, fx, card, move, look, react, also}`, `set`, `mood`, `music`, `props`, `costumes`, `hookTitle`, `caption` (Instagram), `ttCaption`, `ytTitle`, `ytDesc`, `render {status, file, at, key, error, preview}`, `approved`, `reviews`, `links`, `posted`, `postedAt`, `checks`, `stats`, `ig`, `audit`, `spine`, `logic`, `hooks` (each with `type` and `scores`), `hookBest` (index of Claude's pick), `format` (`town` = In This Town), `ending` (`ab` = A or B, also sent to the engine), `pinned` (the A or B comment to pin), `cmtAi` (with `votes {A, B}` on an A or B reel)), `cast/`, `ideas/` (status new / used / rejected), `notes/`, `todos/`, `usage/`, `meta/account`, `meta/roadmap`, `meta/business`, `meta/trends`, `src/<build>` + `srcchunks/` (self-update source copies).
+`episodes/` (`kind: 'sketch'`; `beats` `{who, say, action, face, cam, pause, fx, card, move, look, react, also}`, `set`, `mood`, `music`, `props`, `costumes`, `hookTitle`, `caption` (Instagram), `ttCaption`, `ytTitle`, `ytDesc`, `render {status, file, at, key, error, preview}`, `approved`, `reviews`, `links`, `posted`, `postedAt`, `checks`, `stats`, `ig`, `audit`, `spine`, `logic`, `hooks` (each with `type` and `scores`), `hookBest` (index of Claude's pick), `format` (`town` = In This Town), `ending` (`ab` = A or B, also sent to the engine), `fps` (Number, one of 24/30/60/120/144, missing = 30; read with `fpsOf(e)`), `pinned` (the A or B comment to pin), `cmtAi` (with `votes {A, B}` on an A or B reel)), `cast/`, `ideas/` (status new / used / rejected), `notes/`, `todos/`, `usage/`, `meta/account`, `meta/roadmap`, `meta/business`, `meta/trends`, `src/<build>` + `srcchunks/` (self-update source copies).
 
 Reels are updated in place (same object), so a screen that holds a reel always sees newer saves.
 
@@ -44,3 +44,10 @@ Idea -> script -> strongest first line -> audit (one fix) -> render queue. A low
 
 ## Removed 2026-12-20
 Story format, the Blender engine choice, grey draft, narrator, portraits on disk, the station board, Today and Inbox. The old page is in git (before build `b1797780000`); the old data is in `backups\` on the laptop.
+
+## Frame rate (job.json)
+- `fpsOf(e)` returns `e.fps` when it is one of `FPS_OK` = [24, 30, 60, 120, 144], else 30.
+- `renderLocal` adds `fps` to `job.json` only for the final render and only when it is not 30, so a 30 fps reel writes the same job as before. The small preview and the one-picture still always render at 30 fps (quick).
+- The still frame is sent as `still_sec` (seconds, `max(20/30, lines * 1.5)`), not `still` (old frame number at 30 fps); the engine turns it into a frame at its own fps.
+- The Render step says how much longer the full render takes when fps is not 30.
+- Claude's `update_reel` accepts `fps` (rejects other values); `list_reels` and `get_reel` show `fps` (30 when missing).

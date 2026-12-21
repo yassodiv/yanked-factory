@@ -1,8 +1,10 @@
 import { expect, test } from 'vitest';
-import { fxAt, LAND } from '../src/fx/timing';
+import { fxAt, landFrames } from '../src/fx/timing';
 import { PROPS } from '../src/props';
 import { SETS, setFor } from '../src/sets';
 import { type Box, SET_INFO } from '../src/sets/data';
+
+const LAND = landFrames(30); // frames a drop falls at 30 fps
 
 const names = Object.keys(SETS);
 const hits = (a: Box, b: Box) => [0, 1, 2].every((i) => a.min[i] < b.max[i] && b.min[i] < a.max[i]);

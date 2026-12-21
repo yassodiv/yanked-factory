@@ -9,6 +9,7 @@ import { SET_TEST_DEFAULTS, SetTest } from './tools/SetTest';
 
 export const sketchMetadata = ({ props }: { props: SketchProps }) => ({
   durationInFrames: props.timeline.frames,
+  fps: props.timeline.fps ?? 30,
 });
 
 export const Root = () => (

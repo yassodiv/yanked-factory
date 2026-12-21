@@ -22,6 +22,22 @@ class MakeJob(unittest.TestCase):
         self.assertIn("stick", j["cast"][0])
         self.assertTrue(j["out"].replace("\\", "/").endswith("jobs/v4_test_one/final.mp4"))
 
+    def test_fps_is_passed_on_but_never_still_sec(self):
+        # still_sec in a job means "render only the thumbnail", so a final job must never carry it
+        j = make_job.build(sketch(beat("max", "Hi"), fps=60, still_sec=2.5), "final")
+        self.assertEqual(j["fps"], 60)
+        self.assertNotIn("still_sec", j)
+        j = make_job.build(sketch(beat("max", "Hi")), "final")  # old sketches: no field, the engine uses 30
+        self.assertNotIn("fps", j)
+        self.assertNotIn("still_sec", j)
+
+    def test_a_bad_fps_is_named(self):
+        good = [beat("max" if i % 2 else "juno", "one two three four *five* six seven eight") for i in range(14)]
+        for fps in (24, 30, 60, 120, 144):
+            self.assertEqual(make_job.problems(sketch(*good, fps=fps)), [], fps)
+        for fps in (25, 29.97, "60", True):
+            self.assertTrue(any(p.startswith("fps:") for p in make_job.problems(sketch(*good, fps=fps))), fps)
+
     def test_marks_place_the_cast(self):
         j = make_job.build(sketch(beat("max", "Hi"), marks={"max": 0.2, "juno": 1.2}), "draft")
         self.assertEqual([c["x"] for c in j["cast"]], [0.2, 1.2])

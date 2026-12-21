@@ -1,4 +1,5 @@
 import type { CharSpec } from './char/spec';
+import type { Fps } from './time';
 
 /** Written by engine/v4bridge.py (build_timeline): keep the two in step. */
 
@@ -8,7 +9,7 @@ export type Word = { w: string; t0: number; t1: number; key: boolean };
 /** Empty = at the person they talk to, now and then at the camera. */
 export type Look = 'camera' | 'other' | 'away' | 'around';
 
-/** t0, t1 and s0 (first sound) are seconds in the reel; env is the mouth opening 0-1, one value per frame from s0. */
+/** t0, t1 and s0 (first sound) are seconds in the reel; env is the mouth opening 0-1, one value per frame at timeline.fps from s0. */
 export type BeatV4 = {
   who: string;
   say: string;
@@ -38,7 +39,8 @@ export type CastV4 = { id: string; name: string; color: string; x: number; char:
 
 export type Timeline = {
   version: 1;
-  fps: 30;
+  /** The job's frame rate (job.json "fps", 30 when missing); frames = ceil(seconds * fps). */
+  fps: Fps;
   frames: number;
   width: 1080;
   height: 1920;
@@ -51,6 +53,7 @@ export type Timeline = {
   hookTitle: string;
   handle: string;
   draftLabel: string;
+  /** The thumbnail frame, at this timeline's fps. */
   still?: number;
 };
 
