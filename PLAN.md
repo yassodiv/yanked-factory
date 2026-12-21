@@ -792,7 +792,7 @@ Measured (one run each, test_phase1_ab, ~5 s bundle included): Vulkan RTX still 
 Checks: vitest 160, tsc clean, Python 58; browser test (served copy with a fake desktop, 375 px): slider before the render button, OpenGL saves {"gl":"opengl"} with the warn note, renderKey unchanged, no overflow, no console errors.
 Next: full renders (30 fps frame compare, 24/60/144), then the Queue/characters/length plan after his OK.
 
-## Notebooks tab (asked by Yasser 2026-12-21) — BUILT, committed locally, NOT yet published
+## Notebooks tab (asked by Yasser 2026-12-21) — DONE and published (b1797830000)
 Goal: a friendly place to write: a new top tab "Notebooks" next to Produce / Reels / Cast / More. He creates and names notebooks; each notebook has the sections Ideas, Characters, Scripts and Lines; in each section he creates pages with a title and writes in them.
 Design (my additions marked +):
 1. Tab and list: "Notebooks" in the top nav. Notebook cards with name, + a colour/emoji cover, page count and last edit; New notebook (name it), rename, delete with tap-again + Trash (restore) instead of instant loss.
@@ -811,3 +811,6 @@ Order with the Queue/characters/length plan: both edit app\index.html, so one af
 
 Notebooks built 2026-12-21 (workflow wf_73fbbcf6-c7b: build + review + fix; agents' own browser tests in Offline mode passed). Review found 7 issues, all fixed (offline sync of trash/restore/pin/reorder via rev, delete-for-ever while offline, Undo after typing, Tighten cutting long pages, export names (Arabic/same name), header status at laptop width). Decisions to tell Yasser: Ideas page -> new reel at the IDEA step (he approves the idea himself); a 5th nav button shows "Notes" under 480 px.
 NEXT (usage limit hit before these): 1) my own browser test of Notebooks + the graphics slider in the working app (served copy with fake desktop, 375 px); 2) bump yf-build, update the app on claude.ai (he said yes 2026-12-21: "after finishing, publish the software, commit locally"; live version 1797819600-77d4), commit; 3) full renders (30 fps compare, 24/60/144); 4) ask which next: Queue/characters/length plan (answers recorded above).
+
+Published 2026-12-22: build b1797830000 (graphics API slider + Notebooks) as version 1797895469-29e9 (rollback: 1797819600-77d4). My browser check before (served copy, fake desktop): Notebooks tab, new notebook with cover, Scripts page, typed 4 lines -> autosaved, length estimate, "Use as the script" button, text kept after reload, no console errors. Pushed engine-v4 to GitHub (he asked).
+Open: (1) Notebook export outside the laptop app uses a blob download link, which the artifact viewer blocks (publish warning); in the installed app it writes notes\<name>.md through desktop.fs. Fix later by declaring the downloads capability and using window.claude.downloads.save, or drop the link. (2) The Scripts-page length hint still says "40 to 55 seconds"; the length choice in the Queue plan will replace it. (3) Full renders at 24/60/144 and the 30 fps frame compare. (4) Queue/characters/length plan waits for his go.
