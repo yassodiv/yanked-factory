@@ -10,6 +10,7 @@ Look: cartoon ink. Mint page, yellow bar, navy outlines (`--ink`), orange main a
 | **Produce** (`make`) | Start: write an idea or let Claude bring 5, approve or reject each, open reels below. Opening a reel shows its six steps |
 | **Reels** (`reels`, `plat`, `lib`) | What waits for Yasser, the week, all reels, archive / numbers, followers, handles / video files on the laptop |
 | **Cast** (`chars`) | The characters, and the studio for a new character or a new look |
+| **Notebooks** (`notes`, shown as "Notes" under 480 px) | Notebooks with pages for writing: Ideas, Characters, Scripts, Lines. See Notebooks below |
 | **More** (`ideas` + trends, `magic`, `biz` + `road`, `upd` + `use`) | Idea bank, competitor notes, trend search / Autopilot and render queue / business and roadmap / app self-update and usage |
 
 ## The workflow (one reel)
@@ -59,3 +60,29 @@ Story format, the Blender engine choice, grey draft, narrator, portraits on disk
 - `renderLocal` adds `gl` to `job.json` only when it is not `'vulkan'` (`opengl` or `directx`), for the preview, the still and the final render. A missing `gl` means Vulkan, so a Vulkan job is the same as before.
 - `gl` is not in `renderKey`. sketch.py passes it to render.mjs as `--gl <value>` (see `docs\engine-v4.md`).
 - Above 60 fps the frame-rate notes (Script slider and Render step) also use `.warn`, not `.err`.
+
+## Notebooks (`notes`)
+A writing place next to Cast. Code: the `NOTEBOOKS` section of the script (`renderNotes`, `nb*` functions); view `#v-notes` / `#nbBox`.
+
+- **Home**: notebook cards (cover emoji and colour, page count, last edit), New notebook (inline name + cover), search across every page (title and text, with highlights), Recent pages (5), Trash.
+- **Notebook**: Rename (name and cover), Export, Delete (tap again, goes to Trash). Section tabs Ideas / Characters / Scripts / Lines with a page list each: title, when, first line; New page (title), pin, move up/down. Pinned pages stay on top.
+- **Page editor**: title + writing area, autosave about 600 ms after typing stops and on leaving the field or the page (`nbFlush`), word count, "Saved". The editor is never rebuilt while he types (`typing()`), nor between pressing and releasing a button inside it (`pressing` + `nb.downIn`). Rename = edit the title. Delete page goes to Trash.
+  - Edited on two devices: if the page body changed elsewhere since the editor loaded it (`nb.base`), `nbFlush` does not write; a note offers Keep mine / Load theirs (`nb.clash`, in memory; the editor keeps showing his text until he picks). AI insert and Undo wait for that choice.
+  - Scripts pages: speaker chips for `Name: line` lines matched to the cast by name or id (case-insensitive, same pattern as `parseScript`), with the character's colour; names not in the cast are marked. Length estimate with `secondsOf` (same formula and 40-55 s hint as the Script step). Lines starting with `#` are notes, not lines.
+  - Lines pages: one line per row; star a line (`starred` keeps the line text, a star goes when the line is edited away); a starred line has Copy and Insert into a Scripts page (pick the page; the line is added at its end).
+- **Bridges** (never set an approval):
+  - Ideas page: **Make a reel from this** -> `newEp` with the same title/premise/notes split as "Write your idea", opened at the **Idea** step (he approves the idea there).
+  - Scripts page: **Use as the script** -> lines not in the cast or without a name are listed first ("Use it anyway" / "Fix it first"); then a new reel, beats from `parseScript` (the "Write it yourself" parser), `everyoneIn`, stage `script`, opened at the Script step. The page text is never changed.
+  - Characters page: **Design in Character Studio** -> Cast page, studio brief = title + text, "A new character"; he presses Design it and approves the take.
+  - The page keeps the ids of reels made from it (`reels`, last 5) and links to them.
+- **Ask Claude** (hidden without `sample`): Continue, Tighten, 5 punchier versions, Find the funniest line, on the selected text or the page. Answers are suggestions under the page (`nb.sugg`, not saved): Insert at the end, Insert in place of the selection (or of the page for Tighten), Dismiss; one Undo of the last insert. Claude sees at most the last 8000 characters (`NB_MAX`); "in place of the page" shows only when Claude saw the whole page and the page has not changed since the question (`nbWhole`). Undo goes as soon as he types in the page, and only works while the page is still exactly as the insert left it. Uses `ask()` (BRIEF with Black Crown), usage feature `notebook`.
+- **Export**: Markdown. In the laptop app it writes `<home>\YankedFactory\notes\<name>-<last 6 of id>.md` (letters of any language kept, so Arabic names work; the id ending keeps two notebooks apart) with `desktop.fs` (the same project root the app uses for `config.json`), with Show in folder; elsewhere a Download link (Blob). `notes/` is in `.gitignore`.
+
+Data (artifact db, one record per page):
+- `notebooks/<id>`: `{id, name, cover: {emoji, color}, order, created, updated, trashed (0 or time), rev}`
+- `nbpages/<id>`: `{id, notebook, section: 'ideas'|'chars'|'scripts'|'lines', title, body, pinned, starred: [line text], order, reels: [episode ids], created, updated, trashed, rev}`
+- `updated` changes only on writing (not on pin or reorder), so Recent pages and last edit stay honest; `rev` counts every save and decides which copy is newer when the database answers (`nbSub`).
+- Offline: `nbs` and `nbp` go into `yf-local-v4` with the rest, and `offStores` pushes them to the database when it connects. Delete for ever of a notebook deletes its pages too.
+- Offline sync: notebooks and pages are pushed when their `rev` changed since offline mode started (trash, restore, pin and order do not change `updated`); deletes made offline are kept in `offGone` and sent when the database connects. Both live in memory only: a reload before the database connects loses that list (same as the other offline changes).
+- A page whose notebook no longer exists (deleted for ever on another device) is listed in Trash; Restore moves it into a "Recovered" notebook (made if needed). Only once notebooks have loaded (`nbsIn`) or in offline mode.
+- Top bar at 821-1180 px: the nav is tighter and `#status` (offline / saved / engine) shrinks to 190 px, up to 3 lines at 13 px; it is hidden only below 821 px, as before.

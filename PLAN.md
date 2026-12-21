@@ -791,3 +791,23 @@ Graphics API slider done 2026-12-21 (workflow wf_0c6d614b-f74 + my fixes): engin
 Measured (one run each, test_phase1_ab, ~5 s bundle included): Vulkan RTX still 15.7 s / 30 frames 20.0 s; DirectX RTX 12.7 / 21.8; OpenGL Intel 14.0 / 25.9. SSIM vs Vulkan: DirectX 0.997, OpenGL 0.994. Note: the default moves from D3D11 to Vulkan, so a re-render is timeline-identical but pixels differ slightly (SSIM >= 0.994).
 Checks: vitest 160, tsc clean, Python 58; browser test (served copy with a fake desktop, 375 px): slider before the render button, OpenGL saves {"gl":"opengl"} with the warn note, renderKey unchanged, no overflow, no console errors.
 Next: full renders (30 fps frame compare, 24/60/144), then the Queue/characters/length plan after his OK.
+
+## Notebooks tab (asked by Yasser 2026-12-21) — BUILT, committed locally, NOT yet published
+Goal: a friendly place to write: a new top tab "Notebooks" next to Produce / Reels / Cast / More. He creates and names notebooks; each notebook has the sections Ideas, Characters, Scripts and Lines; in each section he creates pages with a title and writes in them.
+Design (my additions marked +):
+1. Tab and list: "Notebooks" in the top nav. Notebook cards with name, + a colour/emoji cover, page count and last edit; New notebook (name it), rename, delete with tap-again + Trash (restore) instead of instant loss.
+2. Inside a notebook: four section tabs (Ideas, Characters, Scripts, Lines) with a page list each; New page (title), rename, reorder, pin, delete to Trash. + Search across all notebooks; + "Recent pages" at the top.
+3. Page editor: title + big writing area, autosave (no Save button), word count. + Scripts pages: "Name: line" lines get speaker colours from the cast, a live length estimate (same formula as the Script step) and a "Length" target hint. + Lines pages: one line per joke/line, each can be starred.
+4. + Bridges to the factory (the point of writing here):
+   - Ideas page -> "Make a reel from this" (new reel at the Idea/Script step with the text as premise).
+   - Scripts page -> "Use as the script" (parses "Name: line" into a new reel at the Script step, same parser as "paste your own script"); later "Add to Queue" once the Queue tab exists.
+   - Characters page -> "Design in Character Studio" (the page text becomes the brief; he still approves the character).
+   - Lines -> "Copy" / insert a starred line into a Scripts page.
+5. + Ask Claude on a page (only where Claude is available): Continue, Tighten, 5 punchier versions, Find the funniest line. Answers appear as suggestions under the page; nothing is overwritten until he taps Insert. Uses the Black Crown brief.
+6. + Export a notebook as a Markdown file (laptop app) for backup.
+Storage: artifact db (private, like the reels): notebooks/<id> {name, cover, order, created, updated, trashed} and nbpages/<id> {notebook, section, title, body, pinned, starred lines, order, updated, trashed}; one page per record so a long notebook stays fast; offline copy in localStorage like the reels. Never touches reels, approvals, self-update, yf-build or the PAINTER block.
+Checks: browser test with _test.html (create/rename/delete/restore, pages per section, autosave after reload, search, the bridges create the right reel, 390 px, no console errors), independent review workflow, docs\app.md, local commit; update the app on claude.ai only after his yes.
+Order with the Queue/characters/length plan: both edit app\index.html, so one after the other; ask him which first.
+
+Notebooks built 2026-12-21 (workflow wf_73fbbcf6-c7b: build + review + fix; agents' own browser tests in Offline mode passed). Review found 7 issues, all fixed (offline sync of trash/restore/pin/reorder via rev, delete-for-ever while offline, Undo after typing, Tighten cutting long pages, export names (Arabic/same name), header status at laptop width). Decisions to tell Yasser: Ideas page -> new reel at the IDEA step (he approves the idea himself); a 5th nav button shows "Notes" under 480 px.
+NEXT (usage limit hit before these): 1) my own browser test of Notebooks + the graphics slider in the working app (served copy with fake desktop, 375 px); 2) bump yf-build, update the app on claude.ai (he said yes 2026-12-21: "after finishing, publish the software, commit locally"; live version 1797819600-77d4), commit; 3) full renders (30 fps compare, 24/60/144); 4) ask which next: Queue/characters/length plan (answers recorded above).

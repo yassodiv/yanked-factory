@@ -56,6 +56,10 @@ fieldset:disabled input,fieldset:disabled textarea,fieldset:disabled select{back
  .nav button{padding:6px 12px;font-size:16px}
  body{padding-bottom:70px}
 }
+.nb-short{display:none}
+.logo,.nav button{flex:none}
+@media(min-width:821px) and (max-width:1180px){.top .wrap{gap:8px 12px}.nav{gap:2px}.nav button{padding:6px 10px;font-size:16px}#status{flex:0 1 auto;min-width:0;max-width:190px;font-size:13px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}}
+@media(max-width:480px){.nav{gap:2px;padding-inline:4px}.nav button{padding:6px 7px;font-size:15px;gap:4px}.nb-long{display:none}.nb-short{display:inline}.cnt{min-width:20px;padding:0 5px;line-height:20px;font-size:12px}}
 .subs{display:flex;flex-wrap:wrap;gap:8px;padding-top:22px}
 .subs:empty{display:none}
 .subs .b[aria-current=page]{background:var(--ink);color:#fff}
@@ -247,6 +251,44 @@ summary{cursor:pointer;font-weight:800;min-height:32px;padding:4px 0}
 #drawer .chips{padding:0 16px 12px}
 #drawer .chips button{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 13px;min-height:40px;font-size:15px;font-weight:700;cursor:pointer}
 @media(max-width:520px){#install{display:none}.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.wall .in{padding:10px}}
+/* notebooks */
+.nbtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:16px}
+.nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+@media(max-width:480px){.nbgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nbc{display:flex;flex-direction:column;text-align:left;background:var(--p);border:var(--edge);border-radius:20px;overflow:hidden;cursor:pointer;padding:0;font:inherit;color:inherit}
+.nbc:hover{background:var(--p3)}
+.nbc .cv{display:block;background:var(--c,#ffcf3f);font-size:38px;line-height:1;padding:16px;border-bottom:var(--edge)}
+.nbc .in{display:block;padding:10px 14px 12px}
+.nbc b{display:block;font:400 21px/1.15 var(--disp);overflow-wrap:anywhere}
+.nbc small{display:block;color:var(--dim);font-size:14px}
+.nbform{background:var(--p);border:var(--edge);border-radius:20px;padding:14px;margin-bottom:16px}
+.nbpick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.nbpick button{min-width:44px;min-height:44px;border:2px solid var(--ln);border-radius:12px;background:#fff;font-size:22px;cursor:pointer}
+.nbpick button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.nbhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:6px}
+.nbhead h2{overflow-wrap:anywhere;flex:1 1 200px}
+.nbtabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}
+.nbtabs .b[aria-current=page]{background:var(--ink);color:#fff}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;background:var(--p);border:2px solid var(--ink);border-radius:16px;padding:4px 8px 4px 14px;margin-bottom:8px}
+.pg.pin{background:var(--p3)}
+.pg .open{display:block;background:none;border:0;text-align:left;cursor:pointer;padding:6px 0;min-height:44px;font:inherit;color:inherit;width:100%}
+.pg .open b{display:block;overflow-wrap:anywhere}
+.pg small{display:block;color:var(--dim);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg .tools{display:flex;gap:4px}
+.x[aria-pressed=true]{background:var(--sun);border-color:var(--ink)}
+.nbed{max-width:900px}
+.nbed #nbTitle{font:400 24px/1.2 var(--disp)}
+.nbed #nbBody{min-height:48vh;font-size:17px;line-height:1.55}
+.nbstat{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--dim);margin:6px 0 4px}
+.spk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;padding:3px 11px;border-radius:99px;background:var(--p2)}
+.spk i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--c)}
+.ln{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:center;padding:6px 0;border-top:2px solid var(--p2)}
+.ln .acts{grid-column:2;margin-top:0}
+.sug{background:var(--p2);border-radius:12px;padding:12px 14px;margin-top:10px}
+.sug p{white-space:pre-wrap;margin:0 0 8px}
+mark{background:var(--sun);color:inherit;border-radius:3px}
+.x:disabled{opacity:.35;cursor:default;background:none}
+@media(max-width:480px){.pg.tr{grid-template-columns:minmax(0,1fr)}.pg.tr .tools{padding-bottom:6px}}
 [hidden]{display:none!important}
 main[inert]{opacity:.55}
 </style>
@@ -258,6 +300,7 @@ main[inert]{opacity:.55}
     <button data-go="make" aria-current="page">Produce</button>
     <button data-go="reels">Reels<span class="cnt hide" id="cntReels"></span></button>
     <button data-go="chars">Cast</button>
+    <button data-go="notes" title="Notebooks"><span class="nb-long">Notebooks</span><span class="nb-short">Notes</span></button>
     <button data-go="ideas" data-group="more">More<span class="cnt hide" id="cntQ"></span></button>
   </nav>
   <span id="status">Starting…</span>
@@ -323,6 +366,9 @@ main[inert]{opacity:.55}
    <div id="dsTake"></div>
   </div>
 </div></section></div>
+
+<!-- ================= NOTEBOOKS ================= -->
+<div id="v-notes" class="hide"><section class="band view"><div class="wrap" id="nbBox"></div></section></div>
 
 <!-- ================= MORE ================= -->
 <div id="v-ideas" class="hide"><section class="band view"><div class="wrap">
@@ -2368,7 +2414,7 @@ const DEF_STAGES=[
 
 /* ---------- state ---------- */
 let db=null,assets=null,sample=null,desktop=null,art=null,eps={},acct={handles:{ig:'yanked.x',tt:'yanked.x',yt:'yanked.x'}},sel=null,tab=null,view='make';
-let todos={},ideas={},notes={},castLib={},useDays={},road={stages:DEF_STAGES,current:0},srcList={};
+let todos={},ideas={},notes={},castLib={},useDays={},nbs={},nbp={},road={stages:DEF_STAGES,current:0},srcList={};
 let HOME=null,CFG=null;const renders={};let queue=[],qBusy=false,magicBusy=false,magicStop=false;
 let trendRep=null,trendBusy=false,epsLoaded=false,qRestored=false;
 const $=id=>document.getElementById(id);
@@ -2491,11 +2537,11 @@ $('folSave').onclick=()=>{const f={};let any=false;[['folIg','ig'],['folTt','tt'
 
 /* ---------- saving: the artifact database, or this browser when there is none ---------- */
 const LOCAL='yf-local-v4',QKEY='yf-queue-v4';
-function saveLocal(){try{localStorage.setItem(LOCAL,JSON.stringify({eps,acct,todos,ideas,notes,road,castLib,trendRep,biz,useDays}))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LOCAL,JSON.stringify({eps,acct,todos,ideas,notes,road,castLib,trendRep,biz,useDays,nbs,nbp}))}catch(e){}}
 const clean=o=>JSON.parse(JSON.stringify(o));
 /* until the database answers (or offline mode starts) nothing is saved: main is inert, see ready() */
 async function write(path,o,quiet){if(!db){if(offAt)saveLocal();return}try{await db.doc(path).set(clean(o))}catch(err){if(!quiet)toast('Save failed: '+(err.message||err))}}
-async function erase(path){if(!db){if(offAt)saveLocal();return}try{await db.doc(path).delete()}catch(err){toast('Delete failed: '+(err.message||err))}}
+async function erase(path){if(!db){if(offAt){saveLocal();offGone.add(path)}return}try{await db.doc(path).delete()}catch(err){toast('Delete failed: '+(err.message||err))}}
 async function put(e){e.updated=Date.now();eps[e.id]=e;renderAll();await write('episodes/'+e.id,e)}
 async function putAcct(){renderTop();await write('meta/account',acct)}
 async function putIn(coll,store,o){o.updated=Date.now();store[o.id]=o;renderAll();await write(coll+'/'+o.id,o)}
@@ -2711,7 +2757,7 @@ function auditHtml(e){const a=e.audit;if(!a||!a.scores)return '';const old=a.key
  ${(a.notes||[]).map(t=>`<p>${esc(t)}</p>`).join('')}
  ${a.fix?`<div class="note"><b>Better line ${esc(a.fix.beat)}, ${esc(nameOf(a.fix.who))}:</b> ${esc(a.fix.say)} <button class="b s" data-do="audfix" ${a.fixed||old?'disabled':''}>${a.fixed?'Used':'Use it'}</button></div>`:''}</div>`}
 /* ---------- pages ---------- */
-const PAGES={make:['make'],reels:['reels'],plat:['plat'],lib:['lib'],chars:['chars'],ideas:['ideas','trends'],magic:['magic'],biz:['biz','road'],upd:['upd','use']};
+const PAGES={make:['make'],reels:['reels'],plat:['plat'],lib:['lib'],chars:['chars'],notes:['notes'],ideas:['ideas','trends'],magic:['magic'],biz:['biz','road'],upd:['upd','use']};
 const SUBS={reels:[['reels','All reels'],['plat','Numbers'],['lib','Video files']],more:[['ideas','Ideas and trends'],['magic','Autopilot'],['biz','Business'],['upd','App and usage']]};
 const pageOf=v=>PAGES[v]?v:Object.keys(PAGES).find(k=>PAGES[k].includes(v))||'make';
 const groupOf=p=>Object.keys(SUBS).find(g=>SUBS[g].some(x=>x[0]===p))||p;
@@ -2728,7 +2774,7 @@ function go(v,keep){view=pageOf(v);const g=groupOf(view);
  if(view==='make'&&!keep)sel=null;renderView();
  const at=v!==view&&$('v-'+v);if(at)at.scrollIntoView();else window.scrollTo({top:0})}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b)go(b.dataset.go)});
-const VIEW={make:()=>renderBench(true),reels:()=>renderReels(),plat:()=>renderPlat(),lib:()=>renderLib(),chars:()=>renderChars(),ideas:()=>renderIdeas(),trends:()=>renderTrends(),magic:()=>renderMagic(),biz:()=>renderBiz(),road:()=>renderRoad(),upd:()=>renderHist(),use:()=>renderUse()};
+const VIEW={make:()=>renderBench(true),reels:()=>renderReels(),plat:()=>renderPlat(),lib:()=>renderLib(),chars:()=>renderChars(),ideas:()=>renderIdeas(),trends:()=>renderTrends(),magic:()=>renderMagic(),biz:()=>renderBiz(),road:()=>renderRoad(),upd:()=>renderHist(),use:()=>renderUse(),notes:()=>renderNotes()};
 function renderView(){renderTop();PAGES[view].forEach(v=>VIEW[v]())}
 /* after data changed: never under someone's typing */
 function renderAll(){renderTop();if(view==='make'){if(!sel)renderStart();else if(typing()||benchChanging)benchLate=true;else renderBench()}else if(!typing()&&!on('lib')&&!on('upd'))PAGES[view].forEach(v=>VIEW[v]())}
@@ -3462,6 +3508,243 @@ $('ideaBtn2').onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;try{co
 $('ideaForm').addEventListener('submit',ev=>{ev.preventDefault();const t=$('ideaText').value.trim();if(!t)return;$('ideaText').value='';$('ideaText').blur();putIn('ideas',ideas,{...ideaFrom({title:t,premise:t},'Yasser')})});
 $('noteForm').addEventListener('submit',ev=>{ev.preventDefault();const nm=$('nName').value.trim(),ls=$('nLesson').value.trim();if(!nm||!ls){toast('Write the account and what works for them');return}['nFol','nName','nLesson'].forEach(i=>$(i).blur());putIn('notes',notes,{id:uid('n'),name:nm,followers:$('nFol').value.trim(),lesson:ls,created:Date.now()});['nName','nFol','nLesson'].forEach(i=>$(i).value='')});
 
+/* ---------- NOTEBOOKS: notebooks/<id> {name, cover, order, created, updated, trashed} and nbpages/<id> {notebook, section, title, body, pinned, starred, order, reels, created, updated, trashed}, one record per page; offline in yf-local-v4 ---------- */
+const NB_SECS=[['ideas','Ideas','idea'],['chars','Characters','character'],['scripts','Scripts','script'],['lines','Lines','lines']];
+const NB_EMO=['📓','💡','🎬','😂','🎭','📝','🔥','🤖'];
+const NB_COL=[['#ffcf3f','Yellow'],['#ff9a52','Orange'],['#43d686','Green'],['#ff8474','Coral'],['#8fd3ff','Blue'],['#c9b3ff','Purple'],['#ffffff','White']];
+const NB_PH={ideas:"One everyday situation and what goes wrong.\ne.g. Max parks for free in front of Bibi's lemonade stand, and she charges him by the minute",chars:'Who they are, how they look, how they talk, their running joke',scripts:"One line each, with the name first:\nRay: You're being replaced.\nClerk-9: I am the replacement.",lines:'One line or joke per row. Star the best ones below.'};
+const NB_AI={cont:'Continue',tight:'Tighten',punch:'5 punchier versions',funny:'Find the funniest line'};
+/* what the Notebooks page shows; nothing here is saved */
+const nb={nb:null,sec:'ideas',page:null,q:'',trash:false,form:'',draft:'',cover:null,busy:'',sugg:{},sel:null,undo:null,prob:null,exp:null,pick:null,dirty:false,shown:'',downIn:false};
+let nbTimer=0,nbLiveT=0,nbsIn=false;
+const nbLive=()=>Object.values(nbs).filter(n=>n&&!n.trashed);
+const nbOk=p=>!!(p&&!p.trashed&&nbs[p.notebook]&&!nbs[p.notebook].trashed);
+const nbPagesOf=(id,sec)=>Object.values(nbp).filter(p=>p&&p.notebook===id&&!p.trashed&&(!sec||p.section===sec)).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(a.order??0)-(b.order??0)||(b.created||0)-(a.created||0));
+const nbLast=n=>Math.max(n.updated||0,...nbPagesOf(n.id).map(p=>p.updated||0));
+const nbWhen=t=>{if(!t)return '';const d=Date.now()-t;if(d<6e4)return 'just now';if(d<36e5)return Math.round(d/6e4)+' min ago';if(d<864e5)return Math.round(d/36e5)+' h ago';return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+const nbWords=t=>String(t||'').split(/\s+/).filter(Boolean).length;
+const nbFirst=t=>(String(t||'').split(/\r?\n/).find(l=>l.trim())||'').trim().slice(0,140);
+const nbSec=k=>NB_SECS.find(s=>s[0]===k)||NB_SECS[0];
+const nbTitle=p=>p&&p.title&&p.title.trim()?p.title.trim():'Untitled';
+const nbLinesOf=t=>String(t||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+const nbSaid=t=>{const x=$('nbSaved');if(x)x.textContent=t};
+/* the same "Name: line" pattern and name match as parseScript (paste your own script) */
+const NB_LINE=/^\s*(?:\d+[.)]\s*)?([^:]{1,24}?)\s*(?:[\[(]([^\])]*)[\])])?\s*:\s*(.+)$/;
+const nbCastBy=name=>{const k=String(name||'').trim().toLowerCase();return castOrder().find(c=>c.id===k||String(c.name||'').toLowerCase()===k)||null};
+const nbScriptText=t=>String(t||'').split(/\r?\n/).filter(l=>!l.trim().startsWith('#')).join('\n');
+const nbScriptLines=t=>nbLinesOf(nbScriptText(t)).map(l=>{const m=l.match(NB_LINE);return m?{name:m[1].trim(),say:m[3],c:nbCastBy(m[1])}:{name:'',say:l.replace(/^\d+[.)]\s*/,''),c:null}});
+/* saving: touch=false keeps "last edit" (pin, order); rev decides which copy is newer when the database answers */
+async function nbSave(coll,o,touch,quiet){if(touch!==false)o.updated=Date.now();o.rev=(o.rev||0)+1;(coll==='notebooks'?nbs:nbp)[o.id]=o;
+ if(!db){if(offAt)saveLocal();return true}
+ try{await db.doc(coll+'/'+o.id).set(clean(o));return true}catch(err){if(!quiet)toast('Save failed: '+(err.message||err));return false}}
+async function nbErase(coll,id){delete (coll==='notebooks'?nbs:nbp)[id];await erase(coll+'/'+id)}
+function nbSub(c,get,set){db.collection(c).onSnapshot(s=>{const cur=get(),n={};
+  s.docs.forEach(d=>{const x={...clean(d.data()),id:d.id},o=cur[d.id];n[d.id]=o&&((o.updated||0)>(x.updated||0)||((o.updated||0)===(x.updated||0)&&(o.rev||0)>(x.rev||0)))?o:x});
+  /* made a moment ago and not in this answer yet */
+  Object.values(cur).forEach(o=>{if(o&&!n[o.id]&&o.updated&&Date.now()-o.updated<5000)n[o.id]=o});
+  set(n);renderAll()},()=>{})}
+/* the text being typed goes into the page record */
+function nbFlush(){clearTimeout(nbTimer);nbTimer=0;if(!nb.dirty)return;const p=nbp[nb.page],t=$('nbTitle'),b=$('nbBody');if(!p||!t||!b||b.dataset.id!==p.id){nb.dirty=false;return}
+ nb.dirty=false;const title=t.value.slice(0,120),body=b.value;if(title===(p.title||'')&&body===(p.body||'')){nb.clash=null;nb.base={id:p.id,body};nbSaid('Saved');return}
+ /* the page changed on another device since this editor loaded it: ask before writing over it */
+ const was=nb.base&&nb.base.id===p.id?nb.base.body:null;if(was!=null&&String(p.body||'')!==was&&body!==String(p.body||'')){nb.clash={id:p.id,title,body,base:was};nbPaintClash();nbSaid('Not saved yet: see the note below');return}
+ nb.clash=null;nb.base={id:p.id,body};p.title=title;p.body=body;if(p.section==='lines'&&(p.starred||[]).length){const L=new Set(nbLinesOf(body));p.starred=p.starred.filter(l=>L.has(l))}
+ nbSaid('Saving…');nbSave('nbpages',p,true,true).then(ok=>nbSaid(ok?'Saved':'Not saved. It tries again when you type.'))}
+const nbSetBody=(p,body)=>{p.body=body;if(p.id===nb.page)nb.base={id:p.id,body};const b=$('nbBody');if(b&&b.dataset.id===p.id)b.value=body};
+const nbClashOf=p=>nb.clash&&p&&nb.clash.id===p.id?nb.clash:null;
+function nbClashHtml(p){if(!nbClashOf(p))return '';return `<div class="note" style="margin-top:8px"><b>This page changed on another device.</b> Your text is not saved yet. Keep yours, or load the other one (your changes since then go).<div class="acts" style="margin-top:6px"><button class="b s r" data-nb="keepMine">Keep mine</button><button class="b s" data-nb="loadTheirs">Load theirs</button></div></div>`}
+function nbPaintClash(){nb.shown='';const p=nbp[nb.page],x=$('nbClash');if(p&&x)x.innerHTML=nbClashHtml(p)}
+
+function renderNotes(force){const B=$('nbBox');if(!B)return;if(pressing&&nb.downIn&&!force){lateRender=true;return}
+ nbFlush();
+ if(nb.nb&&(!nbs[nb.nb]||nbs[nb.nb].trashed)){nb.nb=null;nb.page=null}
+ if(nb.page&&!nbOk(nbp[nb.page]))nb.page=null;
+ const html=nb.trash?nbTrashHtml():nb.page?nbEditorHtml(nbp[nb.page]):nb.nb?nbBookHtml(nbs[nb.nb]):nbHomeHtml();
+ if(!force&&html===nb.shown)return;
+ const a=document.activeElement,foc=a&&B.contains(a)&&a.id?a.id:'';
+ nb.shown=html;B.innerHTML=html;
+ if(nb.page&&nbp[nb.page]){const c=nbClashOf(nbp[nb.page]);nb.base={id:nb.page,body:c?c.base:String(nbp[nb.page].body||'')}}
+ if(foc&&$(foc))$(foc).focus({preventScroll:true});
+ if(nb.page)nbPaintLive()}
+function nbGo(o){nbFlush();Object.assign(nb,{form:'',draft:'',prob:null,pick:null},o);renderNotes(true);window.scrollTo({top:0})}
+const nbCard=n=>{const c=n.cover||{},k=nbPagesOf(n.id).length;return `<button class="nbc" data-nbbook="${esc(n.id)}" style="--c:${safeHex(c.color,'#ffcf3f')}"><span class="cv" aria-hidden="true">${esc(c.emoji||'📓')}</span><span class="in"><b>${esc(n.name)}</b><small>${k} page${k===1?'':'s'} · ${nbWhen(nbLast(n))}</small></span></button>`};
+const nbMark=(t,q)=>{t=String(t||'');if(!q)return esc(t);const low=t.toLowerCase();let out='',i=0,j;while((j=low.indexOf(q,i))>=0){out+=esc(t.slice(i,j))+'<mark>'+esc(t.slice(j,j+q.length))+'</mark>';i=j+q.length}return out+esc(t.slice(i))};
+const nbSnip=(p,q)=>{const b=String(p.body||'').replace(/\s+/g,' ').trim();if(!q)return nbFirst(p.body);const i=b.toLowerCase().indexOf(q);if(i<0)return nbFirst(p.body);const s=Math.max(0,i-40);return (s?'…':'')+b.slice(s,i+q.length+90)};
+function nbRowHtml(p,o){o=o||{};const n=nbs[p.notebook]||{},t=nbTitle(p),snip=nbSnip(p,o.q);
+ return `<div class="pg ${p.pinned?'pin':''}"><button class="open" data-nbopen="${esc(p.id)}"><b>${p.pinned?'📌 ':''}${nbMark(t,o.q)}</b><small>${o.where?`${esc((n.cover||{}).emoji||'📓')} ${esc(n.name||'')} · ${nbSec(p.section)[1]} · `:''}${nbWhen(p.updated)}${snip?' · '+nbMark(snip,o.q):''}</small></button>${o.tools?`<span class="tools"><button class="x" data-nb="pin" data-id="${esc(p.id)}" aria-pressed="${!!p.pinned}" aria-label="${p.pinned?'Unpin':'Pin'} ${esc(t)}" title="${p.pinned?'Unpin':'Pin to the top'}">📌</button><button class="x" data-nb="up" data-id="${esc(p.id)}" aria-label="Move ${esc(t)} up" ${o.first?'disabled':''}>▲</button><button class="x" data-nb="down" data-id="${esc(p.id)}" aria-label="Move ${esc(t)} down" ${o.last?'disabled':''}>▼</button></span>`:''}</div>`}
+function nbResultsHtml(){const q=nb.q.trim().toLowerCase();
+ if(q){const R=Object.values(nbp).filter(p=>nbOk(p)&&(nbTitle(p)+'\n'+(p.body||'')).toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,40),N=nbLive().filter(n=>String(n.name||'').toLowerCase().includes(q));
+  return `<h3 class="sect" style="margin-top:6px">${R.length||N.length?`${R.length} page${R.length===1?'':'s'}${N.length?`, ${N.length} notebook${N.length===1?'':'s'}`:''}`:'Nothing found'}</h3>${N.length?`<div class="nbgrid" style="margin-bottom:12px">${N.map(nbCard).join('')}</div>`:''}${R.map(p=>nbRowHtml(p,{where:1,q})).join('')}`}
+ const R=Object.values(nbp).filter(nbOk).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,5),L=nbLive().sort((a,b)=>nbLast(b)-nbLast(a));
+ return `${R.length?`<h3 class="sect" style="margin-top:6px">Recent pages</h3>${R.map(p=>nbRowHtml(p,{where:1})).join('')}`:''}<h3 class="sect">Your notebooks</h3>${L.length?`<div class="nbgrid">${L.map(nbCard).join('')}</div>`:'<p class="dim">No notebooks yet. Tap New notebook and give it a name.</p>'}`}
+function nbFormHtml(n){const c=nb.cover||{emoji:'📓',color:'#ffcf3f'};
+ return `<form class="nbform" data-nbform="${n?'edit':'new'}"><div class="fld"><label for="nbName">${n?'Notebook name':'Name the new notebook'}</label><input id="nbName" maxlength="60" value="${esc(nb.draft)}" placeholder="e.g. Office sketches" autocomplete="off"></div>
+ <label id="nbCovL">Cover</label><div class="nbpick" role="group" aria-labelledby="nbCovL">${NB_EMO.map(x=>`<button type="button" data-nbemo="${x}" aria-pressed="${c.emoji===x}" aria-label="Picture ${x}">${x}</button>`).join('')}</div>
+ <div class="nbpick" role="group" aria-label="Cover colour">${NB_COL.map(([x,l])=>`<button type="button" data-nbcol="${x}" aria-pressed="${c.color===x}" aria-label="${l}" title="${l}" style="background:${x}"></button>`).join('')}</div>
+ <div class="acts"><button class="b r">${n?'Save':'Create'}</button><button type="button" class="b" data-nb="cancel">Cancel</button></div></form>`}
+/* a page whose notebook no longer exists (deleted for ever on another device) shows in Trash so it can be restored */
+const nbGone=p=>!!(p&&p.notebook&&!nbs[p.notebook]&&(nbsIn||offAt));
+const nbTrashList=()=>[...Object.values(nbs).filter(n=>n&&n.trashed).map(o=>({t:'nb',o})),...Object.values(nbp).filter(p=>p&&(p.trashed&&!(nbs[p.notebook]&&nbs[p.notebook].trashed)||nbGone(p))).map(o=>({t:'pg',o}))].sort((a,b)=>(b.o.trashed||0)-(a.o.trashed||0));
+function nbHomeHtml(){const tc=nbTrashList().length;
+ return `<div class="vhead"><div><h2>Notebooks</h2><div class="dim">Write ideas, characters, scripts and lines. Everything saves by itself. Turn a page into a reel when it is ready.</div></div><div class="acts" style="margin:0"><button class="b r" data-nb="newNb">New notebook</button><button class="b s" data-nb="trash">Trash${tc?' ('+tc+')':''}</button></div></div>
+ ${nb.form==='newNb'?nbFormHtml(null):''}
+ <div class="fld"><label for="nbQ">Search all notebooks</label><input id="nbQ" type="search" value="${esc(nb.q)}" placeholder="A word from a title or a page" autocomplete="off"></div>
+ <div id="nbRes">${nbResultsHtml()}</div>`}
+function nbBookHtml(n){const c=n.cover||{},[sk,sn,one]=nbSec(nb.sec),P=nbPagesOf(n.id,sk),cnt=k=>nbPagesOf(n.id,k).length,pin=x=>!!x.pinned;
+ return `<div class="nbhead"><button class="b s" data-nb="home">‹ All notebooks</button></div>
+ ${nb.form==='editNb'?nbFormHtml(n):`<div class="nbhead"><span style="font-size:34px;line-height:1" aria-hidden="true">${esc(c.emoji||'📓')}</span><h2>${esc(n.name)}</h2><div class="acts" style="margin:0"><button class="b s" data-nb="editNb">Rename</button><button class="b s" data-nb="export">Export</button><button class="b s" data-nb="delNb">Delete</button></div></div>`}
+ <div id="nbExp">${nbExpHtml()}</div>
+ <div class="nbtabs" role="group" aria-label="Sections">${NB_SECS.map(([k,t])=>`<button class="b s" data-nbsec="${k}" ${sk===k?'aria-current="page"':''}>${t} (${cnt(k)})</button>`).join('')}</div>
+ ${nb.form==='newPage'?`<form class="nbform" data-nbform="page"><div class="fld"><label for="nbPageTitle">Title of the new ${one} page</label><input id="nbPageTitle" maxlength="120" value="${esc(nb.draft)}" autocomplete="off" placeholder="e.g. ${sk==='chars'?'The night-shift nurse':sk==='scripts'?'Parking at the lemonade stand':sk==='lines'?'Office one-liners':'Things that go wrong at the bank'}"></div><div class="acts"><button class="b r">Create page</button><button type="button" class="b" data-nb="cancel">Cancel</button></div></form>`:`<div class="acts" style="margin:0 0 12px"><button class="b r" data-nb="newPage">New ${one} page</button></div>`}
+ ${P.length?P.map((p,i)=>nbRowHtml(p,{tools:1,first:i===0||pin(P[i-1])!==pin(p),last:i===P.length-1||pin(P[i+1])!==pin(p)})).join(''):`<p class="dim">No ${sn.toLowerCase()} pages yet.</p>`}`}
+function nbEditorHtml(p){const n=nbs[p.notebook]||{},sec=p.section,R=(p.reels||[]).filter(id=>eps[id]),cl=nbClashOf(p),ti=cl?cl.title:p.title||'',bo=cl?cl.body:p.body||'';
+ const bridge=sec==='ideas'?'<button class="b r" data-nb="toReel">Make a reel from this</button>':sec==='scripts'?'<button class="b r" data-nb="toScript">Use as the script</button>':sec==='chars'?'<button class="b r" data-nb="toStudio">Design in Character Studio</button>':'';
+ return `<div class="nbed"><div class="nbhead"><button class="b s" data-nb="back">‹ ${esc(n.name)} · ${nbSec(sec)[1]}</button></div>
+ <div class="fld"><label for="nbTitle" class="dim sm">Title</label><input id="nbTitle" maxlength="120" value="${esc(ti)}" placeholder="Untitled" autocomplete="off"></div>
+ <div class="fld" style="margin-bottom:0"><label for="nbBody" class="dim sm">Page</label><textarea id="nbBody" data-id="${esc(p.id)}" placeholder="${esc(NB_PH[sec]||'')}">${esc(bo)}</textarea></div>
+ <div class="nbstat"><span id="nbCount">${nbWords(bo)} words</span><span id="nbSaved" aria-live="polite">Saved</span>${nb.undo&&nb.undo.id===p.id?'<button class="b s" data-nb="undo">Undo the insert</button>':''}</div>
+ <div id="nbClash">${nbClashHtml(p)}</div>
+ <div id="nbLive"></div>
+ <div class="acts">${bridge}<button class="b s" data-nb="pin" data-id="${esc(p.id)}" aria-pressed="${!!p.pinned}">${p.pinned?'Unpin':'Pin to the top'}</button><button class="b s" data-nb="delPage" data-id="${esc(p.id)}">Delete page</button></div>
+ ${R.length?`<p class="dim sm" style="margin-top:8px">Reels from this page: ${R.map(id=>`<button class="b s" data-nbreel="${esc(id)}">${esc(eps[id].title||'Untitled')}</button>`).join(' ')}</p>`:''}
+ <div id="nbProb">${nbProbHtml(p)}</div>
+ ${sample?`<h3 style="margin-top:20px">Ask Claude</h3><p class="dim sm" style="margin:4px 0 0">Select some text first to work on that part only. Nothing changes until you tap Insert.</p><div class="acts" style="margin-top:6px">${Object.entries(NB_AI).map(([k,t])=>`<button class="b s" data-nbai="${k}" ${nb.busy?'disabled':''}>${t}</button>`).join('')}</div>`:''}
+ <div class="ai" id="nbOut"></div>
+ <div id="nbSug">${nbSugHtml(p)}</div></div>`}
+function nbLiveHtml(p,text){
+ if(p.section==='scripts'){const L=nbScriptLines(text),sp={};L.forEach(x=>{if(!x.name)return;const k=x.c?x.c.id:'?'+x.name.toLowerCase();(sp[k]=sp[k]||{c:x.c,name:x.c?x.c.name:x.name,n:0}).n++});
+  const s=secondsOf({beats:L.map(x=>({say:x.say,pause:0}))}),w=L.reduce((a,x)=>a+nbWords(x.say),0),V=Object.values(sp);
+  return `${V.length?`<div class="chips" style="margin:6px 0" role="list" aria-label="Speakers">${V.map(v=>v.c?`<span class="spk" role="listitem" style="--c:${safeHex(v.c.color,'#ffb703')};background:${tint(v.c)}"><i></i>${esc(v.name)} · ${v.n}</span>`:`<span class="spk" role="listitem"><i style="--c:#fff"></i>${esc(v.name)} · ${v.n} (not in the cast)</span>`).join('')}</div>`:''}
+  <p class="sm" style="margin:4px 0 0">${L.length?`<b>About ${s} seconds</b>, ${w} words, ${L.length} line${L.length===1?'':'s'}. ${s<35?'The best length is 40 to 55 seconds, so this is short.':s>62?'The best length is 40 to 55 seconds, so this is long.':'Good length.'}`:'Write "Name: line", one line each. Names from the cast get their colour.'}</p>`}
+ if(p.section==='lines'){const L=nbLinesOf(text),st=new Set(p.starred||[]),scr=Object.values(nbp).filter(x=>nbOk(x)&&x.section==='scripts').sort((a,b)=>(b.updated||0)-(a.updated||0));if(!L.length)return '';
+  return `<div style="margin-top:8px">${L.map((l,i)=>{const on1=st.has(l);return `<div class="ln"><button class="x" data-nbstar="${i}" aria-pressed="${on1}" aria-label="${on1?'Unstar':'Star'} line ${i+1}">${on1?'★':'☆'}</button><span>${esc(l)}</span>${on1?`<div class="acts"><button class="b s" data-nbcopy="${i}">Copy</button>${scr.length?`<button class="b s" data-nbins="${i}">Insert into a Scripts page</button>`:''}</div>`:''}${on1&&nb.pick&&nb.pick.id===p.id&&nb.pick.i===i?`<div class="acts"><select id="nbPickSel" aria-label="Scripts page for this line" style="width:auto;flex:1 1 200px">${scr.map(x=>opt(x.id,'',`${(nbs[x.notebook]||{}).name||''} · ${nbTitle(x)}`)).join('')}</select><button class="b s r" data-nb="insGo">Add the line</button><button class="b s" data-nb="pickX">Cancel</button></div>`:''}</div>`}).join('')}</div>${scr.length?'':'<p class="dim sm">Make a Scripts page to insert starred lines into it.</p>'}`}
+ return ''}
+function nbPaintLive(){const p=nbp[nb.page],ta=$('nbBody'),box=$('nbLive');if(p&&ta&&box)box.innerHTML=nbLiveHtml(p,ta.value)}
+function nbProbHtml(p){const x=nb.prob;if(!x||x.id!==p.id)return '';
+ return `<div class="note" style="margin-top:12px"><b>${x.stop?'Not yet:':'Check these before it becomes a reel:'}</b><ul style="margin:6px 0;padding-left:20px">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="acts" style="margin-top:0">${x.stop?'':'<button class="b r s" data-nb="toScriptGo">Use it anyway</button>'}<button class="b s" data-nb="probX">${x.stop?'OK':'Fix it first'}</button></div></div>`}
+function nbSugHtml(p){const S=nb.sugg[p.id];if(!S||!S.items.length)return '';
+ return `<h3 style="margin-top:14px">${esc(NB_AI[S.k])}</h3>${S.items.map((x,i)=>`<div class="sug">${x.note?`<p class="dim sm">${esc(x.note)}</p>`:''}<p>${esc(x.text)}</p><div class="acts" style="margin-top:0">${x.find?`<button class="b s" data-nbsg="find" data-i="${i}">Show it on the page</button>`:`${S.sel?`<button class="b s r" data-nbsg="sel" data-i="${i}">Insert in place of the selection</button>`:''}${S.k==='tight'&&!S.sel&&nbWhole(S,p)?`<button class="b s r" data-nbsg="all" data-i="${i}">Insert in place of the page</button>`:''}<button class="b s${S.sel||S.k==='tight'?'':' r'}" data-nbsg="end" data-i="${i}">Insert at the end</button>`}<button class="b s" data-nbsg="x" data-i="${i}">Dismiss</button></div></div>`).join('')}`}
+function nbPaintAi(){nb.shown='';const p=nbp[nb.page];if(!p)return;const s=$('nbSug');if(s)s.innerHTML=nbSugHtml(p);document.querySelectorAll('[data-nbai]').forEach(b=>b.disabled=!!nb.busy)}
+function nbPaintProb(){nb.shown='';const p=nbp[nb.page],x=$('nbProb');if(p&&x)x.innerHTML=nbProbHtml(p)}
+function nbExpHtml(){const x=nb.exp;if(!x||x.id!==nb.nb)return '';return x.file?`<p class="note">Saved to <b style="overflow-wrap:anywhere">${esc(x.file)}</b> ${desktop&&desktop.shell?'<button class="b s" data-nb="showFile">Show in folder</button>':''}</p>`:`<p class="note">Ready: <a href="${x.url}" download="${esc(x.name)}">Download ${esc(x.name)}</a></p>`}
+function nbTrashHtml(){const T=nbTrashList();
+ return `<div class="nbhead"><button class="b s" data-nb="home">‹ All notebooks</button></div><div class="vhead"><div><h2>Trash</h2><div class="dim">Restore a notebook or a page, or delete it for ever.</div></div></div>
+ ${T.length?T.map(({t,o})=>{const k=t==='nb'?nbPagesOf(o.id).length:0;return `<div class="pg tr"><div style="padding:6px 0"><b>${t==='nb'?`${esc((o.cover||{}).emoji||'📓')} ${esc(o.name)}`:esc(nbTitle(o))}</b><small>${t==='nb'?`Notebook, ${k} page${k===1?'':'s'}`:`Page in ${esc((nbs[o.notebook]||{}).name||'a deleted notebook')} · ${nbSec(o.section)[1]}`}${o.trashed?' · deleted '+nbWhen(o.trashed):''}</small></div><span class="tools"><button class="b s" data-nbrest="${t}:${esc(o.id)}">Restore</button><button class="b s no" data-nbkill="${t}:${esc(o.id)}">Delete for ever</button></span></div>`}).join(''):'<p class="dim">The trash is empty.</p>'}`}
+function nbMove(id,d){const p=nbp[id];if(!p)return;const P=nbPagesOf(p.notebook,p.section).filter(x=>!!x.pinned===!!p.pinned),i=P.indexOf(p),j=i+d;if(i<0||j<0||j>=P.length)return;
+ [P[i],P[j]]=[P[j],P[i]];P.forEach((x,k)=>{if(x.order!==k){x.order=k;nbSave('nbpages',x,false)}});renderNotes(true);
+ const b=document.querySelector(`[data-nb="${d<0?'up':'down'}"][data-id="${CSS.escape(id)}"]`)||document.querySelector(`[data-nbopen="${CSS.escape(id)}"]`);if(b)b.focus({preventScroll:true})}
+/* bridges to the factory: they only make a reel or fill the studio brief; Yasser still approves every step */
+function nbAddReel(p,e){p.reels=[...(p.reels||[]),e.id].slice(-5);nbSave('nbpages',p,false,true)}
+function nbToReel(p){nbFlush();const t=String(p.body||'').trim(),ti=String(p.title||'').trim();if(!t&&!ti){toast('Write the idea first');if($('nbBody'))$('nbBody').focus();return}
+ /* the same split as "Write your idea" on the Produce page */
+ const src=t||ti,first=src.split(/\r?\n/)[0],short=src.length<=600&&src.split(/\r?\n/).length<4;
+ const e=newEp({title:ti?cleanTitle(ti):cleanTitle(first.split(/[.!?,]/)[0]||first),premise:short?src:cleanTitle(first),notes:short?'':src},true);
+ nbAddReel(p,e);openEp(e.id);toast('New reel at the Idea step. Approve the idea when it reads right.')}
+function nbToScript(p,force){nbFlush();const text=nbScriptText(p.body).trim(),L=nbScriptLines(text);
+ if(!L.length){nb.prob={id:p.id,stop:1,list:['There are no lines yet. Write one line each, like "Ray: You are fired."']};nbPaintProb();return}
+ const P=[];L.forEach((x,i)=>{if(x.name&&!x.c)P.push(`Line ${i+1}: "${x.name}" is not in the cast, so the line goes to someone else with the name in it.`)});
+ const nn=L.filter(x=>!x.name).length;if(nn)P.push(`${nn} line${nn>1?'s have':' has'} no name, so the speakers take turns.`);
+ if(P.length&&!force){nb.prob={id:p.id,list:P};nbPaintProb();return}
+ const ti=String(p.title||'').trim(),e=newEp({title:cleanTitle(ti||nbFirst(text))||'New reel',premise:ti},true);
+ e.beats=parseScript(text,e);e.ideaChanged=false;e.cast=[];everyoneIn(e);e.stage='script';
+ nb.prob=null;nbAddReel(p,e);put(e);openEp(e.id);toast('New reel with your lines. Check the script, then approve it.')}
+function nbToStudio(p){nbFlush();const t=[String(p.title||'').trim(),String(p.body||'').trim()].filter(Boolean).join(': ');if(!t){toast('Describe the character first');if($('nbBody'))$('nbBody').focus();return}
+ studio.forEp=null;go('chars');$('dsFor').value='';$('dsPrompt').value=t.slice(0,2000);$('studio').scrollIntoView({block:'start'});$('dsPrompt').focus({preventScroll:true});toast('The page is the brief. Tap Design it.')}
+/* Claude on a page: answers are suggestions, the page changes only on Insert */
+async function nbAsk(p,k){if(nb.busy||!sample)return;nbFlush();const body=String(p.body||''),sel=nb.sel&&nb.sel.id===p.id&&nb.sel.e>nb.sel.s&&body.slice(nb.sel.s,nb.sel.e)===nb.sel.text?{...nb.sel}:null,part=sel?sel.text:body;
+ if(!part.trim()&&k!=='cont'){toast('Write something first');return}
+ const n=nbs[p.notebook]||{},fmt=p.section==='scripts'?'Format: one line each, "Name: line", names from the cast.':p.section==='lines'?'Format: one line or joke per row.':'';
+ const ctx=`Yasser is writing in his notebook "${n.name||''}", section ${nbSec(p.section)[1]}, page "${nbTitle(p)}".${p.section==='scripts'||p.section==='chars'?'\nCast:\n'+castList():''}\n${fmt}\n${body.length>NB_MAX?`The page (its last ${NB_MAX} characters only):`:'The page:'}\n"""${body.slice(-NB_MAX)}"""`,part1=sel?`this part of the page:\n"""${part}"""`:'';
+ nb.busy=k;delete nb.sugg[p.id];nbPaintAi();let items=[];
+ try{
+  if(k==='cont'){const r=await ask(`${ctx}\nContinue the page from where it stops: write only the next part (3 to 8 lines) in the same voice and format. Do not repeat what is there. Reply with the new text only, no intro.`,'nbOut',false,'default','notebook');if(r&&r.trim())items=[{text:r.trim()}]}
+  else if(k==='tight'){const r=await ask(`${ctx}\nTighten ${part1||'the whole page'}: cut every word that does not earn its place; keep the meaning, the jokes and the format. Reply with the rewritten text only, no intro.`,'nbOut',false,'default','notebook');if(r&&r.trim())items=[{text:r.trim()}]}
+  else if(k==='punch'){const r=await ask(`${ctx}\nWrite 5 punchier versions of ${part1||'the strongest line or joke on the page'}. Each one different (a sharper word, a twist, a shorter cut), same format. Return JSON {"versions":["","","","",""]}`,'nbOut',true,'default','notebook');items=(r&&Array.isArray(r.versions)?r.versions:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,5).map(x=>({text:x.trim()}))}
+  else if(k==='funny'){const r=await ask(`${ctx}\nFind the funniest line ${part1?'in '+part1:'on the page'}. Copy it exactly as written. Say in under 20 words why it works, and write one sharper version of it. Return JSON {"line":"","why":"","better":""}`,'nbOut',true,'default','notebook');
+   if(r&&r.line){items=[{text:String(r.line),note:'The funniest line'+(r.why?': '+r.why:''),find:1}];if(r.better)items.push({text:String(r.better),note:'A sharper version'})}}
+  if(items.length){tell('nbOut','');nb.sugg[p.id]={k,sel,items,base:body}}else if(!($('nbOut')||{}).textContent)tell('nbOut','Claude returned nothing usable. Try again.')
+ }finally{nb.busy='';nbPaintAi()}}
+/* "in place of the page" only when Claude saw the whole page and nothing changed since */
+const NB_MAX=8000,nbWhole=(S,p)=>S.base!=null&&S.base.length<=NB_MAX&&S.base===String(p.body||'');
+function nbInsert(p,i,mode){const S=nb.sugg[p.id],x=S&&S.items[i];if(!x)return;nbFlush();if(nbClashOf(p)){toast('Choose Keep mine or Load theirs first');return}const old=String(p.body||'');let body=null;
+ if(mode==='sel'&&S.sel){let a=S.sel.s,b=S.sel.e;if(old.slice(a,b)!==S.sel.text){a=old.indexOf(S.sel.text);b=a+S.sel.text.length}if(a<0){toast('The selected text changed, so it went at the end');mode='end'}else body=old.slice(0,a)+x.text+old.slice(b)}
+ if(mode==='all'&&!nbWhole(S,p)){toast('The page changed since you asked, so it went at the end');mode='end'}
+ if(mode==='all')body=x.text;
+ if(body==null)body=old.replace(/\s+$/,'')+(old.trim()?'\n':'')+x.text;
+ nb.undo={id:p.id,body:old,after:body};nbSetBody(p,body);S.items.splice(i,1);if(!S.items.length)delete nb.sugg[p.id];
+ nbSave('nbpages',p,true,true);renderNotes(true);nbSaid('Saved');toast('Inserted. Undo is under the page.')}
+/* export: the laptop app writes <project root>\notes\<name>.md (the app finds the project as home\YankedFactory, like config.json); elsewhere a download link */
+function nbMd(n){const out=[`# ${((n.cover||{}).emoji||'')} ${n.name}`.trim(),'',`Exported ${today()} from Yanked Factory.`,''];
+ NB_SECS.forEach(([k,t])=>{const P=nbPagesOf(n.id,k);if(!P.length)return;out.push(`## ${t}`,'');P.forEach(p=>{const st=new Set(p.starred||[]);out.push(`### ${p.pinned?'📌 ':''}${nbTitle(p)}`,'',(k==='lines'?String(p.body||'').split(/\r?\n/).map(l=>st.has(l.trim())?'★ '+l:l).join('\n'):String(p.body||'')).trim()||'_(empty)_','')})});return out.join('\n')}
+/* letters of any language stay (Arabic names too); the id ending keeps two notebooks from sharing a file */
+const nbSafe=s=>String(s||'').replace(/[^\p{L}\p{N} _-]+/gu,'').trim().replace(/\s+/g,'-').slice(0,60)||'notebook';
+async function nbExport(n){nbFlush();const md=nbMd(n),name=nbSafe(n.name)+'-'+String(n.id).slice(-6)+'.md';
+ if(local()){try{const dir=(await home())+'\\YankedFactory\\notes',f=dir+'\\'+name;await desktop.fs.mkdir(dir,{recursive:true});await desktop.fs.writeFile(f,md,'utf8');nb.exp={id:n.id,file:f};nb.shown='';if($('nbExp'))$('nbExp').innerHTML=nbExpHtml();toast('Saved to notes\\'+name);return}
+  catch(err){toast('Could not write the file ('+(err.message||err)+'). Download it instead.')}}
+ if(nb.exp&&nb.exp.url)URL.revokeObjectURL(nb.exp.url);nb.exp={id:n.id,url:URL.createObjectURL(new Blob([md],{type:'text/markdown'})),name};nb.shown='';if($('nbExp'))$('nbExp').innerHTML=nbExpHtml()}
+const nbKeepSel=()=>{const t=$('nbBody');if(t&&t.dataset.id===nb.page)nb.sel={id:nb.page,s:t.selectionStart,e:t.selectionEnd,text:t.value.slice(t.selectionStart,t.selectionEnd)}};
+document.addEventListener('pointerdown',ev=>{nb.downIn=!!(ev.target&&ev.target.closest&&ev.target.closest('#nbBox'))},true);
+$('v-notes').addEventListener('input',ev=>{const t=ev.target;
+ if(t.id==='nbQ'){nb.q=t.value;const r=$('nbRes');if(r)r.innerHTML=nbResultsHtml();return}
+ if(t.id==='nbName'||t.id==='nbPageTitle'){nb.draft=t.value;return}
+ if(t.id==='nbTitle'||t.id==='nbBody'){nb.dirty=true;nbSaid('Editing…');clearTimeout(nbTimer);nbTimer=setTimeout(nbFlush,600);
+  if(t.id==='nbBody'&&nb.undo){nb.undo=null;const u=document.querySelector('[data-nb="undo"]');if(u)u.remove()}
+  if(t.id==='nbBody'){$('nbCount').textContent=nbWords(t.value)+' words';clearTimeout(nbLiveT);nbLiveT=setTimeout(nbPaintLive,150)}}});
+['select','keyup','mouseup','focusout'].forEach(k=>$('v-notes').addEventListener(k,ev=>{if(ev.target.id==='nbBody')nbKeepSel();if(k==='focusout'&&(ev.target.id==='nbBody'||ev.target.id==='nbTitle'))nbFlush()}));
+$('v-notes').addEventListener('keydown',ev=>{if(ev.target.id==='nbTitle'&&ev.key==='Enter'){ev.preventDefault();$('nbBody').focus()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)nbFlush()});
+window.addEventListener('pagehide',()=>nbFlush());
+$('v-notes').addEventListener('submit',ev=>{const f=ev.target.closest('[data-nbform]');if(!f)return;ev.preventDefault();const k=f.dataset.nbform;
+ if(k==='new'||k==='edit'){const name=($('nbName').value||'').trim().slice(0,60);if(!name){toast('Name the notebook first');$('nbName').focus();return}
+  if(k==='new'){const id=uid('nb');nbSave('notebooks',{id,name,cover:{...(nb.cover||{})},order:Object.keys(nbs).length,created:Date.now(),trashed:0});nbGo({nb:id,sec:'ideas',page:null,q:''});toast('Notebook made. Add a page.')}
+  else{const n=nbs[nb.nb];if(!n)return;n.name=name;n.cover={...(nb.cover||{})};nbSave('notebooks',n);nbGo({})}return}
+ if(k==='page'){const title=($('nbPageTitle').value||'').trim().slice(0,120);if(!title){toast('Give the page a title');$('nbPageTitle').focus();return}
+  const P=nbPagesOf(nb.nb,nb.sec),id=uid('pg');nbSave('nbpages',{id,notebook:nb.nb,section:nb.sec,title,body:'',pinned:false,starred:[],order:Math.min(0,...P.map(x=>x.order??0))-1,created:Date.now(),trashed:0});
+  nbGo({page:id});const b=$('nbBody');if(b)b.focus()}});
+$('v-notes').addEventListener('click',ev=>{const t=ev.target;let b;const p=nbp[nb.page],n=nbs[nb.nb];
+ if((b=t.closest('[data-nbbook]'))){nbGo({nb:b.dataset.nbbook,page:null,trash:false});return}
+ if((b=t.closest('[data-nbopen]'))){const x=nbp[b.dataset.nbopen];if(x)nbGo({nb:x.notebook,sec:x.section,page:x.id,trash:false});return}
+ if((b=t.closest('[data-nbsec]'))){nbGo({sec:b.dataset.nbsec});return}
+ if((b=t.closest('[data-nbemo]'))||(b=t.closest('[data-nbcol]'))){const emo=b.dataset.nbemo!=null;nb.cover={...(nb.cover||{}),[emo?'emoji':'color']:emo?b.dataset.nbemo:b.dataset.nbcol};b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
+ if((b=t.closest('[data-nbreel]'))){openEp(b.dataset.nbreel);return}
+ if((b=t.closest('[data-nbai]'))){if(p)nbAsk(p,b.dataset.nbai);return}
+ if((b=t.closest('[data-nbsg]'))){if(!p)return;const a=b.dataset.nbsg,i=+b.dataset.i,S=nb.sugg[p.id];if(!S)return;
+  if(a==='x'){S.items.splice(i,1);if(!S.items.length)delete nb.sugg[p.id];nbPaintAi();return}
+  if(a==='find'){const x=S.items[i],ta=$('nbBody');const at=ta?ta.value.indexOf(x.text):-1;if(at<0){toast('That line is not on the page word for word');return}ta.focus();ta.setSelectionRange(at,at+x.text.length);return}
+  nbInsert(p,i,a);return}
+ if((b=t.closest('[data-nbstar]'))){const ta=$('nbBody');if(!p||!ta)return;nbFlush();const i=b.dataset.nbstar,l=nbLinesOf(ta.value)[+i];if(l==null)return;const s=new Set(p.starred||[]);if(s.has(l))s.delete(l);else s.add(l);p.starred=[...s].slice(-300);if(nb.pick&&nb.pick.i===+i)nb.pick=null;nbSave('nbpages',p,true,true);nbPaintLive();nb.shown='';const again=document.querySelector(`[data-nbstar="${i}"]`);if(again)again.focus({preventScroll:true});return}
+ if((b=t.closest('[data-nbcopy]'))){const ta=$('nbBody'),l=ta&&nbLinesOf(ta.value)[+b.dataset.nbcopy];if(l)copy(l,'Line copied');return}
+ if((b=t.closest('[data-nbins]'))){if(!p)return;nb.pick={id:p.id,i:+b.dataset.nbins};nbPaintLive();nb.shown='';if($('nbPickSel'))$('nbPickSel').focus();return}
+ if((b=t.closest('[data-nbrest]'))){const [k,id]=b.dataset.nbrest.split(/:(.*)/s);const o=k==='nb'?nbs[id]:nbp[id];if(!o)return;let to='';
+  if(k==='pg'&&!nbs[o.notebook]){let r=nbLive().find(x=>x.name==='Recovered');if(!r){r={id:uid('nb'),name:'Recovered',cover:{emoji:'📓',color:'#ffcf3f'},order:Object.keys(nbs).length,created:Date.now(),trashed:0};nbSave('notebooks',r)}o.notebook=r.id;to=' to the Recovered notebook'}
+  o.trashed=0;nbSave(k==='nb'?'notebooks':'nbpages',o,false);renderNotes(true);toast('Restored'+to);return}
+ if((b=t.closest('[data-nbkill]'))){const [k,id]=b.dataset.nbkill.split(/:(.*)/s);if(!sure(b,'Tap again: gone for ever'))return;
+  if(k==='nb'){Object.values(nbp).filter(x=>x&&x.notebook===id).forEach(x=>nbErase('nbpages',x.id));nbErase('notebooks',id)}else nbErase('nbpages',id);renderNotes(true);toast('Deleted for ever');return}
+ if(!(b=t.closest('[data-nb]')))return;const a=b.dataset.nb,x=b.dataset.id&&nbp[b.dataset.id];
+ if(a==='newNb'){nb.form='newNb';nb.draft='';nb.cover={emoji:NB_EMO[Math.floor(Math.random()*NB_EMO.length)],color:NB_COL[Math.floor(Math.random()*NB_COL.length)][0]};renderNotes(true);$('nbName').focus()}
+ else if(a==='editNb'&&n){nb.form='editNb';nb.draft=n.name||'';nb.cover={emoji:'📓',color:'#ffcf3f',...(n.cover||{})};renderNotes(true);$('nbName').focus()}
+ else if(a==='newPage'){nb.form='newPage';nb.draft='';renderNotes(true);$('nbPageTitle').focus()}
+ else if(a==='cancel'){nbGo({})}
+ else if(a==='home'){nbGo({trash:false,nb:null,page:null})}
+ else if(a==='trash'){nbGo({trash:true,nb:null,page:null})}
+ else if(a==='back'){nbGo({page:null})}
+ else if(a==='delNb'&&n){if(!sure(b,'Tap again: move to Trash'))return;n.trashed=Date.now();nbSave('notebooks',n,false);nbGo({nb:null,page:null});toast('Moved to Trash. You can restore it there.')}
+ else if(a==='export'&&n)nbExport(n);
+ else if(a==='showFile'&&nb.exp&&nb.exp.file&&desktop&&desktop.shell)desktop.shell.showItemInFolder(nb.exp.file);
+ else if(a==='pin'&&x){nbFlush();x.pinned=!x.pinned;nbSave('nbpages',x,false);renderNotes(true);const f=document.querySelector(`[data-nb="pin"][data-id="${CSS.escape(x.id)}"]`);if(f)f.focus({preventScroll:true})}
+ else if((a==='up'||a==='down')&&x)nbMove(x.id,a==='up'?-1:1);
+ else if(a==='delPage'&&x){if(!sure(b,'Tap again: move to Trash'))return;nbFlush();x.trashed=Date.now();nbSave('nbpages',x,false);nbGo({page:null});toast('Page moved to Trash')}
+ else if(a==='undo'&&p&&nb.undo&&nb.undo.id===p.id){nbFlush();if(nbClashOf(p)||String(p.body||'')!==nb.undo.after){nb.undo=null;renderNotes(true);toast('The page changed after the insert, so Undo is gone');return}nbSetBody(p,nb.undo.body);nb.undo=null;nbSave('nbpages',p,true,true);renderNotes(true);toast('Undone')}
+ else if(a==='keepMine'&&p){nbFlush();const c=nbClashOf(p);if(!c){renderNotes(true);return}p.title=c.title;nbSetBody(p,c.body);nb.clash=null;nbSaid('Saving…');nbSave('nbpages',p,true,true).then(ok=>nbSaid(ok?'Saved':'Not saved. It tries again when you type.'));renderNotes(true);toast('Kept your text')}
+ else if(a==='loadTheirs'&&p){clearTimeout(nbTimer);nb.dirty=false;nb.clash=null;renderNotes(true);toast('Loaded the other version')}
+ else if(a==='toReel'&&p)nbToReel(p);
+ else if(a==='toScript'&&p)nbToScript(p,false);
+ else if(a==='toScriptGo'&&p)nbToScript(p,true);
+ else if(a==='probX'){nb.prob=null;nbPaintProb()}
+ else if(a==='toStudio'&&p)nbToStudio(p);
+ else if(a==='pickX'){nb.pick=null;nbPaintLive();nb.shown=''}
+ else if(a==='insGo'&&p&&nb.pick){const ta=$('nbBody'),l=ta&&nbLinesOf(ta.value)[nb.pick.i],to=nbp[($('nbPickSel')||{}).value];if(!l||!to)return;const old=String(to.body||'');to.body=old.replace(/\s+$/,'')+(old.trim()?'\n':'')+l;nbSave('nbpages',to,true);nb.pick=null;nbPaintLive();nb.shown='';toast(`Added to "${nbTitle(to)}"`)}});
+
 /* ---------- SELF-UPDATE (keep this section working) ---------- */
 const CHUNK=30000;
 async function loadSource(b){if(!db)throw new Error('The database is not connected');
@@ -3594,14 +3877,17 @@ $('chatF').addEventListener('submit',async ev=>{ev.preventDefault();const t=$('c
 });
 
 /* ---------- boot ---------- */
-function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LOCAL)||'null');if(s){eps=s.eps||{};acct={...acct,...(s.acct||{})};todos=s.todos||{};ideas=s.ideas||{};notes=s.notes||{};road=s.road||road;castLib=s.castLib||{};trendRep=s.trendRep||null;biz={...biz,...(s.biz||{})};useDays=s.useDays||useDays}}catch(e){}epsLoaded=castLoaded=true;
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LOCAL)||'null');if(s){eps=s.eps||{};acct={...acct,...(s.acct||{})};todos=s.todos||{};ideas=s.ideas||{};notes=s.notes||{};road=s.road||road;castLib=s.castLib||{};trendRep=s.trendRep||null;biz={...biz,...(s.biz||{})};useDays=s.useDays||useDays;nbs=s.nbs||{};nbp=s.nbp||{}}}catch(e){}epsLoaded=castLoaded=true;
  if(!Object.keys(castLib).length)DEF_CAST.forEach(c=>castLib[c.id]=clean(c));restoreQueue()}
 /* offline first, database late: what was changed offline is written to the database before its (older) copy is loaded over it */
 let offAt=0,offSnap=null;
 const ready=()=>{document.querySelector('main').inert=false;$('askBtn').disabled=false};
-const offStores=()=>[['episodes',eps],['ideas',ideas],['todos',todos],['notes',notes],['cast',castLib]];
-function goOffline(){if(offAt)return;offAt=Date.now();$('status').textContent='Offline: saved in this browser only';loadLocal();offSnap={acct:JSON.stringify(acct),biz:JSON.stringify(biz),road:JSON.stringify(road),use:Object.fromEntries(Object.entries(useDays).map(([k,v])=>[k,JSON.stringify(v)])),upd:Object.fromEntries(offStores().flatMap(([c,st])=>Object.values(st).map(o=>[c+'/'+o.id,o.updated])))};ready();renderView()}
-async function pushOffline(){const w=[],u=(offSnap&&offSnap.upd)||{};offStores().forEach(([c,st])=>Object.values(st).forEach(o=>{if(o&&o.id&&o.updated&&o.updated!==u[c+'/'+o.id])w.push(db.doc(c+'/'+o.id).set(clean(o)))}));
+const offStores=()=>[['episodes',eps],['ideas',ideas],['todos',todos],['notes',notes],['cast',castLib],['notebooks',nbs],['nbpages',nbp]];
+function goOffline(){if(offAt)return;offAt=Date.now();$('status').textContent='Offline: saved in this browser only';loadLocal();offSnap={acct:JSON.stringify(acct),biz:JSON.stringify(biz),road:JSON.stringify(road),use:Object.fromEntries(Object.entries(useDays).map(([k,v])=>[k,JSON.stringify(v)])),upd:Object.fromEntries(offStores().flatMap(([c,st])=>Object.values(st).map(o=>[c+'/'+o.id,offMark(c,o)])))};ready();renderView()}
+/* notebooks change without a new "updated" (trash, restore, pin, order), so their saves are told apart by rev; deletes made offline are kept in offGone */
+const offMark=(c,o)=>c==='notebooks'||c==='nbpages'?o.rev:o.updated,offGone=new Set();
+async function pushOffline(){const w=[],u=(offSnap&&offSnap.upd)||{};offStores().forEach(([c,st])=>Object.values(st).forEach(o=>{const m=o&&o.id&&offMark(c,o);if(m&&m!==u[c+'/'+o.id])w.push(db.doc(c+'/'+o.id).set(clean(o)))}));
+ offGone.forEach(p=>w.push(db.doc(p).delete()));offGone.clear();
  if(offSnap){if(JSON.stringify(acct)!==offSnap.acct)w.push(db.doc('meta/account').set(clean(acct)));if(JSON.stringify(biz)!==offSnap.biz)w.push(db.doc('meta/business').set(clean(biz)));if(JSON.stringify(road)!==offSnap.road)w.push(db.doc('meta/roadmap').set(clean(road)));Object.entries(useDays).forEach(([k,v])=>{if(JSON.stringify(v)!==offSnap.use[k])w.push(db.doc('usage/'+k).set(clean(v)))})}
  await Promise.all(w.map(p=>p.catch(()=>{})));if(w.length)toast(`Database connected: ${w.length} offline change${w.length>1?'s':''} saved to it`)}
 go('make');
@@ -3617,6 +3903,7 @@ go('make');
   db.doc('meta/trends').onSnapshot(s=>{if(s.exists){trendRep=clean(s.data());if(on('trends')&&!trendBusy&&!typing())renderTrends()}},()=>{});
   const sub=(c,set)=>db.collection(c).onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...clean(d.data()),id:d.id}});set(n);renderAll()},()=>{});
   sub('todos',n=>todos=n);sub('ideas',n=>ideas=n);sub('notes',n=>notes=n);sub('usage',n=>useDays=n);
+  nbSub('notebooks',()=>nbs,n=>{nbs=n;nbsIn=true});nbSub('nbpages',()=>nbp,n=>nbp=n);
   let seeded=false;db.collection('cast').onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...clean(d.data()),id:d.id}});
    if(!s.docs.length&&!seeded){seeded=true;DEF_CAST.forEach((c,i)=>{n[c.id]={...clean(c),created:Date.now()+i};db.doc('cast/'+c.id).set(n[c.id]).catch(()=>{})})}
    castLib=n;renderAll();if(!castLoaded){castLoaded=true;restoreQueue()}},()=>{});

@@ -27,3 +27,6 @@ engine/v4/out/
 
 # Backups and archives of old data (private, big)
 backups/
+
+# Notebook exports from the app (Markdown backups)
+notes/
