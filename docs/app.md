@@ -18,7 +18,7 @@ Stages in `e.stage`: `idea` -> `script` -> `cast` -> `render` -> `approve` (show
 1. **Idea**: write or generate, Approve / Reject (note to Claude, another idea, delete).
 2. **Script**: generate (`writeScript`: spine, lines, cold read, one fix) or paste your own lines (`Name: line`). Audit, first lines and punch up are optional. A **Frame rate** slider (24, 30, 60, 120, 144 fps; default 30) sits under the big title and saves `e.fps`; above 60 it warns that Instagram, TikTok and Shorts play at most 60 fps and that the render takes about fps/30 times as long. Approve / Reject with a note.
 3. **Cast**: who, costume for this reel, set, light, music, props. On the laptop, approving starts the final render.
-4. **Render**: progress, then the video. Approve / Reject (Claude fixes the script from the note and renders again; or edit the script or cast).
+4. **Render**: a **Graphics** slider (OpenGL / Vulkan / DirectX; default Vulkan) sits right before the render buttons, then progress, then the video. Approve / Reject (Claude fixes the script from the note and renders again; or edit the script or cast).
 5. **Final show**: the video with its captions. Approve goes to Publish.
 6. **Publish**: each button copies the text, shows the file and opens the upload page. Yasser presses Post and pastes the link.
 7. **Numbers**: typed by hand, snapshots for the 24 h and 7 day check-ins, comment replies, part 2 ideas.
@@ -28,6 +28,7 @@ Rules in the code:
 - `renderKey(e)` is a hash of everything the video is made from. If it differs from `e.render.key`, the video is out of date and cannot be approved. `'fps'+fps` is added to it only when the reel's fps is not 30 (like `'ab'`), so reels made at 30 fps keep their keys and their approval.
 - A posted reel is read only, except captions, links and numbers.
 - One render at a time; the rest wait in the queue (kept in `localStorage`, picked up at the next start).
+- The Graphics choice is a laptop setting, not part of the reel: it is not in `renderKey`, so changing it never makes a video out of date or clears an approval (Vulkan and DirectX give the same picture, SSIM 0.994).
 
 ## Characters are drawn by the engine's own painter
 `engine/v4/src/tools/appPainter.ts` wraps the v4 painter. `node engine/v4/build_painter.mjs` bundles it into the page between `PAINTER START` and `PAINTER END` (`--check` only compares). **Run it after any change in `engine/v4/src/char`**, never edit that block by hand. There are no portrait files any more: every picture is painted from the cast record, so it always matches the next render.
@@ -51,3 +52,10 @@ Story format, the Blender engine choice, grey draft, narrator, portraits on disk
 - The still frame is sent as `still_sec` (seconds, `max(20/30, lines * 1.5)`), not `still` (old frame number at 30 fps); the engine turns it into a frame at its own fps.
 - The Render step says how much longer the full render takes when fps is not 30.
 - Claude's `update_reel` accepts `fps` (rejects other values); `list_reels` and `get_reel` show `fps` (30 when missing).
+
+## Graphics API (job.json `gl`)
+- The Render step's **Graphics** slider picks the API Chrome draws the frames with: stops OpenGL / Vulkan / DirectX (index 0..2), default Vulkan. Vulkan and DirectX draw on the external card (NVIDIA) when it is there; OpenGL is ANGLE's GL backend and lands on the built-in Intel card on this laptop, so its note says "Built-in card only (Intel), slower" (soft warning colour `.warn`, not red `.err`).
+- Saved per laptop in `localStorage` key `yf-laptop-v4` as `{gl}` (the same browser storage as the render queue), not on the reel and not in the database. `glOf()` returns `'vulkan'` when it is missing or unknown; `setGl(g)` saves it on change.
+- `renderLocal` adds `gl` to `job.json` only when it is not `'vulkan'` (`opengl` or `directx`), for the preview, the still and the final render. A missing `gl` means Vulkan, so a Vulkan job is the same as before.
+- `gl` is not in `renderKey`. sketch.py passes it to render.mjs as `--gl <value>` (see `docs\engine-v4.md`).
+- Above 60 fps the frame-rate notes (Script slider and Render step) also use `.warn`, not `.err`.

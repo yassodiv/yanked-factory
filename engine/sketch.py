@@ -364,14 +364,20 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 def render_v4(ff, job, work, timeline, wav, out, nout, draft, fps, still):
     """Picture from the Remotion engine (text is already in it), then the sound is added."""
-    from v4bridge import V4_DIR, run_node
+    from v4bridge import V4_DIR, job_gl, run_node
 
     render = os.path.join(V4_DIR, "render.mjs")
+    gl = ["--gl", job_gl(job)]  # graphics API (laptop setting, not part of the picture)
+
+    def gpu_note(line):  # render.mjs: "GPU <card> (<API>)", warnings, and the DirectX retry
+        if line.startswith(("GPU ", "WARNING: ", "GPU_FALLBACK ")):
+            say("STEP", line.replace("GPU_FALLBACK ", "Note: "))
+
     if still is not None:  # still = a frame number at fps (from still_sec, or an old job's still at 30 fps)
         pic = os.path.join(work, "still.jpg")  # the app reads this name
         if os.path.exists(pic):
             os.remove(pic)
-        run_node([render, timeline, pic, "--still", str(still)], work)
+        run_node([render, timeline, pic, "--still", str(still), *gl], work, gpu_note)
         say("DONE", pic)
         return
     say("STEP", f"Animating ({nout} frames{', draft' if draft else ''})")
@@ -386,9 +392,11 @@ def render_v4(ff, job, work, timeline, wav, out, nout, draft, fps, still):
                 say("STEP", f"Rendering frame {n}/{nout}")
         elif line.startswith(("CHAR_FALLBACK", "PROP_UNKNOWN", "FX_UNKNOWN")):
             say("STEP", "Note: " + line)
+        else:
+            gpu_note(line)
 
     pic = os.path.join(work, "picture.mp4")
-    run_node([render, timeline, pic, "--frames", str(nout), *(["--draft"] if draft else ["--half"] if job.get("quality") == "preview" else [])], work, on_line)
+    run_node([render, timeline, pic, "--frames", str(nout), *(["--draft"] if draft else ["--half"] if job.get("quality") == "preview" else []), *gl], work, on_line)
     say("STEP", "Adding the sound")
     say("PROGRESS", 93)
     run_ff(ff, ["-i", pic, "-i", wav, "-map", "0:v", "-map", "1:a", "-vf", "scale=1080:1920:flags=lanczos,format=yuv420p",
@@ -411,9 +419,11 @@ def main():
     os.makedirs(os.path.dirname(out), exist_ok=True)
     ff = find_ffmpeg()
     v4 = job.get("engine") == "v4"  # new Remotion picture engine (engine/v4); everything else stays on Blender
-    from v4bridge import job_fps, still_frame
+    from v4bridge import job_fps, job_gl, still_frame
 
     fps = job_fps(job) if v4 else BLENDER_FPS  # engine v4 only: 24, 30, 60, 120 or 144 (missing = 30)
+    if v4:
+        job_gl(job)  # unknown graphics API: stop now, before the voices are made
     blender = None if v4 else find_blender()
     cast = job.get("cast") or []
     if not cast:

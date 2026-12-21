@@ -32,6 +32,20 @@ def job_fps(job):
     return int(f)
 
 
+GL_OPTIONS = ("vulkan", "directx", "opengl")  # graphics API Chrome draws with (laptop setting, same picture)
+
+
+def job_gl(job):
+    """The graphics API from job.json "gl": missing = vulkan; anything else outside GL_OPTIONS is an error.
+    vulkan and directx draw on the external card (RTX); opengl always on the built-in Intel card (measured)."""
+    v = job.get("gl")
+    if v is None or v == "":
+        return "vulkan"
+    if not isinstance(v, str) or v.strip().lower() not in GL_OPTIONS:
+        raise RuntimeError(f"Graphics API '{v}' is not known: use one of {', '.join(GL_OPTIONS)}")
+    return v.strip().lower()
+
+
 def frames_of(total, fps):
     """Frames for a reel of total seconds."""
     return int(math.ceil(total * fps))

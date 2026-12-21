@@ -9,8 +9,19 @@ import { LightPost, setCardLights } from './light/lightkit';
 /** Vertical field of view in degrees, focus distance in metres, aperture as blur size in pixels. */
 export type CamState = { pos: V3; target: V3; fovV: number; focus: number; ap: number };
 
+let toldGpu = false;
+/** Prints the card and API the page draws with, once per page; render.mjs reads it (GPU line in the render log). */
+const tellGpu = (gl: THREE.WebGLRenderer) => {
+  if (toldGpu) return;
+  toldGpu = true;
+  const c = gl.getContext();
+  const ext = c.getExtension('WEBGL_debug_renderer_info');
+  console.log('GPU_RENDERER ' + String(c.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : c.RENDERER)));
+};
+
 const Setup = ({ cam }: { cam: CamState }) => {
   const { gl, scene, camera } = useThree();
+  tellGpu(gl);
   gl.toneMapping = THREE.NoToneMapping; // LightPost does the tone curve
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = THREE.PCFSoftShadowMap;

@@ -36,7 +36,7 @@ fieldset:disabled input,fieldset:disabled textarea,fieldset:disabled select{back
 .b.s{font-size:15px;padding:6px 13px;border-width:2px;border-radius:12px}
 .b.xl{font-size:19px;min-height:56px;padding:12px 28px;border-radius:18px}
 .b:disabled{opacity:.45;cursor:default;transform:none}
-.dim{color:var(--dim)}.sm{font-size:14px}.hide{display:none!important}.err{color:var(--bad);font-weight:700}
+.dim{color:var(--dim)}.sm{font-size:14px}.hide{display:none!important}.err{color:var(--bad);font-weight:700}.warn{color:#8a4600;font-weight:700}
 .band{padding-inline:clamp(14px,3vw,36px)}.wrap{max-width:1240px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -2436,6 +2436,13 @@ const finalReady=e=>!!(e.render&&e.render.status==='done'&&e.render.file);
 /* frame rate per reel: 30 is the default and gives today's video, so old reels keep their key */
 const FPS_OK=[24,30,60,120,144];
 const fpsOf=e=>FPS_OK.includes(+(e||{}).fps)?+e.fps:30;
+/* the graphics API Chrome draws the frames with (job gl): a laptop setting kept in this browser's storage like the render queue, not part of the reel and not in renderKey, because it does not change the picture */
+const GL_OK=['opengl','vulkan','directx'],GL_NAME={opengl:'OpenGL',vulkan:'Vulkan',directx:'DirectX'},LAPTOP='yf-laptop-v4';
+const laptopSet=()=>{try{const o=JSON.parse(localStorage.getItem(LAPTOP)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}};
+const glOf=()=>{const g=laptopSet().gl;return GL_OK.includes(g)?g:'vulkan'};
+const setGl=g=>{try{localStorage.setItem(LAPTOP,JSON.stringify({...laptopSet(),gl:GL_OK.includes(g)?g:'vulkan'}))}catch(e){}};
+const glNote=g=>g==='opengl'?'Built-in card only (Intel), slower':'Drawn on the external card (NVIDIA) when it is there';
+const glField=()=>{const g=glOf();return `<div class="fld"><label for="f-gl">Graphics: <span id="glVal">${GL_NAME[g]}</span></label><input type="range" id="f-gl" data-gl min="0" max="2" step="1" value="${GL_OK.indexOf(g)}" aria-valuetext="${GL_NAME[g]}" aria-describedby="glNote"><div class="ticks" aria-hidden="true">${GL_OK.map(v=>`<span>${GL_NAME[v]}</span>`).join('')}</div><p id="glNote" class="sm ${g==='opengl'?'warn':'dim'}" style="margin:6px 0 0">${glNote(g)}</p></div>`};
 const fpsNote=f=>f>60?`Instagram, TikTok and Shorts play at most 60 fps, so the extra frames are not seen. The render takes about ${+(f/30).toFixed(1)} times as long.`:f!==30?`The render takes about ${+(f/30).toFixed(1)} times as long as at 30 fps.`:'30 fps is the normal choice.';
 /* everything the picture and sound are made from: when it changes after a render, that video is old */
 const renderKey=e=>hash(stable([e.cast||[],(e.beats||[]).map(b=>({...b,src:undefined})),e.set||'',e.mood||'',e.music||'',e.props||[],fixCostumes(e.costumes),String(e.hookTitle||''),String(e.shake??1),...(e.ending==='ab'?['ab']:[]),...(fpsOf(e)!==30?['fps'+fpsOf(e)]:[])]));
@@ -2792,7 +2799,7 @@ const bar=(e,text,yes,rej,opts)=>{const w=working[e.id],o=opts||{};return `<div 
 const rejNote=(lab,ph)=>`<div class="fld"><label for="rejNote">${lab}</label><textarea id="rejNote" data-keep placeholder="${esc(ph)}"></textarea></div>`;
 const lookBack=(e,what)=>`<div class="decide"><div class="bar"><span>${posted(e)?'This reel is already posted, so this step is only for reading.':`${e.auto&&SI[tab]<SI.render?'Autopilot did this step.':'You approved this step.'} Changing ${what} means the steps after it need your approval again.`}</span>${posted(e)?'':'<button class="b" data-do="reopen">Change it</button>'}<button class="b yes" data-do="forward">Back to ${esc(ST[SI[stepOf(e)]].n)}</button></div></div>`;
 /* the frame rate slider in the Script step: 5 stops, saved as e.fps */
-const fpsField=e=>{const f=fpsOf(e);return `<div class="fld"><label for="f-fps">Frame rate: <span id="fpsVal">${f} fps</span></label><input type="range" id="f-fps" data-fps min="0" max="${FPS_OK.length-1}" step="1" value="${FPS_OK.indexOf(f)}" aria-valuetext="${f} fps" aria-describedby="fpsNote"><div class="ticks" aria-hidden="true">${FPS_OK.map(v=>`<span>${v}</span>`).join('')}</div><p id="fpsNote" class="sm ${f>60?'err':'dim'}" style="margin:6px 0 0">${esc(fpsNote(f))}</p></div>`};
+const fpsField=e=>{const f=fpsOf(e);return `<div class="fld"><label for="f-fps">Frame rate: <span id="fpsVal">${f} fps</span></label><input type="range" id="f-fps" data-fps min="0" max="${FPS_OK.length-1}" step="1" value="${FPS_OK.indexOf(f)}" aria-valuetext="${f} fps" aria-describedby="fpsNote"><div class="ticks" aria-hidden="true">${FPS_OK.map(v=>`<span>${v}</span>`).join('')}</div><p id="fpsNote" class="sm ${f>60?'warn':'dim'}" style="margin:6px 0 0">${esc(fpsNote(f))}</p></div>`};
 const locked=(back,html)=>`<fieldset ${back?'disabled':''}>${html}</fieldset>`;
 
 const PANES={
@@ -2851,7 +2858,7 @@ render(e,back){const r=e.render||{},R=renders[e.id],run=running(e),q=queued(e),o
  const main=run?`<h2 id="rStep">Rendering</h2><div class="prog"><i id="rProg"></i></div><p class="dim">It runs on this laptop. You can work on another reel, but keep the app open.</p><div class="acts"><button class="b s" data-do="stop">Stop</button></div>`
   :q?'<h2>In the queue</h2><p>Another reel is rendering. This one starts by itself after it.</p><div class="acts"><button class="b s" data-do="unqueue">Take it out of the queue</button></div>'
   :!local()?'<h2>Rendering happens on the laptop</h2><p>Open the installed Yanked Factory app on Windows to make the video. Everything is saved.</p><div class="acts" id="instHere"></div>'
-  :`<h2>${r.error?'The render stopped':old?'The video is out of date':'Ready to render'}</h2>${r.error?`<p class="err">${esc(r.error)}</p>`:old?'<p>You changed the reel after this video was made, so it needs a new render.</p>':'<p>Painted characters, voices, music, sounds and captions, full size. A reel takes several minutes.</p>'}${fpsOf(e)!==30?`<p class="${fpsOf(e)>60?'err':'dim'} sm">This reel renders at ${fpsOf(e)} fps (set in the Script step), so the full render takes about ${+(fpsOf(e)/30).toFixed(1)} times as long as at 30 fps. The small preview stays at 30 fps.</p>`:''}<div class="acts"><button class="b r xl" data-do="render" ${ok?'':'disabled'}>${r.error||old?'Render it again':'Render the reel'}</button><button class="b" data-do="preview" ${ok?'':'disabled'}>Small preview first</button></div>${ok?'':'<p class="err">It needs a script and a cast first.</p>'}`;
+  :`<h2>${r.error?'The render stopped':old?'The video is out of date':'Ready to render'}</h2>${r.error?`<p class="err">${esc(r.error)}</p>`:old?'<p>You changed the reel after this video was made, so it needs a new render.</p>':'<p>Painted characters, voices, music, sounds and captions, full size. A reel takes several minutes.</p>'}${fpsOf(e)!==30?`<p class="${fpsOf(e)>60?'warn':'dim'} sm">This reel renders at ${fpsOf(e)} fps (set in the Script step), so the full render takes about ${+(fpsOf(e)/30).toFixed(1)} times as long as at 30 fps. The small preview stays at 30 fps.</p>`:''}${glField()}<div class="acts"><button class="b r xl" data-do="render" ${ok?'':'disabled'}>${r.error||old?'Render it again':'Render the reel'}</button><button class="b" data-do="preview" ${ok?'':'disabled'}>Small preview first</button></div>${ok?'':'<p class="err">It needs a script and a cast first.</p>'}`;
  return {html:`<div class="show"><div class="screen">${r.preview&&!run&&local()?`<div id="vidBox" data-file="${esc(r.preview)}" data-at="${esc(r.previewAt||'')}" style="width:100%"></div>`:`<div>${heads(e.cast)}<p>${run?'The video shows up here when it is done.':'No video yet.'}</p></div>`}</div><div class="card">${main}<details data-open="log" ${r.error&&!run?'open':''}><summary>Details</summary><div class="log" id="rLog"></div></details></div></div>`,
   bar:bar(e,run?'You approve or reject the reel when the video is ready.':'After the render you watch it, then approve or reject it.',null,run?'':'<div class="acts" style="margin-top:0"><button class="b s" data-do="backScript">Go back to the script</button><button class="b s" data-do="backCast">Go back to the cast</button></div>',{no:'Back'})}},
 
@@ -2963,9 +2970,11 @@ $('bench').addEventListener('click',ev=>{const e=eps[sel];if(!e)return;
 /* the story plan is made from these, so a change needs a new plan */
 const IDEA_F=['premise','twist','hook','notes','format','ending'];
 /* the frame rate slider shows its value while it moves; it is saved on change */
-const fpsShow=t=>{const f=FPS_OK[+t.value]||30,l=$('fpsVal'),n=$('fpsNote');t.setAttribute('aria-valuetext',f+' fps');if(l)l.textContent=f+' fps';if(n){n.textContent=fpsNote(f);n.className='sm '+(f>60?'err':'dim')}return f};
-$('bench').addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.fps!=null)fpsShow(t)});
-$('bench').addEventListener('change',ev=>{const e=eps[sel],t=ev.target,d=t.dataset;if(!e)return;const v=t.value;
+/* the graphics slider: a laptop setting, saved on change */
+const glShow=t=>{const g=GL_OK[+t.value]||'vulkan',l=$('glVal'),n=$('glNote');t.setAttribute('aria-valuetext',GL_NAME[g]);if(l)l.textContent=GL_NAME[g];if(n){n.textContent=glNote(g);n.className='sm '+(g==='opengl'?'warn':'dim')}return g};
+const fpsShow=t=>{const f=FPS_OK[+t.value]||30,l=$('fpsVal'),n=$('fpsNote');t.setAttribute('aria-valuetext',f+' fps');if(l)l.textContent=f+' fps';if(n){n.textContent=fpsNote(f);n.className='sm '+(f>60?'warn':'dim')}return f};
+$('bench').addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.fps!=null)fpsShow(t);if(t.dataset&&t.dataset.gl!=null)glShow(t)});
+$('bench').addEventListener('change',ev=>{const e=eps[sel],t=ev.target,d=t.dataset;if(d&&d.gl!=null){setGl(glShow(t));return}if(!e)return;const v=t.value;
  if(d.fps!=null){e.fps=fpsShow(t);put(e);return}
  if(d.f){const p=d.f.split('.');let o=e;for(let i=0;i<p.length-1;i++)o=o[p[i]]=o[p[i]]||{};o[p.at(-1)]=t.type==='number'?num(v):v;if(d.f==='title')fixTitle(e);if(IDEA_F.includes(d.f)){e.spine='';e.ideaChanged=!!(e.beats||[]).length}put(e);return}
  if(d.k&&d.b!=null){const b=e.beats[+d.b],k=d.k;if(!b)return;
@@ -3034,7 +3043,7 @@ async function renderLocal(e,quality){
   const c=await cfg(),fs=desktop.fs,dir=c.jobs+'\\'+id;await fs.mkdir(dir,{recursive:true});
   const name=`Yanked_${String(e.n).padStart(2,'0')}_${slug(e.title)}.mp4`,out=quality==='final'?c.videos+'\\'+name:dir+'\\preview.mp4';
   const beats=fixBeats(e.beats,e).map(b=>({...b,cam:b.cam==='auto'?null:b.cam}));
-  const job={engine:'v4',out,title:e.title,set:SETS.some(s=>s[0]===e.set)?e.set:'living',quality:quality==='final'?'final':'preview',...(e.ending==='ab'?{ending:'ab'}:{}),...(quality==='final'&&fpsOf(e)!==30?{fps:fpsOf(e)}:{}),mood:MOODS.some(m=>m[0]===e.mood)?e.mood:'',music:MUSICS.some(m=>m[0]===e.music)?e.music:'auto',handle:'@'+((acct.handles||{}).ig||'yanked.x'),caption:quality==='final'?(e.caption||''):'',
+  const job={engine:'v4',out,title:e.title,set:SETS.some(s=>s[0]===e.set)?e.set:'living',quality:quality==='final'?'final':'preview',...(e.ending==='ab'?{ending:'ab'}:{}),...(quality==='final'&&fpsOf(e)!==30?{fps:fpsOf(e)}:{}),...(glOf()!=='vulkan'?{gl:glOf()}:{}),mood:MOODS.some(m=>m[0]===e.mood)?e.mood:'',music:MUSICS.some(m=>m[0]===e.music)?e.music:'auto',handle:'@'+((acct.handles||{}).ig||'yanked.x'),caption:quality==='final'?(e.caption||''):'',
    hook_title:String(e.hookTitle||'').split(/\s+/).filter(Boolean).slice(0,8).join(' '),cast:cast.map(x=>castJob(dressed(x,e))),beats,props:fixProps(e.props)};
   /* the thumbnail moment in seconds (the engine turns it into a frame at the reel's fps); preview and still stay at 30 fps */
   if(quality==='still')job.still_sec=Math.max(20/30,beats.length*1.5);

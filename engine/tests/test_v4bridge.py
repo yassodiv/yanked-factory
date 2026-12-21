@@ -132,5 +132,37 @@ class Node(unittest.TestCase):
         self.assertNotIn("    at ", str(cm.exception))
 
 
+class GraphicsApi(unittest.TestCase):
+    def test_missing_is_vulkan(self):
+        self.assertEqual(v4bridge.job_gl({}), "vulkan")
+        self.assertEqual(v4bridge.job_gl({"gl": ""}), "vulkan")
+        self.assertEqual(v4bridge.job_gl({"gl": None}), "vulkan")
+
+    def test_known_values(self):
+        for v in ("vulkan", "directx", "opengl"):
+            self.assertEqual(v4bridge.job_gl({"gl": v}), v)
+        self.assertEqual(v4bridge.job_gl({"gl": "DirectX"}), "directx")
+
+    def test_unknown_is_a_clear_error(self):
+        for v in ("metal", "d3d11", 1, True, ["vulkan"]):
+            with self.assertRaises(RuntimeError) as cm:
+                v4bridge.job_gl({"gl": v})
+            self.assertIn("vulkan, directx, opengl", str(cm.exception))
+
+    def test_sketch_passes_gl_to_render_for_video_and_still(self):
+        from unittest import mock
+        import sketch
+        calls = []
+        work = tempfile.mkdtemp()  # render_v4 clears work\still.jpg before a still
+        fake = lambda args, work, on_line=None: calls.append(args) or []  # noqa: E731
+        with mock.patch.object(v4bridge, "run_node", fake), mock.patch.object(sketch, "run_ff", lambda *a, **k: None), \
+                mock.patch.object(sketch, "say", lambda *a: None):
+            sketch.render_v4("ff", {"gl": "opengl"}, work, "t.json", "a.wav", os.path.join(work, "o.mp4"), 30, False, 30, None)
+            sketch.render_v4("ff", {}, work, "t.json", "a.wav", os.path.join(work, "o.mp4"), 30, False, 30, 12)
+        self.assertEqual(calls[0][-2:], ["--gl", "opengl"])
+        self.assertIn("--still", calls[1])
+        self.assertEqual(calls[1][-2:], ["--gl", "vulkan"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -32,6 +32,15 @@ Faces: the 19 moods in `src\char\moods.ts`. Props: `src\props\index.tsx`. Cast: 
 ## Frame rate
 Every timing in `act\`, `cam\` and `fx\` is in seconds: the old frame counts were tuned at 30 fps and `at30(n, fps)` in `src\time.ts` turns them into frames at the reel's rate (`sec(s, fps)` for seconds), so a face is still held 0.27-1 s, the body follows 0.4 s later, a blink is 0.13 s, a shot is 1.33-4 s and a drop falls 1/3 s at any fps. `timeline.json` carries `fps`, `frames` = ceil(seconds x fps) and one mouth value per frame at that fps; `render.mjs --still/--frames` take frames at that fps. The plans carry the fps (`ActTrack.fps`, `Shot.fps`) so `poseAt` and `camAt` need no timeline. `test\fps.test.ts` holds a hash of every plan and frame of three real 30 fps reels made before the change: if it fails, approved reels would render differently.
 
+## Graphics API (job field `gl`)
+`job.json` may carry `"gl": "vulkan" | "directx" | "opengl"` (missing = `vulkan`; anything else stops the job with a clear error before the voices are made). It is a **laptop setting, not part of the reel**: the picture is the same (frame 60 of `test_phase1_ab`: Vulkan vs DirectX SSIM 0.997, Vulkan vs OpenGL 0.994), so it is not in the app's renderKey and changing it does not un-approve reels. `sketch.py` passes it as `render.mjs --gl <api>` for videos and stills.
+- `vulkan` -> Remotion `gl: 'vulkan'`; `directx` -> `gl: 'angle'` (ANGLE's default on Windows, Direct3D 11); `opengl` -> `gl: 'angle'` plus `flags: {'use-angle': 'gl'}` (Remotion's flags option removes any other `--use-angle`, so Chrome gets exactly one). Measured: with the switch given twice Chrome uses the **last** one.
+- `render.mjs` adds `--force_high_performance_gpu` to every Chrome it starts: Vulkan and DirectX then draw on the **RTX 2050**. **OpenGL always draws on the Intel UHD** on this laptop (measured with the flag, the low-power flag and none): offered as "built-in card only, slower".
+- Every render prints one line with the card and API that really drew, from the page's WebGL `UNMASKED_RENDERER` (`src\Stage.tsx` logs `GPU_RENDERER ...` once per page, `render.mjs` reads it with `onBrowserLog`): `GPU NVIDIA GeForce RTX 2050 (Vulkan)`. `WARNING:` lines (render goes on) when Vulkan/DirectX drew on Intel while Windows lists an NVIDIA/AMD card, when Chrome used another API than asked, or when it drew on the CPU (SwiftShader, or "Microsoft Basic Render Driver", which Chrome falls back to when ANGLE gets a backend it cannot start).
+- If the chosen API fails before anything is drawn (Chrome/Remotion/WebGL error), `render.mjs` prints `GPU_FALLBACK <API> did not start (...); trying again with DirectX` and renders once more with DirectX. `sketch.py` shows the GPU, WARNING and fallback lines as STEP notes.
+- Measured 2026-12-21 (Chrome 159, `test_phase1_ab`, includes the ~5 s bundle): still frame Vulkan 15.7 s, DirectX 12.7 s, OpenGL 14.0 s; `--frames 30` Vulkan 20.0 s, DirectX 21.8 s, OpenGL 25.9 s (one run each).
+- `YF_SHOW_CHROME_ARGS=1` makes `render.mjs` print the `--use-gl/--use-angle/--use-vulkan` switches Chrome gets and the raw renderer string. Pure logic in `gpuApi.mjs` (tested in `test\gpuApi.test.ts`).
+
 ## Recorded voices
 `python engine\split_take.py <take.mp3> <job.json> <who> <folder>` cuts one take with all of a character's lines (in order, with pauses) into files and sets `audio` on the beats.
 
@@ -39,7 +48,8 @@ Every timing in `act\`, `cam\` and `fx\` is in seconds: the old frame counts wer
 | Path | What |
 |---|---|
 | `engine\words.py` | word times (faster-whisper, letter-count estimate as a fallback) |
-| `engine\v4bridge.py` | job to `timeline.json`, runs Node |
+| `engine\v4bridge.py` | job to `timeline.json`, runs Node; `job_fps`, `job_gl` |
+| `v4\render.mjs`, `v4\gpuApi.mjs` | renders a timeline in Chrome; graphics API choice and the GPU log line |
 | `engine\voicefx.py` | robot voice, one loudness per speaker |
 | `v4\src\act\` | who does what when (`plan.ts`) and the poses (`motion.ts`) |
 | `v4\src\cam\plan.ts` | shot list and cuts (`plan.mjs` runs it for the whoosh sounds) |
