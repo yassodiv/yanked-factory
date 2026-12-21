@@ -705,3 +705,40 @@ Bugs found (all FIXED the same day, Yasser OK'd; see below):
 - Open, Yasser's decision: the prompts ask for 100-135 words and call it 40-55 s, but with Kokoro that is about 33-43 s. Either ask for about 130-165 words, or keep the shorter reels and change the target.
 - **Published 2026-12-21** (Yasser: "publish the new version ... and push engine-v4"): build `b1797810000`, artifact version `1797815786-a74f`, live file checked by sha256 against the local file. The replaced live file was checked first: same as git `10f4c2d`. Roll back if needed: version `1797772920-5563`. `engine-v4` pushed.
 - Next: step 2 in the installed app (close and reopen it so it loads the new build): one plain reel and one "In This Town" + A or B reel up to the script. Then the length decision above.
+
+## GPU: draw v4 on the RTX 2050 with Vulkan (asked by Yasser 2026-12-21) — PLAN, waiting for his OK
+Goal: the v4 picture is drawn on the NVIDIA RTX 2050 with Vulkan when it is there; DirectX 11 on the RTX if Vulkan does not start; never silently on the Intel UHD or on the CPU.
+
+Measured first (2026-12-21, no code changed):
+- Chrome on its own draws on the **Intel** card. The engine already adds `--force_high_performance_gpu` (render.mjs), and with it Chrome draws on the **RTX 2050 with DirectX 11** (ANGLE). Vulkan also works and lands on the RTX (`Vulkan 1.4.341, NVIDIA GeForce RTX 2050`).
+- Real 120-frame render, one run each: DirectX 45.2 s, Vulkan 49.5 s. During both, the render's Chrome used the RTX (about 7-10 %) and the Intel card almost not at all (0.5 % with DirectX, 0 with Vulkan). The RTX is mostly idle: the CPU is the slow part (taking each frame as a picture, the scene code, the x264 video encoding).
+- Same picture: Vulkan vs DirectX SSIM 0.994, PSNR 42.7 dB (only edge pixels differ).
+- A Chrome drawing process from the first test run stayed alive about 6 minutes after the render and kept using the RTX, then closed by itself. To check after real renders.
+- The Intel card that shows in Task Manager during a render is the Claude app window and Windows itself, not the render.
+
+Yasser added (2026-12-21): detect the external card at render time; no external card -> the built-in one; with an external card he chooses built-in or external, and for the external card Vulkan or DirectX.
+Also measured: Chrome can be sent to either card (`--force_low_power_gpu` = Intel, `--force_high_performance_gpu` = RTX), about 2 s each. Vulkan always lands on the RTX, even when the low-power card is asked for, so Vulkan is offered only for the external card; the built-in card uses DirectX 11.
+
+Steps:
+1. **Detect** (`engine\v4\gpu.mjs`): ask Chrome once with the low-power card and once with the high-performance card and read the name of the card each one draws on. Two different cards = an external card is there (built-in = the low-power one). One card = use it. Run at the start of every render, so a card that is switched off or unplugged is noticed. `node gpu.mjs` prints the result for the app.
+2. **Choose** (`render.mjs`): setting `gpu: {card: "auto" | "external" | "internal", api: "vulkan" | "directx"}`, default auto + Vulkan (auto = external if there is one). External asked for but not there -> built-in, with a note in the log. Vulkan does not start -> DirectX 11 on the same external card. Every render log says which card and which API drew it (`GPU NVIDIA GeForce RTX 2050, Vulkan`).
+3. **Where the choice lives:** `config.json` on the laptop (`"gpu"`), because it belongs to this laptop, not to the reels. `sketch.py` passes it to `render.mjs`, so command-line renders use it too.
+4. **App** (`app\index.html`, Reels > Video files, next to the laptop setup card): a "Graphics card" card shows the cards found. With an external card: Built-in / External, and for External: Vulkan / DirectX. With no external card: one line saying the built-in card is used, no choice. Saved to `config.json`. App change, so it needs his yes to publish (bump yf-build).
+5. **Benchmark** on the laptop: 3 runs of 240 frames each for external Vulkan, external DirectX and built-in, plus the still frame. Show him the numbers (the built-in card will be slower; the numbers say by how much).
+6. Full render of `jobs\test_phase1_ab` with each choice, contact sheet, frame comparison.
+7. Check that no headless Chrome is left running after a render; if one is, close it at the end of `render.mjs`.
+8. Optional, needs his yes: encode on the RTX's encoder chip (`h264_nvenc`) instead of the CPU (`libx264`) in `sketch.py`, after measuring time, size and quality.
+9. Independent review of the change (ultracode workflow), tests (vitest for the choose logic, tsc, Python tests), browser test of the app card with `_test.html`, `docs\engine-v4.md` and `docs\app.md`, PLAN, local commit.
+Yasser asked again (2026-12-21): external card always when it is there, built-in only when it is not, as a permanent project rule.
+- Already true since commit b86ee08: `render.mjs` adds `--force_high_performance_gpu` to every Chrome it starts, and every engine render (video and still) goes through `render.mjs` (`sketch.py` line ~358). With that flag Windows ranks the cards by power and gives Chrome the strongest one; with only one card it gives that one, so the fallback to the built-in card needs no extra code.
+- Gap: nothing checks it. If a Remotion or Chrome update stopped the flag from working, renders would quietly move to Intel. `remotion.config.ts` (Remotion Studio, previews only, not reels) has no way to add Chrome flags.
+- Step 0 (small, can be done alone before steps 1-9): the 3D scene prints the card it draws on once (`WEBGL_debug_renderer_info`); `render.mjs` catches it (`onBrowserLog`) and writes `GPU <name>` in every render log; if Windows lists an NVIDIA/AMD card but Intel drew, the render stops with a clear error instead of going on slowly. vitest for the check, one real render to see the log line.
+Rejected: setting Windows' GPU choice for chrome.exe (Settings, Graphics): it would also change his normal Chrome.
+Files: `engine\v4\gpu.mjs` (new), `engine\v4\render.mjs`, `engine\v4\test\`, `engine\sketch.py`, `app\index.html`, `docs\engine-v4.md`, `docs\app.md`, `PLAN.md`.
+
+## Frame rate choice per reel (asked by Yasser 2026-12-21) — audit running, plan not written yet
+- Choices: 24 / 30 / 60 / 120 / 144 fps; 30 stays the default so old reels do not change (Yasser added 30).
+- Told him: Instagram, TikTok and Shorts play at most 60 fps (120/144 get brought down by the platform); render time grows with fps (35 s reel: ~6.5 min at 30, ~13 at 60, ~26 at 120, ~31 at 144).
+- Known 30 fps spots so far: `engine\sketch.py` FPS = 30 (lip-sync hop = SR // FPS; 24000/144 is not whole), `engine\v4bridge.py` fps 30, `engine\v4\src\act\plan.ts` FPS/SPEED, `engine\v4\src\Root.tsx` fps={30}, `engine\v4\src\timeline.ts` fps: 30 type. The app's `var FPS = 30` is in the PAINTER block (generated, never edit by hand).
+- A read-only audit workflow (run wf_34a28bbe-624) is listing every spot; the plan goes here after it, then waits for his OK.
+
