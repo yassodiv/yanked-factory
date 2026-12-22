@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SETS = ("office", "living", "kitchen", "street", "park", "field")
 ACTIONS = ("talk wave point shrug jump surprised laugh angry sad facepalm think dance walk_in walk_out idle nod salute clap "
-           "cross_arms").split()
+           "cross_arms groove").split()
 FACES = ("neutral happy laugh sad angry rage scared shock surprised smug confused tired embarrassed worried greedy wink squint "
          "sob bored").split()
 CAMS = "push pull close face low over two wide orbit rise sweep auto aerial top track lowhero closeobj orbithero crane".split()

@@ -25,7 +25,7 @@ const MAX_HOLD = 30;
 const TILTS = [9, -8, 12, -10, 8, -13].map((d) => (d * Math.PI) / 180);
 /** The face an action implies when the beat does not name one. */
 export const ACTION_FACE: Record<string, Mood> = {
-  laugh: 'laugh', dance: 'happy', clap: 'happy', angry: 'angry', sad: 'sad', surprised: 'surprised', facepalm: 'tired',
+  laugh: 'laugh', dance: 'happy', groove: 'happy', clap: 'happy', angry: 'angry', sad: 'sad', surprised: 'surprised', facepalm: 'tired',
   think: 'confused', shrug: 'smug', cross_arms: 'bored', jump: 'happy',
 };
 
@@ -41,6 +41,14 @@ export const phraseStarts = (words: { w: string }[]): number[] => {
     n++;
   });
   return out;
+};
+
+/** Real dancing (action "groove", also as a direction for the others): two moves that swap on the beat, bending at the knees. */
+const GROOVE = 11; // frames at 30 fps between two moves (about 160 beats a minute)
+const groove = (k: ActTrack, f0: number, end: number, step: number, move: number) => {
+  for (let f = f0, n = 0; f < end - move; f += step, n++) {
+    k.actions.push({ f, name: n % 2 ? 'groove_b' : 'groove_a', wind: 1, move: step - 2, end: Math.min(end, f + step), side: n % 4 < 2 ? 1 : -1 });
+  }
 };
 
 const beatMood = (b: BeatV4): Mood => (b.face ? moodFor(b.face) : (ACTION_FACE[b.action] ?? 'neutral'));
@@ -163,6 +171,7 @@ export const planActing = (t: Timeline): ActTrack[] => {
         from = walk(q, b.action === 'walk_in' ? frame(b.t0) : s0, told.move - q.c.x);
       }
       if (q.on) glance(q, from, told?.look, 0.75);
+      if (q.on && told?.action === 'groove' && q.can.gestures) groove(q.k, s0 + fr(q.n % 4), end, fr(GROOVE), fr(5));
       // a listener reacts on the key word: as told, or with the face of their own next line
       const next = t.beats[i + 1]?.who === q.c.id ? beatMood(t.beats[i + 1]) : null;
       const mood = b.react ? moodFor(b.react) : next;
@@ -197,6 +206,7 @@ export const planActing = (t: Timeline): ActTrack[] => {
     }
 
     if (b.action === 'idle' || !p.can.hasArms) return; // things walk, roll and talk, but make no gestures
+    if (b.action === 'groove' && p.can.gestures) return groove(k, s0, end, fr(GROOVE), fr(5));
     const side = (toward(p) || (i % 2 ? 1 : -1)) as -1 | 1;
     const more = MORE[b.action] ?? MORE.default;
     const add = (f: number, name: string) => k.actions.push({ f, name, wind: fr(8), move: fr(5), end, side });

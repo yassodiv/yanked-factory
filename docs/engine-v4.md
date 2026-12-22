@@ -28,6 +28,7 @@ Quality: `draft` (first seconds, half size, no blur or reflections), `preview` (
 
 Sets: office, living, kitchen, street (dusk, day, night), park (day, golden, night), field (the open set for story reels: day, golden, night).
 Cameras: push, pull, close, face, low, over, two, wide, orbit, rise, sweep (shows the telling part of the set); story shots: aerial, top, track, lowhero, closeobj, orbithero, crane (see Story reels).
+Action `groove` = real dancing on the beat (two moves, knees bend); the others dance with `also: [{who, action: "groove"}]`. Hand-made reels with several scenes: `fixtures\reels\kit.py`.
 Faces: the 19 moods in `src\char\moods.ts`. Props: `src\props\index.tsx`. Cast: `fixtures\cast.json`.
 
 ## Frame rate

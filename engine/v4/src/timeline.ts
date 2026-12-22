@@ -27,7 +27,7 @@ export type BeatV4 = {
   move?: number | null;
   look?: Look | null;
   /** Stage directions for the others during this line. */
-  also?: { who: string; action?: 'walk_out'; move?: number; look?: Look }[];
+  also?: { who: string; action?: 'walk_out' | 'groove'; move?: number; look?: Look }[];
   /** A narrator line (who = 'narrator', a voice-over): nobody lip-syncs it. */
   narr?: boolean;
   /** Narrator lines only: the cast id that acts during the line (its face and gestures, no mouth); the hero's id or

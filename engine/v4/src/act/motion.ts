@@ -25,6 +25,8 @@ export const ACTIONS: Record<string, Target> = {
   facepalm: (s) => arm(s, [0.9, -3.3]),
   think: (s) => arm(s, [0.55, -2.9]),
   dance: () => both([1.7, 0.9], { legBend: 0.4 }),
+  groove_a: (s) => ({ ...arm(s, [2.3, 0.5]), ...arm(s === 1 ? -1 : 1, [0.6, -1.7]), lean: s * 0.16, legBend: 0.55 }),
+  groove_b: (s) => ({ ...arm(s, [1.2, 1.3]), ...arm(s === 1 ? -1 : 1, [1.2, 1.3]), lean: -s * 0.1, legBend: 0 }),
   walk_in: () => ({}),
   walk_out: () => ({}),
   nod: (s) => ({ lean: s * 0.09 }),
