@@ -18,6 +18,8 @@ Who decides what: `CLAUDE.md`, section "Working deal". In short: Claude owns tec
 - **Posting is Claude's job from now on** (CLAUDE.md, first hard rule). He still approves every final.
 - **Ray, Clerk-9 and the old cast are out.** No more Best Manager series ("The Interview" was already scheduled for 15:00 and stays). The app's cast holds only Vince and Dot (from the Pigeon reel); not deleted.
 - **Next reel = a showcase test of the whole factory, all made by Claude:** new characters, new idea, new drawings, story mode.
+  - **Made 2026-12-22, WAITING FOR HIS APPROVAL: "The Rooster Trial"** (true story, Basel 1474), `D:\Videos\Yanked Factory\Yanked_03_TheRoosterTrial.mp4`, 39.1 s, -14.5 LUFS. Source: `engine\v4\fixtures\rooster_trial\` (11 new drawings, `build.py`, `captions.md` with facts and sources). If approved: schedule for 2026-12-23 15:00.
+  - New method: one reel = several engine jobs (own light, hero, cast), joined with one sound mix (`build.py`). The app cannot do this yet (one set and mood per reel). Fixed on the way: years were read "one thousand four hundred..." (`sketch.say_years`). The app writer itself was not tested by this reel: Claude wrote and staged it by hand.
 - **App updated 2026-12-22:** build b1797850000, artifact version 1797938527-0bae (rollback 1797903897-e772). Studio for anything, writer and stager, story mode, Score vs results.
 
 ### Open, Yasser's call

@@ -111,6 +111,24 @@ def find_blender():
     raise RuntimeError("Blender not found. Expected it in YankedFactory\\blender")
 
 
+ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
+        "eighteen nineteen").split()
+TENS = "x x twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def say_years(text):
+    """1474 -> "fourteen seventy-four" for the voice only (captions keep the digits): Kokoro reads a bare year as
+    "one thousand four hundred seventy four". 1100-1999, not money, decimals or part of a longer number."""
+    def two(n):
+        return ONES[n] if n < 20 else TENS[n // 10] + ("-" + ONES[n % 10] if n % 10 else "")
+
+    def year(m):
+        a, z = int(m[1]), int(m[2])
+        return two(a) + " " + ("hundred" if z == 0 else "oh " + ONES[z] if z < 10 else two(z))
+
+    return re.sub(r"(?<![\d$€£.,])(1[1-9])(\d\d)(?![\d%]|[.,]\d)", year, text)
+
+
 def tts(job):
     from kokoro_onnx import Kokoro
 
@@ -125,6 +143,7 @@ def tts(job):
             clips.append(load_audio(b["audio"]))
             continue
         text = (b.get("say") or "").replace("*", "").strip()  # *word* only marks the key word of the caption
+        text = say_years(text)
         if not text:
             clips.append(None)
             continue
