@@ -1,0 +1,122 @@
+{
+ "title": "Story Test Bench",
+ "one_sentence": "Engine test for narrated story reels: a giant walks across a field every morning to his bench, and a small guy is always already on it.",
+ "set": "field",
+ "mood": "day",
+ "format": "story",
+ "music": "auto",
+ "hook_title": "He wanted ONE bench",
+ "narrator": {
+  "voice": "am_onyx",
+  "speed": 1.05
+ },
+ "hero": {
+  "thing": "monster",
+  "x": -16,
+  "z": -10,
+  "h": 4.4,
+  "path": [
+   {
+    "t": 9.5,
+    "x": -3.8,
+    "z": -3.2
+   },
+   {
+    "t": 19.8,
+    "x": -3.8,
+    "z": -3.2
+   },
+   {
+    "t": 21.8,
+    "x": -2.9,
+    "z": -2.6
+   }
+  ]
+ },
+ "cast": [
+  "brock"
+ ],
+ "marks": {
+  "brock": 1.0
+ },
+ "props": [
+  {
+   "name": "bench",
+   "x": 1.0,
+   "y": 1.1
+  }
+ ],
+ "beats": [
+  {
+   "who": "narrator",
+   "say": "Every morning, Grumbo crossed the whole meadow to sit on his favourite *bench*.",
+   "cam": "track",
+   "show": ""
+  },
+  {
+   "who": "narrator",
+   "say": "He was four metres tall. The bench was *not*.",
+   "cam": "lowhero",
+   "show": ""
+  },
+  {
+   "who": "narrator",
+   "say": "Every step shook the trees. The birds moved to another *country*.",
+   "cam": "orbithero",
+   "show": ""
+  },
+  {
+   "who": "narrator",
+   "say": "And every morning, *Brock* was already sitting on it.",
+   "show": "brock",
+   "action": "idle",
+   "face": "smug"
+  },
+  {
+   "who": "brock",
+   "say": "Morning, big guy. I'll be done in a *minute*.",
+   "action": "wave",
+   "face": "happy",
+   "look": "camera"
+  },
+  {
+   "who": "narrator",
+   "say": "Brock said that yesterday. And the day before. And in *March*.",
+   "cam": "closeobj",
+   "show": ""
+  },
+  {
+   "who": "narrator",
+   "say": "So today, Grumbo did something new. He sat down *anyway*.",
+   "cam": "top",
+   "show": ""
+  },
+  {
+   "who": "narrator",
+   "say": "The bench survived. Brock's breakfast landed in the next *village*.",
+   "cam": "crane",
+   "show": ""
+  },
+  {
+   "who": "brock",
+   "say": "Okay. Okay! It's *your* bench!",
+   "action": "surprised",
+   "face": "shock"
+  },
+  {
+   "who": "narrator",
+   "say": "And that is how Grumbo got his bench back. Brock eats *standing* up now.",
+   "show": "",
+   "also": [
+    {
+     "who": "brock",
+     "action": "walk_out"
+    }
+   ],
+   "cam": "aerial"
+  }
+ ],
+ "captions": {
+  "instagram": "Engine test only (story reel). Not for posting."
+ }
+}

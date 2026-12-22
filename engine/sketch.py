@@ -16,6 +16,8 @@ job.json:
               "show": "story beats only: cast id that acts on screen while the narrator talks (empty = wide shot of the set)"} ],
   "format": "sketch" | "story",   (story = narrated true story: beats with "who": "narrator" are voice-over)
   "narrator": {"voice": "am_onyx", "speed": 1.05}   (voice of the "narrator" beats),
+  "hero": {"id" | "thing" | "char", "x", "z", "h" | "scale", "path": [{"t", "x", "z"}]}   (engine v4 only: one big
+          thing the story is about, in the open set "field"; see v4bridge.hero_of and docs/engine-v4.md),
   "hook_title": "optional big title in a red box at the top for the first 2.2 s (max 8 words)",
   "caption": "optional caption saved next to the video",
   "quality": "draft" | "preview" | "final",   (draft = grey Workbench render of the first ~6-10 s, about a minute)
@@ -426,18 +428,26 @@ def main():
         job_gl(job)  # unknown graphics API: stop now, before the voices are made
     blender = None if v4 else find_blender()
     cast = job.get("cast") or []
-    if not cast:
+    if not cast and not (v4 and job.get("hero")):  # a story may be told about its hero alone
         raise RuntimeError("The sketch has no cast")
     beats = [b for b in job.get("beats", []) if b.get("who")]
     if beats and beats[0].get("action") == "walk_in":  # frame 1 must show the speaker: no walk-in on the first beat
         beats[0] = {**beats[0], "action": "talk"}
     if not beats:
         raise RuntimeError("The sketch has no beats")
+    hero = None
+    if v4:  # the story's hero (one big thing in an open set) leaves the stage line and never speaks
+        from v4bridge import hero_of
+
+        hero, cast = hero_of(job, cast)
+        for b in beats:
+            if hero and b["who"] == hero["id"]:
+                raise RuntimeError(f"The hero '{hero['name']}' cannot speak a line: let the narrator tell it")
     ids = [c["id"] for c in cast]
     for b in beats:
-        if b["who"] not in ids and (v4 or b["who"] != NARRATOR):
+        if b["who"] not in ids and b["who"] != NARRATOR:
             raise RuntimeError(f"Beat speaker '{b['who']}' is not in the cast")
-        if b["who"] == NARRATOR and b.get("show") not in ids:
+        if b["who"] == NARRATOR and b.get("show") not in ids + ([hero["id"]] if hero else []):
             b["show"] = ""
     nar = job.get("narrator") or {}
     narr = {"id": NARRATOR, "name": "Narrator", "voice": nar.get("voice") or NARR_VOICE,
@@ -462,8 +472,8 @@ def main():
     if v4:
         import voicefx
 
-        fx_of = {c["id"]: c.get("voice_fx") for c in cast}
-        clips = voicefx.level([c if c is None else voicefx.apply(c, fx_of[b["who"]]) for b, c in zip(beats, clips)],
+        fx_of = {c["id"]: c.get("voice_fx") for c in cast}  # the narrator has no voice effect
+        clips = voicefx.level([c if c is None else voicefx.apply(c, fx_of.get(b["who"])) for b, c in zip(beats, clips)],
                               [b["who"] for b in beats])
 
     # timeline
@@ -515,7 +525,7 @@ def main():
             e["words"] = word_times(e["clip"], SR, e["say"]) if e["clip"] is not None else []
         tlp = os.path.join(work, "timeline.json")
         with open(tlp, "w", encoding="utf-8", newline="\n") as fh:
-            json.dump(build_timeline(job, sbeats, total, nfr, cast, job.get("quality")), fh, ensure_ascii=False)
+            json.dump(build_timeline(job, sbeats, total, nfr, cast, job.get("quality"), hero), fh, ensure_ascii=False)
         planp = os.path.join(work, "plan.json")
         run_node([os.path.join(V4_DIR, "plan.mjs"), tlp, planp], work)
         with open(planp, encoding="utf-8") as fh:

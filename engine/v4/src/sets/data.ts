@@ -7,6 +7,8 @@ export type SetInfo = {
   solids: Box[];
   /** The middle of what the set has to show (in the office: the empty chairs). */
   reveal: [number, number, number];
+  /** Open sets: where story shots (cam/story.ts) may take the camera, high above the ground too. */
+  openBounds?: Box;
 };
 
 export const SET_INFO: Record<string, SetInfo> = {
@@ -48,5 +50,12 @@ export const SET_INFO: Record<string, SetInfo> = {
       { min: [2, 0, -5.3], max: [4.7, 4, -2.6] }, // tree
     ],
     reveal: [0.9, 0.8, -5.8],
+  },
+  // the open field for story reels (sets/field.tsx): the classic shots stay near the stage line, story shots go anywhere
+  field: {
+    bounds: { min: [-12, 0.4, -12], max: [12, 2.6, 14] },
+    solids: [],
+    reveal: [0, 1.5, -5.5],
+    openBounds: { min: [-80, 0.25, -80], max: [80, 30, 80] },
   },
 };

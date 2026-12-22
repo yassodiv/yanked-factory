@@ -110,5 +110,66 @@ class MakeJob(unittest.TestCase):
         self.assertNotIn("audio", new["beats"][0])
 
 
+
+def story(*beats, **k):
+    return {"title": "Story", "set": "field", "mood": "day", "cast": ["brock"], "marks": {"brock": 1.0},
+            "hero": {"thing": "monster", "x": -4, "z": -4, "h": 4.4}, "beats": list(beats), **k}
+
+
+def narr(say, **k):
+    return {"who": "narrator", "say": say, **k}
+
+
+class Story(unittest.TestCase):
+    LONG = " ".join(["word"] * 28)
+
+    def test_a_good_story_has_no_problems_and_becomes_a_story_job(self):
+        s = story(narr("Every morning the giant crossed the meadow.", cam="aerial"), narr(self.LONG, show="brock"),
+                  beat("brock", "Morning, big guy."), narr("He sat down anyway.", show="monster", cam="crane"), narr("The end.", cam="track"),
+                  narrator={"voice": "am_onyx", "speed": 1.05})
+        self.assertEqual(make_job.problems(s), [])
+        j = make_job.build(s, "preview")
+        self.assertEqual((j["format"], j["narrator"]["voice"], j["hero"]["thing"], j["set"]), ("story", "am_onyx", "monster", "field"))
+
+    def test_old_sketches_get_no_story_fields(self):
+        j = make_job.build(sketch(beat("max", "Hello there")), "final")
+        for k in ("format", "narrator", "hero"):
+            self.assertNotIn(k, j)
+
+    def test_narrator_mistakes_are_named(self):
+        ps = make_job.problems(story(narr(self.LONG + " more"), narr("Hi", show="ghost"), beat("brock", "Hi", show="brock"),
+                                     narr("Look up", cam="zoom")))
+        self.assertTrue(any("29 words is too long for one narrator line" in p for p in ps), ps)
+        self.assertTrue(any("show 'ghost' is not in the cast" in p for p in ps), ps)
+        self.assertTrue(any("show is only for narrator lines" in p for p in ps), ps)
+        self.assertTrue(any("unknown cam 'zoom'" in p for p in ps), ps)
+
+    def test_high_story_shots_need_the_open_field_but_the_others_do_not(self):
+        good = [beat("max" if i % 2 else "juno", "one two three four *five* six seven eight") for i in range(14)]
+        for cam in ("aerial", "top", "crane"):
+            ps = make_job.problems(sketch(*good[:-1], beat("max", "one two three four five six seven eight", cam=cam)))
+            self.assertTrue(any("needs the open set" in p for p in ps), (cam, ps))
+        for cam in ("lowhero", "closeobj", "orbithero", "track"):
+            self.assertEqual(make_job.problems(sketch(*good[:-1], beat("max", "one two three four five six seven eight", cam=cam))), [], cam)
+
+    def test_hero_mistakes_are_named(self):
+        bad = [({"thing": "dragon"}, "does not exist"), ({"thing": "monster", "h": 30}, "h must be 1-9 m"),
+               ({"thing": "monster", "path": [{"t": 3, "x": 0, "z": 0}, {"t": 1, "x": 1, "z": 0}]}, "path times must go up"),
+               ({"thing": "monster", "path": [{"t": 1, "x": 0}]}, "path must be a list"), ({"id": "brock"}, "is a person"), ({"x": 1}, "give id")]
+        for hero, said in bad:
+            ps = make_job.problems(story(narr("Once."), hero=hero))
+            self.assertTrue(any(said in p for p in ps), (hero, ps))
+        self.assertTrue(any("needs the open set" in p for p in make_job.problems(story(narr("Once."), set="park"))))
+
+    def test_the_hero_never_speaks_and_a_cast_thing_can_be_the_hero(self):
+        ps = make_job.problems(story(narr("Once."), beat("monster", "Roar")))
+        self.assertTrue(any("cannot speak" in p for p in ps), ps)
+        with open(os.path.join(make_job.THINGS_DIR, "car.json"), encoding="utf-8") as fh:
+            thing = json.load(fh)
+        s = story(narr("The car rolled in.", show="putt"), beat("brock", "Nice car."), hero={"id": "putt", "h": 3},
+                  cast=["brock", {"id": "putt", "name": "Putt", "char": thing}], marks={"brock": 0.0})
+        self.assertEqual(make_job.problems(s), [])  # the hero is not on the stage line: no overlap with Brock at 0
+
+
 if __name__ == "__main__":
     unittest.main()

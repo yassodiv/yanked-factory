@@ -7,7 +7,7 @@ import type { Preset, StageLight } from './light/kit';
 import { LightPost, setCardLights } from './light/lightkit';
 
 /** Vertical field of view in degrees, focus distance in metres, aperture as blur size in pixels. */
-export type CamState = { pos: V3; target: V3; fovV: number; focus: number; ap: number };
+export type CamState = { pos: V3; target: V3; fovV: number; focus: number; ap: number; /** story shots looking steeply down */ up?: V3 };
 
 let toldGpu = false;
 /** Prints the card and API the page draws with, once per page; render.mjs reads it (GPU line in the render log). */
@@ -31,7 +31,7 @@ const Setup = ({ cam }: { cam: CamState }) => {
   }, [gl, scene]);
   const c = camera as THREE.PerspectiveCamera;
   c.position.set(...cam.pos);
-  c.up.set(0, 1, 0);
+  c.up.set(...(cam.up ?? [0, 1, 0]));
   c.lookAt(...cam.target);
   c.near = 0.05;
   c.far = 200;

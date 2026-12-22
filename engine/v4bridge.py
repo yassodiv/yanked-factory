@@ -1,5 +1,6 @@
 """Python side of engine v4: job -> timeline.json, and running the Node engine (engine/v4)."""
 import copy
+import json
 import math
 import os
 import re
@@ -79,6 +80,18 @@ def char_from_stick(stick, color):
     return c
 
 
+NARRATOR = "narrator"  # the voice-over's beat speaker id (same as sketch.NARRATOR)
+THINGS_DIR = os.path.join(V4_DIR, "fixtures", "things")
+
+
+def speaker(b, ids=None):
+    """Who acts a line on stage: the speaker; on a narrator line the cast member it shows ("show"), or nobody ("")."""
+    if b.get("who") == NARRATOR:
+        s = b.get("show") or ""
+        return s if ids is None or s in ids else ""
+    return b["who"]
+
+
 def is_thing(member):
     """A cast member whose char is a thing (any object drawn in the character style, v4/src/thing/spec.ts)."""
     return isinstance(member.get("char"), dict) and member["char"].get("kind") == "thing"
@@ -97,7 +110,59 @@ def tail_of(job):
     return 1.5 if job.get("ending") == "ab" else 0.45
 
 
-def build_timeline(job, sbeats, total, nfr, cast, quality):
+def hero_of(job, cast):
+    """The story's hero (job "hero") for engine/v4/src/story/hero.ts, and the cast without it. The hero is one big
+    thing: "id" names a thing in the cast (it leaves the stage line), else "char" is a thing spec, else "thing" names an
+    example in engine/v4/fixtures/things. x, z = where it stands (metres); h = height in metres or scale = times its
+    size; path = [{t, x, z}] it walks or rolls through (t in seconds). Returns (None, cast) without a hero."""
+    h = job.get("hero")
+    if not h:
+        return None, cast
+    if not isinstance(h, dict):
+        raise RuntimeError("hero must be an object: {\"id\" or \"thing\" or \"char\", \"x\", \"z\", \"h\", \"path\"}")
+    hid = str(h.get("id") or h.get("thing") or "hero")
+    member = next((c for c in cast if c["id"] == hid), None)
+    if member is not None:
+        if not is_thing(member):
+            raise RuntimeError(f"The hero '{hid}' is a person: the hero must be a thing (char.kind 'thing')")
+        char, name = member["char"], member.get("name") or member["char"].get("name") or hid
+        cast = [c for c in cast if c["id"] != hid]
+    elif isinstance(h.get("char"), dict):
+        char = h["char"]
+        name = h.get("name") or char.get("name") or hid
+    elif h.get("thing"):
+        if not re.fullmatch(r"[a-z0-9_]+", str(h["thing"])):
+            raise RuntimeError(f"hero thing '{h['thing']}': use the name of a file in engine/v4/fixtures/things")
+        path = os.path.join(THINGS_DIR, f"{h['thing']}.json")
+        if not os.path.exists(path):
+            known = sorted(f[:-5] for f in os.listdir(THINGS_DIR) if f.endswith(".json"))
+            raise RuntimeError(f"hero thing '{h['thing']}' does not exist (there are: {', '.join(known)})")
+        with open(path, encoding="utf-8") as fh:
+            char = json.load(fh)
+        name = h.get("name") or char.get("name") or hid
+    else:
+        raise RuntimeError("The hero needs the id of a thing in the cast, a thing spec (char) or an example name (thing)")
+    if not isinstance(char, dict) or char.get("kind") != "thing":
+        raise RuntimeError(f"The hero '{hid}' must be a thing (char.kind 'thing')")
+
+    def num(v, d=0.0):
+        try:
+            f = float(v)
+        except (TypeError, ValueError):
+            return d
+        return f if math.isfinite(f) else d
+
+    out = {"id": hid, "name": name, "char": {**copy.deepcopy(char), "line": LINE}, "x": num(h.get("x")), "z": num(h.get("z"))}
+    for k in ("h", "scale"):
+        if h.get(k) not in (None, "") and num(h.get(k)) > 0:
+            out[k] = num(h[k])
+    keys = [p for p in h.get("path") or [] if isinstance(p, dict)]
+    if keys:
+        out["path"] = sorted(({"t": max(0.0, num(p.get("t"))), "x": num(p.get("x")), "z": num(p.get("z"))} for p in keys), key=lambda p: p["t"])
+    return out, cast
+
+
+def build_timeline(job, sbeats, total, nfr, cast, quality, hero=None):
     """The contract with engine/v4/src/timeline.ts. Beat times are seconds in the reel; word times are seconds
     from the start of the line (beat.s0); env is one mouth-opening value per frame (at the timeline fps) from s0."""
     from sketch import key_index
@@ -113,6 +178,7 @@ def build_timeline(job, sbeats, total, nfr, cast, quality):
             "face": e.get("face") or None, "cam": e.get("cam") or None, "fx": e.get("fx") or [], "card": e.get("card") or "",
             "react": e.get("react") or None, "move": e.get("move"), "look": e.get("look") or None, "also": e.get("also") or [],
             "hold": job.get("ending") == "ab" and e is sbeats[-1],
+            **({"narr": True, "show": e.get("show") or ""} if e["who"] == NARRATOR else {}),
             "t0": e["t0"], "t1": e["t1"], "s0": e["s0t"], "dur": e["dur"],
             "words": [{"w": w["w"].replace("*", ""), "t0": w["t0"], "t1": w["t1"], "key": i == ki} for i, w in enumerate(ws)],
             "env": [float(v) for v in e.get("env") or []],
@@ -127,6 +193,8 @@ def build_timeline(job, sbeats, total, nfr, cast, quality):
         "beats": beats, "hookTitle": job.get("hook_title") or "", "handle": job.get("handle") or "@yanked.x",
         "draftLabel": "DRAFT" if quality == "draft" else "",
     }
+    if hero:
+        t["hero"] = hero
     still = still_frame(job, fps, nfr)
     if still is not None:  # not read by v4 (render.mjs takes --still); kept as the same frame number
         t["still"] = still
@@ -187,17 +255,19 @@ def on_stage(ids, beats):
     counts in that beat, because they are still walking out while the next one walks in."""
     first = {}
     for b in beats:
-        first.setdefault(b["who"], b.get("action"))
+        if speaker(b, ids):
+            first.setdefault(speaker(b, ids), b.get("action"))
     on = {c for c in ids if first.get(c) != "walk_in"}
     out = []
     for b in beats:
-        during = set(on) | {b["who"]}
-        also = [a for a in b.get("also") or [] if isinstance(a, dict) and a.get("who") in ids and a.get("who") != b["who"]]
+        who = speaker(b, ids)  # a narrator line puts only the one it shows on stage (or nobody)
+        during = set(on) | ({who} if who else set())
+        also = [a for a in b.get("also") or [] if isinstance(a, dict) and a.get("who") in ids and a.get("who") != who]
         during |= {a["who"] for a in also if a.get("action") != "walk_out" and a.get("move") is not None}
         out.append(during)
         on = during - {a["who"] for a in also if a.get("action") == "walk_out"}
-        if b.get("action") == "walk_out":
-            on.discard(b["who"])
+        if who and b.get("action") == "walk_out":
+            on.discard(who)
     return out
 
 
@@ -222,6 +292,7 @@ def stage_plan(cast, beats):
         return {c["id"]: float(c["x"]) for c in cast}, beats, []
     mark, pos, side, order, where, prev, turn = {}, {}, {}, [], [], None, 0
     for i, (b, s) in enumerate(zip(beats, sets)):
+        spk = speaker(b, ids)  # "" on a narrator line that shows nobody
         # someone told to walk out in this beat counts for the limit but gets no place: the rest spread out now.
         # In the first beat they still need a place (they stand there in the first frame, then leave), so the
         # others spread out in the next beat instead (review fix 2026-12-22: they were put at 0, on top of someone)
@@ -243,15 +314,15 @@ def stage_plan(cast, beats):
                 if p not in mark:  # their mark is the first place they stand: no walk needed to get there
                     mark[p] = x
                     side.setdefault(p, -1 if x < 0 else 1)
-                    if pos.get(p) is None and (p == b["who"] or i == 0):
+                    if pos.get(p) is None and (p == spk or i == 0):
                         pos[p] = x
                         continue
                 if pos.get(p) is not None and abs(pos[p] - x) < 0.05:
                     continue
-                if pos.get(p) is None and p == b["who"] and abs(x - mark[p]) < 0.05 and b.get("move") is None:
+                if pos.get(p) is None and p == spk and abs(x - mark[p]) < 0.05 and b.get("move") is None:
                     pos[p] = x  # coming back to their own mark: the engine walks them there anyway
                     continue
-                if p == b["who"]:
+                if p == spk:
                     if b.get("move") is None:
                         b["move"] = round(x, 3)
                 else:
@@ -262,16 +333,16 @@ def stage_plan(cast, beats):
                         a["move"] = round(x, 3)
                 pos[p] = x
         prev = s
-        if b.get("move") is not None:
-            pos[b["who"]] = float(b["move"])
+        if spk and b.get("move") is not None:
+            pos[spk] = float(b["move"])
         for a in b["also"]:
             if a.get("action") == "walk_out":
                 pos[a["who"]], side[a["who"]] = None, -1 if (pos.get(a["who"]) or 0) < 0 else 1
             elif a.get("move") is not None:
                 pos[a["who"]] = float(a["move"])
         where.append({p: pos[p] for p in s if pos.get(p) is not None})
-        if b.get("action") == "walk_out":
-            pos[b["who"]], side[b["who"]] = None, -1 if (pos.get(b["who"]) or 0) < 0 else 1
+        if spk and b.get("action") == "walk_out":
+            pos[spk], side[spk] = None, -1 if (pos.get(spk) or 0) < 0 else 1
     for p in ids:  # never on stage (cannot happen with the rules above): wait at the side
         mark.setdefault(p, 0.0)
     for b in beats:

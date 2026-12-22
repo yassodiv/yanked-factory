@@ -173,10 +173,6 @@ class GraphicsApi(unittest.TestCase):
         self.assertEqual(calls[1][-2:], ["--gl", "vulkan"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 def pb(who, action="talk", **o):
     return {"who": who, "say": "line", "action": action, **o}
 
@@ -264,3 +260,61 @@ class Stage(unittest.TestCase):
     def test_given_marks_are_kept(self):
         marks, _, _ = v4bridge.stage_plan([{"id": "ray", "x": -1.0}, {"id": "max", "x": 1.0}], [pb("ray"), pb("max")])
         self.assertEqual(marks, {"ray": -1.0, "max": 1.0})
+
+
+class Story(unittest.TestCase):
+    """Narrated story reels: the narrator is not on stage, the hero is one big thing that leaves the stage line."""
+
+    def test_the_narrator_is_not_counted_or_placed_and_show_puts_one_on_stage(self):
+        ids = ["ray", "max"]
+        beats = [pb("ray"), pb("narrator"), pb("narrator", show="max", move=0.3), pb("narrator", show="ghost")]
+        sets = v4bridge.on_stage(ids, beats)
+        self.assertEqual(sets, [{"ray", "max"}] * 4)
+        marks, out, _ = v4bridge.stage_plan([{"id": i} for i in ids], beats)
+        self.assertEqual(set(marks), {"ray", "max"})
+        self.assertEqual(out[2]["move"], 0.3)
+        # four people and a narrator line is still four
+        four = ["ray", "max", "bibi", "dex"]
+        v4bridge.stage_plan([{"id": i} for i in four], [pb(i) for i in four] + [pb("narrator")])
+
+    def test_a_narrator_line_that_shows_someone_brings_them_in(self):
+        sets = v4bridge.on_stage(["ray", "max"], [pb("ray"), pb("narrator", "walk_in", show="max")])
+        self.assertEqual(sets, [{"ray"}, {"ray", "max"}])
+
+    def test_narrator_beats_reach_the_timeline_marked_and_old_beats_do_not_change(self):
+        cast = [{"id": "max", "name": "Max", "color": "#ff8c42", "x": 0.0, "stick": STICK}]
+        n = {**sbeat("Once upon a time", 0.12, who="narrator"), "show": "max", "env": []}
+        t = v4bridge.build_timeline({"set": "field"}, [sbeat("Hi there", 0.1), n], 3.0, 90, cast, "final")
+        self.assertNotIn("narr", t["beats"][0])
+        self.assertNotIn("show", t["beats"][0])
+        self.assertEqual((t["beats"][1]["narr"], t["beats"][1]["show"], t["beats"][1]["env"]), (True, "max", []))
+        self.assertNotIn("hero", t)
+
+    def test_hero_from_an_example_with_its_path(self):
+        h, cast = v4bridge.hero_of({"hero": {"thing": "monster", "x": -4, "z": -6, "h": 4.5,
+                                             "path": [{"t": 9, "x": 0, "z": -6}, {"t": 2, "x": -2, "z": -6}]}}, [{"id": "max"}])
+        self.assertEqual((h["id"], h["name"], h["char"]["kind"], h["x"], h["z"], h["h"]), ("monster", "Grumbo", "thing", -4.0, -6.0, 4.5))
+        self.assertEqual([k["t"] for k in h["path"]], [2.0, 9.0])
+        self.assertEqual(h["char"]["line"], v4bridge.LINE)
+        self.assertEqual(cast, [{"id": "max"}])
+
+    def test_hero_from_the_cast_leaves_the_stage_line(self):
+        thing = {"kind": "thing", "name": "Bolt", "size": {"w_m": 2, "h_m": 1.5}, "parts": []}
+        cast = [{"id": "max"}, {"id": "bolt", "name": "Bolt", "char": thing}]
+        h, rest = v4bridge.hero_of({"hero": {"id": "bolt", "scale": 2}}, cast)
+        self.assertEqual((h["id"], h["scale"], [c["id"] for c in rest]), ("bolt", 2.0, ["max"]))
+        t = v4bridge.build_timeline({"set": "field"}, [sbeat("Hi", 0.1)], 3.0, 90, [{**c, "x": 0.0} for c in rest], "final", h)
+        self.assertEqual(t["hero"]["id"], "bolt")
+        self.assertEqual([c["id"] for c in t["cast"]], ["max"])
+
+    def test_a_bad_hero_is_a_clear_error(self):
+        for hero, said in (({"id": "max"}, "is a person"), ({"thing": "dragon_king"}, "does not exist"), ({"thing": "../x"}, "fixtures/things"),
+                           ({"x": 1}, "needs the id of a thing"), ("big", "must be an object"), ({"char": {"kind": "robot"}}, "must be a thing")):
+            with self.assertRaises(RuntimeError) as e:
+                v4bridge.hero_of({"hero": hero}, [{"id": "max", "stick": {}}])
+            self.assertIn(said, str(e.exception), hero)
+        self.assertEqual(v4bridge.hero_of({}, [{"id": "max"}]), (None, [{"id": "max"}]))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -63,8 +63,10 @@ export const planActing = (t: Timeline): ActTrack[] => {
   const minHold = fr(MIN_HOLD);
   const maxHold = fr(MAX_HOLD);
   const speed = SPEED / fps;
+  /** Who acts a line: the speaker; on a narrator line the cast member it shows (no mouth), or nobody (''). */
+  const actor = (b: BeatV4) => (b.narr ? (b.show ?? '') : b.who);
   const people = t.cast.map((c, ci) => {
-    const first = t.beats.find((b) => b.who === c.id);
+    const first = t.beats.find((b) => actor(b) === c.id);
     const enters = first?.action === 'walk_in';
     const dir = c.x < 0 ? -1 : 1;
     const off = dir * OFF - c.x;
@@ -118,11 +120,14 @@ export const planActing = (t: Timeline): ActTrack[] => {
     const s0 = frame(b.s0);
     const end = frame(b.t1);
     const line = s0 + frame(b.dur);
-    const p = people.find((x) => x.c.id === b.who)!;
-    const near = [...t.beats.slice(0, i).reverse().slice(0, 3), ...t.beats.slice(i + 1, i + 3)].map((x) => x.who);
-    facing = new Map(people.map((x) => [x, x === p ? near : [b.who]]));
+    const who = actor(b);
+    const p = people.find((x) => x.c.id === who);
+    const near = [...t.beats.slice(0, i).reverse().slice(0, 3), ...t.beats.slice(i + 1, i + 3)].map(actor).filter(Boolean);
+    facing = new Map(people.map((x) => [x, x === p ? near : p ? [who] : []]));
     let ready = s0;
-    if (b.action === 'walk_in' || !p.on) {
+    if (!p) {
+      // a narrator line over the hero or the world: nobody acts; the others may still be told to move
+    } else if (b.action === 'walk_in' || !p.on) {
       // someone who left and speaks again without a walk_in hurries back before the line
       const f0 = b.action === 'walk_in' && s0 - frame(b.t0) > fr(10) ? frame(b.t0) : Math.max(0, s0 - fr(RETURN));
       p.on = true;
@@ -151,7 +156,8 @@ export const planActing = (t: Timeline): ActTrack[] => {
       if (mood && word && mood !== q.k.faces.at(-1)!.mood && end - frame(b.s0 + word.t0) > minHold) addFace(q, s0 + frame(word.t0) + fr(2), mood);
     }
 
-    // the speaker
+    if (!p) return;
+    // the speaker (on a narrator line: the one it shows, acting without a mouth)
     const { k } = p;
     const mood = beatMood(b);
     const starts = b.words.length ? phraseStarts(b.words).map((w) => s0 + frame(b.words[w].t0)) : [s0];
@@ -170,7 +176,7 @@ export const planActing = (t: Timeline): ActTrack[] => {
       });
       if (line > ready + fr(8)) look(p, line, toward(p) * TO_OTHER);
     }
-    if (b.words.length) k.talk.push({ f0: s0, f1: s0 + b.env.length, env: b.env });
+    if (b.words.length && !b.narr) k.talk.push({ f0: s0, f1: s0 + b.env.length, env: b.env });
     if (b.action === 'walk_out') {
       walk(p, line, exit(p));
       p.on = false;

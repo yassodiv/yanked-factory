@@ -10,7 +10,9 @@ import { type ThingSpec, isThing, thingCard } from '../thing/spec';
 
 export type V3 = [number, number, number];
 /** spec may be a thing (kind 'thing'): then `thing` moves it and pose is not read. */
-export type ActorProps = { id: string; spec: CharSpec | ThingSpec; pose: Pose; face: FaceState; x: number; z: number; y?: number; thing?: ThingAnim };
+export type ActorProps = { id: string; spec: CharSpec | ThingSpec; pose: Pose; face: FaceState; x: number; z: number; y?: number; thing?: ThingAnim;
+  /** Things only: drawn this many times their spec's size (the story hero), painted finer to match. */
+  scale?: number };
 
 let pool: THREE.Texture | undefined;
 const poolTexture = () => {
@@ -67,14 +69,15 @@ export const Actor = (props: ActorProps & { cam: V3; light?: StageLight }) => {
 };
 
 /** A painted thing: its own card size from the spec, the same lit card and a pool as wide as the thing. */
-const ThingActor = ({ id, spec, x, z, y = 0, cam, light, thing }: ActorProps & { spec: ThingSpec; cam: V3; light?: StageLight }) => {
+const ThingActor = ({ id, spec, x, z, y = 0, cam, light, thing, scale = 1 }: ActorProps & { spec: ThingSpec; cam: V3; light?: StageLight }) => {
   const s = thingOf(spec).spec;
   const card = thingCard(s);
   const at: V3 = [x, y, z];
-  const mid = s.size.h_m * 0.6;
+  const k = scale;
+  const mid = s.size.h_m * 0.6 * k;
   const pitch = Math.atan2(cam[1] - (y + mid), Math.hypot(cam[0] - x, cam[2] - z));
   const tilt = Math.min(0.75, Math.max(0, (pitch - 0.25) * 0.75));
-  const tex = thingTexture(id, spec, thing ?? THING_REST, lightSide(at, cam, light));
+  const tex = thingTexture(id, spec, thing ?? THING_REST, lightSide(at, cam, light), k === 1 ? 2 : Math.min(4, 2 * k));
   const img = tex.image as HTMLCanvasElement;
   return (
     <>
@@ -82,15 +85,15 @@ const ThingActor = ({ id, spec, x, z, y = 0, cam, light, thing }: ActorProps & {
         id={id}
         tex={tex}
         base={at}
-        w={card.w / CARD_PX_PER_M}
-        h={card.h / CARD_PX_PER_M}
-        yOff={-(card.h - card.foot) / CARD_PX_PER_M}
+        w={(card.w / CARD_PX_PER_M) * k}
+        h={(card.h / CARD_PX_PER_M) * k}
+        yOff={(-(card.h - card.foot) / CARD_PX_PER_M) * k}
         cam={cam}
         tilt={tilt}
         texPx={[img.width, img.height]}
       />
       <mesh position={[x, 0.012, z]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
-        <planeGeometry args={[s.size.w_m * 1.1 + 0.2, Math.min(1.4, 0.3 + 0.2 * s.size.w_m)]} />
+        <planeGeometry args={[(s.size.w_m * 1.1 + 0.2) * k, Math.min(1.4, 0.3 + 0.2 * s.size.w_m) * k]} />
         <meshBasicMaterial map={poolTexture()} color="#1a0e38" transparent opacity={0.6} depthWrite={false} />
       </mesh>
     </>

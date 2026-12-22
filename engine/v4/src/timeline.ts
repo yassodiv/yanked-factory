@@ -28,6 +28,11 @@ export type BeatV4 = {
   look?: Look | null;
   /** Stage directions for the others during this line. */
   also?: { who: string; action?: 'walk_out'; move?: number; look?: Look }[];
+  /** A narrator line (who = 'narrator', a voice-over): nobody lip-syncs it. */
+  narr?: boolean;
+  /** Narrator lines only: the cast id that acts during the line (its face and gestures, no mouth); the hero's id or
+   * empty = nobody acts and the camera shows the hero (or the world). */
+  show?: string;
   t0: number;
   t1: number;
   s0: number;
@@ -38,6 +43,14 @@ export type BeatV4 = {
 
 /** char is a person's look, or a thing (kind 'thing', see src/thing/spec.ts). */
 export type CastV4 = { id: string; name: string; color: string; x: number; char: CharSpec | ThingSpec };
+
+/** Where the hero is at t seconds in the reel (metres on the ground, x right, z toward the camera side). */
+export type HeroKey = { t: number; x: number; z: number };
+
+/** One big thing in an open set that the story is about (src/story/hero.ts). It stands at x, z; with a path it walks
+ * or rolls from there through every key (wheels and legs move by the distance travelled). Height = h metres, else
+ * the spec's height times scale. Not a cast member: it never speaks and is not placed on the stage line. */
+export type HeroV4 = { id: string; name: string; char: ThingSpec; x: number; z: number; scale?: number; h?: number; path?: HeroKey[] };
 
 export type Timeline = {
   version: 1;
@@ -55,6 +68,8 @@ export type Timeline = {
   hookTitle: string;
   handle: string;
   draftLabel: string;
+  /** A big thing the story is about (narrated story reels in an open set). */
+  hero?: HeroV4;
   /** The thumbnail frame, at this timeline's fps. */
   still?: number;
 };
