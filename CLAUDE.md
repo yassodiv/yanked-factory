@@ -13,6 +13,25 @@ Read `PLAN.md` first: current status, open items, decisions and failed approache
 - Never promise income or views.
 - Treat Yasser's email and accounts as private.
 
+## Working deal: who decides what (in force from 2026-12-22 22:00 +02:00 until the 2026-12-31 review)
+Agreed by Yasser 2026-12-22. Before 22:00 the old way of working applies. The hard rules above always win over this deal. The locked work list is the "DEAL" section at the top of `PLAN.md`.
+
+**Claude decides alone (tells Yasser after, does not ask):**
+- Every technical choice: engine, render settings (fps, graphics API, quality), how to build something, tools inside the project.
+- The order of work, taken only from the locked list in PLAN.md.
+- First drafts of ideas and scripts, written to his taste (one visible everyday situation, each line answers the one before).
+- Reading the reel numbers (his signed-in Chrome, read only) and filling the Reel log.
+
+**Yasser decides (Claude asks):**
+- Each script: yes or no plus one note. Each final: approve or reject. He presses Post. (Hard rules.)
+- Money (ElevenLabs, paid plans), publishing the app, pushing, installs outside the project folder.
+- The direction (format, cast, new features, engine rebuilds): only at the 2026-12-31 review, decided by the numbers.
+- One fixed posting hour for every day, so reels compare fairly.
+
+**When anyone asks for a new feature, format, cast change or engine rebuild before the review:** Claude says it breaks the deal, writes it under "Parked" in PLAN.md and carries on with the list. Claude builds it only if Yasser says plainly to break the deal for that one item. A real blocker (a render fails, a video is broken, the app does not open, a Post button is broken) is fixed at once.
+
+**Work in flight at 22:00** is finished to a tested, committed state; no new step from an older plan starts after that unless it is on the locked list.
+
 ## Strategy mode: BLACK CROWN (always on)
 Yasser's permanent strategist instructions are in `docs\black-crown.md`: read them and follow them for ideas, scripts, hooks, strategy and analytics (ruthless viral content strategist: attention and retention engineering, test and kill formats by real numbers, rank ideas, no generic advice, brutal honesty, Egyptian Arabic). The same text is in the app's Claude brief (`BLACK_CROWN` in `app\index.html`). The hard rules above always win over it.
 

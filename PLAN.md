@@ -1,6 +1,24 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-20 (factory rebuilt: new look, one workflow, five characters, old data archived)
+Last updated: 2026-12-22 (working deal written, in force from 22:00)
+
+## DEAL: in force 2026-12-22 22:00 (+02:00) -> review 2026-12-31 (Yasser agreed 2026-12-22)
+Who decides what: `CLAUDE.md`, section "Working deal". In short: Claude owns technical choices, the work order and first drafts; Yasser owns script yes/no, final approval, Post, money, publish/push, and the direction (only at the review, by numbers).
+**Why:** 133 commits in 10 days and 4 reels posted (goal 10 by 2026-12-31). The freeze of 2026-12-17 was lifted the next day; the cast changed 3 times in 5 days; the format changed before there were numbers. Best Manager (Ray + Clerk-9) has the best hold numbers so far.
+
+### Locked list (nothing else is built until the review)
+1. [ ] **Work in flight at 22:00:** finish it to a tested, committed state (app phase workflow wf_593c6a78-35d: the builder running at 22:00 finishes, then stop). New-direction steps not started by 22:00 (3 writer/stager split, 3b Score vs results, 4 story mode in the app, 5 first new-format reel through the app) move to Parked.
+2. [ ] **One reel a day with the engine as it is.** Main line: the Best Manager series (Ray + Clerk-9). Next up: "The Interview" (`jobs\v4_interview`), waiting for his approval. He approves every script and final and presses Post.
+3. [ ] **Director mode test, by hand, one reel:** a narrated true story made with the master-animated-shorts method in a Claude Code session; his approvals at script + facts, shot stills, final. No app code. Built into the app only if the numbers say so at the review.
+4. [ ] **Numbers:** 24 h and 7 day numbers into the Reel log. Due 2026-12-27: 7 day numbers for Best Manager and Look Busy.
+5. [ ] **Posting hour:** ask Yasser once for one fixed hour.
+6. [ ] **Review 2026-12-31** (see "Day 14 review" below): decide format, cast and the next features by the numbers.
+
+### Open, Yasser's call
+- Best Manager is posted as the 47 s file with the free-plan ElevenLabs voice (no commercial licence): subscribe to Starter and make the voice again, or replace the file.
+
+### Parked by the deal (asked after 22:00 or not started by then)
+- (empty)
 
 ## FACTORY REBUILT 2026-12-20 (Yasser: clean the old data, new look, one workflow, do not wait for my OK)
 His OK covered everything in this task: deleting old data, publishing the app, pushing. It does not cover posting or approving reels.
