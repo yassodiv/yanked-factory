@@ -208,9 +208,12 @@ summary{cursor:pointer;font-weight:800;min-height:32px;padding:4px 0}
 .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-bottom:12px}
 .lg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;background:var(--c)}
 .chart{width:100%;height:160px;display:block;background:var(--p2);border-radius:12px}
-.plat{display:grid;grid-template-columns:120px minmax(0,1fr) repeat(4,96px);gap:8px 10px;align-items:center;padding:12px 0;border-bottom:2px solid var(--p2)}
-.plat .savep{grid-column:1/-1;justify-self:end}
-@media(max-width:820px){.plat{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.plat{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 10px;align-items:center;padding:12px 0;border-bottom:2px solid var(--p2)}
+.plat .mets{grid-column:1/-1;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.b[data-svr][aria-pressed=true]{background:var(--yes)}
+.svr{overflow-x:auto;margin:12px 0}.svr table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.svr th,.svr td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:2px solid var(--p2)}.svr thead th{font-size:13px;vertical-align:bottom}
+.svr th:first-child{position:sticky;left:0;background:var(--p);text-align:left;white-space:normal;min-width:120px;max-width:210px}.svr .cut{border-left:2px solid var(--ln)}
 .mets{align-items:end;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .vid{background:var(--p);border:var(--edge);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
@@ -354,6 +357,7 @@ main[inert]{opacity:.55}
 <div id="v-plat" class="hide"><section class="band view"><div class="wrap">
   <div class="vhead"><div><h2>Numbers</h2><div class="dim">Open a posted reel to type its numbers. Follower counts and handles are typed here by hand.</div></div></div>
   <div id="platTable" style="margin-bottom:16px"></div>
+  <div class="card" id="svrBox" style="margin-bottom:16px"></div>
   <div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:12px">Views by reel</h3><div class="lg"><span style="--c:#d6336c">Instagram</span><span style="--c:#0f8b8d">TikTok</span><span style="--c:#e0561b">YouTube Shorts</span></div><div class="bars" id="bars"></div></div>
   <div class="cols">
    <div class="card"><h3 style="margin-bottom:10px">Followers</h3>
@@ -2894,7 +2898,7 @@ const ST=[
 const STEPS=ST.slice(0,6);
 const SI=Object.fromEntries(ST.map((s,i)=>[s.id,i]));
 const PL=[['ig','Instagram','#d6336c'],['tt','TikTok','#0f8b8d'],['yt','YouTube Shorts','#e0561b']];
-const SF=[['views','Views'],['likes','Likes'],['comments','Comments'],['shares','Shares']];
+const SF=[['views','Views'],['likes','Likes'],['comments','Comments'],['shares','Shares'],['follows','Follows'],['watch','Avg watch, s'],['end','% to the end']];
 /* what engine v4 can show (engine\make_job.py has the same lists) */
 const ACTIONS=['talk','wave','point','shrug','jump','surprised','laugh','angry','sad','facepalm','think','dance','walk_in','walk_out','idle','nod','salute','clap','cross_arms'];
 const FACES=['','neutral','happy','laugh','sad','angry','rage','scared','shock','surprised','smug','confused','tired','embarrassed','worried','greedy','wink','squint','sob','bored'];
@@ -3480,7 +3484,7 @@ function checkOf(e,k){const c=CHECKS.find(x=>x[0]===k),t0=firstPost(e);if(!c||!t
 const snapViews=s=>PL.reduce((a,[p])=>a+(num(((s.stats||{})[p]||{}).views)||0),0);
 function dueChecks(){const now=Date.now(),out=[];list().forEach(e=>{const t0=firstPost(e);if(!t0||e.stage==='done')return;
  CHECKS.forEach(([k,n,at,lo,hi])=>{if(now>=t0+at-2*HR&&now<=t0+hi&&!checkOf(e,k))out.push({e,k,n,late:now>=t0+at})})});return out}
-function snap(e){const C=(e.checks||[]).slice(),last=C.at(-1),item={at:Date.now(),stats:JSON.parse(JSON.stringify(e.stats||{}))};
+function snap(e){const C=(e.checks||[]).slice(),last=C.at(-1),item={at:Date.now(),stats:JSON.parse(JSON.stringify(e.stats||{})),...(e.ig?{ig:JSON.parse(JSON.stringify(e.ig))}:{})};
  if(last&&item.at-last.at<30*60e3)C[C.length-1]=item;else C.push(item);e.checks=C.slice(-60)}
 function checkLine(e){const t0=firstPost(e);if(!t0)return 'Paste a post link at Publish to start the 24 h and 7 day check-ins.';const now=Date.now();
  return 'Check-ins (from the first post, '+new Date(t0).toLocaleString('en',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'): '+CHECKS.map(([k,n,at,lo,hi])=>{const c=checkOf(e,k);
@@ -3809,7 +3813,7 @@ RETENTION: does every beat add something new, does it escalate, any dead pauses 
 PAYOFF: does the ending justify the watch, is it memorable, does it invite a replay (does the last line loop back to the first)?
 SHAREABILITY: is it surprising, easy to send to someone, is there ${st?'a fact, an image or a feeling worth passing on':'a quotable moment or a reaction worth sharing'}?
 ${e.ending==='ab'?'This reel ends on purpose with an A or B choice for the viewers (series mode, the choice decides Part 2): judge PAYOFF on whether the ending lands before that last beat and whether the choice is easy and tempting to answer; the open choice itself is not a missing ending. ':''}${lenOf(e)?`Yasser chose a length of ${lenOf(e)} seconds for this reel: judge RETENTION for that length (a longer reel must keep escalating; do not mark it down only for being long). `:''}${e.format==='town'?'Format "In This Town": one impossible rule treated as normal; judge whether line 1 states it clearly and the twist comes from the rule. ':''}Never confuse artificial suspense with real retention. The {on screen} and {card} notes say what the picture shows: a beat whose words say something physical happens while the screen shows nothing is a broken link and costs RETENTION.
-Verdict: "ship" (total 38+ of 50 and no score under 6), "fix" (the rewrite and notes can save it), "kill" (the concept itself is weak; say why in the notes).
+${auditLearn(e)}Verdict: "ship" (total 38+ of 50 and no score under 6), "fix" (the rewrite and notes can save it), "kill" (the concept itself is weak; say why in the notes).
 Pick the single weakest beat and rewrite its line (same speaker unless a different speaker is clearly better; keep stars around the key word if useful).
 Return JSON {"scores":{"hook":0,"logic":0,"retention":0,"payoff":0,"share":0},"broken":[{"beat":2,"why":"under 15 words"}],"verdict":"ship|fix|kill","weakest":{"beat":1,"why":"under 20 words"},"fix":{"beat":1,"who":"speaker id","say":"the rewritten line"},"notes":["at most 3 blunt points, under 15 words each"]}
 Speaker ids: ${[...new Set((e.beats||[]).map(b=>b.who))].join(', ')}
@@ -3830,6 +3834,55 @@ function auditHtml(e){const a=e.audit;if(!a||!a.scores)return '';const old=a.key
  ${a.weakest?`<p><b>Weakest:</b> line ${esc(a.weakest.beat)}, ${esc(a.weakest.why)}</p>`:''}
  ${(a.notes||[]).map(t=>`<p>${esc(t)}</p>`).join('')}
  ${a.fix?`<div class="note"><b>Better line ${esc(a.fix.beat)}, ${esc(nameOf(a.fix.who,e))}:</b> ${esc(a.fix.say)} <button class="b s" data-do="audfix" ${a.fixed||old?'disabled':''}>${a.fixed?'Used':'Use it'}</button></div>`:''}</div>`}
+/* ---------- SCORE VS RESULTS (new direction step 3b): the audit's scores next to the real numbers, and what goes with what ----------
+   e.scored = the audit as it stood when Yasser approved the video, or at the first post link. Later audits never change it, so a score is always
+   from before the numbers. changed:true = the script was edited after that audit: shown, but not used in the correlation. */
+const SVR_MIN=10;
+function keepScore(e,when){const a=e.audit;if(!a||!a.scores){if(when==='approved')delete e.scored;return}
+ e.scored={scores:{...a.scores},total:a.total,verdict:a.verdict,at:a.at,when,kept:Date.now(),...(a.key===scriptKey(e)?{}:{changed:true})}}
+/* reels posted before this was built: their audit counts only if it is of this script and older than the first post */
+function scoreOf(e){if(e.scored&&e.scored.scores)return e.scored;const a=auditOf(e),t=firstPost(e);return a&&t&&a.at<=t?a:null}
+/* one number of a reel, null when nobody typed it. Instagram's follows and average watch are kept in e.ig (older field). all = the sum;
+   average watch and % to the end = the average weighted by the views of the platforms that have both */
+const AVG_M=['watch','end'];
+function metOf(e,p,k){const one=q=>num(((e.stats||{})[q]||{})[k])??(q==='ig'?num((e.ig||{})[k]):null);if(p!=='all')return one(p);
+ if(!AVG_M.includes(k)){const v=PL.map(([q])=>one(q)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null}
+ let w=0,t=0;PL.forEach(([q])=>{const v=one(q),n=num(((e.stats||{})[q]||{}).views);if(v!=null&&n>0){w+=n;t+=v*n}});return w?t/w:null}
+/* Spearman: Pearson on the ranks, ties get their average rank; null when one side never changes */
+function ranks(a){const o=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=[];for(let i=0;i<o.length;){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;for(let k=i;k<=j;k++)r[o[k][1]]=(i+j)/2+1;i=j+1}return r}
+function spearman(x,y){const n=x.length;if(n<3||n!==y.length)return null;const a=ranks(x),b=ranks(y),m=(n+1)/2;let c=0,p=0,q=0;for(let i=0;i<n;i++){const u=a[i]-m,v=b[i]-m;c+=u*v;p+=u*u;q+=v*v}return p&&q?c/Math.sqrt(p*q):null}
+const SVR_S=[...AUD,['total','Total']],scoreVal=(a,k)=>k==='total'?a.total:a.scores[k];
+const svrReels=(p,not)=>list().filter(e=>e.id!==not&&metOf(e,p,'views')!=null).sort((a,b)=>metOf(b,p,'views')-metOf(a,p,'views'));
+/* the reels that count for the correlation, and per score {views:{r,n}, shares:{r,n}} (r null under 10 reels) */
+function svrStats(p,not){const L=svrReels(p,not).filter(e=>{const a=scoreOf(e);return a&&!a.changed}),by={};
+ SVR_S.forEach(([k])=>{by[k]={};['views','shares'].forEach(m=>{const P=L.map(e=>[scoreVal(scoreOf(e),k),metOf(e,p,m)]).filter(x=>x[1]!=null);by[k][m]={n:P.length,r:P.length>=SVR_MIN?spearman(P.map(x=>x[0]),P.map(x=>x[1])):null}})});
+ return {n:L.length,by}}
+const isClear=c=>c.r!=null&&Math.abs(c.r)>=1.96/Math.sqrt(c.n-1); /* about 95%, large-sample rule for Spearman */
+const rTxt=r=>(r<0?'−':'+')+Math.abs(r).toFixed(2);
+let svrP='all';
+function renderSvr(){const B=$('svrBox');if(!B)return;const left=(B.querySelector('.svr')||{}).scrollLeft||0,L=svrReels(svrP),S=svrStats(svrP),need=SVR_MIN-S.n,un=L.filter(e=>!scoreOf(e)).length,ch=L.filter(e=>(scoreOf(e)||{}).changed).length;
+ const f1=v=>v==null?'–':String(Math.round(v*10)/10),cell=c=>c.r==null?`<td class="dim">${c.n<SVR_MIN?`${SVR_MIN-c.n} more needed`:'no difference to measure'}</td>`:`<td><b>${rTxt(c.r)}</b> <span class="dim">${c.n} reels, ${isClear(c)?'clear':'could be luck'}</span></td>`;
+ B.innerHTML=`<h3>Score vs results</h3><p class="dim" style="margin:6px 0 10px">The Black Crown scores from before the reel went out, next to what really happened. Best views first.</p>
+ <div class="acts" style="margin:0">${[['all','All platforms'],...PL].map(([k,t])=>`<button class="b s" data-svr="${k}" aria-pressed="${svrP===k}">${esc(t)}</button>`).join('')}</div>
+ ${L.length?`<div class="svr" tabindex="0" role="region" aria-label="Scores and numbers by reel"><table><thead><tr><th scope="col">Reel</th>${AUD.map(([,t])=>`<th scope="col">${t==='Shareability'?'Share':t}</th>`).join('')}<th scope="col">Total</th><th scope="col">Verdict</th><th scope="col" class="cut">Views</th><th scope="col">Shares</th><th scope="col">Avg watch</th><th scope="col">To the end</th><th scope="col">Follows</th><th scope="col">Likes</th></tr></thead><tbody>${L.map(e=>{const a=scoreOf(e),m=k=>metOf(e,svrP,k),w=m('watch'),d=m('end');
+  return `<tr><th scope="row">${esc(e.title||'Untitled')}${a&&a.changed?'<br><span class="dim sm">script changed after the audit</span>':''}</th>${a?AUD.map(([k])=>`<td>${esc(a.scores[k])}</td>`).join('')+`<td><b>${esc(a.total)}</b></td><td>${esc(a.verdict)}</td>`:'<td colspan="7" class="dim">no audit before it was posted</td>'}<td class="cut"><b>${fmt(m('views'))}</b></td><td>${fmt(m('shares'))}</td><td>${w==null?'–':f1(w)+' s'}</td><td>${d==null?'–':f1(d)+'%'}</td><td>${fmt(m('follows'))}</td><td>${fmt(m('likes'))}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note" style="margin-top:12px">No reel has numbers here yet. Type them on the Numbers step of a posted reel.</p>'}
+ <h3 style="margin-top:14px">Which score goes with the results?</h3>
+ ${need>0?`<p style="margin-top:6px"><b>${S.n} of ${SVR_MIN} reels ready, ${need} more needed.</b> A reel counts when it was audited before posting and its views are typed.</p>`:`<div class="svr"><table><thead><tr><th scope="col">Score</th><th scope="col">With views</th><th scope="col">With shares</th></tr></thead><tbody>${SVR_S.map(([k,t])=>`<tr><th scope="row">${t}</th>${cell(S.by[k].views)}${cell(S.by[k].shares)}</tr>`).join('')}</tbody></table></div>
+ <p class="dim sm">+1 = reels with a higher score always did better, 0 = no link, −1 = the opposite (Spearman rank correlation). It shows what goes together, not what causes it. With this many comparisons, one "clear" result can still be luck.</p>`}
+ ${un||ch?`<p class="dim sm">Not counted: ${[un?`${un} without an audit from before posting`:'',ch?`${ch} whose script changed after the audit`:''].filter(Boolean).join(', ')}.</p>`:''}
+ ${L.length?`<p class="dim sm">These are the latest numbers you typed, so an older reel has had more time to collect views.${svrP==='all'?' Average watch and % to the end are averaged by views.':''}</p>`:''}`;
+ const T=B.querySelector('.svr');if(T)T.scrollLeft=left}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-svr]');if(!b)return;svrP=b.dataset.svr;renderSvr();const n=document.querySelector(`[data-svr="${svrP}"]`);if(n)n.focus()});
+/* what the audit is told about this account (never about the reel it is judging) */
+function numLine(e){const m=k=>metOf(e,'all',k),w=m('watch'),d=m('end'),a=scoreOf(e),h=String(((e.beats||[])[0]||{}).say||e.hook||'').replace(/\*/g,'').slice(0,120);
+ return `"${String(e.title||'').slice(0,TITLE_MAX)}", first line "${h}": ${m('views')} views (${PL.map(([p])=>p+' '+(metOf(e,p,'views')??'-')).join(', ')}), shares ${m('shares')??'not typed'}${w!=null?`, average watch ${w.toFixed(1)} s`:''}${d!=null?`, ${Math.round(d)}% watched to the end`:''}${m('follows')!=null?`, follows ${m('follows')}`:''}${a&&!a.changed?`; this audit had given it ${a.total}/50`:''}`}
+function auditLearn(e){const L=svrReels('all',e.id);if(!L.length)return '';const k=L.length>1?Math.min(3,Math.floor(L.length/2)):1,S=svrStats('all',e.id);
+ const W=S.n>=SVR_MIN?SVR_S.map(([s,t])=>{const c=S.by[s],f=x=>x.r==null?'not measurable':`${x.r.toFixed(2)} (n ${x.n}, ${isClear(x)?'clear':'could be luck'})`;return `${t}: views ${f(c.views)}, shares ${f(c.shares)}`}).join('; '):'';
+ return `THIS ACCOUNT'S REAL RESULTS (${L.length} reel${L.length>1?'s':''} with numbers; older reels had more time to collect views). Use them to calibrate, and never invent a number.
+Best: ${L.slice(0,k).map(numLine).join(' | ')}
+${L.length>1?`Weakest: ${L.slice(-k).map(numLine).join(' | ')}\n`:''}${W?`Measured link between your past scores and the results (Spearman, -1 to 1): ${W}.
+Give the most weight in the verdict, the weakest beat and the notes to scores with a clear positive link; where a link is clear and negative, question your own standard for that score. Links marked "could be luck" change nothing. Still score each item 0-10 by its own definition.`:`Fewer than ${SVR_MIN} reels were both audited and measured, so these are examples, not proof: do not draw a rule from them.`}
+`}
 /* ---------- pages ---------- */
 const PAGES={make:['make'],queue:['queue'],reels:['reels'],plat:['plat'],lib:['lib'],chars:['chars'],notes:['notes'],ideas:['ideas','trends'],magic:['magic'],biz:['biz','road'],upd:['upd','use']};
 const SUBS={reels:[['reels','All reels'],['plat','Numbers'],['lib','Video files']],more:[['ideas','Ideas and trends'],['magic','Autopilot'],['biz','Business'],['upd','App and usage']]};
@@ -4102,7 +4155,7 @@ const DO={
  again(e){e.render={...e.render,status:'changes'};e.approved=null;e.stage='render';put(e);DO.render(e)},
  stop(e){stopRender(e.id)},
  unqueue(e){unqueue(e.id);renderBench(true)},
- async okRender(e,b){b.disabled=true;const m=await finalMissing(e);b.disabled=false;if(m){toast(m);return}if(!finalReady(e)||staleFinal(e)||stepOf(e)!=='render')return;e.approved={at:Date.now(),file:e.render.file};forward(e,'approve','Approved. This is the final show.')},
+ async okRender(e,b){b.disabled=true;const m=await finalMissing(e);b.disabled=false;if(m){toast(m);return}if(!finalReady(e)||staleFinal(e)||stepOf(e)!=='render')return;e.approved={at:Date.now(),file:e.render.file};keepScore(e,'approved');forward(e,'approve','Approved. This is the final show.')},
  renderNote(e){const n=needNote();if(n)work(e,'Claude is fixing the script from your note.',async o=>{const ch=await applyNotes(e,n,o),c=live(e);if(!ch||!c)return;reviewed(c,n+'\nClaude: '+ch,'render');if(stepOf(c)!=='render'){await put(c);return}c.approved=null;c.stage='render';c.render={...c.render,status:'changes'};await put(c);clearNote(e);tell(o,ch);startRender(c,'final').catch(err=>toast(err.message||err))})},
  backScript(e){stepBack(e,'script')},
  backCast(e){stepBack(e,'cast')},
@@ -4464,18 +4517,18 @@ $('bench').addEventListener('click',ev=>{const e=eps[sel];if(!e)return;const a=e
  if(ev.target.closest('[data-copydesc]'))copy(e.ytDesc||e.caption||'','Description copied')});
 $('bench').addEventListener('change',ev=>{const t=ev.target.closest('[data-plink]'),e=eps[sel];if(!t||!e)return;const p=t.dataset.plink,u=t.value.trim();
  if(u&&(!/^https:\/\//i.test(u)||platOf(u)!==p)){toast(`That does not look like ${p==='ig'?'an':'a'} ${UPLOAD[p][0]} link`);t.value=(e.links||{})[p]||'';return}
- e.links={...(e.links||{}),[p]:u};const ps={...(e.posted||{})},at={...(e.postedAt||{})};if(u){if(!ps[p]){ps[p]=today();at[p]=Date.now()}}else{delete ps[p];delete at[p]}e.posted=ps;e.postedAt=at;
+ const was=posted(e);e.links={...(e.links||{}),[p]:u};const ps={...(e.posted||{})},at={...(e.postedAt||{})};if(u&&!was&&(!e.scored||e.scored.when==='approved')&&e.audit&&e.audit.scores)keepScore(e,'posted');if(u){if(!ps[p]){ps[p]=today();at[p]=Date.now()}}else{delete ps[p];delete at[p]}e.posted=ps;e.postedAt=at;
  t.blur();if(u&&e.stage==='post'&&PORDER.every(q=>e.links[q])){forward(e,'numbers','It is live on all three. Type the numbers after 24 hours.');return}
  if(u)toast('Link saved');put(e);renderBench(true)});
 
 /* ---------- the numbers of one reel ---------- */
 function numbersHtml(e){const S=e.stats||{},L=e.links||{},ig=e.ig||{};
- const row=([p,n])=>{const s=S[p]||{};return `<div class="plat"><b>${n}</b><span class="sm" style="word-break:break-all">${/^https:\/\//.test(L[p]||'')?`<a href="${esc(L[p])}" target="_blank" rel="noopener">${esc(L[p])}</a>`:'<span class="dim">No link yet. Add it on the Publish step.</span>'}</span>${SF.map(([k,t])=>`<div><label for="f-stats-${p}-${k}" class="sm">${t}</label><input type="number" min="0" id="f-stats-${p}-${k}" data-f="stats.${p}.${k}" value="${esc(s[k]??'')}"></div>`).join('')}</div>`};
+ const row=([p,n])=>{const s=S[p]||{};return `<div class="plat"><b>${n}</b><span class="sm" style="word-break:break-all">${/^https:\/\//.test(L[p]||'')?`<a href="${esc(L[p])}" target="_blank" rel="noopener">${esc(L[p])}</a>`:'<span class="dim">No link yet. Add it on the Publish step.</span>'}</span><div class="mets">${SF.map(([k,t])=>{const own=p==='ig'&&(k==='follows'||k==='watch'),at=own?'ig.'+k:`stats.${p}.${k}`,id='f-'+at.replace(/\./g,'-');return `<div><label for="${id}" class="sm">${t}</label><input type="number" min="0" ${k==='end'?'max="100" ':''}${AVG_M.includes(k)?'step="any" ':''}id="${id}" data-f="${at}" value="${esc((own?ig:s)[k]??'')}"></div>`}).join('')}</div></div>`};
  const tot=views(e),sum=k=>PL.reduce((a,[p])=>a+(num((S[p]||{})[k])||0),0),sh=sum('shares');
  const igf=(k,t)=>`<div><label for="f-ig-${k}" class="sm">${t}</label><input type="number" step="any" min="0" id="f-ig-${k}" data-f="ig.${k}" value="${esc(ig[k]??'')}"></div>`;
  const c=e.cmtAi;
  return `<div class="tiles"><div class="tile"><b>${fmt(tot)}</b><small>views on all three</small></div><div class="tile"><b>${fmt(sum('likes'))}</b><small>likes</small></div><div class="tile"><b>${tot?(1000*sh/tot).toFixed(1):'–'}</b><small>shares per 1,000 views</small></div></div>
- <div class="card"><h2 style="margin-bottom:6px">Type the numbers</h2>${PL.map(row).join('')}<h3 style="margin:16px 0 8px">From Instagram's insights</h3><div class="mets">${igf('skip','Skip rate %')}${igf('watch','Average watch, seconds')}${igf('follows','Follows')}${igf('saves','Saves')}</div>
+ <div class="card"><h2 style="margin-bottom:6px">Type the numbers</h2>${PL.map(row).join('')}<p class="dim sm" style="margin-top:10px">Leave a box empty when the platform does not show that number.</p><h3 style="margin:16px 0 8px">Only on Instagram</h3><div class="mets">${igf('skip','Skip rate %')}${igf('saves','Saves')}</div>
  <div class="acts"><button class="b r" data-do="saveStats">Save the numbers</button>${claudeBtn('diag','What do they say?',e)}</div>${e.diag?`<div class="prompt" style="margin-top:12px">${esc(e.diag)}</div>`:''}</div>
  <div class="card" style="margin-top:14px"><h2 style="margin-bottom:6px">Comments</h2><p>Paste the top comments. Claude drafts replies that you post yourself, and ideas for a part 2.</p><div class="fld"><textarea id="f-cmts" data-f="cmts" aria-label="Comments, one per line" placeholder="One comment per line">${esc(e.cmts||'')}</textarea></div>${claudeBtn('comments','Draft replies and part 2 ideas',e)}
  ${c&&c.votes?`<p style="margin-top:10px"><b>A or B:</b> A ${esc(c.votes.A)}, B ${esc(c.votes.B)} in the comments you pasted. ${winOf(c.votes)?`The part 2 ideas follow ${winOf(c.votes)}.`:`${c.votes.A?'It is a tie':'Nobody voted'}: the first part 2 idea follows A, the second B.`}</p>`:''}
@@ -4499,7 +4552,7 @@ function renderReels(){const L=list(),W=waiting(),P=readyToPost(),D=dueChecks(),
  ${old.length?`<details style="margin-top:18px"><summary>Archive (${old.length})</summary><div style="margin-top:10px">${old.map(reelRow).join('')}</div></details>`:''}`}
 function renderBars(){const rows=list().filter(e=>views(e)>0).sort((a,b)=>views(b)-views(a)),mx=Math.max(1,...rows.map(views));
  $('bars').innerHTML=rows.length?rows.map(e=>`<div class="bar"><span>${esc(e.title)}</span><div class="t">${PL.map(([p,n,c])=>{const v=num(((e.stats||{})[p]||{}).views)||0;return v?`<i title="${esc(n)} ${v}" style="width:${100*v/mx}%;background:${c}"></i>`:''}).join('')}</div><b>${fmt(views(e))}</b></div>`).join(''):'<p class="dim" style="margin:0">No numbers yet.</p>'}
-function renderPlat(){renderFol();renderBars();const h=acct.handles||{};[['hIg','ig'],['hTt','tt'],['hYt','yt']].forEach(([i,p])=>{if(document.activeElement!==$(i))$(i).value=h[p]||''});
+function renderPlat(){renderFol();renderBars();renderSvr();const h=acct.handles||{};[['hIg','ig'],['hTt','tt'],['hYt','yt']].forEach(([i,p])=>{if(document.activeElement!==$(i))$(i).value=h[p]||''});
  const L=list().filter(e=>firstPost(e)||views(e)),at=(e,k)=>{const c=checkOf(e,k);return c?fmt(snapViews(c)):'–'};
  $('platTable').innerHTML=L.length?L.map(e=>`<button class="reel" data-ep="${esc(e.id)}" data-tab="numbers">${heads((e.cast||[]).filter(id=>whoIs(id,e)).slice(0,3),e)}<span><b>${esc(e.title)}</b>${PL.map(([p,n])=>`${esc(n.split(' ')[0])} ${(e.links||{})[p]?fmt(num(((e.stats||{})[p]||{}).views)):'no link'}`).join(' · ')}<br><span class="dim sm">After 24 hours ${at(e,'d1')}, after 7 days ${at(e,'d7')}</span></span><b>${fmt(views(e))}</b></button>`).join(''):'<p class="dim">No posted reels yet.</p>'}
 [['hIg','ig'],['hTt','tt'],['hYt','yt']].forEach(([i,p])=>$(i).addEventListener('change',()=>{acct.handles={...(acct.handles||{}),[p]:$(i).value.trim().replace(/^@/,'')};putAcct();toast('Saved')}));
@@ -4520,7 +4573,7 @@ async function autoScript(e,out,say,stop,fresh){const id=e.id;say=say||(()=>{});
  return {e,au}}
 /* ---------- AUTOPILOT ---------- */
 function perfDigest(){const P=list().filter(e=>views(e)>0).sort((a,b)=>views(b)-views(a));if(!P.length)return 'No numbers yet.';
- const row=e=>`"${e.title}" (${(e.cast||[]).join('+')}, ${e.set||''}): ${views(e)} views, ${PL.map(([p])=>p+' '+(((e.stats||{})[p]||{}).views??'-')).join(' ')}, shares ${PL.reduce((a,[p])=>a+(num(((e.stats||{})[p]||{}).shares)||0),0)}${e.ig&&e.ig.skip?', IG skip '+e.ig.skip+'%':''}`;
+ const row=e=>`"${e.title}" (${(e.cast||[]).join('+')}, ${e.set||''}): ${views(e)} views, ${PL.map(([p])=>p+' '+(((e.stats||{})[p]||{}).views??'-')).join(' ')}, shares ${PL.reduce((a,[p])=>a+(num(((e.stats||{})[p]||{}).shares)||0),0)}${metOf(e,'all','watch')!=null?', average watch '+metOf(e,'all','watch').toFixed(1)+' s':''}${metOf(e,'all','end')!=null?', '+Math.round(metOf(e,'all','end'))+'% to the end':''}${metOf(e,'all','follows')!=null?', follows '+metOf(e,'all','follows'):''}${e.ig&&e.ig.skip?', IG skip '+e.ig.skip+'%':''}`;
  return 'Best: '+P.slice(0,4).map(row).join(' | ')+(P.length>4?' || Weakest: '+P.slice(-3).map(row).join(' | '):'')}
 function renderMagic(){const s=$('mN');if(!s.options.length)s.innerHTML=[1,2,3,4,5,6,8,10].map(n=>opt(n,3,n+(n===1?' reel':' reels'))).join('');$('mGo').disabled=magicBusy;$('mStop').disabled=!magicBusy;paintQueue()}
 const trendIdeas=()=>{const have=new Set(Object.values(ideas).map(i=>(i.title||'').toLowerCase()));return ((trendRep&&trendRep.report&&trendRep.report.ideas)||[]).filter(x=>x&&x.title&&!have.has(cleanTitle(x.title).toLowerCase())).map(trendToIdea)};
@@ -5206,7 +5259,7 @@ function bubble(cls,t){const d=document.createElement('div');d.className='m '+cl
 function confirmChat(text,yes){return new Promise(res=>{const d=bubble('c','');const p=document.createElement('div');p.textContent=text;d.append(p);const a=document.createElement('div');a.className='acts';
  const y=document.createElement('button');y.className='b s yes';y.textContent=yes||'Yes, go ahead';const n=document.createElement('button');n.className='b s no';n.textContent='No';a.append(y,n);d.append(a);$('msgs').scrollTop=1e9;
  const end=(v,t)=>{a.remove();d.append(Object.assign(document.createElement('div'),{className:'dim sm',textContent:t}));res(v)};y.onclick=()=>end(true,'You said yes.');n.onclick=()=>end(false,'You said no.')})}
-const slim=e=>({id:e.id,title:e.title,step:stepOf(e),status:statusOf(e),premise:e.premise,twist:e.twist,set:e.set,cast:e.cast,lines:(e.beats||[]).length,seconds:secondsOf(e),mode:modeOf(e),has_screenplay:!!String(e.screenplay||'').trim(),length:lenOf(e)||'standard (40-55 s)',new_characters:mayCreate(e),reel_only_characters:guestList(e).map(c=>({id:c.id,name:c.name,in_his_cast:!!castLib[c.id]})),max_on_stage:stageOf(e).max,fps:fpsOf(e),file:fileOf(e),approved_by_yasser:!!e.approved,links:e.links,views:views(e),stats:e.stats,ig:e.ig,diagnosis:e.diag});
+const slim=e=>({id:e.id,title:e.title,step:stepOf(e),status:statusOf(e),premise:e.premise,twist:e.twist,set:e.set,cast:e.cast,lines:(e.beats||[]).length,seconds:secondsOf(e),mode:modeOf(e),has_screenplay:!!String(e.screenplay||'').trim(),length:lenOf(e)||'standard (40-55 s)',new_characters:mayCreate(e),reel_only_characters:guestList(e).map(c=>({id:c.id,name:c.name,in_his_cast:!!castLib[c.id]})),max_on_stage:stageOf(e).max,fps:fpsOf(e),file:fileOf(e),approved_by_yasser:!!e.approved,links:e.links,views:views(e),stats:e.stats,ig:e.ig,audit_before_posting:e.scored?{...e.scored.scores,total:e.scored.total,verdict:e.scored.verdict,script_changed_after:!!e.scored.changed}:undefined,diagnosis:e.diag});
 const need=(o,id,what)=>{if(!o[id])throw new Error('No such '+what);return o[id]};
 const obj=(properties,required)=>({type:'object',properties,...(required?{required}:{})}),str={type:'string'};
 const TOOLS=[

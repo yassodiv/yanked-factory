@@ -105,6 +105,13 @@ The engine side is in `docs/engine-v4.md`, "Story reels". The app side:
 - **Job**: `format: "story"` and `narrator` when there are narrator lines, `hero` when there is one; other reels send the same job as before. `renderKey` gets the hero, and the narrator only when it is not the default, so older keys stay the same.
 - Claude's tool `update_reel` takes `narrator` and `hero`.
 
+## Score vs results (2026-12-22, new direction step 3b)
+Black Crown's audit scores next to the real numbers, on Reels > Numbers (`renderSvr`, `#svrBox`).
+- **Kept scores** `e.scored {scores, total, verdict, at, when, kept, changed?}`: copied from `e.audit` by `keepScore` when Yasser approves the video (`okRender`) and again at the first post link. After posting it never changes. `changed: true` = the script was edited after that audit: shown, not counted. `scoreOf(e)` also accepts the audit of a reel posted before this existed, if it is of the same script and older than the first post.
+- **Numbers**: `e.stats[ig|tt|yt]` has `views, likes, comments, shares, follows, watch` (average watch, seconds) and `end` (% to the end). Instagram's `follows` and `watch` stay in `e.ig` with `skip` and `saves`. Read any of them with `metOf(e, platform | 'all', key)`: null = not typed. `all` = the sum; `watch` and `end` = averaged by views. Snapshots (`e.checks`) now keep `ig` too.
+- **Correlation** (`svrStats`, `spearman`): Spearman per score with views and with shares, per platform or all; each cell needs 10 reels (`SVR_MIN`) with both numbers, otherwise it says how many more. "clear" = |r| at least 1.96 / sqrt(n - 1), else "could be luck".
+- **Audit prompt** (`auditLearn`): the account's best and weakest reels (up to 3 each, title, first line, numbers), never the reel being judged, and from 10 reels the measured links. Advice only, never a gate.
+
 ## Reel length (script only, not the render)
 - `e.len` in seconds, 15-180 (the Reels/Shorts limit); a reel without it is **Standard**: `lengthRule(e)` then gives `LEN_STD` (about 40-55 seconds, 100-135 spoken words). Every length is a target in seconds and words only; the writer chooses the lines and the cast. Not in `renderKey`.
 - `lenPlan(L, ab)` turns seconds into beats, words and cast with the same numbers as `secondsOf` (3.8 words a second, 0.28 s per line, 0.5 s pause before the punchline, end tail), so the target and the shown estimate agree: about 8 words a line, a ±10 % window.
