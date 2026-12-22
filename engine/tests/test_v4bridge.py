@@ -223,10 +223,31 @@ class Stage(unittest.TestCase):
         self.assertNotIn("also", beats[2])
 
     def test_the_scripts_own_move_wins(self):
-        beats = [pb("ray", move=1.4), pb("max"), pb("bibi", "walk_in", also=[{"who": "max", "move": -1.4}])]
+        beats = [pb("ray", move=-1.4), pb("max"), pb("bibi", "walk_in", also=[{"who": "max", "move": -0.4}])]
         _, out, _ = v4bridge.stage_plan([{"id": i} for i in ("ray", "max", "bibi")], beats)
-        self.assertEqual(out[0]["move"], 1.4)
-        self.assertEqual([a for a in out[2]["also"] if a["who"] == "max"], [{"who": "max", "move": -1.4}])
+        self.assertEqual(out[0]["move"], -1.4)
+        self.assertEqual([a for a in out[2]["also"] if a["who"] == "max"], [{"who": "max", "move": -0.4}])
+
+    def test_a_move_onto_someone_stops_beside_them(self):
+        # "The 3PM Pigeon" 2026-12-22: Vince stands at -0.8, the script sent Dot to -0.8, -0.7, -0.6 and -0.2:
+        # the two cards stood inside each other for most of the reel
+        beats = [pb("vince", also=[{"who": "dot", "move": -0.8, "look": "other"}]), pb("dot"), pb("vince"),
+                 pb("dot", move=-0.7), pb("vince", also=[{"who": "dot", "move": -0.6}]), pb("vince", move=1.3),
+                 pb("vince", also=[{"who": "dot", "move": -0.2}])]
+        marks, out, where = v4bridge.stage_plan([{"id": "vince"}, {"id": "dot"}], beats)
+        self.assertEqual((marks["vince"], marks["dot"]), (-0.8, 0.8))
+        self.assertGreaterEqual(spacing(where), 0.85 - 1e-9)
+        self.assertAlmostEqual(out[0]["also"][0]["move"], 0.05)  # walks up to him and stops at his side
+        self.assertEqual(out[0]["also"][0]["look"], "other")
+        # two moving in the same beat are checked against where the other ends: a swap of sides is kept
+        swap = [pb("vince", move=0.6, also=[{"who": "dot", "move": -0.9}]), pb("dot")]
+        _, out3, where3 = v4bridge.stage_plan([{"id": "vince"}, {"id": "dot"}], swap)
+        self.assertEqual((out3[0]["move"], out3[0]["also"][0]["move"]), (0.6, -0.9))
+        self.assertGreaterEqual(spacing(where3), 0.85 - 1e-9)
+        # a move that is already clear is kept as written
+        free = [pb("vince"), pb("dot", move=1.4)]
+        _, out2, _ = v4bridge.stage_plan([{"id": "vince"}, {"id": "dot"}], free)
+        self.assertEqual(out2[1]["move"], 1.4)
 
     def test_five_on_stage_is_stopped_with_the_line_number(self):
         beats = [pb(c["id"]) for c in self.CAST6[:5]]

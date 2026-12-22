@@ -271,6 +271,29 @@ def on_stage(ids, beats):
     return out
 
 
+GAP = 0.85  # metres between two people on stage: closer and the cards stand inside each other
+STRIP = 1.6  # the outer places of four on stage
+
+
+def clear_of(p, x, at, on, start=None):
+    """Where p really stops when the script sends them to x: x itself if nobody on stage stands (or ends this beat,
+    `at`) within GAP of it, else beside the nearest one on the side p aims for (or comes from), inside the strip.
+    The script's move is kept whenever it is clear ("The 3PM Pigeon", 2026-12-22: Dot was sent onto Vince's spot
+    and they stood in each other)."""
+    others = [at[q] for q in on if q != p and at.get(q) is not None]
+    for _ in range(2 * len(others) + 1):
+        clash = [o for o in others if abs(o - x) < GAP - 1e-9]
+        if not clash:
+            return round(x, 3)
+        o = min(clash, key=lambda o: abs(o - x))
+        d = (1 if x > o else -1) if abs(x - o) > 1e-9 else (1 if (start if start is not None else x) >= o else -1)
+        cand = o + d * GAP
+        if abs(cand) > STRIP + 1e-9:
+            cand = o - d * GAP
+        x = cand
+    return round(start, 3) if start is not None else round(x, 3)  # no free spot: stay where they are
+
+
 def stage_plan(cast, beats):
     """Places for engine v4. Returns (marks {id: x}, beats with the extra walks, where {id: x} after each beat).
     Raises a clear error when a beat would put more than MAX_ON_STAGE people on stage.
@@ -333,13 +356,22 @@ def stage_plan(cast, beats):
                         a["move"] = round(x, 3)
                 pos[p] = x
         prev = s
+        # everyone told to move in this beat moves at the same time: check each one against where the others END
+        goal = {k: pos.get(k) for k in pos}
         if spk and b.get("move") is not None:
-            pos[spk] = float(b["move"])
+            goal[spk] = float(b["move"])
+        for a in b["also"]:
+            if a.get("action") != "walk_out" and a.get("move") is not None:
+                goal[a["who"]] = float(a["move"])
+        if spk and b.get("move") is not None:
+            b["move"] = clear_of(spk, float(b["move"]), goal, s, pos.get(spk))
+            goal[spk] = pos[spk] = float(b["move"])
         for a in b["also"]:
             if a.get("action") == "walk_out":
                 pos[a["who"]], side[a["who"]] = None, -1 if (pos.get(a["who"]) or 0) < 0 else 1
             elif a.get("move") is not None:
-                pos[a["who"]] = float(a["move"])
+                a["move"] = clear_of(a["who"], float(a["move"]), goal, s, pos.get(a["who"]))
+                goal[a["who"]] = pos[a["who"]] = float(a["move"])
         where.append({p: pos[p] for p in s if pos.get(p) is not None})
         if spk and b.get("action") == "walk_out":
             pos[spk], side[spk] = None, -1 if (pos.get(spk) or 0) < 0 else 1
