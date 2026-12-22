@@ -158,16 +158,20 @@ const paintStyledEye = (ctx: CanvasRenderingContext2D, line: string, eye: Eye, s
   if (eye === 'wedge') return paintStyledEye(ctx, line, s < 0 ? 'dot' : 'shut', s, st);
   if (eye === 'shut' || eye === 'line' || eye === 'arc') return paintEye(ctx, line, eye, s);
   const x = s * EX;
-  const cover = st.lids === 'droopy' ? 0.5 : st.lids === 'heavy' ? 0.32 : 0;
-  const top = EY + 1 - 15;
-  const lidY = top + 30 * cover;
+  // wide-open eyes (scared, shock, surprised): the same whites and veins in a bigger round eye, the lids pulled up
+  // so the small pupil shows
+  const wide = eye === 'ring';
+  const cover = st.lids === 'droopy' ? (wide ? 0.27 : 0.5) : st.lids === 'heavy' ? (wide ? 0.18 : 0.32) : 0;
+  const top = wide ? EY - 18.5 : EY + 1 - 15;
+  const lidY = top + (wide ? 37 : 30) * cover;
   // a droopy lid sags toward the outer corner
   const sag = st.lids === 'droopy' ? 5 : 0;
   const lid = () => {
     ctx.moveTo(x - s * 19, lidY - sag * 0.4);
     ctx.quadraticCurveTo(x, lidY - 3, x + s * 19, lidY + sag);
   };
-  const almond = () => ctx.ellipse(x, EY + 1, 17, 15, 0, 0, Math.PI * 2);
+  const almond = () => (wide ? ctx.arc(x, EY, 18.5, 0, Math.PI * 2) : ctx.ellipse(x, EY + 1, 17, 15, 0, 0, Math.PI * 2));
+  const whites = st.whites ?? (wide ? '#ffffff' : undefined);
   const pupil = st.pupil ?? line;
   ctx.save();
   if (cover) {
@@ -178,8 +182,8 @@ const paintStyledEye = (ctx: CanvasRenderingContext2D, line: string, eye: Eye, s
     ctx.closePath();
     ctx.clip();
   }
-  if (st.whites) {
-    ctx.fillStyle = st.whites;
+  if (whites) {
+    ctx.fillStyle = whites;
     ctx.beginPath();
     almond();
     ctx.fill();
@@ -198,14 +202,14 @@ const paintStyledEye = (ctx: CanvasRenderingContext2D, line: string, eye: Eye, s
     ctx.shadowBlur = 16;
   }
   // with whites, the solid half eyes become round pupils, so the whites show around them
-  if (st.whites && (eye === 'half' || eye === 'low')) {
+  if (wide || (st.whites && (eye === 'half' || eye === 'low'))) {
     ctx.fillStyle = pupil;
     ctx.beginPath();
-    ctx.arc(x, EY + 3, 9.5, 0, Math.PI * 2);
+    ctx.arc(x, wide ? EY : EY + 3, wide ? 6 : 9.5, 0, Math.PI * 2);
     ctx.fill();
   } else paintEye(ctx, pupil, eye, s);
   ctx.shadowBlur = 0;
-  if (st.whites) stroke(ctx, almond, line, 4);
+  if (whites) stroke(ctx, almond, line, wide ? 5 : 4);
   ctx.restore();
   if (cover) stroke(ctx, lid, line, 6.5);
 };

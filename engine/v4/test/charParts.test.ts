@@ -238,3 +238,23 @@ test('the thug proof sheet character paints in every mood and gesture without fa
   expect(log).not.toHaveBeenCalled();
   log.mockRestore();
 });
+
+test('wide-open eyes (scared, shock, surprised) keep the eye style: its whites, veins and a pupil the lids do not hide', () => {
+  for (const mood of ['scared', 'shock', 'surprised'] as const) {
+    const fills = (spec: CharSpec) => {
+      const { ctx } = fakeCtx();
+      const out: unknown[] = [];
+      const lines: unknown[] = [];
+      (ctx as unknown as Record<string, unknown>).fill = () => out.push(ctx.fillStyle);
+      (ctx as unknown as Record<string, unknown>).stroke = () => lines.push(ctx.strokeStyle);
+      paintChar(ctx, spec, REST, { ...NEUTRAL, mood }, { side: -1 }, 'w');
+      return { out, lines };
+    };
+    const styled = fills({ ...plain, eye_style: { whites: '#f3b0a6', pupil: '#ff2a2a', lids: 'droopy', veins: true } });
+    expect(styled.out.filter((c) => c === '#f3b0a6')).toHaveLength(2);
+    expect(styled.out.filter((c) => c === '#ff2a2a')).toHaveLength(2);
+    expect(styled.lines.filter((c) => c === '#d0342c')).toHaveLength(2);
+    // no plain white disc over the coloured whites
+    expect(styled.out.filter((c) => c === '#ffffff').length).toBe(fills(plain).out.filter((c) => c === '#ffffff').length - 2);
+  }
+});
