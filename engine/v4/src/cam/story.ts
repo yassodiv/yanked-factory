@@ -111,10 +111,16 @@ export const STORY: Record<string, StoryIdea> = {
   } },
   // one part up close: the face, or (every other time, on something with wheels) the front wheel
   closeobj: { lag: 0.35, ease: true, make: (s, side, n) => {
-    const guess = around(s.p, side * 15, 2, s.h * 0.5);
-    const pt = (n % 2 && s.wheel ? s.low : s.face)(guess);
-    const at = (ang: number, l: number): V3 => [pt[0] + Math.sin(ang * DEG) * l, Math.max(0.3, pt[1] + 0.1), pt[2] + Math.cos(ang * DEG) * l];
-    return { keys: [{ pos: at(side * 18, 1.95), target: pt, fovV: 52, ap: 12 }, { pos: at(side * 10, 1.65), target: pt, fovV: 52, ap: 13 }], focus: pt };
+    // the card turns to face the camera and its face goes with it, so the camera stands on a line from the hero's
+    // middle and aims at the part as seen from there (2026-12-22: placed round the part it filmed the hero's back)
+    const part = n % 2 && s.wheel ? s.low : s.face;
+    const key = (ang: number, l: number): RawKey => {
+      const pt = part(around(s.p, ang, 2, s.h * 0.5));
+      const off = Math.hypot(pt[0] - s.p[0], pt[2] - s.p[2]);
+      return { pos: around(s.p, ang, Math.max(Math.sqrt(Math.max(0, l * l - off * off)), off * 1.1), Math.max(0.3, pt[1] + 0.1)), target: pt, fovV: 52, ap: 12 };
+    };
+    const [a, b] = [key(side * 18, 1.95), key(side * 10, 1.65)];
+    return { keys: [a, b], focus: b.target };
   } },
   // round the hero, about 40 degrees
   orbithero: { long: true, lag: 0.3, ease: true, make: (s, side) => {

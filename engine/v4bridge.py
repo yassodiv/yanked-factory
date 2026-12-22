@@ -158,8 +158,23 @@ def hero_of(job, cast):
             out[k] = num(h[k])
     keys = [p for p in h.get("path") or [] if isinstance(p, dict)]
     if keys:
-        out["path"] = sorted(({"t": max(0.0, num(p.get("t"))), "x": num(p.get("x")), "z": num(p.get("z"))} for p in keys), key=lambda p: p["t"])
+        out["path"] = sorted(({"t": max(0.0, num(p.get("t"))), "x": num(p.get("x")), "z": num(p.get("z")),
+                               **({"beat": int(p["beat"])} if num(p.get("beat")) >= 1 else {})} for p in keys), key=lambda p: p["t"])
     return out, cast
+
+
+def hero_on_beats(hero, starts, total):
+    """Path keys with "beat" (1 = the first line) are reached when that line really starts; one past the last line = the
+    end of the reel. The app only guesses "t" from the word count, and real voices drift from it by seconds.
+    starts = the start of each line in seconds. "beat" is dropped: the timeline has t, x, z only."""
+    if not hero or not any("beat" in p for p in hero.get("path") or []):
+        return hero
+    at = [*starts, total]
+    keys = {}
+    for p in hero["path"]:
+        t = at[min(p["beat"], len(at)) - 1] if "beat" in p else p["t"]
+        keys[t] = {"t": t, "x": p["x"], "z": p["z"]}
+    return {**hero, "path": [keys[t] for t in sorted(keys)]}
 
 
 def build_timeline(job, sbeats, total, nfr, cast, quality, hero=None):

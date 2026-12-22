@@ -4,7 +4,7 @@ import { planActing } from '../src/act/plan';
 import { type CamKey, camAt, planCamera } from '../src/cam/plan';
 import { MAX_PITCH, STORY, STORY_LONG } from '../src/cam/story';
 import { SET_INFO } from '../src/sets/data';
-import { heroAt, heroFacing, heroScale, heroSize } from '../src/story/hero';
+import { heroAt, heroFacing, heroPoint, heroScale, heroSize } from '../src/story/hero';
 import { type BeatV4, EMPTY, type HeroV4, type Timeline } from '../src/timeline';
 
 const monster = JSON.parse(readFileSync('fixtures/things/monster.json', 'utf8'));
@@ -100,6 +100,9 @@ test.each(Object.keys(STORY))('%s: never under the ground, inside the open bound
           // one part up close: what it looks at is on the hero
           expect(Math.hypot(c.target[0] - h.x, c.target[2] - h.z)).toBeLessThan(size.w / 2 + 0.3);
           expect(c.target[1]).toBeGreaterThan(0);
+          // and it is the face (or the wheel) as this camera sees it, not where it would be for another camera
+          const seen = [size.face, size.low].map(([x, y]) => heroPoint(h, c.pos, x, y, size.view));
+          if (!path) expect(Math.min(...seen.map((q) => Math.hypot(...q.map((v, i) => v - c.target[i]))))).toBeLessThan(0.25);
           expect(c.target[1]).toBeLessThan(size.h);
           expect(Math.hypot(...c.pos.map((v, i) => v - c.target[i]))).toBeLessThan(2.1);
         } else {

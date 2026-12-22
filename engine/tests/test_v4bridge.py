@@ -344,6 +344,14 @@ class Story(unittest.TestCase):
             self.assertIn(said, str(e.exception), hero)
         self.assertEqual(v4bridge.hero_of({}, [{"id": "max"}]), (None, [{"id": "max"}]))
 
+    def test_hero_moves_start_with_the_spoken_lines(self):
+        h, _ = v4bridge.hero_of({"hero": {"thing": "monster", "path": [
+            {"t": 2, "x": 1, "z": -4, "beat": 2}, {"t": 5, "x": 2, "z": -4, "beat": 3}, {"t": 9, "x": 3, "z": -4, "beat": 4}]}}, [])
+        out = v4bridge.hero_on_beats(h, [0.1, 3.3, 7.7], 11.0)
+        self.assertEqual(out["path"], [{"t": 3.3, "x": 1, "z": -4}, {"t": 7.7, "x": 2, "z": -4}, {"t": 11.0, "x": 3, "z": -4}])
+        old, _ = v4bridge.hero_of({"hero": {"thing": "monster", "path": [{"t": 2, "x": 1, "z": -4}]}}, [])
+        self.assertIs(v4bridge.hero_on_beats(old, [0.1], 3.0), old)
+
 
 if __name__ == "__main__":
     unittest.main()

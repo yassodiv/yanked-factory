@@ -94,6 +94,17 @@ Asked by Yasser 2026-12-21. Code: the `QUEUE TAB` section of the script (`render
 ## Removed 2026-12-20
 The v3 story format and narrator (a new story mode came back 2026-12-22), the Blender engine choice, grey draft, portraits on disk, the station board, Today and Inbox. The old page is in git (before build `b1797780000`); the old data is in `backups\` on the laptop.
 
+## Story mode (2026-12-22, new direction step 4)
+The engine side is in `docs/engine-v4.md`, "Story reels". The app side:
+- **Kind** (`modeField`, `e.mode`): Sketch (default) or Story, on the Idea and Script steps and in the Queue's "Type an idea" form. An idea from the bank keeps its own kind; pasted lines with `VO:` become a story.
+- **Shots**: `CAMS` are the normal cameras, `STORY_CAMS` the seven story shots, `ALL_CAMS` both. The story shots are offered to the stager and in the camera list only for stories (names in `CAM_NAME`). `HIGH_CAMS` (aerial, top, crane) need the set `field`: elsewhere the job sends automatic and `scriptProblems` says so (not a stop). Keep the lists equal to `engine/make_job.py`.
+- **Set `field`** ("Open field"): light only day, golden or night (`FIELD_MOODS`).
+- **Narrator's voice** `e.narrator {voice, speed}`: saved only when it is not the engine's default (`NARR_DEF`, am_onyx 1.05); `narrField` on the Script step has the voice, the speed and Hear (laptop only).
+- **Hero** `e.hero {id, h, x, z, path: [{beat, x, z}]}`: a thing in the reel's cast (a cast member or a guest). Path keys name the line that is starting (number of lines + 1 = the end), so the moves stay with the script; `heroJob` sends each key with its `beat` and a guess in seconds (`lineStarts`, the same estimate as `secondsOf`); the engine uses the real start of the spoken line (`v4bridge.hero_on_beats`). `fixHero` clamps (height 1-9 m, 2-60 m behind the people); `setHero` also sets the field and adds it to the cast. `heroOf(e)` is null outside the field or when it is not in the cast: then the thing stands on stage as usual. The hero is not counted by `stageOf`, and `fixBeats` removes it from `show` and `also`. A hero with lines is a red problem with a button that makes it an ordinary character; when Claude gives the hero lines, staging keeps the lines and drops the hero. Edited on the Cast step (`heroField`).
+- **Prompts**: `STORY_BRIEF` (narrator lines, story shots, hero) goes only to the stager of a story and the chat assistant. `STORY_KINDS` in the idea prompts: a true weird story or how something works (with a `facts` field to check, saved in the idea and in the reel's notes), or an original monster story; "Let Claude write it" can ask for either one.
+- **Job**: `format: "story"` and `narrator` when there are narrator lines, `hero` when there is one; other reels send the same job as before. `renderKey` gets the hero, and the narrator only when it is not the default, so older keys stay the same.
+- Claude's tool `update_reel` takes `narrator` and `hero`.
+
 ## Reel length (script only, not the render)
 - `e.len` in seconds, 15-180 (the Reels/Shorts limit); a reel without it is **Standard**: `lengthRule(e)` then gives `LEN_STD` (about 40-55 seconds, 100-135 spoken words). Every length is a target in seconds and words only; the writer chooses the lines and the cast. Not in `renderKey`.
 - `lenPlan(L, ab)` turns seconds into beats, words and cast with the same numbers as `secondsOf` (3.8 words a second, 0.28 s per line, 0.5 s pause before the punchline, end tail), so the target and the shown estimate agree: about 8 words a line, a ±10 % window.

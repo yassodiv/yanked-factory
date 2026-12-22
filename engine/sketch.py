@@ -517,12 +517,13 @@ def main():
     sbeats[-1]["f1"] = nfr
 
     if v4:
-        from v4bridge import V4_DIR, build_timeline, run_node
+        from v4bridge import V4_DIR, build_timeline, hero_on_beats, run_node
         from words import word_times
 
         say("STEP", "Timing every word")
         for e in sbeats:
             e["words"] = word_times(e["clip"], SR, e["say"]) if e["clip"] is not None else []
+        hero = hero_on_beats(hero, [e["t0"] for e in sbeats], total)  # its moves start with the lines as really spoken
         tlp = os.path.join(work, "timeline.json")
         with open(tlp, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(build_timeline(job, sbeats, total, nfr, cast, job.get("quality"), hero), fh, ensure_ascii=False)
