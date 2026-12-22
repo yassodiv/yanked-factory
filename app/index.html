@@ -60,7 +60,7 @@ fieldset:disabled input,fieldset:disabled textarea,fieldset:disabled select{back
 .nb-short{display:none}
 .logo,.nav button{flex:none}
 @media(min-width:821px) and (max-width:1180px){.top .wrap{gap:8px 12px}.nav{gap:2px}.nav button{padding:6px 10px;font-size:16px}#status{flex:0 1 auto;min-width:0;max-width:190px;font-size:13px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}}
-@media(max-width:480px){.nav{gap:2px;padding-inline:4px}.nav button{padding:6px 7px;font-size:15px;gap:4px}.nb-long{display:none}.nb-short{display:inline}.cnt{min-width:20px;padding:0 5px;line-height:20px;font-size:12px}}
+@media(max-width:480px){.nav{gap:2px;padding-inline:4px}.nav button{padding:6px 5px;font-size:15px;gap:4px;position:relative}.nb-long{display:none}.nb-short{display:inline}.cnt{min-width:20px;padding:0 5px;line-height:20px;font-size:12px}.nav .cnt{position:absolute;top:-4px;right:-6px;pointer-events:none}}
 .subs{display:flex;flex-wrap:wrap;gap:8px;padding-top:22px}
 .subs:empty{display:none}
 .subs .b[aria-current=page]{background:var(--ink);color:#fff}
@@ -219,6 +219,21 @@ summary{cursor:pointer;font-weight:800;min-height:32px;padding:4px 0}
 .idea>b{display:block}.idea.used{opacity:.6}
 .qrow,.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .qrow small,.hrow small,.todo small{display:block;color:var(--dim);font-size:14px}
+/* Queue tab */
+.qbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.qbar p{margin:0}
+.qitem{background:var(--p);border:var(--edge);border-radius:18px;padding:12px 14px;margin-bottom:12px}
+.qitem.him{border-color:var(--go);box-shadow:0 0 0 2px var(--go) inset}
+.qtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:start}
+.qtop .qt{font:400 20px/1.15 var(--disp);display:block;overflow-wrap:anywhere;margin-bottom:4px}
+.qtop p{margin:4px 0 0}
+.qord{display:flex;gap:4px}.qord .b{min-width:44px;padding:4px 8px}
+.qlines{white-space:pre-wrap;background:var(--p2);border-radius:12px;padding:10px 12px;margin:6px 0 0;font-size:15px}
+.qpick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:2px solid var(--p2);cursor:pointer}
+.qpick:first-child{border-top:0}.qpick input{width:22px;height:22px;margin-top:2px}
+.qpicks{max-height:340px;overflow:auto;margin-top:8px}
+.qitem .acts .b{flex:0 1 auto}
+@media(max-width:620px){.qtop{grid-template-columns:minmax(0,1fr) auto}.qtop .heads{grid-column:1/-1}}
 .hrow.cur{background:#d3f7e2}.hist{display:grid}
 .tcard h3{margin-bottom:6px}.tcard p{margin:4px 0}
 .tlist{display:grid}.tlist div{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,160px);gap:10px;padding:7px 0;border-bottom:2px solid var(--p2)}
@@ -300,10 +315,11 @@ main[inert]{opacity:.55}
   <div class="logo">Yanked Factory</div>
   <nav class="nav" aria-label="Sections">
     <button data-go="make" aria-current="page">Produce</button>
+    <button data-go="queue">Queue<span class="cnt hide" id="cntQueue"></span></button>
     <button data-go="reels">Reels<span class="cnt hide" id="cntReels"></span></button>
     <button data-go="chars">Cast</button>
     <button data-go="notes" title="Notebooks"><span class="nb-long">Notebooks</span><span class="nb-short">Notes</span></button>
-    <button data-go="ideas" data-group="more">More<span class="cnt hide" id="cntQ"></span></button>
+    <button data-go="ideas" data-group="more">More</button>
   </nav>
   <span id="status">Starting…</span>
   <button class="b s" id="install" hidden>Install as app</button>
@@ -326,6 +342,9 @@ main[inert]{opacity:.55}
   </div>
   <div id="bench" class="hide"></div>
 </div></section></div>
+
+<!-- ================= QUEUE ================= -->
+<div id="v-queue" class="hide"><section class="band view"><div class="wrap" id="qBox"></div></section></div>
 
 <!-- ================= REELS ================= -->
 <div id="v-reels" class="hide"><section class="band view"><div class="wrap" id="reelsBody"></div></section></div>
@@ -410,7 +429,7 @@ main[inert]{opacity:.55}
    </div>
    <div class="card">
     <h3>Render queue</h3>
-    <p class="dim">One reel renders at a time on this laptop. Keep the app open.</p>
+    <p class="dim">One reel renders at a time on this laptop. Keep the app open. Scripts, approvals and renders of many reels in a row live in the <button type="button" class="b s" data-go="queue">Queue tab</button></p>
     <div id="qList"></div><div id="qFailed"></div>
     <div class="acts"><button class="b s" id="qWaiting">Queue every reel waiting to render</button><button class="b s" id="qClear">Clear the queue</button></div>
    </div>
@@ -2863,14 +2882,14 @@ function auditHtml(e){const a=e.audit;if(!a||!a.scores)return '';const old=a.key
  ${(a.notes||[]).map(t=>`<p>${esc(t)}</p>`).join('')}
  ${a.fix?`<div class="note"><b>Better line ${esc(a.fix.beat)}, ${esc(nameOf(a.fix.who,e))}:</b> ${esc(a.fix.say)} <button class="b s" data-do="audfix" ${a.fixed||old?'disabled':''}>${a.fixed?'Used':'Use it'}</button></div>`:''}</div>`}
 /* ---------- pages ---------- */
-const PAGES={make:['make'],reels:['reels'],plat:['plat'],lib:['lib'],chars:['chars'],notes:['notes'],ideas:['ideas','trends'],magic:['magic'],biz:['biz','road'],upd:['upd','use']};
+const PAGES={make:['make'],queue:['queue'],reels:['reels'],plat:['plat'],lib:['lib'],chars:['chars'],notes:['notes'],ideas:['ideas','trends'],magic:['magic'],biz:['biz','road'],upd:['upd','use']};
 const SUBS={reels:[['reels','All reels'],['plat','Numbers'],['lib','Video files']],more:[['ideas','Ideas and trends'],['magic','Autopilot'],['biz','Business'],['upd','App and usage']]};
 const pageOf=v=>PAGES[v]?v:Object.keys(PAGES).find(k=>PAGES[k].includes(v))||'make';
 const groupOf=p=>Object.keys(SUBS).find(g=>SUBS[g].some(x=>x[0]===p))||p;
 const on=v=>PAGES[view].includes(v);
 function renderTop(){const n=waiting().length+readyToPost().length+dueChecks().filter(d=>d.late).length;
  $('cntReels').textContent=n;$('cntReels').classList.toggle('hide',!n);
- $('cntQ').textContent=queue.length;$('cntQ').classList.toggle('hide',!queue.length);$('cntQ').title='Reels in the render queue';
+ let qn=0;try{qn=qLoaded()?qNeeds().length:0}catch(x){}$('cntQueue').textContent=qn;$('cntQueue').classList.toggle('hide',!qn);$('cntQueue').title=qn+' in the Queue need you';qKick();
  if(desktop&&desktop.app&&renderTop.badge!==n){renderTop.badge=n;try{desktop.app.dock.setBadge(n?String(n):'').catch(()=>{})}catch(e){}}}
 function go(v,keep){view=pageOf(v);const g=groupOf(view);
  document.querySelectorAll('.nav button').forEach(b=>(b.dataset.group||b.dataset.go)===g?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -2880,10 +2899,10 @@ function go(v,keep){view=pageOf(v);const g=groupOf(view);
  if(view==='make'&&!keep)sel=null;renderView();
  const at=v!==view&&$('v-'+v);if(at)at.scrollIntoView();else window.scrollTo({top:0})}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b)go(b.dataset.go)});
-const VIEW={make:()=>renderBench(true),reels:()=>renderReels(),plat:()=>renderPlat(),lib:()=>renderLib(),chars:()=>renderChars(),ideas:()=>renderIdeas(),trends:()=>renderTrends(),magic:()=>renderMagic(),biz:()=>renderBiz(),road:()=>renderRoad(),upd:()=>renderHist(),use:()=>renderUse(),notes:()=>renderNotes()};
+const VIEW={make:()=>renderBench(true),reels:()=>renderReels(),plat:()=>renderPlat(),lib:()=>renderLib(),chars:()=>renderChars(),ideas:()=>renderIdeas(),trends:()=>renderTrends(),magic:()=>renderMagic(),biz:()=>renderBiz(),road:()=>renderRoad(),upd:()=>renderHist(),use:()=>renderUse(),notes:()=>renderNotes(),queue:()=>renderQ()};
 function renderView(){renderTop();PAGES[view].forEach(v=>VIEW[v]())}
 /* after data changed: never under someone's typing */
-function renderAll(){renderTop();if(view==='make'){if(!sel)renderStart();else if(typing()||benchChanging)benchLate=true;else renderBench()}else if(!typing()&&!on('lib')&&!on('upd'))PAGES[view].forEach(v=>VIEW[v]())}
+function renderAll(){renderTop();if(view==='make'){if(!sel)renderStart();else if(typing()||benchChanging)benchLate=true;else renderBench()}else if(!typing()&&!on('lib')&&!on('upd'))PAGES[view].forEach(v=>VIEW[v]());else if(view==='queue')lateQ=true}
 
 /* ---------- PRODUCE: start page ---------- */
 const IDEA_RULES=`Each idea is ONE everyday situation people live through (parking, a phone, a bill, a boss, a sister, a queue) that is understood with the sound off; trouble grows where the viewer can see it and the character causes the fall. 2 cast members, 3 at most. No wordplay-only jokes, no concept that needs explaining. Sets: ${SETS.map(s=>s[0]).join(', ')}.`;
@@ -3004,7 +3023,7 @@ cast(e,back){const ids=(e.cast||[]).filter(id=>whoIs(id,e)),st=stageOf(e),talks=
  <div class="grid2" style="margin-top:16px"><div class="fld"><label for="f-mood">Light</label><select id="f-mood" data-f="mood">${opt('',e.mood||'',"The set's own light")}${MOODS.map(([v,l])=>opt(v,e.mood||'',l)).join('')}</select></div><div class="fld"><label for="f-music">Music</label><select id="f-music" data-f="music">${opt('',e.music||'','Automatic')}${MUSICS.map(([v,l])=>opt(v,e.music||'',l)).join('')}</select></div></div>
  <details data-open="props"><summary>Extra props (${props.length} of 6)</summary><div class="chips" style="margin:8px 0">${props.map((p,i)=>`<span class="chip">${esc(lb(p.name))}, ${p.x<-0.8?'left':p.x>0.8?'right':'middle'} <button class="x" data-do="rmProp" data-i="${i}" aria-label="Remove ${esc(lb(p.name))}">✕</button></span>`).join('')||'<span class="dim">The set already has its own furniture.</span>'}</div><div class="acts" style="margin-top:0"><select id="propName" aria-label="Prop" style="width:auto">${PROPS.map(p=>opt(p,'',lb(p))).join('')}</select><select id="propX" aria-label="Where" style="width:auto"><option value="-2.6">left</option><option value="0">middle</option><option value="2.6">right</option></select><button class="b s" data-do="addProp" ${props.length>=6?'disabled':''}>Add</button></div></details>
  ${back?'':`<div class="acts"><button class="b s" data-do="newChar">Design a new character</button>${local()?`<button class="b s" data-do="still" ${running(e)?'disabled':''}>See one picture first</button>`:''}</div><div id="stillOut">${stills[e.id]?`<img alt="One picture from the reel" src="${stills[e.id]}" style="width:min(300px,100%);border-radius:18px;margin-top:12px;display:block">`:''}</div>`}`),
- bar:back?lookBack(e,'the cast or the set'):bar(e,!ids.length?'<b class="err">Pick at least one character.</b>':st.over?`<b class="err">Line ${st.over.i+1} would put ${st.over.n} people on stage at once.</b> At most ${STAGE_MAX} fit: go back to the script and fix the stage.`:st.max>3?`<b>${st.max} people on stage at once is the most that fits.</b> It reads best with 2 or 3. You can still approve it.`:`<b>${ids.map(id=>esc(nameOf(id,e))).join(', ')}</b> in the ${esc((SETS.find(s=>s[0]===set)||['',''])[1].toLowerCase())}. ${local()?'Approve it and the render starts.':'Approve it and you go to the render.'}`,[local()?'Approve and render':'Approve the cast','okCast',!ids.length||!!st.over||running(e)],'<div class="acts" style="margin-top:0"><button class="b s" data-do="toScript">Go back to the script</button></div>')}},
+ bar:back?lookBack(e,'the cast or the set'):bar(e,!ids.length?'<b class="err">Pick at least one character.</b>':st.over?`<b class="err">Line ${st.over.i+1} would put ${st.over.n} people on stage at once.</b> At most ${STAGE_MAX} fit: go back to the script and fix the stage.`:st.max>3?`<b>${st.max} people on stage at once is the most that fits.</b> It reads best with 2 or 3. You can still approve it.`:`<b>${ids.map(id=>esc(nameOf(id,e))).join(', ')}</b> in the ${esc((SETS.find(s=>s[0]===set)||['',''])[1].toLowerCase())}. ${inQ(e)?'Approve it and it renders from the Queue, one at a time.':local()?'Approve it and the render starts.':'Approve it and you go to the render.'}`,[local()&&!inQ(e)?'Approve and render':'Approve the cast','okCast',!ids.length||!!st.over||running(e)],'<div class="acts" style="margin-top:0"><button class="b s" data-do="toScript">Go back to the script</button></div>')}},
 
 render(e,back){const r=e.render||{},R=renders[e.id],run=running(e),q=queued(e),old=staleFinal(e),done=finalReady(e)&&!old;
  if(back||(done&&!run&&!q)){const ticked=QC.filter(([k])=>(e.qc||{})[k]).length;
@@ -3051,6 +3070,11 @@ Earlier reels: ${list().filter(x=>x.id!==e.id).map(x=>x.title).join('; ')||'none
 Competitor lessons: ${noteDigest()}
 Current: ${factsOf(e)}`,o,true,'complex','idea');const c=live(e);if(!r||!c)return false;['title','premise','twist','hook','hookTitle'].forEach(k=>{if(r[k])c[k]=String(r[k])});fixTitle(c);c.spine='';c.ideaChanged=!!(c.beats||[]).length;await put(c);tell(o,r.why||'Updated.');return true}
 
+/* the Script and Cast approvals: the same checks and the same fields in Produce and in the Queue, so the two never disagree */
+const scriptBlock=e=>{const p=scriptProblems(e).find(x=>x[1]);return p?p[0]:''};
+function approveScript(e){everyoneIn(e);e.auto=false;e.ideaChanged=false;e.stage='cast'}
+const castBlock=e=>{const st=stageOf(e);return !castOf(e).length?'Pick at least one character first.':st.over?`Line ${st.over.i+1} would put ${st.over.n} people on stage at once. Fix the stage in the script first.`:running(e)?'Wait for the picture to finish.':''};
+function approveCast(e){e.stage='render'}
 const DO={
  home(){sel=null;renderBench(true);window.scrollTo({top:0})},
  del(e,b){if(sure(b,'Tap again to delete'))delEp(e.id)},
@@ -3071,7 +3095,7 @@ const DO={
  chardef:e=>{setCharsDef(!!e.newChars);renderBench(true);toast(charsDef()?'New reels may get new characters':'New reels use only your cast')},
  stageFix(e){if(posted(e)||SI[stepOf(e)]>SI.script)return;const n=stageFix(e);put(e);renderBench(true);toast(stageOf(e).over?'It could not be fixed by itself. Change who walks in or out by hand (Acting and camera).':`Fixed: ${n} line${n>1?'s':''} now walk in or out, so no more than 4 stand there at once`)},
  ownScript(e){const B=parseScript(typed('ownScript'),e);if(!B.length){toast('Write or paste the lines first');return}e.beats=B;e.ideaChanged=false;delete e.lenChanged;e.cast=[];everyoneIn(e);$('ownScript').value='';put(e);renderBench(true)},
- okScript(e,b){if(scriptProblems(e).some(p=>p[1]))return;if(auditLow(auditOf(e))&&!sure(b,'Low audit. Approve anyway?'))return;everyoneIn(e);e.auto=false;e.ideaChanged=false;forward(e,'cast','Script approved. Now the cast.')},
+ okScript(e,b){if(scriptBlock(e))return;if(auditLow(auditOf(e))&&!sure(b,'Low audit. Approve anyway?'))return;approveScript(e);forward(e,'cast','Script approved. Now the cast.')},
  scriptNote(e){const n=needNote();if(n)work(e,'Claude is rewriting the script.',async o=>{const ch=await applyNotes(e,n,o),c=live(e);if(!ch||!c)return;reviewed(c,n,'script');await put(c);clearNote(e);tell(o,ch)})},
  scriptFresh:e=>{const n=typed('rejNote');return work(e,'Claude is writing a new script. It takes a minute or two.',async o=>{if(await writeScript(e,o,true,n))clearNote(e)})},
  toIdea:e=>backTo(e,'idea'),
@@ -3091,7 +3115,7 @@ const DO={
  newChar(e){studio.forEp=e.id;go('chars');$('dsFor').value='';$('dsPrompt').value=`A new character for the reel "${e.title}"${e.premise?': '+e.premise:''}`;$('studio').scrollIntoView({block:'start'});$('dsPrompt').focus()},
  async still(e,b){if(busyId()){toast('The laptop is rendering a reel right now. Try after it.');return}b.disabled=true;$('stillOut').textContent='Making one picture, about half a minute…';
   try{const p=await renderLocal(e,'still'),u=URL.createObjectURL(new Blob([await desktop.fs.readFile(p)],{type:'image/jpeg'}));if(stills[e.id])URL.revokeObjectURL(stills[e.id]);stills[e.id]=u}catch(err){toast(err.message||String(err))}if(typing())benchLate=true;else renderBench()},
- okCast(e){if(!castOf(e).length||stageOf(e).over)return;if(running(e)){toast('Wait for the picture to finish');return}const go1=local()&&(!finalReady(e)||staleFinal(e));forward(e,'render',go1?'':'Cast approved. Now the render.');if(go1)DO.render(e)},
+ okCast(e){const m=castBlock(e);if(m){if(running(e))toast(m);return}const viaQ=inQ(e),go1=local()&&!viaQ&&(!finalReady(e)||staleFinal(e));approveCast(e);forward(e,'render',go1?'':viaQ?'Cast approved. It renders from the Queue, one at a time.':'Cast approved. Now the render.');if(go1)DO.render(e)},
  toScript:e=>backTo(e,'script'),
  /* render */
  render(e){startRender(e,'final').catch(err=>toast(err.message||err));renderBench(true)},
@@ -3254,6 +3278,170 @@ function paintQueue(){const Q=$('qList');if(!Q)return;
  const F=toRender().filter(e=>e.render&&e.render.error&&!queued(e)&&!running(e));
  $('qFailed').innerHTML=F.length?'<h3 style="margin:12px 0 8px">Stopped renders</h3>'+F.map(e=>`<div class="qrow"><div><b>${esc(e.title)}</b><small>${esc(e.render.error)}</small></div><button class="b s" data-qretry="${esc(e.id)}">Try again</button></div>`).join(''):''}
 setInterval(()=>{if(view==='magic'&&qBusy&&!pressing)paintQueue()},1500);
+
+/* ---------- QUEUE TAB (asked by Yasser 2026-12-21) ----------
+   An item is a reel with e.q = {at (its place in the line), from ('idea'|'typed'|'paste'|'reel'), need ('write'|'audit'|''), fresh, err, wBy, wAt},
+   so the order is saved with the reel in the database (and in the offline copy) and the phone sees the same line.
+   Every item waits for his Script approval, then his Cast approval: the same checks and fields as the Produce steps (scriptBlock/approveScript,
+   castBlock/approveCast). After both, qFeed gives the next one to the render queue above (enqueue/runQueue), one at a time, while acct.qOn
+   (Start/Pause, saved) is on; Pause lets the current render finish and takes no new one. The reel approval after a video is only his click in
+   Produce (DO.okRender), never automatic. Scripts are written by autoScript, the same function Autopilot uses. */
+const QDEV=(()=>{try{let d=localStorage.getItem('yf-dev-v4');if(!d){d=uid('d');localStorage.setItem('yf-dev-v4',d)}return d}catch(x){return uid('d')}})();
+let lateQ=false;
+const QLEASE=15*60e3;/* a script being written on another device is left to it for 15 minutes */
+const qLoaded=()=>{try{return !!offAt||(epsLoaded&&castLoaded)}catch(x){return false}};
+const inQ=e=>!!(e&&e.q&&e.kind==='sketch'&&e.stage!=='done'&&SI[stepOf(e)]<=SI.render);
+const qList=()=>list().filter(inQ).sort((a,b)=>(a.q.at||0)-(b.q.at||0));
+const qOn=()=>!!acct.qOn;
+const qElse=e=>!!(e.q.wBy&&e.q.wBy!==QDEV&&Date.now()-(e.q.wAt||0)<QLEASE);
+const qScriptStep=e=>['idea','script'].includes(stepOf(e));
+function qState(e){const r=e.render||{};
+ if(working[e.id])return ['write',working[e.id]];
+ if(qScriptStep(e)&&e.q.err)return ['fail',e.q.err];
+ if(qScriptStep(e)&&e.q.need)return ['wait',qElse(e)?'Claude is writing it on your other device':sample?'Waiting for Claude':'Waiting: open the app where Claude can write'];
+ if(qScriptStep(e))return ['script','Needs your script approval'];
+ if(stepOf(e)==='cast')return ['cast','Needs your cast approval'];
+ if(running(e))return ['render',`Rendering, ${Math.round(renders[e.id].pct)}%`];
+ if(queued(e))return ['queued','Approved, in the render line'];
+ if(finalReady(e)&&!staleFinal(e))return ['ready','Video ready: watch it and approve the reel'];
+ if(r.error)return ['fail','The render stopped'];
+ return ['queued',!local()?'Approved, renders in the laptop app':qOn()?'Approved, waiting for its turn':'Approved, waiting: press Start'];}
+const Q_HIM=['script','cast','ready','fail'];
+const qNeeds=()=>qList().filter(e=>Q_HIM.includes(qState(e)[0]));
+let qKickT=0;
+function qKick(){clearTimeout(qKickT);qKickT=setTimeout(()=>{qFeed();qWriter()},60)}
+async function qAdd(e,from,need){const at=Math.max(0,...list().filter(x=>x.q).map(x=>+x.q.at||0))+1;
+ e.q={at,from,need:need||'',added:Date.now()};if(SI[stepOf(e)]<SI.script)e.stage='script';await put(e);qKick();return e}
+/* a new reel for the Queue: the add form's Length and Characters win over the defaults newEp stamps */
+function qNewEp(f){qDraft();const e=newEp(f,true);if(lenOk(qd.len))e.len=lenOk(qd.len);else delete e.len;if(qd.newChars)e.newChars=true;else delete e.newChars;e.stage='script';return e}
+/* renders: one of the Queue's reels at a time, in its order, while Start is on */
+function qFeed(){if(!local()||!qOn()||!qLoaded())return;const L=qList();if(L.some(e=>running(e)||queued(e)))return;
+ const n=L.find(e=>stepOf(e)==='render'&&(!finalReady(e)||staleFinal(e))&&!(e.render||{}).error&&(e.beats||[]).length&&!scriptBlock(e)&&!working[e.id]);
+ if(n){try{enqueue(n,'final')}catch(x){}}}
+/* scripts: written one after another, here or on the device that started first */
+let qWriting=false;
+const qNext=()=>qList().find(e=>qScriptStep(e)&&e.q.need&&!e.q.err&&!working[e.id]&&!qElse(e)&&!posted(e));
+/* renderTop calls qKick on every redraw, so this redraws only when it wrote something (no loop) */
+async function qWriter(){if(qWriting||!sample||!qLoaded()||!qNext())return;qWriting=true;
+ try{for(let e=qNext();e;e=qNext())await qWriteOne(e)}finally{qWriting=false;renderAll()}}
+async function qWriteOne(e){const id=e.id,need=e.q.need,fresh=!!e.q.fresh,out='qo-'+id,gone=()=>{const c=eps[id];return !c||!inQ(c)||!c.q.need||!qScriptStep(c)};
+ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+ e.q={...e.q,wBy:QDEV,wAt:Date.now()};working[id]=need==='audit'?'Auditing your script…':'Writing the script…';await put(e);
+ let ok=false,msg='';
+ try{if(need==='audit'){await runAudit(e,out);ok=true}/* his own lines stay as they are; a missing audit is not a failure */
+  else ok=!!await autoScript(e,out,t=>{working[id]=cap(t);qSay(id)},gone,fresh)}
+ catch(err){msg=String(err.message||err).slice(0,200)}
+ finally{delete working[id]}
+ const c=eps[id];if(!c||!c.q)return;const q={...c.q};delete q.wBy;delete q.wAt;delete q.fresh;
+ if(ok||gone()){q.need='';q.err=''}else q.err=msg||'Claude did not send a script back. Try again.';
+ c.q=q;tell(out,'');await put(c)}
+async function qWork(e,label,fn){if(working[e.id])return;working[e.id]=label;renderAll();
+ try{await fn('qo-'+e.id)}catch(err){toast(err.message||String(err))}finally{delete working[e.id];renderAll()}}
+const qSay=id=>{const x=document.querySelector(`[data-qsay="${CSS.escape(id)}"]`),e=eps[id];if(x&&e)x.textContent=qState(e)[1]};
+/* the add form (kept in memory until it is used) */
+const qd={mode:'bank',len:null,newChars:null,pick:new Set(),idea:'',title:'',paste:'',note:{},noteOpen:'',lenNote:''};
+const qDraft=()=>{if(qd.len==null)qd.len=lenDef();if(qd.newChars==null)qd.newChars=charsDef();return qd};
+const qBank=()=>Object.values(ideas).filter(i=>i.status==='new').sort((a,b)=>(b.created||0)-(a.created||0));
+const qReels=()=>list().filter(e=>stepOf(e)==='script'&&!inQ(e)&&!posted(e)).sort((a,b)=>(b.updated||0)-(a.updated||0));
+function qAddHtml(){const d=qDraft(),B=qBank(),R=qReels(),m=qd.mode,picked=[...qd.pick].filter(id=>m==='bank'?B.some(x=>x.id===id):R.some(x=>x.id===id)).length;
+ const tab=(k,t)=>`<button type="button" class="b s" data-qa="mode" data-m="${k}" aria-pressed="${m===k}">${t}</button>`;
+ const pick=(id,title,sub,h)=>`<label class="qpick"><input type="checkbox" data-qpick="${esc(id)}" ${qd.pick.has(id)?'checked':''}><span>${h||''}<b>${esc(title)}</b>${sub?`<br><span class="dim sm">${esc(sub)}</span>`:''}</span></label>`;
+ const body=m==='bank'?(B.length?`<div class="qpicks">${B.map(x=>pick(x.id,x.title,x.premise)).join('')}</div><div class="acts"><button type="button" class="b r" data-qa="addBank" ${picked?'':'disabled'}>Add ${picked||''} to the queue</button><button type="button" class="b s" data-qa="pickAll">${picked===B.length?'Select none':'Select all'}</button></div>`:'<p class="dim">The idea bank is empty. Type an idea, or generate ideas under More.</p>')
+  :m==='typed'?`<div class="fld"><label for="qIdea">Your idea</label><textarea id="qIdea" data-qtext="idea" placeholder="One everyday situation and what goes wrong. e.g. Max parks for free in front of Bibi's lemonade stand, and she charges him by the minute">${esc(qd.idea)}</textarea></div><div class="acts"><button type="button" class="b r" data-qa="addTyped">Add to the queue</button></div>`
+  :m==='paste'?`<div class="fld"><label for="qTitle">Title (optional)</label><input id="qTitle" data-qtext="title" maxlength="120" value="${esc(qd.title)}" placeholder="e.g. Parking at the lemonade stand"></div><div class="fld"><label for="qPaste">Your script</label><textarea id="qPaste" data-qtext="paste" placeholder="One line each, with the name first:&#10;Ray: You're being replaced.&#10;Clerk-9: I am the replacement.">${esc(qd.paste)}</textarea></div><p class="dim sm" style="margin-top:0">Your lines stay as you wrote them. Claude only audits them.</p><div class="acts"><button type="button" class="b r" data-qa="addPaste">Add to the queue</button></div>`
+  :(R.length?`<div class="qpicks">${R.map(e=>pick(e.id,e.title,(e.beats||[]).length?`${e.beats.length} lines, about ${secondsOf(e)} s`:'No lines yet: Claude writes them',heads((e.cast||[]).filter(id=>whoIs(id,e)).slice(0,3),e))).join('')}</div><p class="dim sm">They keep their own length and characters. Reels that have lines keep them; the others get a script written.</p><div class="acts"><button type="button" class="b r" data-qa="addReels" ${picked?'':'disabled'}>Add ${picked||''} to the queue</button></div>`:'<p class="dim">No reel is waiting at the Script step.</p>');
+ return `<details class="card" data-open="qadd" style="margin-bottom:16px"><summary style="font:400 22px/1.2 var(--disp)">Add to the queue</summary>
+ <div class="lenpick" role="group" aria-label="What to add" style="margin:10px 0 6px">${tab('bank',`From the idea bank (${B.length})`)}${tab('typed','Type an idea')}${tab('paste','Paste a script')}${tab('reels',`Reels at the Script step (${R.length})`)}</div>
+ ${body}
+ ${m==='reels'?'':`<div style="margin-top:14px">${lenField(d,{px:'qlen'})}${charField(d,{px:'qch'})}</div>`}
+ ${!sample&&m!=='reels'?'<p class="warn sm">Claude is not available in this view: the items wait until the app is open where Claude works.</p>':''}</details>`}
+/* one row of the line */
+function qRow(e,i,n){const [k,say]=qState(e),id=e.id,B=e.beats||[],a=auditOf(e),s=secondsOf(e),L=lenOf(e),busy=!!working[id],ab=e.ending==='ab';
+ const who=[...new Set([...(e.cast||[]),...B.map(b=>b.who)])].filter(x=>whoIs(x,e));
+ const tone={script:'r',cast:'r',fail:'r',ready:'y',write:'w',wait:'w'}[k]||'';
+ const lenTxt=B.length?(L?(()=>{const p=lenPlan(L,ab);return `about ${s} s of your ${L} s ${s<p.sLo?`(${L-s} s short)`:s>p.sHi?`(${s-L} s long)`:'(on target)'}`})():`about ${s} s (Standard: 40-55 s)`):`target ${L?L+' s':'Standard, 40-55 s'}`;
+ const btn=(a2,t,cls,dis)=>`<button type="button" class="b s ${cls||''}" data-qa="${a2}" data-id="${esc(id)}" ${dis?'disabled':''}>${t}</button>`;
+ const sp=k==='script'?scriptProblems(e):[],stop=sp.some(p=>p[1]),cb=k==='cast'?castBlock(e):'',st=stageOf(e),set=(SETS.find(x=>x[0]===(e.set||'living'))||['',''])[1];
+ let acts='';
+ if(k==='script')acts=btn('okScript','Approve script','yes',stop||busy)+(sample?btn('note',qd.noteOpen===id?'Close the note':'Fix with a note','',busy)+btn('rewrite','Rewrite','',busy)+(a?'':btn('audit','Audit it','',busy)):'');
+ else if(k==='cast')acts=btn('okCast','Approve cast','yes',!!cb)+btn('toScript','Back to the script');
+ else if(k==='ready')acts=btn('watch','Watch and approve the reel','yes');
+ else if(k==='fail')acts=btn('retry','Try again','r');
+ else if(k==='render')acts=btn('stop','Stop the render');
+ acts+=btn('open','Open in Produce')+(k==='render'?'':btn('rm','Remove'));
+ return `<article class="qitem ${Q_HIM.includes(k)?'him':''}" data-qid="${esc(id)}"><div class="qtop">${heads(who.slice(0,5),e)}<div><b class="qt">${i+1}. ${esc(e.title||'Untitled')}</b><span class="badge ${tone}" data-qsay="${esc(id)}">${esc(say)}</span>
+  <p class="sm">${esc(lenTxt)}${B.length?` · ${B.length} lines`:''}${a?` · audit <b>${esc(a.total)}/50</b> ${esc(a.verdict)}`:''}${e.newChars?' · may add new characters':''}</p></div>
+  <div class="qord"><button type="button" class="b s" data-qa="up" data-id="${esc(id)}" aria-label="Move ${esc(e.title)} up" ${i?'':'disabled'}>↑</button><button type="button" class="b s" data-qa="down" data-id="${esc(id)}" aria-label="Move ${esc(e.title)} down" ${i<n-1?'':'disabled'}>↓</button></div></div>
+  ${busy?`<div class="ai sm" id="qo-${esc(id)}"></div>`:''}
+  ${k==='fail'&&(e.render||{}).error&&!qScriptStep(e)?`<p class="err sm">${esc(e.render.error)}</p>`:''}
+  ${sp.filter(p=>p[1]).map(p=>`<p class="err sm">${esc(p[0])}</p>`).join('')}
+  ${k==='cast'?`<p class="sm">${who.map(x=>esc(nameOf(x,e))).join(', ')} in the ${esc(set.toLowerCase())}. ${cb?`<b class="err">${esc(cb)}</b>`:st.max>3?`${st.max} on stage at once is the most that fits.`:'Change the cast, set, light or music in Produce.'}</p>`:''}
+  ${B.length?`<details data-open="ql-${esc(id)}"><summary>Lines (${B.length})</summary><div class="qlines">${esc(linesOnly(e))}</div>${guestsHtml(e)}</details>`:''}
+  ${k==='script'&&qd.noteOpen===id?`<div class="fld" style="margin-top:8px"><label for="qn-${esc(id)}">What should change?</label><textarea id="qn-${esc(id)}" data-qnote="${esc(id)}" placeholder="e.g. the ending is weak, Ray should stay calm, cut the middle">${esc(qd.note[id]||'')}</textarea></div><div class="acts" style="margin-top:0">${btn('fix','Fix it with this note','r',busy)}</div>`:''}
+  <div class="acts">${acts}</div></article>`}
+function renderQ(){const Q=$('qBox');if(!Q)return;if(pressing){lateRender=true;return}
+ const openD=new Set([...Q.querySelectorAll('details[data-open]')].filter(d=>d.open).map(d=>d.dataset.open)),said={};Q.querySelectorAll('[id^="qo-"]').forEach(x=>said[x.id]=x.textContent);
+ const first=!Q.dataset.drawn,L=qList(),need=qNeeds().length,on1=qOn();
+ Q.innerHTML=`<div class="vhead"><div><h2>Queue</h2><div class="dim">Scripts for many reels in a row. Each one waits for your script approval and your cast approval, then the videos render one by one. You approve every video yourself.</div></div></div>
+ <div class="card qbar"><p><b>${L.length?`${L.length} in the queue${need?`, ${need} need${need>1?'':'s'} you`:''}.`:'The queue is empty.'}</b> ${!local()?'Renders run in the laptop app; you can approve scripts and casts here.':on1?'Approved reels render one by one on this laptop. Keep the app open.':'Paused: approved reels wait. A render that already started finishes.'}</p>
+ <button type="button" class="b ${on1?'':'r'}" data-qa="run">${on1?'Pause':'Start'}</button></div>
+ ${qAddHtml()}
+ ${L.length?L.map((e,i)=>qRow(e,i,L.length)).join(''):'<p class="dim">Add ideas, an idea of your own, a script, or reels at the Script step above.</p>'}`;
+ Q.dataset.drawn=1;
+ Q.querySelectorAll('details[data-open]').forEach(d=>{const k=d.dataset.open;if(openD.has(k)||(first&&k==='qadd'&&!L.length))d.open=true});
+ Object.entries(said).forEach(([k,t])=>{const x=$(k);if(x)x.textContent=t});
+ if(qd.lenNote){const x=Q.querySelector('[data-lennote]');if(x){x.textContent=qd.lenNote;x.className='sm warn'}qd.lenNote=''}}
+setInterval(()=>{if(view!=='queue'||pressing)return;qList().forEach(e=>{if(running(e))qSay(e.id)})},1500);
+setInterval(qKick,60e3);/* picks up a script left by a device that closed (its 15-minute hold ran out) */
+function qMove(id,d){const L=qList(),i=L.findIndex(e=>e.id===id),j=i+d;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];
+ L.forEach((e,k)=>{if(e.q.at!==k+1){e.q={...e.q,at:k+1};put(e)}});renderQ()}
+/* paste a script: the same "Name: line" parser as "Write it yourself", with the Notebooks check of names first */
+function qPasteCheck(text){const L=nbScriptLines(text),P=[];L.forEach((x,i)=>{if(x.name&&!x.c)P.push(`line ${i+1} ("${x.name}" is not in the cast)`)});const nn=L.filter(x=>!x.name).length;if(nn)P.push(`${nn} line${nn>1?'s':''} without a name`);return {n:L.length,P}}
+const QA={
+ mode(b){qd.mode=b.dataset.m;qd.pick=new Set();renderQ()},
+ pickAll(){const B=qBank(),all=B.every(x=>qd.pick.has(x.id));qd.pick=new Set(all?[]:B.map(x=>x.id));renderQ()},
+ async addBank(){const B=qBank().filter(x=>qd.pick.has(x.id));if(!B.length)return;for(const x of B){const i=ideas[x.id];if(!i||i.status!=='new')continue;i.status='used';await putIn('ideas',ideas,i);await qAdd(qNewEp(i),'idea','write')}
+  qd.pick=new Set();renderQ();toast(`${B.length} added. Claude writes the scripts one by one.`)},
+ async addTyped(){const t=String(qd.idea||'').trim();if(!t){toast('Write the idea first');if($('qIdea'))$('qIdea').focus();return}
+  /* the same split as "Write your idea" on the Produce page */
+  const first=t.split(/\r?\n/)[0],short=t.length<=600&&t.split(/\r?\n/).length<4;qd.idea='';
+  await qAdd(qNewEp({title:cleanTitle(first.split(/[.!?,]/)[0]||first),premise:short?t:cleanTitle(first),notes:short?'':t}),'typed','write');renderQ();toast('Added. Claude writes the script.')},
+ async addPaste(b){const text=nbScriptText(qd.paste).trim(),c=qPasteCheck(text);if(!c.n){toast('Paste the lines first');if($('qPaste'))$('qPaste').focus();return}
+  if(c.P.length&&!sure(b,`Check: ${c.P.slice(0,2).join(', ')}. Tap again to add`))return;
+  const ti=String(qd.title||'').trim(),e=qNewEp({title:cleanTitle(ti||nbFirst(text))||'New reel',premise:ti});e.beats=parseScript(text,e);e.ideaChanged=false;e.cast=[];everyoneIn(e);
+  qd.paste='';qd.title='';await qAdd(e,'paste',sample?'audit':'');renderQ();toast('Added with your lines.')},
+ async addReels(){const R=qReels().filter(e=>qd.pick.has(e.id));if(!R.length)return;for(const e of R)await qAdd(e,'reel',(e.beats||[]).length?(sample&&!auditOf(e)?'audit':''):'write');qd.pick=new Set();renderQ();toast(`${R.length} added`)},
+ run(){acct.qOn=!qOn();putAcct();renderQ();qKick();toast(qOn()?'Started: approved reels render one by one':'Paused: the current render finishes, the next one waits')},
+ up(b){qMove(b.dataset.id,-1)},down(b){qMove(b.dataset.id,1)},
+ open(b){openEp(b.dataset.id)},
+ watch(b){openEp(b.dataset.id,'render')},
+ async okScript(b,e){if(working[e.id]||!qScriptStep(e))return;const m=scriptBlock(e);if(m){toast(m);return}if(auditLow(auditOf(e))&&!sure(b,'Low audit. Approve anyway?'))return;
+  approveScript(e);await put(e);toast('Script approved. Now approve the cast.')},
+ async okCast(b,e){if(stepOf(e)!=='cast')return;const m=castBlock(e);if(m){toast(m);return}approveCast(e);await put(e);qKick();toast(qOn()||!local()?'Cast approved. It renders when its turn comes.':'Cast approved. Press Start to render.')},
+ toScript(b,e){if(stepOf(e)!=='cast')return;reopen(e,'script');put(e)},
+ note(b,e){qd.noteOpen=qd.noteOpen===e.id?'':e.id;renderQ();const t=$('qn-'+e.id);if(t)t.focus()},
+ fix(b,e){const n=String(qd.note[e.id]||'').trim();if(!n){toast('Write what is wrong first');const t=$('qn-'+e.id);if(t)t.focus();return}
+  qWork(e,'Claude is rewriting the script from your note…',async o=>{const ch=await applyNotes(e,n,o),c=live(e);if(!ch||!c)return;reviewed(c,n,'script');await put(c);delete qd.note[e.id];qd.noteOpen='';toast(ch)})},
+ rewrite(b,e){if(!sure(b,'Tap again: new script from zero'))return;e.q={...e.q,need:'write',fresh:true,err:''};e.spine='';put(e);qKick()},
+ audit(b,e){qWork(e,'Claude is judging the script…',o=>runAudit(e,o))},
+ retry(b,e){if(qScriptStep(e)){e.q={...e.q,err:''};if(!(e.beats||[]).length)e.q.need='write';put(e);qKick();return}
+  e.render={...(e.render||{}),error:null};put(e);if(local()){try{enqueue(e,'final')}catch(err){toast(err.message)}}else toast('It renders in the laptop app')},
+ stop(b,e){stopRender(e.id)},
+ rm(b,e){if(running(e))return;if(!sure(b,'Tap again to take it out'))return;delete e.q;if(queued(e))unqueue(e.id);put(e);toast(`"${e.title}" left the queue. It is still under Produce.`)}
+};
+$('qBox').addEventListener('click',ev=>{const b=ev.target.closest('[data-qa],[data-do]');if(!b||b.disabled)return;
+ if(b.dataset.qa){const f=QA[b.dataset.qa];if(!f)return;const e=b.dataset.id?eps[b.dataset.id]:null;if(b.dataset.id&&!e)return;f(b,e);return}
+ /* the add form's Length and Characters controls (lenField / charField on the draft) */
+ const d=b.dataset.do;if(d==='len'){qd.len=+b.dataset.len||0;renderQ()}else if(d==='lendef'){setLenDef(qd.len);renderQ();toast(`New reels start at ${lenDef()?fmtLen(lenDef()):'Standard'}`)}
+ else if(d==='chars'){qd.newChars=b.dataset.chars==='1';renderQ()}else if(d==='chardef'){setCharsDef(!!qd.newChars);renderQ();toast(charsDef()?'New reels may get new characters':'New reels use only your cast')}});
+$('qBox').addEventListener('input',ev=>{const t=ev.target,d=t.dataset||{};if(d.qtext)qd[d.qtext]=t.value;if(d.qnote)qd.note[d.qnote]=t.value});
+$('qBox').addEventListener('change',ev=>{const t=ev.target,d=t.dataset||{};
+ if(d.qpick!=null){if(t.checked)qd.pick.add(d.qpick);else qd.pick.delete(d.qpick);renderQ();return}
+ if(d.keepguest!=null){const row=t.closest('[data-qid]'),e=row&&eps[row.dataset.qid];if(e)keepGuest(e,d.keepguest,t.checked);return}
+ if(d.lenbox!=null){const r=lenTake(qd,t.value);if(r.sec==null){const x=$('qBox').querySelector('[data-lennote]');if(x&&r.note){x.textContent=r.note;x.className='sm warn'}return}
+  qd.len=r.sec;qd.lenNote=r.note;t.blur();renderQ()}});
+/* a change that came while he was typing is drawn when he leaves the field */
+$('qBox').addEventListener('focusout',()=>setTimeout(()=>{if(view==='queue'&&!typing()&&lateQ){lateQ=false;renderQ()}},0));
 // only a video that exists on the laptop can be approved (away from the laptop the file cannot be checked)
 async function finalMissing(e){const f=fileOf(e);if(!f)return 'There is no video yet. Render the reel first.';if(!local())return null;
  const c=await cfg();try{await desktop.fs.stat(c.videos+'\\'+f);return null}catch(x){return `The video ${f} is not in ${c.videos}. Render it again.`}}
@@ -3313,6 +3501,18 @@ function renderPlat(){renderFol();renderBars();const h=acct.handles||{};[['hIg',
  $('platTable').innerHTML=L.length?L.map(e=>`<button class="reel" data-ep="${esc(e.id)}" data-tab="numbers">${heads((e.cast||[]).filter(id=>whoIs(id,e)).slice(0,3),e)}<span><b>${esc(e.title)}</b>${PL.map(([p,n])=>`${esc(n.split(' ')[0])} ${(e.links||{})[p]?fmt(num(((e.stats||{})[p]||{}).views)):'no link'}`).join(' · ')}<br><span class="dim sm">After 24 hours ${at(e,'d1')}, after 7 days ${at(e,'d7')}</span></span><b>${fmt(views(e))}</b></button>`).join(''):'<p class="dim">No posted reels yet.</p>'}
 [['hIg','ig'],['hTt','tt'],['hYt','yt']].forEach(([i,p])=>$(i).addEventListener('change',()=>{acct.handles={...(acct.handles||{}),[p]:$(i).value.trim().replace(/^@/,'')};putAcct();toast('Saved')}));
 
+/* ---------- THE AUTOMATIC SCRIPT (Autopilot and the Queue use this one function) ----------
+   writeScript (plan, lines, cold read and one fix), the strongest first line (hookLab), the Black Crown audit, one rewrite of the weakest line
+   when the audit says so, and a second audit. say(text) reports each step; stop() ends it between steps (the script then waits for Yasser).
+   Returns {e, au} (au null when the audit did not answer), {e, stopped:true}, or null when no script came back or the reel is gone. */
+async function autoScript(e,out,say,stop,fresh){const id=e.id;say=say||(()=>{});stop=stop||(()=>false);
+ say('writing the script…');e=await writeScript(e,out,!!fresh);if(!e||!(e.beats||[]).length)return null;
+ if(stop())return {e,au:null,stopped:true};
+ say('picking the strongest first line…');e=await hookLab(e,out,true)||eps[id];if(!e)return null;
+ if(stop())return {e,au:null,stopped:true};
+ say('auditing it…');let au=await runAudit(e,out);e=eps[id];if(!e)return null;
+ if(au&&au.fix&&au.verdict!=='kill'&&(auditLow(au)||au.verdict==='fix')&&useFix(e)){await put(e);say(`${au.total} of 50, so line ${au.fix.beat} was rewritten. Auditing again…`);au=await runAudit(e,out);e=eps[id];if(!e)return null}
+ return {e,au}}
 /* ---------- AUTOPILOT ---------- */
 function perfDigest(){const P=list().filter(e=>views(e)>0).sort((a,b)=>views(b)-views(a));if(!P.length)return 'No numbers yet.';
  const row=e=>`"${e.title}" (${(e.cast||[]).join('+')}, ${e.set||''}): ${views(e)} views, ${PL.map(([p])=>p+' '+(((e.stats||{})[p]||{}).views??'-')).join(' ')}, shares ${PL.reduce((a,[p])=>a+(num(((e.stats||{})[p]||{}).shares)||0),0)}${e.ig&&e.ig.skip?', IG skip '+e.ig.skip+'%':''}`;
@@ -3336,14 +3536,12 @@ async function magic(n,steer,from,learn,picked){
     pool=r.ideas.filter(x=>x&&x.title).map(x=>ideaFrom(x,'autopilot'));for(const x of pool)await putIn('ideas',ideas,x);if(magicStop)break;idea=pool.shift();if(!idea)break}
    mlog(`${i+1}. "${idea.title}"`);idea=ideas[idea.id]||idea;idea.status='used';await putIn('ideas',ideas,idea);
    let e=newEp(idea,true);e.stage='script';e.auto=true;await put(e);const id=e.id,out='mOut';
-   mlog('   writing the script…');working[id]='Autopilot is writing the script.';
+   working[id]='Autopilot is writing the script.';
    try{
-    e=await writeScript(e,out);if(!e||!(e.beats||[]).length){mlog('   no script came back, so it waits at the Script step');continue}
-    if(magicStop){mlog('   stopped: the script waits for you');break}
-    mlog('   picking the strongest first line…');e=await hookLab(e,out,true)||eps[id];if(!e)continue;
-    if(magicStop){mlog('   stopped: the script waits for you');break}
-    mlog('   auditing it…');let au=await runAudit(e,out);e=eps[id];if(!e)continue;
-    if(au&&au.fix&&au.verdict!=='kill'&&(auditLow(au)||au.verdict==='fix')&&useFix(e)){await put(e);mlog(`   ${au.total} of 50, so line ${au.fix.beat} was rewritten. Auditing again…`);au=await runAudit(e,out);e=eps[id];if(!e)continue}
+    const r=await autoScript(e,out,t=>mlog('   '+t),()=>magicStop);
+    if(!r){mlog('   no script came back, so it waits at the Script step');continue}
+    if(r.stopped){mlog('   stopped: the script waits for you');break}
+    e=r.e;const au=r.au;
     tell(out,'');
     if(!au||auditLow(au)||scriptProblems(e).some(p=>p[1])){mlog(`   ${au?`${au.total} of 50, ${au.verdict}`:'no audit'}: not rendered, it waits for you at the Script step`);continue}
     mlog(`   ${au.total} of 50, ${au.verdict}`);if(magicStop){mlog('   stopped: the script waits for you');break}
@@ -3720,7 +3918,7 @@ function nbBookHtml(n){const c=n.cover||{},[sk,sn,one]=nbSec(nb.sec),P=nbPagesOf
  ${nb.form==='newPage'?`<form class="nbform" data-nbform="page"><div class="fld"><label for="nbPageTitle">Title of the new ${one} page</label><input id="nbPageTitle" maxlength="120" value="${esc(nb.draft)}" autocomplete="off" placeholder="e.g. ${sk==='chars'?'The night-shift nurse':sk==='scripts'?'Parking at the lemonade stand':sk==='lines'?'Office one-liners':'Things that go wrong at the bank'}"></div><div class="acts"><button class="b r">Create page</button><button type="button" class="b" data-nb="cancel">Cancel</button></div></form>`:`<div class="acts" style="margin:0 0 12px"><button class="b r" data-nb="newPage">New ${one} page</button></div>`}
  ${P.length?P.map((p,i)=>nbRowHtml(p,{tools:1,first:i===0||pin(P[i-1])!==pin(p),last:i===P.length-1||pin(P[i+1])!==pin(p)})).join(''):`<p class="dim">No ${sn.toLowerCase()} pages yet.</p>`}`}
 function nbEditorHtml(p){const n=nbs[p.notebook]||{},sec=p.section,R=(p.reels||[]).filter(id=>eps[id]),cl=nbClashOf(p),ti=cl?cl.title:p.title||'',bo=cl?cl.body:p.body||'';
- const bridge=sec==='ideas'?'<button class="b r" data-nb="toReel">Make a reel from this</button>':sec==='scripts'?'<button class="b r" data-nb="toScript">Use as the script</button>':sec==='chars'?'<button class="b r" data-nb="toStudio">Design in Character Studio</button>':'';
+ const bridge=sec==='ideas'?'<button class="b r" data-nb="toReel">Make a reel from this</button>':sec==='scripts'?'<button class="b r" data-nb="toScript">Use as the script</button><button class="b s" data-nb="toQueue">Add to Queue</button>':sec==='chars'?'<button class="b r" data-nb="toStudio">Design in Character Studio</button>':'';
  return `<div class="nbed"><div class="nbhead"><button class="b s" data-nb="back">‹ ${esc(n.name)} · ${nbSec(sec)[1]}</button></div>
  <div class="fld"><label for="nbTitle" class="dim sm">Title</label><input id="nbTitle" maxlength="120" value="${esc(ti)}" placeholder="Untitled" autocomplete="off"></div>
  <div class="fld" style="margin-bottom:0"><label for="nbBody" class="dim sm">Page</label><textarea id="nbBody" data-id="${esc(p.id)}" placeholder="${esc(NB_PH[sec]||'')}">${esc(bo)}</textarea></div>
@@ -3743,7 +3941,7 @@ function nbLiveHtml(p,text){
  return ''}
 function nbPaintLive(){const p=nbp[nb.page],ta=$('nbBody'),box=$('nbLive');if(p&&ta&&box)box.innerHTML=nbLiveHtml(p,ta.value)}
 function nbProbHtml(p){const x=nb.prob;if(!x||x.id!==p.id)return '';
- return `<div class="note" style="margin-top:12px"><b>${x.stop?'Not yet:':'Check these before it becomes a reel:'}</b><ul style="margin:6px 0;padding-left:20px">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="acts" style="margin-top:0">${x.stop?'':'<button class="b r s" data-nb="toScriptGo">Use it anyway</button>'}<button class="b s" data-nb="probX">${x.stop?'OK':'Fix it first'}</button></div></div>`}
+ return `<div class="note" style="margin-top:12px"><b>${x.stop?'Not yet:':'Check these before it becomes a reel:'}</b><ul style="margin:6px 0;padding-left:20px">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="acts" style="margin-top:0">${x.stop?'':`<button class="b r s" data-nb="${x.q?'toQueueGo':'toScriptGo'}">${x.q?'Add it anyway':'Use it anyway'}</button>`}<button class="b s" data-nb="probX">${x.stop?'OK':'Fix it first'}</button></div></div>`}
 function nbSugHtml(p){const S=nb.sugg[p.id];if(!S||!S.items.length)return '';
  return `<h3 style="margin-top:14px">${esc(NB_AI[S.k])}</h3>${S.items.map((x,i)=>`<div class="sug">${x.note?`<p class="dim sm">${esc(x.note)}</p>`:''}<p>${esc(x.text)}</p><div class="acts" style="margin-top:0">${x.find?`<button class="b s" data-nbsg="find" data-i="${i}">Show it on the page</button>`:`${S.sel?`<button class="b s r" data-nbsg="sel" data-i="${i}">Insert in place of the selection</button>`:''}${S.k==='tight'&&!S.sel&&nbWhole(S,p)?`<button class="b s r" data-nbsg="all" data-i="${i}">Insert in place of the page</button>`:''}<button class="b s${S.sel||S.k==='tight'?'':' r'}" data-nbsg="end" data-i="${i}">Insert at the end</button>`}<button class="b s" data-nbsg="x" data-i="${i}">Dismiss</button></div></div>`).join('')}`}
 function nbPaintAi(){nb.shown='';const p=nbp[nb.page];if(!p)return;const s=$('nbSug');if(s)s.innerHTML=nbSugHtml(p);document.querySelectorAll('[data-nbai]').forEach(b=>b.disabled=!!nb.busy)}
@@ -3762,14 +3960,15 @@ function nbToReel(p){nbFlush();const t=String(p.body||'').trim(),ti=String(p.tit
  const src=t||ti,first=src.split(/\r?\n/)[0],short=src.length<=600&&src.split(/\r?\n/).length<4;
  const e=newEp({title:ti?cleanTitle(ti):cleanTitle(first.split(/[.!?,]/)[0]||first),premise:short?src:cleanTitle(first),notes:short?'':src},true);
  nbAddReel(p,e);openEp(e.id);toast('New reel at the Idea step. Approve the idea when it reads right.')}
-function nbToScript(p,force){nbFlush();const text=nbScriptText(p.body).trim(),L=nbScriptLines(text);
- if(!L.length){nb.prob={id:p.id,stop:1,list:['There are no lines yet. Write one line each, like "Ray: You are fired."']};nbPaintProb();return}
+/* toQ: "Add to Queue" makes the same reel and puts it in the Queue (Claude audits his lines, they stay as written) instead of opening it */
+function nbToScript(p,force,toQ){nbFlush();const text=nbScriptText(p.body).trim(),L=nbScriptLines(text);
+ if(!L.length){nb.prob={id:p.id,stop:1,q:toQ,list:['There are no lines yet. Write one line each, like "Ray: You are fired."']};nbPaintProb();return}
  const P=[];L.forEach((x,i)=>{if(x.name&&!x.c)P.push(`Line ${i+1}: "${x.name}" is not in the cast, so the line goes to someone else with the name in it.`)});
  const nn=L.filter(x=>!x.name).length;if(nn)P.push(`${nn} line${nn>1?'s have':' has'} no name, so the speakers take turns.`);
- if(P.length&&!force){nb.prob={id:p.id,list:P};nbPaintProb();return}
+ if(P.length&&!force){nb.prob={id:p.id,q:toQ,list:P};nbPaintProb();return}
  const ti=String(p.title||'').trim(),e=newEp({title:cleanTitle(ti||nbFirst(text))||'New reel',premise:ti},true);
  e.beats=parseScript(text,e);e.ideaChanged=false;e.cast=[];everyoneIn(e);e.stage='script';
- nb.prob=null;nbAddReel(p,e);put(e);openEp(e.id);toast('New reel with your lines. Check the script, then approve it.')}
+ nb.prob=null;nbAddReel(p,e);if(toQ){qAdd(e,'paste',sample?'audit':'');toast(`"${e.title}" is in the Queue. Approve its script there.`);return}put(e);openEp(e.id);toast('New reel with your lines. Check the script, then approve it.')}
 function nbToStudio(p){nbFlush();const t=[String(p.title||'').trim(),String(p.body||'').trim()].filter(Boolean).join(': ');if(!t){toast('Describe the character first');if($('nbBody'))$('nbBody').focus();return}
  studio.forEp=null;go('chars');$('dsFor').value='';$('dsPrompt').value=t.slice(0,2000);$('studio').scrollIntoView({block:'start'});$('dsPrompt').focus({preventScroll:true});toast('The page is the brief. Tap Design it.')}
 /* Claude on a page: answers are suggestions, the page changes only on Insert */
@@ -3862,6 +4061,8 @@ $('v-notes').addEventListener('click',ev=>{const t=ev.target;let b;const p=nbp[n
  else if(a==='toReel'&&p)nbToReel(p);
  else if(a==='toScript'&&p)nbToScript(p,false);
  else if(a==='toScriptGo'&&p)nbToScript(p,true);
+ else if(a==='toQueue'&&p)nbToScript(p,false,true);
+ else if(a==='toQueueGo'&&p)nbToScript(p,true,true);
  else if(a==='probX'){nb.prob=null;nbPaintProb()}
  else if(a==='toStudio'&&p)nbToStudio(p);
  else if(a==='pickX'){nb.pick=null;nbPaintLive();nb.shown=''}
