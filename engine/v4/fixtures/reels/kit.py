@@ -72,10 +72,30 @@ def b(speaker, say, **k):
     return {"who": speaker, "say": say, **k}
 
 
+# ---- voices
+def acted(reel, i, s, folder):
+    """the scene with recorded lines from Gemini. reel["acting"] = {"voices": {who: voice}, "lines": {(scene, line): (style, text with tags or None)}}"""
+    from gemini_voice import speak
+    from render import write_wav as save
+    from split_take import QUIET, load_audio, tighten
+    a, beats = reel["acting"], []
+    for n, x in enumerate(s["beats"], 1):
+        style, text = a["lines"].get((i, n), ("", None))
+        clip = load_audio(speak(text or x["say"].replace("*", ""), a["voices"][x["who"]], style))
+        on = np.where(np.abs(clip) > QUIET)[0]
+        clip = tighten(clip[max(0, on[0] - SR // 50):on[-1] + SR // 25], SR, 0.35)
+        path = os.path.join(folder, f"line_{n:02d}.wav")
+        save(path, clip)
+        beats.append({**x, "audio": path})
+    return {**s, "beats": beats}
+
+
 # ---- render
 def render(reel, i, s, quality):
     d = os.path.join(ROOT, "jobs", reel["name"], f"s{i}")
     os.makedirs(d, exist_ok=True)
+    if reel.get("acting"):
+        s = acted(reel, i, s, d)
     s = {k: v for k, v in s.items() if k not in ("gamma", "music")}
     job = {"engine": "v4", "format": "story", "quality": quality, "handle": "@yanked.x", "title": f"{reel['name']} {i}", "props": [],
            "narrator": reel.get("narrator") or {"voice": "am_onyx", "speed": 1.12}, **s, "music": "off", "out": os.path.join(d, "final.mp4")}
@@ -210,6 +230,8 @@ def sheet(reel):
 
 def main(reel):
     args = sys.argv[1:]
+    if "gemini" in args:  # acted voices, in a folder of its own: the first version stays
+        reel = {**reel, "name": reel["name"] + "_gemini", "acting": reel["gemini"]}
     if "sheet" in args:
         return sheet(reel)
     q = "final" if "final" in args else "preview"

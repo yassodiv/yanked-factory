@@ -100,6 +100,26 @@ def sfx(m):
     m.put(bark(), m.end(3, 4) - 0.1, 0.25)
 
 
-REEL = {"name": "town_dogs", "narrator": {"voice": "am_onyx", "speed": 1.14}, "scenes": SCENES, "sfx": sfx}
+GEMINI = {"voices": {N: "Charon", "dave": "Fenrir", "nina": "Kore", "biscuit": "Puck", "cat": "Gacrux"}, "lines": {
+    (1, 1): ("mysterious storyteller, dry and quick, a small smile", None),
+    (1, 2): ("an overexcited dog, out of breath with love, very fast", "<pant> Dave! Dave! DAVE! I love you!"),
+    (1, 3): ("overjoyed, shouting to his wife", "He loves me! <laugh> Nina, ask him ANYTHING!"),
+    (1, 4): ("sweet baby talk to a dog", None),
+    (1, 5): ("completely flat, deadpan, quiet", None),
+    (2, 1): ("a guilty confession, voice shaking", "<sigh> The birthday cake, Nina. It wasn't me."),
+    (2, 2): ("cold and suspicious, slow", None),
+    (2, 3): ("deeply offended, outraged", "I was at the VET, Nina!"),
+    (2, 4): ("panicking, forced nervous laugh", "<chuckle> He's confused! Dogs get CONFUSED!"),
+    (2, 5): ("a smug gossip enjoying every word, quick", None),
+    (2, 6): ("pure panic, shouting", "<shout> How much time is LEFT?!"),
+    (3, 1): ("a grave whisper, like a war secret", "<whispers> And one more thing. The vacuum."),
+    (3, 2): ("worried, almost whispering", None),
+    (3, 3): ("breaking down in tears of regret", "It never hurt anyone. <sob> I was RUDE."),
+    (3, 4): ("hugely relieved, loud and too cheerful", "Time's up! Good boy! GOOD boy!"),
+    (4, 1): ("relieved and smug", "<phew> At least the cat can't talk."),
+    (4, 2): ("bored aristocrat, slow, icy", None),
+    (4, 3): ("bored aristocrat, quiet and cruel, enjoying it", None),
+}}
+REEL = {"name": "town_dogs", "gemini": GEMINI, "narrator": {"voice": "am_onyx", "speed": 1.14}, "scenes": SCENES, "sfx": sfx}
 if __name__ == "__main__":
     main(REEL)
