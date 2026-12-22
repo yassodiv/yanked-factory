@@ -17,7 +17,8 @@ import { THING_REST, type ThingAnim, paintThing, thingOf } from '../thing/paint'
 import { DETAILS, FACE_STYLES, JOINTS, RIGS, SHAPES, type ThingSpec, isThing, normThing, thingCard } from '../thing/spec';
 
 type Member = { id: string; color?: string; stick?: Partial<CharSpec>; char?: Partial<CharSpec> | ThingSpec };
-type Look = { turn?: number; mood?: string; open?: number; blink?: number; action?: string; side?: -1 | 1; breath?: number; thing?: Partial<ThingAnim> };
+/** walk: a walk cycle for the app's moving preview (stride = steps so far, 2 a cycle; gait 0-1 = how much walking). */
+type Look = { turn?: number; mood?: string; open?: number; blink?: number; action?: string; side?: -1 | 1; breath?: number; walk?: { stride: number; gait: number }; thing?: Partial<ThingAnim> };
 
 /** Every costume part the painter can draw. */
 export const PARTS = {
@@ -78,7 +79,7 @@ export const paint = (ctx: CanvasRenderingContext2D, m: Member, look: Look = {})
     return;
   }
   const side = look.side ?? 1;
-  const pose: Pose = { ...REST, ...(look.action ? ACTIONS[look.action]?.(side) : {}), turn: look.turn ?? 0, breath: look.breath ?? 0 };
+  const pose: Pose = { ...REST, ...(look.action ? ACTIONS[look.action]?.(side) : {}), turn: look.turn ?? 0, breath: look.breath ?? 0, ...(look.walk ? { stride: look.walk.stride, gait: Math.min(1, Math.max(0, look.walk.gait)) } : {}) };
   const face: FaceState = { mood: look.mood ? moodFor(look.mood) : (ACTION_FACE[look.action ?? ''] ?? 'neutral'), open: look.open ?? 0, blink: look.blink ?? 0 };
   paintChar(ctx, specOf(m), pose, face, { side: -1 }, m.id);
 };

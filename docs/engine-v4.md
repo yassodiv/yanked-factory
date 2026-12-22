@@ -60,7 +60,7 @@ A cast member's `char` may be a **thing** instead of a person: a monster, car, m
 
 **Cards and cache.** Each thing has its own card from its parts (`thingCard`: width, height, ground line; 220 card pixels a metre like characters, so an outline is 8.5 card px, the same as on people). Big things paint at less than 2x so the texture is at most 2048 px long; the thing cache (`thingTexture` in `texCache.ts`) holds as many pixels as 40 character cards. The painting key holds every joint angle (in 600ths of a turn, mod a whole turn), drops, the body bob, the face and the facing. The violet pool is as wide as the thing.
 
-**App.** `src\tools\appPainter.ts` exports `paintThing`, `normThing`, `thingCard`, `cardOf(member)` (card size for any member) and `THING_KINDS`; `paint()` sends a thing to `paintThing` (`look.thing` moves its joints). Nothing reaches the app until `build_painter.mjs` is run.
+**App.** `src\tools\appPainter.ts` exports `paintThing`, `normThing`, `thingCard`, `cardOf(member)` (card size for any member) and `THING_KINDS`; `paint()` sends a thing to `paintThing` (`look.thing` moves its joints). `look.walk {stride, gait}` gives a person a walk cycle (the Studio's moving preview; renders never use it). Nothing reaches the app until `build_painter.mjs` is run. The app checks every cast `char` with `normThing` / `normCharParts` / `normEyeStyle` from this bundle (`normChar` in the page).
 
 **Check sheet.** `ThingSheet` (`src\tools\ThingSheet.tsx`) paints the given cast at one scale in four rows: rest, moving, talking, going left: `npx remotion still src/index.ts ThingSheet out.png --props=props.json` with `{"cast": [CastV4...]}`.
 
