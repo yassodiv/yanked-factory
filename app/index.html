@@ -2152,6 +2152,9 @@ function parseLen(t){const s=String(t??'').trim().toLowerCase().replace(/[٠-٩]
 function lenTake(o,text){const t=String(text||'').trim(),L=lenOf(o);if(!t)return {sec:null,note:''};const v=parseLen(t);
  if(v==null)return {sec:null,note:`Could not read "${t.slice(0,24)}" as a length. Try 45, 1:30 or 2 minutes. Kept ${L?fmtLen(L):'Standard'}.`};
  const s=Math.min(LEN_MAX,Math.max(LEN_MIN,Math.round(v)));return {sec:s,note:s!==Math.round(v)?`Lengths stay between ${LEN_MIN} and ${LEN_MAX} seconds (the Reels and Shorts limit), so it is ${fmtLen(s)}.`:''}}
+/* a length from Claude's tools: undefined = left out, 0 = Standard (0, "0", "", "Standard"), else seconds 15-180; text that cannot be read is an error */
+function agentLen(v){if(v==null)return undefined;const t=String(v).trim();if(!t||/^(0|standard)$/i.test(t))return 0;const r=lenTake({},t);
+ if(r.sec==null)throw new Error('length must be seconds (15-180), text like 1:30 or 2 minutes, or 0 / "standard" for Standard');return r.sec}
 /* a reel's length changed: the story plan was made for the old one, so the next script plans again */
 function lenReel(e,s){const was=lenOf(e);if(lenOk(s))e.len=lenOk(s);else delete e.len;if(lenOf(e)!==was){e.spine='';if((e.beats||[]).length)e.lenChanged=true}}
 /* the Length control for any reel or draft (the Queue's add form can use it too): Standard / 30 / 60 / 120 / your own, a note, and "make it my default".
@@ -2176,18 +2179,24 @@ const guestAsk=()=>`"newCast":[{"id":"short new id","name":"short first name (a 
 const gid=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16);
 /* Claude's new characters for a reel: checked by normCast/normStick, ids made unique, at most GUEST_MAX with the ones the reel already has.
    Returns {out: the reel's new characters, map: Claude's id -> the id they got} */
-function takeGuests(e,arr){const out={...guestsOf(e)},map={};
+function takeGuests(e,arr){const out={...guestsOf(e)},map={},clash=[];
  (Array.isArray(arr)?arr:[]).forEach(x=>{if(!x||typeof x!=='object'||!x.stick||typeof x.stick!=='object')return;const raw=gid(x.id||x.name);
-  if(raw&&(castLib[raw]||out[raw]))return;if(Object.keys(out).length>=GUEST_MAX)return;
-  const c=normCast({...x,id:raw||x.name,char:undefined,voice_fx:undefined});while(!c.id||castLib[c.id]||out[c.id])c.id=(gid(c.id)||'new').slice(0,12)+Math.random().toString(36).slice(2,5);
+  if(raw&&castLib[raw]&&!out[raw]){if(!clash.includes(castLib[raw].name))clash.push(castLib[raw].name);return}if(raw&&out[raw])return;if(Object.keys(out).length>=GUEST_MAX)return;
+  const c=normCast({...x,id:raw||x.name,char:undefined,voice_fx:undefined});while(!c.id||idTaken(c.id,e)||out[c.id])c.id=(gid(c.id)||'new').slice(0,12)+Math.random().toString(36).slice(2,5);
   c.reel=e.id;out[c.id]=c;if(x.id!=null)map[String(x.id)]=c.id;if(raw)map[raw]=c.id});
- return {out,map}}
+ return {out,map,clash}}
 const guestTo=(map,v)=>map[String(v??'')]||map[gid(v)]||v;
+/* an id is taken when the cast or ANY reel's new characters use it (other than the reel itself), so a reel-only character and a cast member
+   never share an id: "Add to my cast" and whoIs read the id alone (review fix 2026-12-22) */
+const idTaken=(id,e)=>!!castLib[id]||list().some(x=>(!e||x.id!==e.id)&&guestsOf(x)[id]);
+/* this reel's new character is in his cast: the cast copy was made from this reel (old copies without "from" count when the look is the same) */
+const keptGuest=(e,id)=>{const c=castLib[id],g=guestsOf(e)[id];return !!(c&&g&&(c.from?c.from===e.id:stable(c.stick)===stable(g.stick)))};
 /* a reel keeps only the new characters who are in it */
 function pruneGuests(e){const g=guestsOf(e),used=new Set([...(e.cast||[]),...(e.beats||[]).map(b=>b.who)]),out={};Object.values(g).forEach(c=>{if(c&&used.has(c.id)&&Object.keys(out).length<GUEST_MAX)out[c.id]=c});
  if(Object.keys(out).length)e.guests=out;else delete e.guests}
 /* "Add to my cast" on one new character: on copies it into the cast (db cast/<id>); off takes it out again if no other reel uses it */
 async function keepGuest(e,id,on){const g=guestsOf(e)[id];if(!g)return;
+ if(castLib[id]&&!keptGuest(e,id)){toast(`${castLib[id].name} in your cast already has the id "${id}". Nothing changed.`);if(sel===e.id&&view==='make')renderBench(true);else renderQ();return}
  if(on){if(!castLib[id]){const c=clean(g);delete c.reel;c.from=e.id;c.created=Date.now();await putCast(c);toast(`${g.name} is in your cast now`)}}
  else{const c=castLib[id];if(c){const other=list().filter(x=>x.id!==e.id&&((x.cast||[]).includes(id)||(x.beats||[]).some(b=>b.who===id)));
   if(other.length)toast(`${c.name} is also in "${other[0].title}", so stays in your cast. Delete them on the Characters page if you want.`);else{await delIn('cast',castLib,id);toast(`${c.name} is back to this reel only`)}}}
@@ -2669,6 +2678,8 @@ const guestList=e=>Object.values(guestsOf(e)).filter(c=>c&&c.id&&c.stick);
 const whoIs=(id,e)=>guestsOf(e)[id]||castLib[id];
 const reelIds=e=>new Set([...Object.keys(castLib),...guestList(e).map(c=>c.id)]);
 const reelCast=e=>[...castOrder().filter(c=>!guestsOf(e)[c.id]),...guestList(e)];
+/* the cast a NEW script may use: with "Only my cast" the reel's earlier new characters are not offered (review fix 2026-12-22) */
+const writeCast=e=>e.newChars?e:{...e,guests:null};
 const castList=e=>reelCast(e).map(c=>`${c.id}: ${c.name} (${lookShort(c)}) - ${c.bio||''}${guestsOf(e)[c.id]?' [made for this reel]':''}`).join('\n');
 const nameOf=(id,e)=>(whoIs(id,e)||{}).name||id;
 const scriptText=e=>(e.beats||[]).map((b,i)=>`${i+1}. ${nameOf(b.who,e)} [${b.action||'talk'}]: ${b.say}`).join('\n');
@@ -2769,7 +2780,7 @@ Genre: comedy by default; follow the source when it is horror, thriller, mystery
 ${lenOf(e)?`Length: ${lengthRule(e)} Plan about ${spineMax(e)-2}-${spineMax(e)} spine beats for it.\n`:''}${e.newChars?'New characters are allowed in this reel: you may plan a role the cast cannot play (it is designed with the script; public figures only as cartoon parody, never private people, brands or copied characters).\n':''}Rules: one thread only. Every beat is caused by the beat before it: it starts with BUT (a complication) or THEREFORE (a consequence), never AND THEN. The question opened in second 1 is answered by the payoff. The payoff is planted earlier in a moment viewers will remember. A surprise must make sense in hindsight; never a random jump. ${STAGE_RULE}
 ${STORY_RULE}${formatRules(e)}
 Return JSON {"genre":"","logline":"one sentence: who wants what, what goes wrong","angle":"the unexpected angle on the familiar situation","stakes":"what the character risks or wants","question":"what the viewer needs answered from second 1","fakeout":"what the viewer expects (A), and what really happens (B)","beats":["1. START: ...","2. BUT ...","3. THEREFORE ..."],"plant":"which beat plants the payoff, and how","payoff":"the last beat and what it answers","why":"one blunt sentence"}
-Cast:\n${castList(e)}
+Cast:\n${castList(writeCast(e))}
 Sketch: ${factsOf(e)}
 Earlier reels (do not repeat): ${list().filter(x=>x.id!==e.id).map(x=>x.title).join(' | ')||'none'}`,outId,true,'complex','script plan');
  if(!r||!Array.isArray(r.beats)||!r.beats.length)return null;e=live(e);if(!e)return null;
@@ -2782,7 +2793,7 @@ ${STAGE_RULE}
 ${e.newChars?GUEST_RULE+'\n':''}${STORY_RULE}${formatRules(e)}${note?`\nYasser rejected the last version and said: """${note}"""\nThe new script must fix that.`:''}
 Return JSON {"title":"","set":"${SETS.map(s=>s[0]).join('|')}","props":[{"name":"prop from the kit, only if the joke needs it","x":-3,"y":1.5}],"mood":"${MOODS.map(m=>m[0]).join('|')} or empty for the set's own light",${MUSIC_ASK},"costumes":{"cast id, only if the sketch needs a costume":{"hat":"headwear type","top":"top type","color":"#hex"}},${e.newChars?guestAsk():''}"cast":["ids in order of appearance"],"beats":[${BEAT_ASK}],"hookTitle":"top title for the first 2 s, max 6 words","caption":"Instagram: under 40 words before hashtags, plain, funny, ends with one easy comment question, then 3-5 hashtags on the last line","ttCaption":"TikTok: under 25 words, starts with words people search for, ends with a comment question, then 3-5 hashtags","ytTitle":"under 70 characters, ends with #Shorts","ytDesc":"YouTube description: one or two sentences, then 3 hashtags including #Shorts",${e.ending==='ab'?'"pinned":"the comment Yasser pins: asks A or B with both options, under 15 words",':''}"why":"one sentence"}.
 Headwear types: ${SK.hat.join(', ')}. Top types: ${SK.top.join(', ')}.
-Cast:\n${castList(e)}
+Cast:\n${castList(writeCast(e))}
 Spine (approved plan; follow it):\n${e.spine}
 Sketch: ${factsOf(e)}
 Earlier reels (do not repeat): ${list().filter(x=>x.id!==e.id).map(x=>x.title+': '+(x.premise||'')).join(' | ')||'none'}`,outId,true,'complex','write script');
@@ -2793,14 +2804,15 @@ Earlier reels (do not repeat): ${list().filter(x=>x.id!==e.id).map(x=>x.title+':
  if(Array.isArray(r.props))e.props=fixProps(r.props);
  if(r.mood!=null)e.mood=MOODS.some(m=>m[0]===r.mood)?r.mood:'';
  if(MUSICS.some(m=>m[0]===r.music))e.music=r.music;
- if(e.newChars){const g=takeGuests(e,r.newCast),m=g.map;e.guests=g.out;r.beats=r.beats.map(b=>b&&typeof b==='object'?{...b,who:guestTo(m,b.who),...(Array.isArray(b.also)?{also:b.also.map(a=>a&&typeof a==='object'?{...a,who:guestTo(m,a.who)}:a)}:{})}:b);if(Array.isArray(r.cast))r.cast=r.cast.map(v=>guestTo(m,v));if(r.costumes&&typeof r.costumes==='object')r.costumes=Object.fromEntries(Object.entries(r.costumes).map(([k,v])=>[guestTo(m,k),v]))}
+ let clash=[];if(e.newChars){const g=takeGuests(e,r.newCast),m=g.map;e.guests=g.out;clash=g.clash;r.beats=r.beats.map(b=>b&&typeof b==='object'?{...b,who:guestTo(m,b.who),...(Array.isArray(b.also)?{also:b.also.map(a=>a&&typeof a==='object'?{...a,who:guestTo(m,a.who)}:a)}:{})}:b);if(Array.isArray(r.cast))r.cast=r.cast.map(v=>guestTo(m,v));if(r.costumes&&typeof r.costumes==='object')r.costumes=Object.fromEntries(Object.entries(r.costumes).map(([k,v])=>[guestTo(m,k),v]))}
+ else delete e.guests;/* "Only my cast": a line for an old new character now shows as an unknown speaker instead of keeping them */
  if(r.costumes&&typeof r.costumes==='object')e.costumes=fixCostumes(r.costumes);
  const named=(Array.isArray(r.cast)?r.cast:[]).filter(id=>whoIs(id,e));if(named.length)e.cast=named;
  e.beats=fixBeats(r.beats,e);e.hooks=[];e.hookPick=null;e.audit=null;
  const talk=new Set(e.beats.map(b=>b.who));e.cast=(e.cast||[]).filter(id=>talk.has(id));everyoneIn(e);pruneGuests(e);const staged=stageOf(e).over?stageFix(e):0;
  if(fresh)e.pinned='';['caption','ttCaption','ytTitle','ytDesc','hookTitle','pinned'].forEach(k=>{if(r[k]&&(fresh||!e[k]))e[k]=String(r[k])});
  await put(e);
- const c=await coldFix(e,outId);e=c||live(e);if(!e)return null;const ng=guestList(e).length;tell(outId,(r.why||'Script written.')+logicNote(e)+(ng?` ${ng} new character${ng>1?'s':''} for this reel: see them under the lines.`:'')+(staged?' The stage was fixed so no more than 4 people stand there at once.':''));return e}
+ const c=await coldFix(e,outId);e=c||live(e);if(!e)return null;const ng=guestList(e).length;tell(outId,(r.why||'Script written.')+logicNote(e)+(ng?` ${ng} new character${ng>1?'s':''} for this reel: see them under the lines.`:'')+(staged?' The stage was fixed so no more than 4 people stand there at once.':'')+(clash.length?` Claude made a new character with the id of ${clash.join(', ')} from your cast, so that new character was left out and those lines are said by ${clash.join(', ')}: check them.`:''));return e}
 const linesOnly=e=>(e.beats||[]).map((b,i)=>`${i+1}. ${nameOf(b.who,e)}: ${String(b.say||'').replace(/\*/g,'')}`).join('\n');
 const logicNote=e=>e.logic?` A cold reader scored the logic ${e.logic.logic}/10${e.logic.fixed?`, and Claude then fixed line${e.logic.fixed.length>1?'s':''} ${e.logic.fixed.join(', ')}`:''}.`:'';
 async function coldFix(e,outId){if(!(e.beats||[]).length)return e;tell(outId,'Cold read: does every line follow the one before…');
@@ -2976,7 +2988,7 @@ const locked=(back,html)=>`<fieldset ${back?'disabled':''}>${html}</fieldset>`;
    so he can still keep one after the step is approved: it never changes the reel. */
 const guestsHtml=e=>{const G=guestList(e);if(!G.length)return '';
  return `<div class="card" style="margin-top:14px"><h3 style="margin-bottom:4px">New characters in this reel (${G.length})</h3><p class="dim sm" style="margin-top:0">Claude made them for this script. They stay in this reel only, unless you turn on "Add to my cast".</p><div class="guests">${G.map(c=>{const n=(e.beats||[]).filter(b=>b.who===c.id).length;
-  return `<div class="guest"><div class="gpic">${body(dressed(c,e))}</div><div><b>${esc(c.name)}</b><p class="sm" style="margin:2px 0">${esc(c.bio)}</p><p class="dim sm" style="margin:2px 0">${esc(voiceName(c))} · ${n} line${n===1?'':'s'}</p><div class="chips">${stickChips(c.stick).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div><label class="tog"><input type="checkbox" data-keepguest="${esc(c.id)}" ${castLib[c.id]?'checked':''}> Add to my cast</label></div></div>`}).join('')}</div></div>`};
+  return `<div class="guest"><div class="gpic">${body(dressed(c,e))}</div><div><b>${esc(c.name)}</b><p class="sm" style="margin:2px 0">${esc(c.bio)}</p><p class="dim sm" style="margin:2px 0">${esc(voiceName(c))} · ${n} line${n===1?'':'s'}</p><div class="chips">${stickChips(c.stick).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div><label class="tog"><input type="checkbox" data-keepguest="${esc(c.id)}" ${keptGuest(e,c.id)?'checked':''}> Add to my cast</label></div></div>`}).join('')}</div></div>`};
 
 const PANES={
 idea(e,back){return {html:locked(back||!!working[e.id],`<div class="card"><div class="grid2"><div>${fld('premise','What happens? One everyday situation that goes wrong',e.premise,1,'e.g. Max parks for free in front of his sister\'s lemonade stand')}${fld('twist','How does it end?',e.twist,1,'The twist or the punchline, if you have one')}</div>
@@ -3088,16 +3100,16 @@ const DO={
  ideaOther:e=>work(e,'Claude is looking for another idea.',async o=>{const r=await ask(ideaAsk(1,`a completely different idea than "${e.title}: ${e.premise}", which Yasser just rejected`,true,e),o,true,'complex','ideas'),x=r&&Array.isArray(r.ideas)&&r.ideas[0],c=live(e);if(!x||!x.title||!c)return;
   const f=ideaFrom(x,'Claude');Object.assign(c,{title:f.title,premise:f.premise,twist:f.twist,hook:f.hook,notes:'',set:f.set||c.set,cast:f.cast.length?f.cast:c.cast,spine:'',hookTitle:'',beats:[],hooks:[],hookPick:null,audit:null,logic:null,costumes:{},props:[],mood:'',music:'',caption:'',ttCaption:'',ytTitle:'',ytDesc:'',pinned:'',ideaChanged:false});await put(c);clearNote(e);tell(o,f.why)}),
  /* script */
- write:e=>work(e,'Claude is writing the script. It takes a minute or two.',o=>writeScript(e,o)),
+ write:e=>work(e,'Claude is writing the script. It takes a minute or two.',async o=>{const r=await writeScript(e,o);if(r)await qDone(live(e));return r}),
  len:(e,b)=>{if(posted(e)||SI[stepOf(e)]>SI.script)return;lenReel(e,+b.dataset.len);put(e);renderBench(true)},
  lendef:e=>{setLenDef(lenOf(e));renderBench(true);toast(`New reels start at ${lenDef()?fmtLen(lenDef()):'Standard'}`)},
  chars:(e,b)=>{if(posted(e)||SI[stepOf(e)]>SI.script)return;if(b.dataset.chars==='1')e.newChars=true;else delete e.newChars;put(e);renderBench(true)},
  chardef:e=>{setCharsDef(!!e.newChars);renderBench(true);toast(charsDef()?'New reels may get new characters':'New reels use only your cast')},
  stageFix(e){if(posted(e)||SI[stepOf(e)]>SI.script)return;const n=stageFix(e);put(e);renderBench(true);toast(stageOf(e).over?'It could not be fixed by itself. Change who walks in or out by hand (Acting and camera).':`Fixed: ${n} line${n>1?'s':''} now walk in or out, so no more than 4 stand there at once`)},
- ownScript(e){const B=parseScript(typed('ownScript'),e);if(!B.length){toast('Write or paste the lines first');return}e.beats=B;e.ideaChanged=false;delete e.lenChanged;e.cast=[];everyoneIn(e);$('ownScript').value='';put(e);renderBench(true)},
+ ownScript(e){if(working[e.id]){toast('Claude is writing this script right now. Wait for it, then change the lines.');return}const B=parseScript(typed('ownScript'),e);if(!B.length){toast('Write or paste the lines first');return}e.beats=B;e.ideaChanged=false;delete e.lenChanged;e.cast=[];everyoneIn(e);$('ownScript').value='';qDone(e,true);put(e);renderBench(true)},
  okScript(e,b){if(scriptBlock(e))return;if(auditLow(auditOf(e))&&!sure(b,'Low audit. Approve anyway?'))return;approveScript(e);forward(e,'cast','Script approved. Now the cast.')},
  scriptNote(e){const n=needNote();if(n)work(e,'Claude is rewriting the script.',async o=>{const ch=await applyNotes(e,n,o),c=live(e);if(!ch||!c)return;reviewed(c,n,'script');await put(c);clearNote(e);tell(o,ch)})},
- scriptFresh:e=>{const n=typed('rejNote');return work(e,'Claude is writing a new script. It takes a minute or two.',async o=>{if(await writeScript(e,o,true,n))clearNote(e)})},
+ scriptFresh:e=>{const n=typed('rejNote');return work(e,'Claude is writing a new script. It takes a minute or two.',async o=>{if(await writeScript(e,o,true,n)){clearNote(e);await qDone(live(e))}})},
  toIdea:e=>backTo(e,'idea'),
  audit:e=>work(e,'Claude is judging the script.',o=>runAudit(e,o)),
  hooks:e=>work(e,'Claude is writing first lines.',async o=>{if(await hookLab(e,o))tell(o,'Five first lines are under the script, with scores. Claude\'s pick is marked; tap Use it on the one you want.')}),
@@ -3115,7 +3127,7 @@ const DO={
  newChar(e){studio.forEp=e.id;go('chars');$('dsFor').value='';$('dsPrompt').value=`A new character for the reel "${e.title}"${e.premise?': '+e.premise:''}`;$('studio').scrollIntoView({block:'start'});$('dsPrompt').focus()},
  async still(e,b){if(busyId()){toast('The laptop is rendering a reel right now. Try after it.');return}b.disabled=true;$('stillOut').textContent='Making one picture, about half a minute…';
   try{const p=await renderLocal(e,'still'),u=URL.createObjectURL(new Blob([await desktop.fs.readFile(p)],{type:'image/jpeg'}));if(stills[e.id])URL.revokeObjectURL(stills[e.id]);stills[e.id]=u}catch(err){toast(err.message||String(err))}if(typing())benchLate=true;else renderBench()},
- okCast(e){const m=castBlock(e);if(m){if(running(e))toast(m);return}const viaQ=inQ(e),go1=local()&&!viaQ&&(!finalReady(e)||staleFinal(e));approveCast(e);forward(e,'render',go1?'':viaQ?'Cast approved. It renders from the Queue, one at a time.':'Cast approved. Now the render.');if(go1)DO.render(e)},
+ okCast(e){const m=castBlock(e);if(m){if(running(e))toast(m);return}const viaQ=inQ(e),go1=local()&&!viaQ&&(!finalReady(e)||staleFinal(e));approveCast(e);forward(e,'render',go1?'':viaQ?(qOn()||!local()?'Cast approved. It renders from the Queue, one at a time.':'Cast approved. The Queue is paused: press Start in the Queue to render it.'):'Cast approved. Now the render.');if(go1)DO.render(e)},
  toScript:e=>backTo(e,'script'),
  /* render */
  render(e){startRender(e,'final').catch(err=>toast(err.message||err));renderBench(true)},
@@ -3294,9 +3306,13 @@ const inQ=e=>!!(e&&e.q&&e.kind==='sketch'&&e.stage!=='done'&&SI[stepOf(e)]<=SI.r
 const qList=()=>list().filter(inQ).sort((a,b)=>(a.q.at||0)-(b.q.at||0));
 const qOn=()=>!!acct.qOn;
 const qElse=e=>!!(e.q.wBy&&e.q.wBy!==QDEV&&Date.now()-(e.q.wAt||0)<QLEASE);
-const qScriptStep=e=>['idea','script'].includes(stepOf(e));
+/* only the Script step: a reel he sent back to the idea in Produce waits there for his idea approval (review fix 2026-12-22: one tap in the
+   Queue jumped from the idea to the cast with lines written for the old idea) */
+const qScriptStep=e=>stepOf(e)==='script';
+const qOld=e=>e.ideaChanged?'The idea changed after these lines were written.':e.lenChanged?'The length changed after these lines were written.':'';
 function qState(e){const r=e.render||{};
  if(working[e.id])return ['write',working[e.id]];
+ if(stepOf(e)==='idea')return ['idea','Back at the idea: approve the idea in Produce'];
  if(qScriptStep(e)&&e.q.err)return ['fail',e.q.err];
  if(qScriptStep(e)&&e.q.need)return ['wait',qElse(e)?'Claude is writing it on your other device':sample?'Waiting for Claude':'Waiting: open the app where Claude can write'];
  if(qScriptStep(e))return ['script','Needs your script approval'];
@@ -3305,17 +3321,23 @@ function qState(e){const r=e.render||{};
  if(queued(e))return ['queued','Approved, in the render line'];
  if(finalReady(e)&&!staleFinal(e))return ['ready','Video ready: watch it and approve the reel'];
  if(r.error)return ['fail','The render stopped'];
+ /* qFeed never takes a reel with no lines or a script problem (e.g. a character deleted after the approvals): say so instead of "waiting" */
+ const sb=scriptBlock(e);if(sb)return ['stuck',`It cannot render: ${sb.replace(/\.?$/,'.')} Fix it in Produce.`];
  return ['queued',!local()?'Approved, renders in the laptop app':qOn()?'Approved, waiting for its turn':'Approved, waiting: press Start'];}
-const Q_HIM=['script','cast','ready','fail'];
+const Q_HIM=['idea','script','cast','ready','fail','stuck'];
 const qNeeds=()=>qList().filter(e=>Q_HIM.includes(qState(e)[0]));
 let qKickT=0;
 function qKick(){clearTimeout(qKickT);qKickT=setTimeout(()=>{qFeed();qWriter()},60)}
 async function qAdd(e,from,need){const at=Math.max(0,...list().filter(x=>x.q).map(x=>+x.q.at||0))+1;
  e.q={at,from,need:need||'',added:Date.now()};if(SI[stepOf(e)]<SI.script)e.stage='script';await put(e);qKick();return e}
+/* a script came from Produce for a queued reel: the Queue's writer does not write it again; his own lines (his=true) get an audit only.
+   With his=true the caller saves the reel; otherwise this saves it. */
+function qDone(e,his){if(!e||!e.q||(!e.q.need&&!e.q.err))return null;const q={...e.q,need:his&&sample?'audit':'',err:''};delete q.fresh;e.q=q;return his?null:put(e)}
 /* a new reel for the Queue: the add form's Length and Characters win over the defaults newEp stamps */
 function qNewEp(f){qDraft();const e=newEp(f,true);if(lenOk(qd.len))e.len=lenOk(qd.len);else delete e.len;if(qd.newChars)e.newChars=true;else delete e.newChars;e.stage='script';return e}
 /* renders: one of the Queue's reels at a time, in its order, while Start is on */
-function qFeed(){if(!local()||!qOn()||!qLoaded())return;const L=qList();if(L.some(e=>running(e)||queued(e)))return;
+/* only when the render runner is free: a Queue reel waiting behind other renders could not be held back by Pause (review fix 2026-12-22) */
+function qFeed(){if(!local()||!qOn()||!qLoaded()||queue.length||busyId())return;const L=qList();if(L.some(e=>running(e)||queued(e)))return;
  const n=L.find(e=>stepOf(e)==='render'&&(!finalReady(e)||staleFinal(e))&&!(e.render||{}).error&&(e.beats||[]).length&&!scriptBlock(e)&&!working[e.id]);
  if(n){try{enqueue(n,'final')}catch(x){}}}
 /* scripts: written one after another, here or on the device that started first */
@@ -3324,8 +3346,10 @@ const qNext=()=>qList().find(e=>qScriptStep(e)&&e.q.need&&!e.q.err&&!working[e.i
 /* renderTop calls qKick on every redraw, so this redraws only when it wrote something (no loop) */
 async function qWriter(){if(qWriting||!sample||!qLoaded()||!qNext())return;qWriting=true;
  try{for(let e=qNext();e;e=qNext())await qWriteOne(e)}finally{qWriting=false;renderAll()}}
-async function qWriteOne(e){const id=e.id,need=e.q.need,fresh=!!e.q.fresh,out='qo-'+id,gone=()=>{const c=eps[id];return !c||!inQ(c)||!c.q.need||!qScriptStep(c)};
- const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+async function qWriteOne(e){const id=e.id,fresh=!!e.q.fresh,out='qo-'+id,gone=()=>{const c=eps[id];return !c||!inQ(c)||!c.q.need||!qScriptStep(c)};
+ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);let need=e.q.need;
+ /* lines arrived while it waited (his own in Produce, or Claude's from an earlier try): never write over them, only audit them (review fix 2026-12-22) */
+ if(need==='write'&&!fresh&&(e.beats||[]).length){if(auditOf(e)||!sample){e.q={...e.q,need:'',err:''};await put(e);return}need='audit'}
  e.q={...e.q,wBy:QDEV,wAt:Date.now()};working[id]=need==='audit'?'Auditing your script…':'Writing the script…';await put(e);
  let ok=false,msg='';
  try{if(need==='audit'){await runAudit(e,out);ok=true}/* his own lines stay as they are; a missing audit is not a failure */
@@ -3358,12 +3382,12 @@ function qAddHtml(){const d=qDraft(),B=qBank(),R=qReels(),m=qd.mode,picked=[...q
 /* one row of the line */
 function qRow(e,i,n){const [k,say]=qState(e),id=e.id,B=e.beats||[],a=auditOf(e),s=secondsOf(e),L=lenOf(e),busy=!!working[id],ab=e.ending==='ab';
  const who=[...new Set([...(e.cast||[]),...B.map(b=>b.who)])].filter(x=>whoIs(x,e));
- const tone={script:'r',cast:'r',fail:'r',ready:'y',write:'w',wait:'w'}[k]||'';
+ const tone={idea:'r',script:'r',cast:'r',fail:'r',stuck:'r',ready:'y',write:'w',wait:'w'}[k]||'';
  const lenTxt=B.length?(L?(()=>{const p=lenPlan(L,ab);return `about ${s} s of your ${L} s ${s<p.sLo?`(${L-s} s short)`:s>p.sHi?`(${s-L} s long)`:'(on target)'}`})():`about ${s} s (Standard: 40-55 s)`):`target ${L?L+' s':'Standard, 40-55 s'}`;
  const btn=(a2,t,cls,dis)=>`<button type="button" class="b s ${cls||''}" data-qa="${a2}" data-id="${esc(id)}" ${dis?'disabled':''}>${t}</button>`;
  const sp=k==='script'?scriptProblems(e):[],stop=sp.some(p=>p[1]),cb=k==='cast'?castBlock(e):'',st=stageOf(e),set=(SETS.find(x=>x[0]===(e.set||'living'))||['',''])[1];
  let acts='';
- if(k==='script')acts=btn('okScript','Approve script','yes',stop||busy)+(sample?btn('note',qd.noteOpen===id?'Close the note':'Fix with a note','',busy)+btn('rewrite','Rewrite','',busy)+(a?'':btn('audit','Audit it','',busy)):'');
+ if(k==='script')acts=btn('okScript','Approve script','yes',stop||busy)+(sp.some(p=>p[2]==='stage')?btn('stage','Fix the stage for me','',busy):'')+(sample?btn('note',qd.noteOpen===id?'Close the note':'Fix with a note','',busy)+btn('rewrite','Rewrite','',busy)+(a?'':btn('audit','Audit it','',busy)):'');
  else if(k==='cast')acts=btn('okCast','Approve cast','yes',!!cb)+btn('toScript','Back to the script');
  else if(k==='ready')acts=btn('watch','Watch and approve the reel','yes');
  else if(k==='fail')acts=btn('retry','Try again','r');
@@ -3375,12 +3399,15 @@ function qRow(e,i,n){const [k,say]=qState(e),id=e.id,B=e.beats||[],a=auditOf(e),
   ${busy?`<div class="ai sm" id="qo-${esc(id)}"></div>`:''}
   ${k==='fail'&&(e.render||{}).error&&!qScriptStep(e)?`<p class="err sm">${esc(e.render.error)}</p>`:''}
   ${sp.filter(p=>p[1]).map(p=>`<p class="err sm">${esc(p[0])}</p>`).join('')}
+  ${k==='script'&&qOld(e)?`<p class="warn sm"><b>${esc(qOld(e))}</b>${sample?' Rewrite writes new lines from it.':''}</p>`:''}
   ${k==='cast'?`<p class="sm">${who.map(x=>esc(nameOf(x,e))).join(', ')} in the ${esc(set.toLowerCase())}. ${cb?`<b class="err">${esc(cb)}</b>`:st.max>3?`${st.max} on stage at once is the most that fits.`:'Change the cast, set, light or music in Produce.'}</p>`:''}
   ${B.length?`<details data-open="ql-${esc(id)}"><summary>Lines (${B.length})</summary><div class="qlines">${esc(linesOnly(e))}</div>${guestsHtml(e)}</details>`:''}
   ${k==='script'&&qd.noteOpen===id?`<div class="fld" style="margin-top:8px"><label for="qn-${esc(id)}">What should change?</label><textarea id="qn-${esc(id)}" data-qnote="${esc(id)}" placeholder="e.g. the ending is weak, Ray should stay calm, cut the middle">${esc(qd.note[id]||'')}</textarea></div><div class="acts" style="margin-top:0">${btn('fix','Fix it with this note','r',busy)}</div>`:''}
   <div class="acts">${acts}</div></article>`}
 function renderQ(){const Q=$('qBox');if(!Q)return;if(pressing){lateRender=true;return}
  const openD=new Set([...Q.querySelectorAll('details[data-open]')].filter(d=>d.open).map(d=>d.dataset.open)),said={};Q.querySelectorAll('[id^="qo-"]').forEach(x=>said[x.id]=x.textContent);
+ /* a tap-again button stays armed through a redraw (the script writer saves in the background) */
+ const armed={},bk=b=>(b.dataset.qa||'')+'|'+(b.dataset.id||'');Q.querySelectorAll('[data-qa][data-sure]').forEach(b=>armed[bk(b)]=[b.textContent,+b.dataset.sat||Date.now()]);
  const first=!Q.dataset.drawn,L=qList(),need=qNeeds().length,on1=qOn();
  Q.innerHTML=`<div class="vhead"><div><h2>Queue</h2><div class="dim">Scripts for many reels in a row. Each one waits for your script approval and your cast approval, then the videos render one by one. You approve every video yourself.</div></div></div>
  <div class="card qbar"><p><b>${L.length?`${L.length} in the queue${need?`, ${need} need${need>1?'':'s'} you`:''}.`:'The queue is empty.'}</b> ${!local()?'Renders run in the laptop app; you can approve scripts and casts here.':on1?'Approved reels render one by one on this laptop. Keep the app open.':'Paused: approved reels wait. A render that already started finishes.'}</p>
@@ -3390,6 +3417,7 @@ function renderQ(){const Q=$('qBox');if(!Q)return;if(pressing){lateRender=true;r
  Q.dataset.drawn=1;
  Q.querySelectorAll('details[data-open]').forEach(d=>{const k=d.dataset.open;if(openD.has(k)||(first&&k==='qadd'&&!L.length))d.open=true});
  Object.entries(said).forEach(([k,t])=>{const x=$(k);if(x)x.textContent=t});
+ Q.querySelectorAll('[data-qa]').forEach(b=>{const a=armed[bk(b)],left=a?3500-(Date.now()-a[1]):0;if(left<300||b.disabled)return;const old=b.textContent;b.dataset.sure=1;b.dataset.sat=a[1];b.textContent=a[0];setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=old}},left)});
  if(qd.lenNote){const x=Q.querySelector('[data-lennote]');if(x){x.textContent=qd.lenNote;x.className='sm warn'}qd.lenNote=''}}
 setInterval(()=>{if(view!=='queue'||pressing)return;qList().forEach(e=>{if(running(e))qSay(e.id)})},1500);
 setInterval(qKick,60e3);/* picks up a script left by a device that closed (its 15-minute hold ran out) */
@@ -3411,14 +3439,15 @@ const QA={
   const ti=String(qd.title||'').trim(),e=qNewEp({title:cleanTitle(ti||nbFirst(text))||'New reel',premise:ti});e.beats=parseScript(text,e);e.ideaChanged=false;e.cast=[];everyoneIn(e);
   qd.paste='';qd.title='';await qAdd(e,'paste',sample?'audit':'');renderQ();toast('Added with your lines.')},
  async addReels(){const R=qReels().filter(e=>qd.pick.has(e.id));if(!R.length)return;for(const e of R)await qAdd(e,'reel',(e.beats||[]).length?(sample&&!auditOf(e)?'audit':''):'write');qd.pick=new Set();renderQ();toast(`${R.length} added`)},
- run(){acct.qOn=!qOn();putAcct();renderQ();qKick();toast(qOn()?'Started: approved reels render one by one':'Paused: the current render finishes, the next one waits')},
+ run(){acct.qOn=!qOn();if(!qOn())qList().forEach(e=>{if(queued(e)&&!running(e))unqueue(e.id)});putAcct();renderQ();qKick();toast(qOn()?'Started: approved reels render one by one':'Paused: the current render finishes, the next one waits')},
  up(b){qMove(b.dataset.id,-1)},down(b){qMove(b.dataset.id,1)},
  open(b){openEp(b.dataset.id)},
  watch(b){openEp(b.dataset.id,'render')},
- async okScript(b,e){if(working[e.id]||!qScriptStep(e))return;const m=scriptBlock(e);if(m){toast(m);return}if(auditLow(auditOf(e))&&!sure(b,'Low audit. Approve anyway?'))return;
+ async okScript(b,e){if(working[e.id]||!qScriptStep(e))return;const m=scriptBlock(e);if(m){toast(m);return}const w=qOld(e)?'Lines from before the change. Approve anyway?':auditLow(auditOf(e))?'Low audit. Approve anyway?':'';if(w&&!sure(b,w))return;
   approveScript(e);await put(e);toast('Script approved. Now approve the cast.')},
  async okCast(b,e){if(stepOf(e)!=='cast')return;const m=castBlock(e);if(m){toast(m);return}approveCast(e);await put(e);qKick();toast(qOn()||!local()?'Cast approved. It renders when its turn comes.':'Cast approved. Press Start to render.')},
  toScript(b,e){if(stepOf(e)!=='cast')return;reopen(e,'script');put(e)},
+ stage(b,e){if(working[e.id]||!qScriptStep(e))return;const n=stageFix(e);put(e);toast(stageOf(e).over?'It could not be fixed by itself. Open it in Produce and change who walks in or out.':`Fixed: ${n} line${n>1?'s':''} now walk in or out, so no more than 4 stand there at once`)},
  note(b,e){qd.noteOpen=qd.noteOpen===e.id?'':e.id;renderQ();const t=$('qn-'+e.id);if(t)t.focus()},
  fix(b,e){const n=String(qd.note[e.id]||'').trim();if(!n){toast('Write what is wrong first');const t=$('qn-'+e.id);if(t)t.focus();return}
   qWork(e,'Claude is rewriting the script from your note…',async o=>{const ch=await applyNotes(e,n,o),c=live(e);if(!ch||!c)return;reviewed(c,n,'script');await put(c);delete qd.note[e.id];qd.noteOpen='';toast(ch)})},
@@ -3509,9 +3538,11 @@ async function autoScript(e,out,say,stop,fresh){const id=e.id;say=say||(()=>{});
  say('writing the script…');e=await writeScript(e,out,!!fresh);if(!e||!(e.beats||[]).length)return null;
  if(stop())return {e,au:null,stopped:true};
  say('picking the strongest first line…');e=await hookLab(e,out,true)||eps[id];if(!e)return null;
+ /* the new first line (or the audit's rewrite below) can change who speaks: keep at most 4 on stage, as writeScript does (review fix 2026-12-22) */
+ const restage=async()=>{if(stageOf(e).over){stageFix(e);await put(e)}};await restage();
  if(stop())return {e,au:null,stopped:true};
  say('auditing it…');let au=await runAudit(e,out);e=eps[id];if(!e)return null;
- if(au&&au.fix&&au.verdict!=='kill'&&(auditLow(au)||au.verdict==='fix')&&useFix(e)){await put(e);say(`${au.total} of 50, so line ${au.fix.beat} was rewritten. Auditing again…`);au=await runAudit(e,out);e=eps[id];if(!e)return null}
+ if(au&&au.fix&&au.verdict!=='kill'&&(auditLow(au)||au.verdict==='fix')&&useFix(e)){await restage();await put(e);say(`${au.total} of 50, so line ${au.fix.beat} was rewritten. Auditing again…`);au=await runAudit(e,out);e=eps[id];if(!e)return null}
  return {e,au}}
 /* ---------- AUTOPILOT ---------- */
 function perfDigest(){const P=list().filter(e=>views(e)>0).sort((a,b)=>views(b)-views(a));if(!P.length)return 'No numbers yet.';
@@ -3626,7 +3657,7 @@ function paintStudio(){const el=$('dsTake'),T=studio.takes;$('dsGo').disabled=$(
  <div class="fld" style="margin-top:16px"><label for="dsFix">Almost? Say what to change</label><textarea id="dsFix" placeholder="e.g. older, shorter hair, green hoodie, a beard">${esc(keep)}</textarea></div><div class="acts" style="margin:0"><button class="b s" data-ds="fix" ${off}>Change it</button><button class="b s" data-ds="again" ${off}>Try another take</button></div></div></div>
  ${T.length>1?`<div class="takes">${T.map((x,k)=>`<button data-take="${k}" class="${k===i?'on':''}" aria-label="Take ${k+1}"><img alt="" src="${picURL(x.spec,{head:1})}"></button>`).join('')}</div>`:''}`}
 async function approveTake(t){let c=t.target&&castLib[t.target];const was=!!c;
- if(c){c.stick=normStick(t.spec.stick);c.color=c.stick.top.color||c.color}else{c=normCast({...t.spec,id:t.spec.name});while(castLib[c.id])c.id=(c.id.slice(0,12)+Math.random().toString(36).slice(2,5))}
+ if(c){c.stick=normStick(t.spec.stick);c.color=c.stick.top.color||c.color}else{c=normCast({...t.spec,id:t.spec.name});while(idTaken(c.id))c.id=(c.id.slice(0,12)+Math.random().toString(36).slice(2,5))}
  studio.takes=[];studio.cur=-1;$('dsPrompt').value='';const fe=was?null:forReel();studio.forEp=null;
  await putCast(c);if(fe){fe.cast=[...new Set([...(fe.cast||[]),c.id])];await put(fe);openEp(fe.id,'cast');toast(`${c.name} is in the cast and in this reel`);return}
  if(on('chars'))renderChars();toast(was?`${c.name} has the new look. The next render uses it.`:`${c.name} joined the cast`);window.scrollTo({top:0,behavior:'smooth'})}
@@ -4156,9 +4187,9 @@ const obj=(properties,required)=>({type:'object',properties,...(required?{requir
 const TOOLS=[
  {name:'list_reels',description:'List all reels with their step, idea, cast, approval, links and numbers.',inputSchema:obj({}),execute:()=>list().map(slim)},
  {name:'get_reel',description:'Full details of one reel, including every line and the captions.',inputSchema:obj({id:str},['id']),execute:({id})=>{const e=need(eps,id,'reel');return {...e,fps:fpsOf(e)}}},
- {name:'create_reel',description:'Start a new reel at the Idea step. Yasser approves the idea on the Produce page.',inputSchema:obj({title:str,premise:str,twist:str,hook:str,set:{type:'string',description:SETS.map(s=>s[0]).join(', ')},cast:{type:'array',items:str},length:{type:'string',description:'optional reel length: seconds 15-180 or text like 1:30; left out = his default'},new_characters:{type:'boolean',description:'optional: true lets the script writer create new characters for this reel (they stay in the reel unless Yasser adds them to his cast), false = only his cast; left out = his default'}},['title','premise']),execute:f=>{const e=newEp({...f,len:f.length!=null?lenTake({},String(f.length)).sec:0,newChars:f.new_characters!=null?!!f.new_characters:undefined},true);toast(`"${e.title}" is on the Produce page`);return {created:e.id}}},
+ {name:'create_reel',description:'Start a new reel at the Idea step. Yasser approves the idea on the Produce page.',inputSchema:obj({title:str,premise:str,twist:str,hook:str,set:{type:'string',description:SETS.map(s=>s[0]).join(', ')},cast:{type:'array',items:str},length:{type:'string',description:'optional reel length: seconds 15-180 or text like 1:30; left out = his default'},new_characters:{type:'boolean',description:'optional: true lets the script writer create new characters for this reel (they stay in the reel unless Yasser adds them to his cast), false = only his cast; left out = his default'}},['title','premise']),execute:f=>{const L=agentLen(f.length),e=newEp({...f,len:L||0,newChars:f.new_characters!=null?!!f.new_characters:undefined},true);if(L===0&&e.len){delete e.len;put(e)}toast(`"${e.title}" is on the Produce page`);return {created:e.id}}},
  {name:'update_reel',description:'Change a reel that is not posted yet: title, premise, twist, hook, hookTitle, set, mood, music, cast [ids], beats [{who, say, action, cam, face, pause, fx, card, move, look, react, also; what you leave out of an unchanged line is kept}], costumes {castId:{hat, top, color}} for this reel only, fps (frame rate, one of 24, 30, 60, 120, 144; 30 is normal and the default; above 60 Instagram, TikTok and Shorts show no difference and the render takes about fps/30 times as long), length (how long the reel should be, for the script writer: seconds 15-180 or text like "1:30" or "2 minutes"; 0 = Standard, the old 40-55 s rule; it changes the next script, not the render), newChars (true lets the next script create new characters for this reel, false = only his cast), caption, ttCaption, ytTitle, ytDesc, notes. Changing the script, cast or set of an approved reel takes the approval back. It never approves anything.',inputSchema:obj({id:str,fields:{type:'object'}},['id','fields']),execute:({id,fields})=>{const e=need(eps,id,'reel'),F=fields||{},text=['caption','ttCaption','ytTitle','ytDesc'],ok=['title','premise','twist','hook','hookTitle','set','mood','music','costumes','cast','beats','notes','fps','length','newChars',...text],keys=Object.keys(F).filter(k=>ok.includes(k));
-   if(posted(e)&&keys.some(k=>!text.includes(k)))throw new Error('This reel is already posted; only its captions can change');if(running(e)||working[id])throw new Error('This reel is busy right now; wait for it');if(keys.includes('fps')&&!FPS_OK.includes(+F.fps))throw new Error('fps must be one of '+FPS_OK.join(', '));const lenTo=!keys.includes('length')||[0,'0','',null,'standard'].includes(F.length)?0:lenTake(e,String(F.length)).sec;if(keys.includes('length')&&lenTo==null)throw new Error('length must be seconds (15-180) or text like 1:30 or 2 minutes');const was=renderKey(e),sk=()=>stable([(e.beats||[]).map(b=>({...b,src:undefined})),String(e.hookTitle||'')]),sw=sk();
+   if(posted(e)&&keys.some(k=>!text.includes(k)))throw new Error('This reel is already posted; only its captions can change');if(running(e)||working[id])throw new Error('This reel is busy right now; wait for it');if(keys.includes('fps')&&!FPS_OK.includes(+F.fps))throw new Error('fps must be one of '+FPS_OK.join(', '));const lenTo=keys.includes('length')?agentLen(F.length)||0:0;const was=renderKey(e),sk=()=>stable([(e.beats||[]).map(b=>({...b,src:undefined})),String(e.hookTitle||'')]),sw=sk();
    keys.forEach(k=>{const v=F[k];if(k==='beats'){if(!Array.isArray(v))return;e.beats=fixBeats(keepExtras(e.beats,v),e);everyoneIn(e)}else if(k==='costumes')e.costumes=fixCostumes(v);else if(k==='mood')e.mood=MOODS.some(m=>m[0]===v)?v:'';else if(k==='music')e.music=MUSICS.some(m=>m[0]===v)?v:'';else if(k==='cast')e.cast=(Array.isArray(v)?v:[]).filter(x=>whoIs(x,e));else if(k==='newChars'){if(v===true||v==='true')e.newChars=true;else delete e.newChars}else if(k==='set')e.set=SETS.some(s=>s[0]===v)?v:e.set;else if(k==='fps')e.fps=+v;else if(k==='length')lenReel(e,lenTo);else e[k]=String(v??'')});
    everyoneIn(e);if(keys.some(k=>IDEA_F.includes(k))){e.spine='';if(!keys.includes('beats'))e.ideaChanged=!!(e.beats||[]).length}
    if((sk()!==sw&&SI[e.stage]>SI.script)||(renderKey(e)!==was&&SI[e.stage]>=SI.render))reopen(e,'script');fixTitle(e);put(e);return {updated:keys,step:stepOf(e)}}},

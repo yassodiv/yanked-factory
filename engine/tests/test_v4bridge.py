@@ -251,6 +251,16 @@ class Stage(unittest.TestCase):
         beats = [pb("ray"), pb("max"), pb("bibi"), pb("dex"), pb("zed")]
         self.assertEqual(len(v4bridge.on_stage([c["id"] for c in self.CAST6[:5]], beats)[0]), 5)
 
+    def test_someone_leaving_in_the_first_line_gets_their_own_place_first(self):
+        # review 2026-12-22: dex was given mark 0, on top of max, and walked off through the others
+        ids = ["ray", "max", "bibi", "dex"]
+        beats = [pb("ray", also=[{"who": "dex", "action": "walk_out"}]), pb("max"), pb("bibi")]
+        marks, out, where = v4bridge.stage_plan([{"id": i} for i in ids], beats)
+        self.assertEqual(sorted(round(marks[i], 3) for i in ids), sorted(round(x, 3) for x in v4bridge.STAGE_LAYOUT[4]))
+        self.assertNotIn("dex", where[0])  # gone after line 1
+        self.assertEqual(sorted(where[1].values()), sorted(round(x, 3) for x in v4bridge.STAGE_LAYOUT[3]))
+        self.assertGreaterEqual(spacing(where), 0.85)
+
     def test_given_marks_are_kept(self):
         marks, _, _ = v4bridge.stage_plan([{"id": "ray", "x": -1.0}, {"id": "max", "x": 1.0}], [pb("ray"), pb("max")])
         self.assertEqual(marks, {"ray": -1.0, "max": 1.0})

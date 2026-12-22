@@ -222,9 +222,12 @@ def stage_plan(cast, beats):
         return {c["id"]: float(c["x"]) for c in cast}, beats, []
     mark, pos, side, order, where, prev, turn = {}, {}, {}, [], [], None, 0
     for i, (b, s) in enumerate(zip(beats, sets)):
-        # someone told to walk out in this beat counts for the limit but gets no place: the rest spread out now
+        # someone told to walk out in this beat counts for the limit but gets no place: the rest spread out now.
+        # In the first beat they still need a place (they stand there in the first frame, then leave), so the
+        # others spread out in the next beat instead (review fix 2026-12-22: they were put at 0, on top of someone)
         gone = [a.get("who") for a in b["also"] if a.get("action") == "walk_out"]
-        s = s - set(gone)
+        if i > 0:
+            s = s - set(gone)
         door = next((-1 if pos[p] < 0 else 1 for p in gone if pos.get(p) is not None), None)
         order = [p for p in order if p in s]
         for p in [p for p in ids if p in s and p not in order]:
