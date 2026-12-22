@@ -8,11 +8,17 @@ Who decides what: `CLAUDE.md`, section "Working deal". In short: Claude owns tec
 
 ### Locked list (nothing else is built until the review)
 1. [x] **DONE 2026-12-22 12:35, before the deal started:** all five app phase steps finished (writer/stager fcb0144, story mode 97d432f, Score vs results e4ca8c3), 11 review findings fixed 2b8c345; vitest 218, tsc clean, Python 87. Not published or pushed (needs his yes); no real Claude call tested yet. Original item: **Work in flight at 22:00:** finish it to a tested, committed state (app phase workflow wf_593c6a78-35d: the builder running at 22:00 finishes, then stop). New-direction steps not started by 22:00 (3 writer/stager split, 3b Score vs results, 4 story mode in the app, 5 first new-format reel through the app) move to Parked.
-2. [ ] **One reel a day with the engine as it is.** Main line: the Best Manager series (Ray + Clerk-9). "The Interview" (`jobs\v4_interview`): he told Claude in chat on 2026-12-22 to break the no-posting rule and post it with Chrome at 3 PM; scheduled on TikTok, YouTube and Instagram (+ his Facebook, as before) for 15:00. One-time exception for this reel: the hard rule in CLAUDE.md is unchanged. How: the Chrome upload tool drops above about 5 MB, so a 5 MB copy was sent (`upload_5.mp4`, SSIM 0.991); its "never delivered" error can be false, look at the page before retrying. He approves every script and final and presses Post.
+2. [ ] **One reel a day with the engine as it is.** Main line (until 2026-12-22 13:20): the Best Manager series (Ray + Clerk-9); now new characters, see "Changed by Yasser" below. "The Interview" (`jobs\v4_interview`): he told Claude in chat on 2026-12-22 to break the no-posting rule and post it with Chrome at 3 PM; scheduled on TikTok, YouTube and Instagram (+ his Facebook, as before) for 15:00. One-time exception for this reel: the hard rule in CLAUDE.md is unchanged. How: the Chrome upload tool drops above about 5 MB, so a 5 MB copy was sent (`upload_5.mp4`, SSIM 0.991); its "never delivered" error can be false, look at the page before retrying. He approves every script and final and presses Post.
 3. [ ] **Director mode test, by hand, one reel:** a narrated true story made with the master-animated-shorts method in a Claude Code session; his approvals at script + facts, shot stills, final. No app code. Built into the app only if the numbers say so at the review.
 4. [ ] **Numbers:** 24 h and 7 day numbers into the Reel log. Due 2026-12-27: 7 day numbers for Best Manager and Look Busy.
 5. [x] **Posting hour:** 15:00 Cairo, every day (Yasser 2026-12-22).
 6. [ ] **Review 2026-12-31** (see "Day 14 review" below): decide format, cast and the next features by the numbers.
+
+### Changed by Yasser 2026-12-22 (about 13:20, before the deal starts)
+- **Posting is Claude's job from now on** (CLAUDE.md, first hard rule). He still approves every final.
+- **Ray, Clerk-9 and the old cast are out.** No more Best Manager series ("The Interview" was already scheduled for 15:00 and stays). The app's cast holds only Vince and Dot (from the Pigeon reel); not deleted.
+- **Next reel = a showcase test of the whole factory, all made by Claude:** new characters, new idea, new drawings, story mode.
+- **App updated 2026-12-22:** build b1797850000, artifact version 1797938527-0bae (rollback 1797903897-e772). Studio for anything, writer and stager, story mode, Score vs results.
 
 ### Open, Yasser's call
 - Best Manager is posted as the 47 s file with the free-plan ElevenLabs voice (no commercial licence): subscribe to Starter and make the voice again, or replace the file.
