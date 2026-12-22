@@ -18,7 +18,7 @@ const parkDusk: SetDef = { ...parkDay, Build: ParkDusk, lights: parkDuskLights, 
 const parkNight: SetDef = { ...parkDay, Build: ParkNight, lights: parkNightLights, background: '#0b1048', preset: 'night' };
 const fieldDay: SetDef = { Build: FieldDay, lights: fieldDayLights, floors: [], probe: [0, 1.4, -4], background: FIELD_HORIZON.day, preset: 'day' };
 const fieldDusk: SetDef = { ...fieldDay, Build: FieldDusk, lights: fieldDuskLights, background: FIELD_HORIZON.dusk, preset: 'dusk' };
-const fieldNight: SetDef = { ...fieldDay, Build: FieldNight, lights: fieldNightLights, background: FIELD_HORIZON.night, preset: 'night' };
+const fieldNight: SetDef = { ...fieldDay, Build: FieldNight, lights: fieldNightLights, background: FIELD_HORIZON.night, preset: 'moonlit' };
 
 /** Every set in the light it looks best in. */
 export const SETS: Record<string, SetDef> = {

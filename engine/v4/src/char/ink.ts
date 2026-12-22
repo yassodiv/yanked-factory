@@ -3,6 +3,20 @@ export const rgba = (hex: string, a: number) =>
 
 export const LINE_W = 8.5;
 
+/** Every line width (and the outline's heavier-bottom offset) is multiplied by this while withInk runs. 1 everywhere
+ * except the story hero: its card is drawn k times its size, so it is painted with ink 1/k and its lines come out as
+ * thick as everyone else's (review fix 2026-12-22: the hero's outline was k times thicker). */
+let inkK = 1;
+export const withInk = <T>(k: number, fn: () => T): T => {
+  const was = inkK;
+  inkK = k;
+  try {
+    return fn();
+  } finally {
+    inkK = was;
+  }
+};
+
 /** Fill a shape and outline it. The outline is laid twice, the first pass lower right, so it is heavier at the bottom. */
 export const inked = (
   ctx: CanvasRenderingContext2D,
@@ -15,9 +29,9 @@ export const inked = (
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.strokeStyle = line;
-  ctx.lineWidth = width;
+  ctx.lineWidth = width * inkK;
   ctx.save();
-  ctx.translate(1.2, 2.8);
+  ctx.translate(1.2 * inkK, 2.8 * inkK);
   ctx.beginPath();
   path();
   ctx.stroke();
@@ -35,7 +49,7 @@ export const inked = (
   ctx.beginPath();
   path();
   ctx.strokeStyle = line;
-  ctx.lineWidth = width;
+  ctx.lineWidth = width * inkK;
   ctx.stroke();
 };
 
@@ -44,7 +58,7 @@ export const stroke = (ctx: CanvasRenderingContext2D, path: () => void, color: s
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.strokeStyle = color;
-  ctx.lineWidth = width;
+  ctx.lineWidth = width * inkK;
   ctx.beginPath();
   path();
   ctx.stroke();

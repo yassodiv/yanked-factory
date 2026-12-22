@@ -65,13 +65,19 @@ def thing_problems(t):
     if THING_BLOCKED.search(str(t.get("name") or "")):
         out.append(f"name '{t.get('name')}' is a known character or brand: make up an original thing")
     size = t.get("size") or {}
+    if not isinstance(size, dict):
+        out.append(f"size must be an object {{w_m, h_m}} (got {size!r})")
+        size = {}
     for k, lo, hi in (("w_m", 0.3, 6), ("h_m", 0.3, 4)):
         if not is_num(size.get(k)) or not lo <= size[k] <= hi:
             out.append(f"size.{k} must be {lo}-{hi} m (got {size.get(k)!r})")
     if t.get("view", "side") not in ("side", "front"):
         out.append(f"view '{t.get('view')}' (side or front)")
-    if (t.get("rig") or {}).get("type", "none") not in THING_RIGS:
-        out.append(f"rig.type '{t['rig'].get('type')}' ({', '.join(THING_RIGS)})")
+    rig = t.get("rig") or {}
+    if not isinstance(rig, dict):
+        out.append(f"rig must be an object {{type}} (got {rig!r}; type is one of {', '.join(THING_RIGS)})")
+    elif rig.get("type", "none") not in THING_RIGS:
+        out.append(f"rig.type '{rig.get('type')}' ({', '.join(THING_RIGS)})")
     parts = t.get("parts")
     if not isinstance(parts, list) or not 1 <= len(parts) <= THING_MAX_PARTS:
         return out + [f"parts: 1-{THING_MAX_PARTS} parts (got {len(parts) if isinstance(parts, list) else 'none'})"]
@@ -96,14 +102,25 @@ def thing_problems(t):
         pv = p.get("pivot", "center")
         if not (pv in THING_PIVOTS or (isinstance(pv, list) and len(pv) == 2 and all(is_num(v) for v in pv))):
             out.append(f"{at}: pivot '{pv}' ({', '.join(THING_PIVOTS)} or [fx, fy])")
-        if "joint" in p and (p.get("joint") or {}).get("kind") not in THING_JOINTS:
-            out.append(f"{at}: unknown joint '{(p.get('joint') or {}).get('kind')}' ({', '.join(THING_JOINTS)})")
-        for d in p.get("detail") or []:
-            if (d or {}).get("type") not in THING_DETAILS:
-                out.append(f"{at}: unknown detail '{(d or {}).get('type')}' ({', '.join(THING_DETAILS)})")
-        if "parent" in p and p["parent"] not in ids:
-            out.append(f"{at}: parent '{p['parent']}' does not exist")
-    parent = {p["id"]: p.get("parent") for p in parts if isinstance(p, dict) and isinstance(p.get("id"), str)}
+        if "joint" in p:
+            j = p.get("joint")
+            if not isinstance(j, dict):
+                out.append(f"{at}: joint must be an object {{kind, ...}} (got {j!r}; kind is one of {', '.join(THING_JOINTS)})")
+            elif j.get("kind") not in THING_JOINTS:
+                out.append(f"{at}: unknown joint '{j.get('kind')}' ({', '.join(THING_JOINTS)})")
+        det = p.get("detail") or []
+        if not isinstance(det, list):
+            out.append(f"{at}: detail must be a list of {{type}} (got {det!r})")
+            det = []
+        for d in det:
+            if not isinstance(d, dict):
+                out.append(f"{at}: each detail must be an object {{type, ...}} (got {d!r})")
+            elif d.get("type") not in THING_DETAILS:
+                out.append(f"{at}: unknown detail '{d.get('type')}' ({', '.join(THING_DETAILS)})")
+        if "parent" in p and (not isinstance(p["parent"], str) or p["parent"] not in ids):
+            out.append(f"{at}: parent '{p['parent']}' does not exist (a part id)")
+    parent = {p["id"]: p.get("parent") for p in parts if isinstance(p, dict) and isinstance(p.get("id"), str)
+              and isinstance(p.get("parent"), (str, type(None)))}
     for start in parent:
         seen, q = set(), start
         while q in parent and q not in seen:
@@ -112,10 +129,12 @@ def thing_problems(t):
         if q == start:
             out.append(f"part '{start}': its parents go round in a loop")
     face = t.get("face")
-    if face is not None:
-        if (face or {}).get("part") not in ids:
-            out.append(f"face.part '{(face or {}).get('part')}' is not a part")
-        if (face or {}).get("style", "human") not in THING_FACES:
+    if face is not None and not isinstance(face, dict):
+        out.append(f"face must be an object {{part, style}} (got {face!r})")
+    elif face is not None:
+        if not isinstance(face.get("part"), str) or face.get("part") not in ids:
+            out.append(f"face.part '{face.get('part')}' is not a part")
+        if face.get("style", "human") not in THING_FACES:
             out.append(f"face.style '{face.get('style')}' ({', '.join(THING_FACES)})")
     return out
 
@@ -169,7 +188,8 @@ def cast_id(c):
 def half_width(c):
     """Half the room someone takes on stage: 0.4 m for a person (so two people need NEAR), half a thing's width."""
     if isinstance(c, dict):
-        w = ((c.get("char") or {}).get("size") or {}).get("w_m")
+        ch = c.get("char") if isinstance(c.get("char"), dict) else {}
+        w = (ch.get("size") if isinstance(ch.get("size"), dict) else {}).get("w_m")
         if is_num(w):
             return max(0.4, min(3.0, w / 2))
     return NEAR / 2
@@ -180,11 +200,25 @@ def cast_list():
         return {c["id"]: c for c in json.load(fh)}
 
 
+def hero_member(sketch, ids):
+    """The cast id of the story's hero when the hero is a member of the cast (it leaves the stage line), else None."""
+    hd = sketch.get("hero") if isinstance(sketch.get("hero"), dict) else {}
+    hero_id = (hd.get("id") or hd.get("thing") or "hero") if hd else None  # the same id as v4bridge.hero_of
+    return hero_id if hero_id in ids else None
+
+
 def marks(sketch):
-    ids = [cast_id(c) for c in sketch["cast"]]
+    """Stage marks {id: x}. A hero that is a cast member is not on the stage line: the others spread without it
+    (review fix 2026-12-22: it took a place, so a lone person stood 0.8 m off centre), and it gets 0 (not used)."""
+    all_ids = [cast_id(c) for c in sketch["cast"]]
+    hero = hero_member(sketch, all_ids)
+    ids = [i for i in all_ids if i != hero]
     n = len(ids)
-    spread = {1: [0.0], 2: [-0.8, 0.8], 3: [-1.25, 0.0, 1.25]}.get(n) or [-1.6 + 3.2 * i / (n - 1) for i in range(n)]
-    return {i: float((sketch.get("marks") or {}).get(i, x)) for i, x in zip(ids, spread)}
+    spread = {0: [], 1: [0.0], 2: [-0.8, 0.8], 3: [-1.25, 0.0, 1.25]}.get(n) or [-1.6 + 3.2 * i / (n - 1) for i in range(n)]
+    out = {i: float((sketch.get("marks") or {}).get(i, x)) for i, x in zip(ids, spread)}
+    if hero is not None:
+        out[hero] = 0.0
+    return out
 
 
 def problems(sketch):

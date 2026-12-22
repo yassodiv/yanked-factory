@@ -2,7 +2,7 @@ import { ThreeCanvas } from '@remotion/three';
 import { useMemo } from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { poseAt, travelAt } from './act/motion';
-import { OFF, planActing } from './act/plan';
+import { offFor, planActing } from './act/plan';
 import { camAt, planCamera } from './cam/plan';
 import { Captions } from './caps/Captions';
 import type { ActorProps } from './char/Actor';
@@ -41,15 +41,16 @@ export const Sketch = ({ timeline: t }: SketchProps) => {
   // the light is measured on whoever the shot starts on, and stays that way until the cut
   const lead = camAt(shots, (shots.findLast((s) => f >= s.f0) ?? shots[0]).f0).target[0];
   const actors: ActorProps[] = t.cast
-    .map((c, i) => {
+    .map((c, i): ActorProps | null => {
       const { pose, face, dx } = poseAt(tracks[i], f, REST);
+      if (Math.abs(c.x + dx) >= offFor(c) - 0.05) return null; // waiting outside the picture (a thing: its whole card)
       if (!isThing(c.char)) return { id: c.id, spec: c.char, pose, face, x: c.x + dx, z: 0 };
       // a side-view thing points where it looks; looking at the camera, toward the middle of the stage
       const facing = (pose.turn < 0 || (pose.turn === 0 && c.x + dx > 0) ? -1 : 1) as -1 | 1;
       const thing = { t: f / (t.fps ?? 30), travel_m: travelAt(tracks[i], f), gait: pose.gait, open: face.open, mood: face.mood, blink: face.blink, turn: pose.turn, facing };
       return { id: c.id, spec: c.char, pose, face, x: c.x + dx, z: 0, thing };
     })
-    .filter((a) => Math.abs(a.x) < OFF - 0.05);
+    .filter((a): a is ActorProps => a !== null);
   if (t.hero) {
     // the hero: a thing drawn big, walking or rolling along its path; side-view, it points the way it goes on screen
     const st = heroAt(t.hero, f / (t.fps ?? 30));

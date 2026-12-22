@@ -11,7 +11,8 @@ import { type ThingSpec, isThing, thingCard } from '../thing/spec';
 export type V3 = [number, number, number];
 /** spec may be a thing (kind 'thing'): then `thing` moves it and pose is not read. */
 export type ActorProps = { id: string; spec: CharSpec | ThingSpec; pose: Pose; face: FaceState; x: number; z: number; y?: number; thing?: ThingAnim;
-  /** Things only: drawn this many times their spec's size (the story hero), painted finer to match. */
+  /** Things only: drawn this many times their spec's size (the story hero), painted finer, with lines 1/scale as
+   * thick so its ink matches everyone else's on screen. */
   scale?: number };
 
 let pool: THREE.Texture | undefined;
@@ -77,7 +78,7 @@ const ThingActor = ({ id, spec, x, z, y = 0, cam, light, thing, scale = 1 }: Act
   const mid = s.size.h_m * 0.6 * k;
   const pitch = Math.atan2(cam[1] - (y + mid), Math.hypot(cam[0] - x, cam[2] - z));
   const tilt = Math.min(0.75, Math.max(0, (pitch - 0.25) * 0.75));
-  const tex = thingTexture(id, spec, thing ?? THING_REST, lightSide(at, cam, light), k === 1 ? 2 : Math.min(4, 2 * k));
+  const tex = thingTexture(id, spec, thing ?? THING_REST, lightSide(at, cam, light), k === 1 ? 2 : Math.min(4, 2 * k), k === 1 ? 1 : 1 / k);
   const img = tex.image as HTMLCanvasElement;
   return (
     <>

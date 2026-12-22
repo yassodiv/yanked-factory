@@ -3,7 +3,7 @@ import car from '../fixtures/things/car.json';
 import monster from '../fixtures/things/monster.json';
 import animal from '../fixtures/things/animal.json';
 import { travelAt } from '../src/act/motion';
-import { planActing } from '../src/act/plan';
+import { OFF, offFor, planActing } from '../src/act/plan';
 import { planCamera } from '../src/cam/plan';
 import { thingPaintKey } from '../src/char/texCache';
 import { SET_INFO } from '../src/sets/data';
@@ -33,6 +33,24 @@ test.each(SHAPES)('a %s is filled and outlined in the line colour, like a charac
   expect(strokes.every((s) => s === LINE)).toBe(true);
   expect(fills).toContain('#ff8a5b');
   expect(calls.join()).toContain('createLinearGradient'); // the painted shade
+});
+
+test('the story hero is painted with finer ink, so its lines match on screen; ink 1 is unchanged', () => {
+  const widths = (ink: number) => {
+    const { ctx } = fakeCtx();
+    const w: number[] = [];
+    (ctx as unknown as Record<string, unknown>).stroke = () => w.push(ctx.lineWidth);
+    paintThing(ctx, monster, THING_REST, { side: -1 }, 'x', ink);
+    return w;
+  };
+  const one = widths(1);
+  const half = widths(0.5);
+  expect(half.length).toBe(one.length);
+  // every line is finer (a thin part may keep a little more: it is judged by its size on screen), the outline exactly half
+  half.forEach((x, i) => expect(x).toBeLessThanOrEqual(one[i] * 0.5 + 1e-9 + (one[i] < 8.5 ? one[i] * 0.5 : 0)));
+  expect(Math.max(...half)).toBeCloseTo(Math.max(...one) * 0.5, 9);
+  // and nothing leaks: a thing painted afterwards has the full ink again
+  expect(widths(1)).toEqual(one);
 });
 
 test('every shape draws a different outline', () => {
@@ -158,6 +176,17 @@ test('a thing makes no gestures and no head tilts, but walks, rolls and talks', 
     last = travelAt(k, f);
   }
   expect(planActing(t).find((x) => x.id === 'ray')!.actions.length).toBeGreaterThan(0);
+});
+
+test('a thing comes in and leaves with its whole card outside the picture, a person as before', () => {
+  // review fix 2026-12-22: a thing was switched on with its middle at OFF, so half its card popped into view
+  const half = thingCard(normThing(car).spec).w / (2 * 220);
+  expect(offFor({ char: person })).toBe(OFF);
+  expect(offFor({ char: car })).toBeCloseTo(OFF + half, 6);
+  const t = tl(beat('ray', 'Who is coming in here', 0.3), beat('putt', 'Me I am here now', 2.5, 'walk_in'), beat('putt', 'Bye bye', 5, 'walk_out'));
+  const k = planActing(t).find((x) => x.id === 'putt')!;
+  expect(k.moves[0].from + 1).toBeCloseTo(OFF + half, 6); // from the right, its mark at x = 1
+  expect(k.moves.at(-1)!.to + 1).toBeCloseTo(OFF + half, 6);
 });
 
 test('the camera looks at a thing\'s face, and a thing with no lines just stays', () => {

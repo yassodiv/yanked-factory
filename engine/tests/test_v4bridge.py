@@ -277,6 +277,14 @@ class Story(unittest.TestCase):
         four = ["ray", "max", "bibi", "dex"]
         v4bridge.stage_plan([{"id": i} for i in four], [pb(i) for i in four] + [pb("narrator")])
 
+    def test_a_beat_with_nobody_on_stage_does_not_crash(self):
+        # review fix 2026-12-22: STAGE_LAYOUT had no entry for 0 people (KeyError 0)
+        self.assertEqual(v4bridge.stage_plan([], [pb("narrator")])[0], {})
+        marks, _, where = v4bridge.stage_plan([{"id": "ray"}], [pb("narrator"), pb("ray", "walk_in")])
+        self.assertEqual((marks, where), ({"ray": 0.0}, [{}, {"ray": 0.0}]))
+        marks, _, where = v4bridge.stage_plan([{"id": "ray"}], [pb("ray"), pb("ray", "walk_out"), pb("narrator")])
+        self.assertEqual(where[-1], {})
+
     def test_a_narrator_line_that_shows_someone_brings_them_in(self):
         sets = v4bridge.on_stage(["ray", "max"], [pb("ray"), pb("narrator", "walk_in", show="max")])
         self.assertEqual(sets, [{"ray"}, {"ray", "max"}])

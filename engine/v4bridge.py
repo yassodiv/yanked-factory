@@ -245,7 +245,7 @@ def run_node(args, work, on_line=None):
 # not by the size of the whole cast. The app (stageOf in app/index.html) counts the same way and blocks the render
 # before it is sent; this is the engine's own guard.
 MAX_ON_STAGE = 4
-STAGE_LAYOUT = {1: [0.0], 2: [-0.8, 0.8], 3: [-1.25, 0.0, 1.25], 4: [-1.6, -1.6 / 3, 1.6 / 3, 1.6]}  # 1-4 as before
+STAGE_LAYOUT = {0: [], 1: [0.0], 2: [-0.8, 0.8], 3: [-1.25, 0.0, 1.25], 4: [-1.6, -1.6 / 3, 1.6 / 3, 1.6]}  # 1-4 as before
 
 
 def on_stage(ids, beats):

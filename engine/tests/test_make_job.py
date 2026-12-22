@@ -170,6 +170,25 @@ class Story(unittest.TestCase):
                   cast=["brock", {"id": "putt", "name": "Putt", "char": thing}], marks={"brock": 0.0})
         self.assertEqual(make_job.problems(s), [])  # the hero is not on the stage line: no overlap with Brock at 0
 
+        self.assertEqual(make_job.marks(s), {"brock": 0.0, "putt": 0.0})
+        s.pop("marks")  # review fix 2026-12-22: the hero took a place, so Brock alone stood at -0.8
+        self.assertEqual(make_job.marks(s)["brock"], 0.0)
+
+    def test_wrong_types_in_a_thing_are_named_not_a_crash(self):
+        with open(os.path.join(make_job.THINGS_DIR, "monster.json"), encoding="utf-8") as fh:
+            base = json.load(fh)
+        self.assertEqual(make_job.thing_problems(base), [])
+        cases = [(lambda t: t.update(rig="wheels"), "rig must be an object"), (lambda t: t.update(size=[1, 1]), "size must be an object"),
+                 (lambda t: t["parts"][0].update(joint="spin"), "joint must be an object"), (lambda t: t.update(face="a"), "face must be an object"),
+                 (lambda t: t["parts"][1].update(parent=["x"]), "does not exist"), (lambda t: t["parts"][1].update(detail="stripes"), "detail must be a list"),
+                 (lambda t: t["parts"][1].update(detail=["stripes"]), "each detail must be an object")]
+        for change, said in cases:
+            t = json.loads(json.dumps(base))
+            change(t)
+            ps = make_job.thing_problems(t)
+            self.assertTrue(any(said in p for p in ps), (said, ps))
+        self.assertEqual(make_job.half_width({"id": "x", "char": "oops"}), 0.4)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -179,10 +179,11 @@ export const fieldDuskLights: StageLight[] = [
   { dir: SUNS.dusk.dir, col: '#ffbf8a', cardCol: '#ffe6cc', i: 2.8, rim: 0 },
   { dir: [0.6, 0.5, -0.6], col: '#ff9ac0', i: 1.6, rim: 2 },
 ];
-/** Moonlight, and a soft warm light from the front so faces read (there are no lamps in a field). */
+/** Moonlight, and a faint warm light from the front so faces read (there are no lamps in a field). The cards get a
+ * cool moon and the darker 'moonlit' meter (review fix 2026-12-22: they read nearly as bright as golden hour). */
 export const fieldNightLights: StageLight[] = [
-  { dir: SUNS.night.dir, col: '#b9c8ff', cardCol: '#e4e8ff', i: 2.2, rim: 0 },
-  { dir: [0.3, 0.4, 1], col: '#ffd29a', i: 0.9, rim: 0 },
+  { dir: SUNS.night.dir, col: '#b9c8ff', cardCol: '#c4cef8', i: 2.2, rim: 0 },
+  { dir: [0.3, 0.4, 1], col: '#ffd29a', i: 0.5, rim: 0 },
   { dir: [0.6, 0.5, -0.7], col: '#8fa8ff', i: 1.2, rim: 2 },
 ];
 

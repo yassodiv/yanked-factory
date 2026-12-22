@@ -1,5 +1,5 @@
 import { walkAt } from '../act/motion.ts';
-import { OFF, planActing } from '../act/plan.ts';
+import { offFor, planActing } from '../act/plan.ts';
 import { headHeight } from '../char/size.ts';
 import { isThing, normThing, thingFaceHeight } from '../thing/spec.ts';
 import type { SetInfo } from '../sets/data.ts';
@@ -141,7 +141,7 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
   const head = (id: string, f: number): V3 => {
     const i = Math.max(0, t.cast.findIndex((x) => x.id === id));
     const c = t.cast[i];
-    const out = (dx: number) => Math.abs(c.x + dx) > OFF - 0.1;
+    const out = (dx: number) => Math.abs(c.x + dx) > offFor(c) - 0.1;
     const { moves } = tracks[i];
     const m = moves.findLast((x) => f >= x.f0);
     let { dx } = walkAt(tracks[i], f);
@@ -194,7 +194,12 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
         const st = hero.at(f0);
         const end = hero.at(f1 - 1);
         const mid = hero.at(Math.round((f0 + f1) / 2));
-        subj = { p: [st.x, 0, st.z], h: hero.h, w: hero.w, heading: mid.heading, moves: end.travel - st.travel, wheel: hero.wheel,
+        // the people on stage and the props: the wide high shots keep them in the picture with the hero
+        const near: V3[] = [
+          ...t.cast.map((c, ci): V3 => [c.x + walkAt(tracks[ci], f0).dx, 0, 0]).filter((q, ci) => Math.abs(q[0]) < offFor(t.cast[ci]) - 0.05),
+          ...t.props.map((p): V3 => [p.x ?? 0, 0, -(p.y ?? 2)]),
+        ];
+        subj = { p: [st.x, 0, st.z], h: hero.h, w: hero.w, heading: mid.heading, moves: end.travel - st.travel, wheel: hero.wheel, near,
           face: (c) => heroPoint(st, c, hero.face[0], hero.face[1], hero.view), low: (c) => heroPoint(st, c, hero.low[0], hero.low[1], hero.view) };
         at = (f) => {
           const q = hero.at(f);

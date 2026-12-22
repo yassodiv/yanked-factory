@@ -1,6 +1,6 @@
 // Paints a ThingSpec with the characters' own ink: the same inked() outline, the same violet shade, the same faces.
 import { type FaceState, paintFace } from '../char/faces';
-import { LINE_W, inked, shadeAcross, stroke } from '../char/ink';
+import { LINE_W, inked, shadeAcross, stroke, withInk } from '../char/ink';
 import type { Mood } from '../char/moods';
 import { clear } from '../char/parts/color';
 import { PIVOTS, type Part, type ThingSpec, normThing, thingCard } from './spec';
@@ -224,8 +224,12 @@ const reported = new Set<string>();
 export const forgetThingFallbacks = () => reported.clear();
 
 /** Paints a thing into a context already scaled to card units: the card is thingCard(spec), the ground middle at
- * (w / 2, foot). Same ink, shade and faces as the characters; lines stay 8.5 card pixels (220 a metre). */
-export const paintThing = (ctx: CanvasRenderingContext2D, raw: unknown, anim: ThingAnim, light: { side: -1 | 1 }, id = '?') => {
+ * (w / 2, foot). Same ink, shade and faces as the characters; lines stay 8.5 card pixels (220 a metre).
+ * ink < 1 (the story hero, drawn 1/ink times its size): every line is that much finer, so on screen it matches. */
+export const paintThing = (ctx: CanvasRenderingContext2D, raw: unknown, anim: ThingAnim, light: { side: -1 | 1 }, id = '?', ink = 1) =>
+  ink === 1 ? paintThingAt(ctx, raw, anim, light, id, 1) : withInk(ink, () => paintThingAt(ctx, raw, anim, light, id, ink));
+
+const paintThingAt = (ctx: CanvasRenderingContext2D, raw: unknown, anim: ThingAnim, light: { side: -1 | 1 }, id: string, ink: number) => {
   const { spec: s, fixes } = thingOf(raw);
   for (const f of fixes) {
     const msg = `THING_FALLBACK ${id} ${f}`;
@@ -248,7 +252,8 @@ export const paintThing = (ctx: CanvasRenderingContext2D, raw: unknown, anim: Th
     const W = p.w * PX;
     const H = p.h * PX;
     const m = mul(moved.get(p.id)!, mul(T(p.x * PX, -p.y * PX), R((p.rot ?? 0) * DEG)));
-    const lw = Math.min(LINE_W, Math.max(4, Math.min(W, H) / 3.5));
+    // a thin part gets a thinner line, judged by how big it is on screen (W / ink); inked() multiplies by ink again
+    const lw = ink === 1 ? Math.min(LINE_W, Math.max(4, Math.min(W, H) / 3.5)) : Math.min(LINE_W, Math.max(4, Math.min(W, H) / ink / 3.5));
     const path = () => {
       ctx.save();
       ctx.transform(...m);

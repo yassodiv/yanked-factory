@@ -61,8 +61,8 @@ const thingCache = new Lru<THREE.CanvasTexture>(40 * CHAR_PIXELS, (t) => t.dispo
 });
 
 /** maxScale: paint finer than 2x (a hero drawn several times its size), still at most 2048 pixels on the long side. */
-export const thingTexture = (id: string, spec: unknown, a: ThingAnim, side: -1 | 1, maxScale = 2) =>
-  thingCache.get(thingPaintKey(id, spec, a, side) + (maxScale === 2 ? '' : `|x${maxScale}`), () => {
+export const thingTexture = (id: string, spec: unknown, a: ThingAnim, side: -1 | 1, maxScale = 2, ink = 1) =>
+  thingCache.get(thingPaintKey(id, spec, a, side) + (maxScale === 2 ? '' : `|x${maxScale}`) + (ink === 1 ? '' : `|i${ink}`), () => {
     const card = thingCard(thingOf(spec).spec);
     const scale = maxScale === 2 ? card.scale : Math.min(maxScale, 2048 / Math.max(card.w, card.h));
     const c = document.createElement('canvas');
@@ -70,7 +70,7 @@ export const thingTexture = (id: string, spec: unknown, a: ThingAnim, side: -1 |
     c.height = Math.ceil(card.h * scale);
     const ctx = c.getContext('2d')!;
     ctx.scale(scale, scale);
-    paintThing(ctx, spec, a, { side }, id);
+    paintThing(ctx, spec, a, { side }, id, ink);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4;

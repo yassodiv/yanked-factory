@@ -196,3 +196,19 @@ test('character lines in a story keep the old shots (people stay between 0.5 and
     }
   }
 });
+
+test('aerial, top and the end of crane keep the people on stage and the props near the hero in the picture', () => {
+  // review fix 2026-12-22: these shots framed the hero alone, so the bench and the person talked about fell out
+  for (const cam of ['aerial', 'top', 'crane']) {
+    const t = { ...story([['narrator', 4, cam]], { x: -4, z: -3.5 }), props: [{ name: 'bench', x: 1.2, y: 1.1 }] };
+    const shot = planCamera(t, info)[0];
+    const last = shot.keys!.at(-1)!;
+    const k = camAt([shot], shot.f1 - 1);
+    for (const p of [[-4, 2, -3.5], [-0.8, 1, 0], [1.2, 0.5, -1.1]]) expect(inFrame({ ...last, up: last.up }, p, 0.98), `${cam} ${p}`).toBe(true);
+    expect(k.pos[1]).toBeGreaterThan(0.25);
+  }
+  // without near points the shot is the same as before (the hero alone)
+  const s = { p: [0, 0, -4] as [number, number, number], h: 4, w: 2, heading: [1, 0] as [number, number], moves: 0, face: () => [0, 3, -4] as [number, number, number], low: () => [0, 0.5, -4] as [number, number, number] };
+  expect(STORY.aerial.make({ ...s, near: [] }, 1, 0)).toEqual(STORY.aerial.make(s, 1, 0));
+  expect(STORY.top.make({ ...s, near: [[40, 0, 40]] }, 1, 0)).toEqual(STORY.top.make(s, 1, 0)); // too far: left out
+});

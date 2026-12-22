@@ -2,7 +2,7 @@ import { walkAt } from './motion.ts';
 import { type Mood, moodFor } from '../char/moods.ts';
 import type { BeatV4, Look, Timeline } from '../timeline.ts';
 import { at30, sec } from '../time.ts';
-import { abilities } from '../thing/spec.ts';
+import { abilities, isThing, normThing, thingCard } from '../thing/spec.ts';
 
 export type Face = { f: number; mood: Mood; tilt: number };
 export type Action = { f: number; name: string; wind: number; move: number; /** back to rest from here */ end: number; side: -1 | 1 };
@@ -47,6 +47,20 @@ const beatMood = (b: BeatV4): Mood => (b.face ? moodFor(b.face) : (ACTION_FACE[b
 
 /** Where people wait outside the picture, metres from the middle of the set. */
 export const OFF = 3.4;
+const offCache = new WeakMap<object, number>();
+/** Where this one waits outside the picture: OFF for a person; a thing also needs half its card more, so its far edge
+ * (not its middle) is out of the picture when it comes in or leaves (review fix 2026-12-22: a 2.4 m car popped in
+ * with 0.4 m already in view). People are unchanged, so old reels are too. */
+export const offFor = (c: { char: unknown }) => {
+  if (!isThing(c.char)) return OFF;
+  const o = c.char as object;
+  let v = offCache.get(o);
+  if (v === undefined) {
+    v = OFF + thingCard(normThing(c.char).spec).w / (2 * 220);
+    offCache.set(o, v);
+  }
+  return v;
+};
 /** Frames someone gets to come back in when they speak after leaving. */
 const RETURN = 26;
 const SPEED = 1.5; // metres in 1/30 s: divided by the fps it is metres a frame
@@ -69,7 +83,7 @@ export const planActing = (t: Timeline): ActTrack[] => {
     const first = t.beats.find((b) => actor(b) === c.id);
     const enters = first?.action === 'walk_in';
     const dir = c.x < 0 ? -1 : 1;
-    const off = dir * OFF - c.x;
+    const off = dir * offFor(c) - c.x;
     const k: ActTrack = {
       id: c.id, fps, actions: [], talk: [], moves: [], looks: [{ f: -minHold, turn: 0 }],
       faces: [{ f: -minHold, mood: first ? beatMood(first) : 'neutral', tilt: 0 }],
@@ -109,7 +123,7 @@ export const planActing = (t: Timeline): ActTrack[] => {
     return f1;
   };
   /** Leaves by the nearer side of the picture: places are spread by who is on stage, so the mark's side can be the far one. */
-  const exit = (p: Person) => (p.c.x + p.at < 0 ? -1 : 1) * OFF - p.c.x;
+  const exit = (p: Person) => (p.c.x + p.at < 0 ? -1 : 1) * offFor(p.c) - p.c.x;
   const glance = (p: Person, f: number, how: Look | null | undefined, turn: number) => {
     const d = toward(p) || 1;
     if (how === 'around') [-0.9, 0.9, -0.6, 0].forEach((v, i) => look(p, f + i * fr(16), v));

@@ -20,6 +20,10 @@ export type Subject = {
   heading: [number, number];
   /** Metres it moves during the shot. */
   moves: number;
+  /** Ground points the wide high shots (aerial, top, the end of crane) also keep in the picture: the people on
+   * stage and the props near the hero (review fix 2026-12-22: those shots framed the hero alone, so the bench and
+   * Brock the narration talked about fell out). Missing or empty = the hero alone, as before. */
+  near?: V3[];
 };
 
 /** A camera key before the planner adds the focus. up: only shots that look steeply down set their own. */
@@ -43,6 +47,17 @@ export const fitDist = (fovV: number, w: number, h: number) => {
   return Math.max((w * 0.62) / (tv * (9 / 16)), (h * 0.62) / tv);
 };
 
+/** What the wide high shots frame: the hero with the near points round it. c = the middle on the ground, w = the
+ * box's larger side (it is seen from any angle round), h = the hero's height. Points further than 14 m are left out. */
+export const groupOf = (s: Subject): { c: V3; w: number; h: number } => {
+  const pts = (s.near ?? []).filter((q) => Math.hypot(q[0] - s.p[0], q[2] - s.p[2]) <= 14);
+  if (!pts.length) return { c: s.p, w: s.w, h: s.h };
+  const xs = [s.p[0] - s.w / 2, s.p[0] + s.w / 2, ...pts.flatMap((q) => [q[0] - 0.6, q[0] + 0.6])];
+  const zs = [s.p[2] - s.w / 4, s.p[2] + s.w / 4, ...pts.flatMap((q) => [q[2] - 0.6, q[2] + 0.6])];
+  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  return { c: [(x0 + x1) / 2, 0, (z0 + z1) / 2], w: Math.max(s.w, x1 - x0, z1 - z0), h: s.h };
+};
+
 /** A point horiz metres from c on the ground, ang degrees round from the camera side (+z), at height y. */
 const around = (c: V3, ang: number, horiz: number, y: number): V3 => [c[0] + Math.sin(ang * DEG) * horiz, y, c[2] + Math.cos(ang * DEG) * horiz];
 /** A key looking down at tgt from l metres away, pitch degrees below level. */
@@ -62,14 +77,16 @@ export const MAX_PITCH = 62;
 export const STORY: Record<string, StoryIdea> = {
   // high and far back, looking down at the hero, drifting round and in
   aerial: { long: true, lag: 0.2, ease: true, make: (s, side) => {
-    const tgt: V3 = [s.p[0], s.h * 0.4, s.p[2]];
-    const l = Math.max(12.5, fitDist(50, s.w, s.h) * 1.25);
+    const g = groupOf(s);
+    const tgt: V3 = [g.c[0], s.h * 0.4, g.c[2]];
+    const l = Math.max(12.5, fitDist(50, g.w, s.h) * 1.25);
     return { keys: [down(tgt, side * 12, 47, l, 50, 3), down(tgt, side * 21, 45, l * 0.96, 50, 3), down(tgt, side * 30, 42, l * 0.92, 50, 3)], focus: tgt };
   } },
   // steep from above (not straight down: the cards would vanish), turning slowly
   top: { long: true, lag: 0.25, ease: true, make: (s, side) => {
-    const tgt: V3 = [s.p[0], s.h * 0.3, s.p[2]];
-    const l = Math.max(11, fitDist(55, s.w, s.h) * 1.2);
+    const g = groupOf(s);
+    const tgt: V3 = [g.c[0], s.h * 0.3, g.c[2]];
+    const l = Math.max(11, fitDist(55, g.w, s.h) * 1.2);
     return { keys: [upOf(down(tgt, side * -12, 60, l, 55, 3)), upOf(down(tgt, side * 2, MAX_PITCH, l * 0.97, 55, 3)), upOf(down(tgt, side * 16, MAX_PITCH, l * 0.94, 55, 3))], focus: tgt };
   } },
   // side-on, going along with the hero a little behind it
@@ -110,11 +127,14 @@ export const STORY: Record<string, StoryIdea> = {
   crane: { long: true, lag: 0.25, ease: true, make: (s, side) => {
     const l = Math.max(5, fitDist(62, s.w, s.h));
     const t0: V3 = [s.p[0], s.h * 0.5, s.p[2]];
-    const t1: V3 = [s.p[0], s.h * 0.32, s.p[2]];
+    // it ends on the hero and what is near it (the same as the hero alone without near points)
+    const g = groupOf(s);
+    const l1 = Math.max(l + 3, fitDist(56, g.w, s.h) * 0.9);
+    const t1: V3 = [g.c[0], s.h * 0.32, g.c[2]];
     return { keys: [
       { pos: around(s.p, side * 12, l, 0.5), target: t0, fovV: 62, ap: 7 },
       { pos: around(s.p, side * 16, l + 1.5, 3.6), target: [s.p[0], s.h * 0.42, s.p[2]], fovV: 60, ap: 5 },
-      { pos: around(s.p, side * 20, l + 3, 8), target: t1, fovV: 56, ap: 4 },
+      { pos: around(g.c, side * 20, l1, 8), target: t1, fovV: 56, ap: 4 },
     ], focus: t1 };
   } },
 };
