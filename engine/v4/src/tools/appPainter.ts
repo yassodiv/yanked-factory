@@ -3,6 +3,7 @@
 import { ACTIONS } from '../act/motion';
 import { ACTION_FACE } from '../act/plan';
 import { type FaceState, MOODS, moodFor } from '../char/faces';
+import { ANCHORS, CHAR_COLORS, LIDS, MAX_CHAR_PARTS, normCharParts, normEyeStyle } from '../char/free';
 import { CARD_H, CARD_W, FOOT_Y, type Pose, REST, headHeight, paintChar } from '../char/paint';
 import { EXTRAS } from '../char/parts/extras';
 import { FACE_EXTRAS, FACIAL, GLASSES } from '../char/parts/facewear';
@@ -27,7 +28,12 @@ export const PARTS = {
   facial_hair: Object.keys(FACIAL),
   glasses: Object.keys(GLASSES),
   extras: [...Object.keys(EXTRAS), ...Object.keys(FACE_EXTRAS), 'earrings'],
+  sleeves: ['long', 'short', 'none'],
 };
+/** Free parts on characters (char.parts, char.eye_style): the Things' shapes and details pinned to a body point.
+ * normCharParts / normEyeStyle are the validators (the same rules as normThing for the shapes). */
+export { normCharParts, normEyeStyle };
+export const CHAR_PART_KINDS = { anchors: ANCHORS, colors: CHAR_COLORS, lids: LIDS, max: MAX_CHAR_PARTS, shapes: SHAPES, details: DETAILS };
 export { CARD_H, CARD_W, FOOT_Y, MOODS };
 /** Things: the same painter for any object. normThing is the validator (its rules are the generator's rules). */
 export { paintThing, normThing, thingCard, isThing };

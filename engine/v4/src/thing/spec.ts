@@ -88,6 +88,95 @@ const num = (v: unknown): number | undefined => (typeof v === 'number' && Number
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const DEFAULT_PALETTE = { main: '#ffb703', second: '#3a86ff', accent: '#e63946', eyes: '#3ef0ff' };
 
+/** How one shape part may be placed: x, y ranges and their defaults, the biggest w or h, and the colour names allowed. */
+export type PartRules = { x: [number, number]; y: [number, number]; yDefault: number; maxW: number; colors: readonly string[] };
+
+/** Checks and repairs one shape part (the same rules for things and for the free parts on characters).
+ * ids = the ids taken so far (the part's own id is added); every change is passed to fix(field, value). */
+export const normShapePart = (rp: unknown, i: number, ids: Set<string>, fix: (field: string, v: unknown) => void, rules: PartRules): Part => {
+  const color = (v: unknown, field: string, dflt: string) => {
+    if (typeof v === 'string' && (HEX.test(v) || rules.colors.includes(v))) return v;
+    if (v !== undefined) fix(field, v);
+    return dflt;
+  };
+  const p = (rp && typeof rp === 'object' ? rp : {}) as Record<string, unknown>;
+  let id = typeof p.id === 'string' && p.id.trim() ? p.id.trim().slice(0, 30) : `part${i + 1}`;
+  while (ids.has(id)) id = `${id}_${i + 1}`;
+  ids.add(id);
+  const at = `parts.${id}`;
+  let shape: Shape = 'rrect';
+  if ((SHAPES as readonly string[]).includes(p.shape as string)) shape = p.shape as Shape;
+  else fix(`${at}.shape`, p.shape);
+  const n = (k: string, dflt: number, lo: number, hi: number) => {
+    const v = num(p[k]);
+    if (v === undefined) {
+      if (p[k] !== undefined) fix(`${at}.${k}`, p[k]);
+      return dflt;
+    }
+    const c = clamp(v, lo, hi);
+    if (c !== v) fix(`${at}.${k}`, v);
+    return c;
+  };
+  const part: Part = {
+    id,
+    shape,
+    x: n('x', 0, rules.x[0], rules.x[1]),
+    y: n('y', rules.yDefault, rules.y[0], rules.y[1]),
+    w: n('w', 0.3, 0.02, rules.maxW),
+    h: n('h', 0.3, 0.02, rules.maxW),
+    color: color(p.color, `${at}.color`, 'main'),
+    z: n('z', i, -50, 50),
+    pivot: 'center',
+  };
+  if (typeof p.parent === 'string') part.parent = p.parent;
+  if (p.r !== undefined) part.r = n('r', 0.3, 0, 1);
+  if (p.rot !== undefined) part.rot = n('rot', 0, -180, 180);
+  if (typeof p.shade === 'boolean') part.shade = p.shade;
+  if (shape === 'poly') {
+    const pts = Array.isArray(p.pts) ? p.pts.filter((q): q is [number, number] => Array.isArray(q) && num(q[0]) !== undefined && num(q[1]) !== undefined) : [];
+    if (pts.length < 3 || pts.length > MAX_PTS) fix(`${at}.pts`, pts.length);
+    part.pts = pts.length >= 3 ? pts.slice(0, MAX_PTS).map(([x, y]) => [clamp(x, -0.5, 0.5), clamp(y, -0.5, 0.5)]) : [[0, 0.5], [0.5, -0.5], [-0.5, -0.5]];
+  }
+  if (typeof p.pivot === 'string' && p.pivot in PIVOTS) part.pivot = p.pivot as Pivot;
+  else if (Array.isArray(p.pivot) && num(p.pivot[0]) !== undefined && num(p.pivot[1]) !== undefined) part.pivot = [clamp(p.pivot[0], -1, 1), clamp(p.pivot[1], -1, 1)];
+  else if (p.pivot !== undefined) fix(`${at}.pivot`, p.pivot);
+  if (p.joint !== undefined) {
+    const j = (p.joint ?? {}) as Record<string, unknown>;
+    if ((JOINTS as readonly string[]).includes(j.kind as string)) {
+      const kind = j.kind as JointKind;
+      const jn = (k: string, dflt: number, lo: number, hi: number) => {
+        const v = num(j[k]);
+        return v === undefined ? dflt : clamp(v, lo, hi);
+      };
+      part.joint = { kind, range: jn('range', kind === 'bob' ? 3 : kind === 'jaw' ? 25 : 20, 0, kind === 'bob' ? 50 : 180) };
+      if (j.speed !== undefined) part.joint.speed = jn('speed', 1, 0, 5);
+      if (j.phase !== undefined) part.joint.phase = jn('phase', 0, 0, 1);
+    } else fix(`${at}.joint.kind`, j.kind);
+  }
+  if (p.detail !== undefined) {
+    const ds = Array.isArray(p.detail) ? p.detail : [];
+    if (ds.length > MAX_DETAILS) fix(`${at}.detail.length`, ds.length);
+    part.detail = ds.slice(0, MAX_DETAILS).flatMap((rd, k) => {
+      const d = (rd ?? {}) as Record<string, unknown>;
+      if (!(DETAILS as readonly string[]).includes(d.type as string)) {
+        fix(`${at}.detail.${k}.type`, d.type);
+        return [];
+      }
+      const out: Detail = { type: d.type as Detail['type'] };
+      const dn = num(d.n);
+      if (dn !== undefined) out.n = Math.round(clamp(dn, 1, 12));
+      if (d.dir === 'h' || d.dir === 'v') out.dir = d.dir;
+      if (d.color !== undefined) out.color = color(d.color, `${at}.detail.${k}.color`, 'dark');
+      for (const c of ['x1', 'y1', 'x2', 'y2'] as const) {
+        const v = num(d[c]);
+        if (v !== undefined) out[c] = clamp(v, -0.5, 0.5);
+      }
+      return [out];
+    });
+  }
+  return part;
+};
+
 /** Checks and repairs a thing: whitelists, clamps, parents that exist, no loops, the outline colour forced.
  * Never throws; every value it had to change is named in `fixes` ("field=value"). */
 export const normThing = (raw: unknown): { spec: ThingSpec; fixes: string[] } => {
@@ -123,95 +212,13 @@ export const normThing = (raw: unknown): { spec: ThingSpec; fixes: string[] } =>
     if (typeof pal[k] === 'string' && HEX.test(pal[k] as string)) palette[k] = pal[k] as string;
     else if (pal[k] !== undefined) fix(`palette.${k}`, pal[k]);
   }
-  const color = (v: unknown, field: string, dflt: string) => {
-    if (typeof v === 'string' && (HEX.test(v) || (PALETTE_KEYS as readonly string[]).includes(v))) return v;
-    if (v !== undefined) fix(field, v);
-    return dflt;
-  };
-
   const maxW = Math.max(size.w_m, size.h_m) * 1.5;
   const rawParts = Array.isArray(o.parts) ? o.parts : [];
   if (!Array.isArray(o.parts)) fix('parts', o.parts);
   if (rawParts.length > MAX_PARTS) fix('parts.length', rawParts.length);
   const ids = new Set<string>();
-  const parts: Part[] = rawParts.slice(0, MAX_PARTS).map((rp, i) => {
-    const p = (rp && typeof rp === 'object' ? rp : {}) as Record<string, unknown>;
-    let id = typeof p.id === 'string' && p.id.trim() ? p.id.trim().slice(0, 30) : `part${i + 1}`;
-    while (ids.has(id)) id = `${id}_${i + 1}`;
-    ids.add(id);
-    const at = `parts.${id}`;
-    let shape: Shape = 'rrect';
-    if ((SHAPES as readonly string[]).includes(p.shape as string)) shape = p.shape as Shape;
-    else fix(`${at}.shape`, p.shape);
-    const n = (k: string, dflt: number, lo: number, hi: number) => {
-      const v = num(p[k]);
-      if (v === undefined) {
-        if (p[k] !== undefined) fix(`${at}.${k}`, p[k]);
-        return dflt;
-      }
-      const c = clamp(v, lo, hi);
-      if (c !== v) fix(`${at}.${k}`, v);
-      return c;
-    };
-    const part: Part = {
-      id,
-      shape,
-      x: n('x', 0, -size.w_m, size.w_m),
-      y: n('y', size.h_m / 2, -0.1, size.h_m * 1.5),
-      w: n('w', 0.3, 0.02, maxW),
-      h: n('h', 0.3, 0.02, maxW),
-      color: color(p.color, `${at}.color`, 'main'),
-      z: n('z', i, -50, 50),
-      pivot: 'center',
-    };
-    if (typeof p.parent === 'string') part.parent = p.parent;
-    if (p.r !== undefined) part.r = n('r', 0.3, 0, 1);
-    if (p.rot !== undefined) part.rot = n('rot', 0, -180, 180);
-    if (typeof p.shade === 'boolean') part.shade = p.shade;
-    if (shape === 'poly') {
-      const pts = Array.isArray(p.pts) ? p.pts.filter((q): q is [number, number] => Array.isArray(q) && num(q[0]) !== undefined && num(q[1]) !== undefined) : [];
-      if (pts.length < 3 || pts.length > MAX_PTS) fix(`${at}.pts`, pts.length);
-      part.pts = pts.length >= 3 ? pts.slice(0, MAX_PTS).map(([x, y]) => [clamp(x, -0.5, 0.5), clamp(y, -0.5, 0.5)]) : [[0, 0.5], [0.5, -0.5], [-0.5, -0.5]];
-    }
-    if (typeof p.pivot === 'string' && p.pivot in PIVOTS) part.pivot = p.pivot as Pivot;
-    else if (Array.isArray(p.pivot) && num(p.pivot[0]) !== undefined && num(p.pivot[1]) !== undefined) part.pivot = [clamp(p.pivot[0], -1, 1), clamp(p.pivot[1], -1, 1)];
-    else if (p.pivot !== undefined) fix(`${at}.pivot`, p.pivot);
-    if (p.joint !== undefined) {
-      const j = (p.joint ?? {}) as Record<string, unknown>;
-      if ((JOINTS as readonly string[]).includes(j.kind as string)) {
-        const kind = j.kind as JointKind;
-        const jn = (k: string, dflt: number, lo: number, hi: number) => {
-          const v = num(j[k]);
-          return v === undefined ? dflt : clamp(v, lo, hi);
-        };
-        part.joint = { kind, range: jn('range', kind === 'bob' ? 3 : kind === 'jaw' ? 25 : 20, 0, kind === 'bob' ? 50 : 180) };
-        if (j.speed !== undefined) part.joint.speed = jn('speed', 1, 0, 5);
-        if (j.phase !== undefined) part.joint.phase = jn('phase', 0, 0, 1);
-      } else fix(`${at}.joint.kind`, j.kind);
-    }
-    if (p.detail !== undefined) {
-      const ds = Array.isArray(p.detail) ? p.detail : [];
-      if (ds.length > MAX_DETAILS) fix(`${at}.detail.length`, ds.length);
-      part.detail = ds.slice(0, MAX_DETAILS).flatMap((rd, k) => {
-        const d = (rd ?? {}) as Record<string, unknown>;
-        if (!(DETAILS as readonly string[]).includes(d.type as string)) {
-          fix(`${at}.detail.${k}.type`, d.type);
-          return [];
-        }
-        const out: Detail = { type: d.type as Detail['type'] };
-        const dn = num(d.n);
-        if (dn !== undefined) out.n = Math.round(clamp(dn, 1, 12));
-        if (d.dir === 'h' || d.dir === 'v') out.dir = d.dir;
-        if (d.color !== undefined) out.color = color(d.color, `${at}.detail.${k}.color`, 'dark');
-        for (const c of ['x1', 'y1', 'x2', 'y2'] as const) {
-          const v = num(d[c]);
-          if (v !== undefined) out[c] = clamp(v, -0.5, 0.5);
-        }
-        return [out];
-      });
-    }
-    return part;
-  });
+  const rules: PartRules = { x: [-size.w_m, size.w_m], y: [-0.1, size.h_m * 1.5], yDefault: size.h_m / 2, maxW, colors: PALETTE_KEYS };
+  const parts: Part[] = rawParts.slice(0, MAX_PARTS).map((rp, i) => normShapePart(rp, i, ids, fix, rules));
   if (!parts.length) {
     fix('parts', 'none');
     parts.push({ id: 'body', shape: 'blob', x: 0, y: size.h_m / 2, w: size.w_m, h: size.h_m, color: 'main', z: 0, pivot: 'center' });

@@ -42,13 +42,14 @@ const hole = (ctx: CanvasRenderingContext2D, line: string, path: () => void, ton
   stroke(ctx, path, line, 6);
 };
 
-/** Paints the mouth of a face around (0,0), head radius 80. open 0-1 follows the voice. */
-export const paintMouth = (ctx: CanvasRenderingContext2D, line: string, mood: Mood, open: number) => {
+/** Paints the mouth of a face around (0,0), head radius 80. open 0-1 follows the voice. frown (card pixels) turns
+ * the resting mouth's corners further down (eye_style.frown). */
+export const paintMouth = (ctx: CanvasRenderingContext2D, line: string, mood: Mood, open: number, frown = 0) => {
   const talking = open > 0.1;
   const shape = talking ? openShape(mood) : mouthShape(mood);
   const o = talking ? open : 0.75;
   if (shape === 'leaf') {
-    const d = DROOP[mood] ?? 0;
+    const d = frown ? (DROOP[mood] ?? 0) + frown : (DROOP[mood] ?? 0);
     ctx.fillStyle = line;
     ctx.beginPath();
     ctx.moveTo(-19, 29 + d);

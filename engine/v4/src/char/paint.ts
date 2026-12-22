@@ -1,4 +1,6 @@
+import { paintDetails, shapePath } from '../thing/paint';
 import { type FaceState, paintFace } from './faces';
+import { type Anchor, type CharPart, type EyeStyle, normCharParts, normEyeStyle } from './free';
 import { LINE_W, inked, rgba, shadeAcross, stroke } from './ink';
 import { clear } from './parts/color';
 import { EXTRAS, backpackBack } from './parts/extras';
@@ -40,6 +42,7 @@ const SHADE = '#d9d6ea';
 
 const KNOWN: Record<string, string[]> = {
   'top.type': Object.keys(TOPS),
+  'top.sleeves': ['long', 'short', 'none'],
   'bottom.type': ['pants', 'shorts', 'skirt'],
   'shoes.type': Object.keys(SHOES),
   'headwear.type': Object.keys(HEADWEAR),
@@ -77,6 +80,60 @@ const headPath = (ctx: CanvasRenderingContext2D, head: CharSpec['head']) => {
 
 
 
+type Free = { at: Record<Anchor, { back: CharPart[]; front: CharPart[] }>; eye_style?: EyeStyle; fixes: string[] };
+const freeCache = new WeakMap<object, Free>();
+/** The free parts (checked by normCharParts) sorted into their anchors, under (z < 0) and over, by z; the eye style. */
+const freeOf = (look: CharSpec): Free | undefined => {
+  if (look.parts === undefined && look.eye_style === undefined) return undefined;
+  const hit = freeCache.get(look);
+  if (hit) return hit;
+  const ps = normCharParts(look.parts);
+  const es = normEyeStyle(look.eye_style);
+  const at = Object.fromEntries((['head', 'face', 'torso', 'handL', 'handR', 'legs'] as const).map((a) => [a, { back: [], front: [] }])) as unknown as Free['at'];
+  ps.parts.map((p, i) => ({ p, i })).sort((a, b) => a.p.z - b.p.z || a.i - b.i).forEach(({ p }) => at[p.anchor][p.z < 0 ? 'back' : 'front'].push(p));
+  const free: Free = { at, eye_style: es.eye_style, fixes: [...ps.fixes, ...es.fixes] };
+  freeCache.set(look, free);
+  return free;
+};
+
+const PX = 220; // card pixels a metre (CARD_PX_PER_M)
+const DEG = Math.PI / 180;
+const DARK = '#3a4366';
+
+/** Paints free parts around (0, 0) of the current frame, y up, with the Things' shapes and details and the same
+ * inked() outline and violet shade as the rest of the character. */
+const paintFree = (ctx: CanvasRenderingContext2D, list: CharPart[], res: (c: string) => string, line: string, side: -1 | 1) => {
+  for (const p of list) {
+    const W = p.w * PX;
+    const H = p.h * PX;
+    const a = (p.rot ?? 0) * DEG;
+    const lw = Math.min(LINE_W, Math.max(4, Math.min(W, H) / 3.5));
+    const place = () => {
+      ctx.translate(p.x * PX, -p.y * PX);
+      ctx.rotate(a);
+    };
+    const path = () => {
+      ctx.save();
+      place();
+      shapePath(ctx, p, W, H);
+      ctx.restore();
+    };
+    inked(ctx, path, res(p.color), line, lw, () => {
+      ctx.save();
+      place();
+      paintDetails(ctx, res, line, p, W, H);
+      ctx.restore();
+      if (!(p.shade ?? Math.min(p.w, p.h) >= 0.12)) return;
+      const hw = (Math.abs(W * Math.cos(a)) + Math.abs(H * Math.sin(a))) / 2;
+      const hh = (Math.abs(W * Math.sin(a)) + Math.abs(H * Math.cos(a))) / 2;
+      ctx.save();
+      ctx.translate(p.x * PX, -p.y * PX);
+      shadeAcross(ctx, side, hw, -hh - 12, hh * 2 + 24);
+      ctx.restore();
+    });
+  }
+};
+
 /** The same look, with every colour that is too close to the outline made lighter. */
 const readable = (spec: CharSpec): CharSpec => {
   const part = <T extends { color?: string; color2?: string }>(p: T | undefined) =>
@@ -107,7 +164,15 @@ export const paintChar = (
     reported.add(msg);
     console.log(msg);
   }
+  const free = freeOf(look);
+  for (const f of free?.fixes ?? []) {
+    const msg = `CHAR_FALLBACK ${id} ${f}`;
+    if (reported.has(msg)) continue;
+    reported.add(msg);
+    console.log(msg);
+  }
   const spec = readable(look);
+  if (look.eye_style !== undefined) spec.eye_style = free?.eye_style;
   const robot = spec.kind === 'robot';
   const line = spec.line;
   const half = { slim: 44, average: 49, broad: 57 }[spec.build ?? 'average'] ?? 49;
@@ -121,6 +186,28 @@ export const paintChar = (
   const shorts = !robot && spec.bottom?.type === 'shorts';
   const skirt = !robot && spec.bottom?.type === 'skirt';
   const bareLegs = shorts || skirt || (!robot && top === 'dress');
+  const res = (c: string) => {
+    if (c === 'line') return line;
+    const named: Record<string, string | undefined> = {
+      main: spec.top.color, second: spec.top.color2 ?? spec.bottom?.color ?? DARK, accent: spec.acc_color ?? '#e63946',
+      eyes: spec.eye_style?.pupil ?? '#d62828', white: SKIN, skin: SKIN, dark: DARK,
+    };
+    return clear(named[c] ?? c);
+  };
+  /** Free parts at one anchor, under or over; clipTo keeps the clipped ones inside a shape of the current frame. */
+  const parts = (anchor: Anchor, layer: 'back' | 'front', lightSide: -1 | 1 = light.side, clipTo?: () => void) => {
+    const list = free?.at[anchor][layer];
+    if (!list?.length) return;
+    const open = clipTo ? list.filter((p) => !p.clip) : list;
+    paintFree(ctx, open, res, line, lightSide);
+    if (!clipTo || open.length === list.length) return;
+    ctx.save();
+    ctx.beginPath();
+    clipTo();
+    ctx.clip();
+    paintFree(ctx, list.filter((p) => p.clip), res, line, lightSide);
+    ctx.restore();
+  };
 
   ctx.save();
   ctx.translate(CARD_W / 2, FOOT_Y);
@@ -131,6 +218,7 @@ export const paintChar = (
   const way: -1 | 1 = turn < 0 ? -1 : 1;
   const thin = 1 - 0.2 * side; // a turned body is narrower
 
+  parts('legs', 'back');
   // legs: thin noodles planted on the ground (or stepping), then shoes; turned shoes point the same way
   for (const s of side > 0.3 ? [way, -way] : [-1, 1]) {
     const phase = pose.stride * Math.PI * 2 + (s > 0 ? Math.PI : 0);
@@ -148,6 +236,8 @@ export const paintChar = (
     if (shorts) cuff(ctx, leg, 0.5, bottom, line, 38);
     (SHOES[spec.shoes?.type ?? 'shoes'] ?? SHOES.shoes)(ctx, { x: fx, y: fy, toe: side > 0.3 ? way : s, leg, color: spec.shoes?.color, line });
   }
+
+  parts('legs', 'front');
 
   // everything above the hips leans together
   ctx.translate(0, -legLen);
@@ -171,6 +261,17 @@ export const paintChar = (
     HAIR_BACK[style]?.(ctx, spec, { turn, hat });
     ctx.restore();
   }
+  if (free) {
+    // free parts behind the body: a cape or wings on the torso, a long braid or horns behind the head
+    ctx.save();
+    ctx.scale(thin * (half / 49), 1);
+    parts('torso', 'back');
+    ctx.restore();
+    ctx.save();
+    toHead();
+    parts('head', 'back');
+    ctx.restore();
+  }
   if (skirt) {
     inked(ctx, () => {
       ctx.moveTo(-half * 0.9 * thin, BODY - 14);
@@ -191,7 +292,9 @@ export const paintChar = (
   // arms: noodles that bow outward, with a small round mitten
   const seg = robot ? 36 : 47;
   const sleeve = !robot && top === 'overalls' ? (spec.top.color2 ?? '#f7f5f0') : spec.top.color;
-  const bareArms = !robot && SHORT_SLEEVES.includes(top);
+  const sleeves = spec.top.sleeves;
+  const bareArms = !robot && (sleeves ? sleeves !== 'long' : SHORT_SLEEVES.includes(top));
+  const noSleeves = !robot && sleeves === 'none';
   const arm = (s: -1 | 1) => {
     const [lift, bend] = s < 0 ? pose.armL : pose.armR;
     const sx = s * half * 0.86 * (1 - 0.45 * side);
@@ -207,15 +310,34 @@ export const paintChar = (
       [hx, hy],
     ];
     stroke(ctx, () => trace(ctx, limb), line, 20);
-    stroke(ctx, () => trace(ctx, limb), sleeve, 8.5);
-    if (bareArms) {
+    stroke(ctx, () => trace(ctx, limb), noSleeves ? SKIN : sleeve, 8.5);
+    if (bareArms && !noSleeves) {
       stroke(ctx, () => trace(ctx, firstPart([...limb].reverse(), 0.6)), SKIN, 8.5);
       cuff(ctx, limb, 0.46, sleeve, line, 28);
+    }
+    // what the hand holds turns with the forearm; x points away from the body for both hands
+    const hand = s < 0 ? 'handL' : 'handR';
+    const toHand = () => {
+      ctx.translate(hx, hy);
+      ctx.rotate(-s * (lift + bend));
+      ctx.scale(s, 1);
+    };
+    if (free?.at[hand].back.length) {
+      ctx.save();
+      toHand();
+      parts(hand, 'back', (light.side * s) as -1 | 1);
+      ctx.restore();
     }
     ctx.fillStyle = line;
     ctx.beginPath();
     ctx.arc(hx, hy, robot ? 13 : 15, 0, Math.PI * 2);
     ctx.fill();
+    if (free?.at[hand].front.length) {
+      ctx.save();
+      toHand();
+      parts(hand, 'front', (light.side * s) as -1 | 1);
+      ctx.restore();
+    }
   };
   // turned, the arm on the side it looks to is behind the body
   const behind = side > 0.3;
@@ -233,11 +355,24 @@ export const paintChar = (
   }, spec.top.color, line, LINE_W, () => {
     ctx.translate(turn * 17, 0);
     (robot ? shell : TOPS[top])?.(ctx, spec);
+    if (free?.at.torso.front.some((p) => p.clip)) {
+      // clothes cut to the body (a tank top's neck, a vest), under the body's shade
+      ctx.save();
+      ctx.scale(half / 49, 1);
+      paintFree(ctx, free.at.torso.front.filter((p) => p.clip), res, line, light.side);
+      ctx.restore();
+    }
     ctx.translate(-turn * 17, 0);
     shadeAcross(ctx, light.side, half * flare, -12, BODY + hem + 30);
   });
   ctx.translate(turn * 15, 0);
   for (const x of spec.extras ?? []) EXTRAS[x]?.(ctx, spec, half);
+  if (free?.at.torso.front.some((p) => !p.clip)) {
+    ctx.save();
+    ctx.scale(half / 49, 1);
+    paintFree(ctx, free.at.torso.front.filter((p) => !p.clip), res, line, light.side);
+    ctx.restore();
+  }
   ctx.restore();
 
   arm(behind ? (-way as -1 | 1) : -1);
@@ -289,6 +424,7 @@ export const paintChar = (
     HEADWEAR[spec.headwear?.type ?? 'none']?.(ctx, spec, turn);
     if (spec.extras?.includes('earrings')) earrings(ctx, spec, turn);
   }
+  parts('head', 'front', light.side, () => headPath(ctx, spec.head));
   // the face slides to the side it looks to and gets narrower, like a drawing on a ball
   toFace();
   if (!robot) {
@@ -296,7 +432,19 @@ export const paintChar = (
     for (const x of spec.extras ?? []) FACE_EXTRAS[x]?.(ctx, spec);
     if (!onJaw) beard?.(ctx, spec);
   }
+  // clipped face parts stay inside the head: the clip is the head as drawn, before the face slid with the turn
+  const faceX = turn * (robot ? 11 : 25);
+  const faceK = 1 - 0.15 * side;
+  const headClip = () => {
+    ctx.scale(1 / faceK, 1);
+    ctx.translate(-faceX, 0);
+    headPath(ctx, spec.head);
+    ctx.translate(faceX, 0);
+    ctx.scale(faceK, 1);
+  };
+  parts('face', 'back', light.side, headClip);
   paintFace(ctx, spec, face);
   if (!robot) GLASSES[spec.glasses ?? 'none']?.(ctx, spec);
+  parts('face', 'front', light.side, headClip);
   ctx.restore();
 };

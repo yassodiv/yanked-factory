@@ -35,6 +35,8 @@ Rules in the code:
 ## Characters are drawn by the engine's own painter
 `engine/v4/src/tools/appPainter.ts` wraps the v4 painter. `node engine/v4/build_painter.mjs` bundles it into the page between `PAINTER START` and `PAINTER END` (`--check` only compares). **Run it after any change in `engine/v4/src/char`**, never edit that block by hand. There are no portrait files any more: every picture is painted from the cast record, so it always matches the next render.
 
+Free parts on characters (engine, 2026-12-22): a person's `char` may carry `parts` (Thing shapes pinned to head / face / torso / handL / handR / legs, z under or over, `clip`), `eye_style` (whites, pupil, lids heavy|droopy, glow, veins, brow scowl, frown) and `top.sleeves` (long|short|none); see `docs\engine-v4.md` "Free parts on characters". The page's painter already draws them (painter rebuilt). `YFPaint` exports `normCharParts(parts)` and `normEyeStyle(eye_style)` (the validators, `{parts|eye_style, fixes}`), `CHAR_PART_KINDS` (anchors, colours, lids, max 24, shapes, details) and `PARTS.sleeves`. Example spec: `engine\v4\fixtures\chars\thug.json`. The Studio prompt and the Script step do not use them yet (app step 2).
+
 Studio: Claude returns `{name, bio, voice, speed, stick, note}`, `normStick()` cleans it, the painter shows it at once. Nobody joins the cast before Approve. A reel can ask for a new character (`studio.forEp`). Clerk-9 (`char: {kind: "robot"}`) is not redesigned there.
 
 ## Database (artifact db)

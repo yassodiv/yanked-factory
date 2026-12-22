@@ -108,7 +108,8 @@ const motions = (s: ThingSpec, pose: ReturnType<typeof thingPose>) => {
   return out;
 };
 
-const shapePath = (ctx: CanvasRenderingContext2D, p: Part, W: number, H: number) => {
+/** The outline of a shape part, W x H card pixels around (0, 0). Also draws the free parts on characters. */
+export const shapePath = (ctx: CanvasRenderingContext2D, p: Pick<Part, 'id' | 'shape' | 'r' | 'pts'>, W: number, H: number) => {
   const pts = (list: [number, number][], round: number) => {
     const q = list.map(([x, y]) => [x * W, -y * H]);
     const lerp = (a: number[], b: number[], k: number) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
@@ -157,9 +158,10 @@ const shapePath = (ctx: CanvasRenderingContext2D, p: Part, W: number, H: number)
 const resolve = (s: ThingSpec, c: string) =>
   c === 'line' ? s.line : clear(c === 'white' ? WHITE : c === 'dark' ? DARK : (s.palette as Record<string, string>)[c] ?? c);
 
-const paintDetails = (ctx: CanvasRenderingContext2D, s: ThingSpec, p: Part, W: number, H: number) => {
+/** The small marks inside a part (stripes, dots, spots, line); res turns a colour name into #rrggbb. */
+export const paintDetails = (ctx: CanvasRenderingContext2D, res: (c: string) => string, line: string, p: Pick<Part, 'id' | 'detail'>, W: number, H: number) => {
   for (const d of p.detail ?? []) {
-    const col = d.color ? resolve(s, d.color) : s.line;
+    const col = d.color ? res(d.color) : line;
     if (d.type === 'stripes') {
       const n = d.n ?? 3;
       const v = d.dir === 'v';
@@ -195,7 +197,7 @@ const paintDetails = (ctx: CanvasRenderingContext2D, s: ThingSpec, p: Part, W: n
       }
     } else if (d.type === 'spots') {
       const next = rand(hash(`${p.id}spots`));
-      ctx.fillStyle = d.color ? col : resolve(s, 'second');
+      ctx.fillStyle = d.color ? col : res('second');
       for (let i = 0; i < (d.n ?? 4); i++) {
         const r = Math.min(W, H) * (0.08 + next() * 0.1);
         ctx.beginPath();
@@ -264,7 +266,7 @@ const paintThingAt = (ctx: CanvasRenderingContext2D, raw: unknown, anim: ThingAn
     inked(ctx, path, resolve(s, p.color), s.line, lw, () => {
       ctx.save();
       ctx.transform(...m);
-      paintDetails(ctx, s, p, W, H);
+      paintDetails(ctx, (c) => resolve(s, c), s.line, p, W, H);
       ctx.restore();
       if (!shaded) return;
       // the shade lies across the part as the picture shows it, whatever way the part is turned

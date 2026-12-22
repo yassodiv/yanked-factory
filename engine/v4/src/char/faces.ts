@@ -1,6 +1,7 @@
 import { rgba, stroke } from './ink';
 import { paintMouth } from './mouth';
 import { FACE_ALIAS, MOODS, type Mood, moodFor } from './moods';
+import type { EyeStyle } from './free';
 import type { CharSpec } from './spec';
 
 export { FACE_ALIAS, MOODS, type Mood, moodFor };
@@ -151,17 +152,86 @@ const paintExtra = (ctx: CanvasRenderingContext2D, line: string, extra: Extra) =
   }
 };
 
+/** An eye with an eye style (char/free.ts): whites behind it, coloured or glowing pupils, a lid over its top.
+ * Shut and closed eyes (shut, line, arc, a blink) are drawn as always. */
+const paintStyledEye = (ctx: CanvasRenderingContext2D, line: string, eye: Eye, s: -1 | 1, st: EyeStyle) => {
+  if (eye === 'wedge') return paintStyledEye(ctx, line, s < 0 ? 'dot' : 'shut', s, st);
+  if (eye === 'shut' || eye === 'line' || eye === 'arc') return paintEye(ctx, line, eye, s);
+  const x = s * EX;
+  const cover = st.lids === 'droopy' ? 0.5 : st.lids === 'heavy' ? 0.32 : 0;
+  const top = EY + 1 - 15;
+  const lidY = top + 30 * cover;
+  // a droopy lid sags toward the outer corner
+  const sag = st.lids === 'droopy' ? 5 : 0;
+  const lid = () => {
+    ctx.moveTo(x - s * 19, lidY - sag * 0.4);
+    ctx.quadraticCurveTo(x, lidY - 3, x + s * 19, lidY + sag);
+  };
+  const almond = () => ctx.ellipse(x, EY + 1, 17, 15, 0, 0, Math.PI * 2);
+  const pupil = st.pupil ?? line;
+  ctx.save();
+  if (cover) {
+    ctx.beginPath();
+    lid();
+    ctx.lineTo(x + s * 40, EY + 60);
+    ctx.lineTo(x - s * 40, EY + 60);
+    ctx.closePath();
+    ctx.clip();
+  }
+  if (st.whites) {
+    ctx.fillStyle = st.whites;
+    ctx.beginPath();
+    almond();
+    ctx.fill();
+    if (st.veins) {
+      stroke(ctx, () => {
+        for (const k of [-1, 1]) {
+          ctx.moveTo(x + k * 16, EY + 2);
+          ctx.lineTo(x + k * 10, EY + 4 + k * 2);
+          ctx.lineTo(x + k * 7, EY + 1);
+        }
+      }, '#d0342c', 1.6);
+    }
+  }
+  if (st.glow) {
+    ctx.shadowColor = rgba(pupil, 0.9);
+    ctx.shadowBlur = 16;
+  }
+  // with whites, the solid half eyes become round pupils, so the whites show around them
+  if (st.whites && (eye === 'half' || eye === 'low')) {
+    ctx.fillStyle = pupil;
+    ctx.beginPath();
+    ctx.arc(x, EY + 3, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else paintEye(ctx, pupil, eye, s);
+  ctx.shadowBlur = 0;
+  if (st.whites) stroke(ctx, almond, line, 4);
+  ctx.restore();
+  if (cover) stroke(ctx, lid, line, 6.5);
+};
+
 /** Paints around (0,0) = the middle of a head of radius 80. mouth = false leaves the mouth out (a thing with a jaw). */
-export const paintFace = (ctx: CanvasRenderingContext2D, spec: Pick<CharSpec, 'kind' | 'line' | 'eyes'>, face: FaceState, mouth = true) => {
+export const paintFace = (ctx: CanvasRenderingContext2D, spec: Pick<CharSpec, 'kind' | 'line' | 'eyes' | 'eye_style'>, face: FaceState, mouth = true) => {
   if (spec.kind === 'robot') return paintScreen(ctx, spec, face, mouth);
   const k = LOOKS[face.mood];
   const shut = face.blink > 0.5 && k.eyes !== 'shut' && k.eyes !== 'line';
+  const st = spec.eye_style;
+  const scowl = st?.brow ?? 0;
   if (k.extra === 'blush') paintExtra(ctx, spec.line, 'blush');
   for (const s of [-1, 1] as const) {
-    paintEye(ctx, spec.line, shut ? 'line' : k.eyes, s);
-    paintBrow(ctx, spec.line, s, BROW_Y[k.eyes] - (k.lift ?? 0), s > 0 ? (k.browR ?? k.brow) : k.brow);
+    const eye = shut ? 'line' : k.eyes;
+    if (st) paintStyledEye(ctx, spec.line, eye, s, st);
+    else paintEye(ctx, spec.line, eye, s);
+    const y = BROW_Y[k.eyes] - (k.lift ?? 0);
+    const tilt = s > 0 ? (k.browR ?? k.brow) : k.brow;
+    // brows sit a little lower on heavy lids; old faces (no eye style) take exactly the old numbers
+    if (st) paintBrow(ctx, spec.line, s, y + (st.lids ? 3 : 0), tilt + scowl);
+    else paintBrow(ctx, spec.line, s, y, tilt);
   }
-  if (mouth) paintMouth(ctx, spec.line, face.mood, face.open);
+  if (mouth) {
+    if (st?.frown) paintMouth(ctx, spec.line, face.mood, face.open, st.frown * 10);
+    else paintMouth(ctx, spec.line, face.mood, face.open);
+  }
   if (k.extra && k.extra !== 'blush') paintExtra(ctx, spec.line, k.extra);
 };
 

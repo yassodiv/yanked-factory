@@ -1,0 +1,182 @@
+{
+ "head": "squircle",
+ "line": "#1b2a52",
+ "build": "broad",
+ "height": 1.04,
+ "hair": {
+  "style": "bald"
+ },
+ "facial_hair": "stubble",
+ "top": {
+  "type": "tshirt",
+  "color": "#f2f4f8",
+  "sleeves": "none"
+ },
+ "bottom": {
+  "type": "pants",
+  "color": "#3b4a6b"
+ },
+ "shoes": {
+  "type": "boots",
+  "color": "#5a4030"
+ },
+ "eye_style": {
+  "whites": "#f3b0a6",
+  "lids": "droopy",
+  "veins": true,
+  "brow": 0.32,
+  "frown": 0.7
+ },
+ "parts": [
+  {
+   "id": "rib",
+   "anchor": "torso",
+   "clip": true,
+   "shape": "rrect",
+   "x": 0,
+   "y": -0.25,
+   "w": 0.7,
+   "h": 0.75,
+   "color": "main",
+   "z": 0,
+   "shade": false,
+   "detail": [
+    {
+     "type": "stripes",
+     "dir": "v",
+     "n": 11,
+     "color": "#dde2ec"
+    }
+   ]
+  },
+  {
+   "id": "scoop",
+   "anchor": "torso",
+   "clip": true,
+   "shape": "ellipse",
+   "x": 0,
+   "y": 0.01,
+   "w": 0.27,
+   "h": 0.3,
+   "color": "skin",
+   "z": 1,
+   "shade": false
+  },
+  {
+   "id": "pitL",
+   "anchor": "torso",
+   "clip": true,
+   "shape": "ellipse",
+   "x": -0.215,
+   "y": -0.02,
+   "w": 0.11,
+   "h": 0.24,
+   "color": "skin",
+   "z": 1,
+   "shade": false
+  },
+  {
+   "id": "pitR",
+   "anchor": "torso",
+   "clip": true,
+   "shape": "ellipse",
+   "x": 0.215,
+   "y": -0.02,
+   "w": 0.11,
+   "h": 0.24,
+   "color": "skin",
+   "z": 1,
+   "shade": false
+  },
+  {
+   "id": "scar",
+   "anchor": "face",
+   "clip": true,
+   "shape": "capsule",
+   "x": 0.148,
+   "y": 0.023,
+   "w": 0.03,
+   "h": 0.36,
+   "rot": -19.7,
+   "color": "#e79a95",
+   "z": -1
+  },
+  {
+   "id": "blade",
+   "anchor": "handR",
+   "shape": "poly",
+   "x": 0.272,
+   "y": -0.127,
+   "w": 0.095,
+   "h": 0.36,
+   "color": "#dfe4ec",
+   "z": -3,
+   "pts": [
+    [
+     -0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     -0.1,
+     -0.5
+    ],
+    [
+     -0.5,
+     -0.1
+    ]
+   ],
+   "r": 0.15,
+   "detail": [
+    {
+     "type": "line",
+     "x1": 0.15,
+     "y1": 0.45,
+     "x2": 0.15,
+     "y2": -0.05,
+     "color": "#aab3c2"
+    }
+   ],
+   "rot": -65
+  },
+  {
+   "id": "tool",
+   "anchor": "handR",
+   "shape": "capsule",
+   "x": -0.109,
+   "y": 0.051,
+   "w": 0.028,
+   "h": 0.11,
+   "rot": -30,
+   "color": "#c9d1da",
+   "z": -3
+  },
+  {
+   "id": "handle",
+   "anchor": "handR",
+   "shape": "rrect",
+   "x": 0.027,
+   "y": -0.013,
+   "w": 0.26,
+   "h": 0.085,
+   "rot": 25,
+   "r": 0.9,
+   "color": "#d62828",
+   "z": -2,
+   "detail": [
+    {
+     "type": "dots",
+     "n": 2,
+     "color": "#e8ecf2"
+    }
+   ]
+  }
+ ]
+}

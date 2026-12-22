@@ -533,6 +533,7 @@ var YFPaint = (() => {
   __export(appPainter_exports, {
     CARD_H: () => CARD_H,
     CARD_W: () => CARD_W,
+    CHAR_PART_KINDS: () => CHAR_PART_KINDS,
     FOOT_Y: () => FOOT_Y,
     MOODS: () => MOODS,
     PARTS: () => PARTS,
@@ -540,6 +541,8 @@ var YFPaint = (() => {
     cardOf: () => cardOf,
     headY: () => headY,
     isThing: () => isThing,
+    normCharParts: () => normCharParts,
+    normEyeStyle: () => normEyeStyle,
     normThing: () => normThing,
     paint: () => paint,
     paintThing: () => paintThing,
@@ -631,6 +634,89 @@ var YFPaint = (() => {
   var num = (v) => typeof v === "number" && Number.isFinite(v) ? v : void 0;
   var clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   var DEFAULT_PALETTE = { main: "#ffb703", second: "#3a86ff", accent: "#e63946", eyes: "#3ef0ff" };
+  var normShapePart = (rp, i, ids, fix, rules) => {
+    const color4 = (v, field, dflt) => {
+      if (typeof v === "string" && (HEX.test(v) || rules.colors.includes(v))) return v;
+      if (v !== void 0) fix(field, v);
+      return dflt;
+    };
+    const p = rp && typeof rp === "object" ? rp : {};
+    let id = typeof p.id === "string" && p.id.trim() ? p.id.trim().slice(0, 30) : `part${i + 1}`;
+    while (ids.has(id)) id = `${id}_${i + 1}`;
+    ids.add(id);
+    const at = `parts.${id}`;
+    let shape2 = "rrect";
+    if (SHAPES.includes(p.shape)) shape2 = p.shape;
+    else fix(`${at}.shape`, p.shape);
+    const n = (k, dflt, lo, hi) => {
+      const v = num(p[k]);
+      if (v === void 0) {
+        if (p[k] !== void 0) fix(`${at}.${k}`, p[k]);
+        return dflt;
+      }
+      const c = clamp(v, lo, hi);
+      if (c !== v) fix(`${at}.${k}`, v);
+      return c;
+    };
+    const part = {
+      id,
+      shape: shape2,
+      x: n("x", 0, rules.x[0], rules.x[1]),
+      y: n("y", rules.yDefault, rules.y[0], rules.y[1]),
+      w: n("w", 0.3, 0.02, rules.maxW),
+      h: n("h", 0.3, 0.02, rules.maxW),
+      color: color4(p.color, `${at}.color`, "main"),
+      z: n("z", i, -50, 50),
+      pivot: "center"
+    };
+    if (typeof p.parent === "string") part.parent = p.parent;
+    if (p.r !== void 0) part.r = n("r", 0.3, 0, 1);
+    if (p.rot !== void 0) part.rot = n("rot", 0, -180, 180);
+    if (typeof p.shade === "boolean") part.shade = p.shade;
+    if (shape2 === "poly") {
+      const pts = Array.isArray(p.pts) ? p.pts.filter((q) => Array.isArray(q) && num(q[0]) !== void 0 && num(q[1]) !== void 0) : [];
+      if (pts.length < 3 || pts.length > MAX_PTS) fix(`${at}.pts`, pts.length);
+      part.pts = pts.length >= 3 ? pts.slice(0, MAX_PTS).map(([x, y]) => [clamp(x, -0.5, 0.5), clamp(y, -0.5, 0.5)]) : [[0, 0.5], [0.5, -0.5], [-0.5, -0.5]];
+    }
+    if (typeof p.pivot === "string" && p.pivot in PIVOTS) part.pivot = p.pivot;
+    else if (Array.isArray(p.pivot) && num(p.pivot[0]) !== void 0 && num(p.pivot[1]) !== void 0) part.pivot = [clamp(p.pivot[0], -1, 1), clamp(p.pivot[1], -1, 1)];
+    else if (p.pivot !== void 0) fix(`${at}.pivot`, p.pivot);
+    if (p.joint !== void 0) {
+      const j = p.joint ?? {};
+      if (JOINTS.includes(j.kind)) {
+        const kind = j.kind;
+        const jn = (k, dflt, lo, hi) => {
+          const v = num(j[k]);
+          return v === void 0 ? dflt : clamp(v, lo, hi);
+        };
+        part.joint = { kind, range: jn("range", kind === "bob" ? 3 : kind === "jaw" ? 25 : 20, 0, kind === "bob" ? 50 : 180) };
+        if (j.speed !== void 0) part.joint.speed = jn("speed", 1, 0, 5);
+        if (j.phase !== void 0) part.joint.phase = jn("phase", 0, 0, 1);
+      } else fix(`${at}.joint.kind`, j.kind);
+    }
+    if (p.detail !== void 0) {
+      const ds = Array.isArray(p.detail) ? p.detail : [];
+      if (ds.length > MAX_DETAILS) fix(`${at}.detail.length`, ds.length);
+      part.detail = ds.slice(0, MAX_DETAILS).flatMap((rd, k) => {
+        const d = rd ?? {};
+        if (!DETAILS.includes(d.type)) {
+          fix(`${at}.detail.${k}.type`, d.type);
+          return [];
+        }
+        const out = { type: d.type };
+        const dn = num(d.n);
+        if (dn !== void 0) out.n = Math.round(clamp(dn, 1, 12));
+        if (d.dir === "h" || d.dir === "v") out.dir = d.dir;
+        if (d.color !== void 0) out.color = color4(d.color, `${at}.detail.${k}.color`, "dark");
+        for (const c of ["x1", "y1", "x2", "y2"]) {
+          const v = num(d[c]);
+          if (v !== void 0) out[c] = clamp(v, -0.5, 0.5);
+        }
+        return [out];
+      });
+    }
+    return part;
+  };
   var normThing = (raw) => {
     const fixes = [];
     const fix = (field, v) => fixes.push(`${field}=${typeof v === "object" ? JSON.stringify(v) : String(v)}`);
@@ -662,94 +748,13 @@ var YFPaint = (() => {
       if (typeof pal[k] === "string" && HEX.test(pal[k])) palette[k] = pal[k];
       else if (pal[k] !== void 0) fix(`palette.${k}`, pal[k]);
     }
-    const color4 = (v, field, dflt) => {
-      if (typeof v === "string" && (HEX.test(v) || PALETTE_KEYS.includes(v))) return v;
-      if (v !== void 0) fix(field, v);
-      return dflt;
-    };
     const maxW = Math.max(size.w_m, size.h_m) * 1.5;
     const rawParts = Array.isArray(o.parts) ? o.parts : [];
     if (!Array.isArray(o.parts)) fix("parts", o.parts);
     if (rawParts.length > MAX_PARTS) fix("parts.length", rawParts.length);
     const ids = /* @__PURE__ */ new Set();
-    const parts2 = rawParts.slice(0, MAX_PARTS).map((rp, i) => {
-      const p = rp && typeof rp === "object" ? rp : {};
-      let id = typeof p.id === "string" && p.id.trim() ? p.id.trim().slice(0, 30) : `part${i + 1}`;
-      while (ids.has(id)) id = `${id}_${i + 1}`;
-      ids.add(id);
-      const at = `parts.${id}`;
-      let shape2 = "rrect";
-      if (SHAPES.includes(p.shape)) shape2 = p.shape;
-      else fix(`${at}.shape`, p.shape);
-      const n = (k, dflt, lo, hi) => {
-        const v = num(p[k]);
-        if (v === void 0) {
-          if (p[k] !== void 0) fix(`${at}.${k}`, p[k]);
-          return dflt;
-        }
-        const c = clamp(v, lo, hi);
-        if (c !== v) fix(`${at}.${k}`, v);
-        return c;
-      };
-      const part = {
-        id,
-        shape: shape2,
-        x: n("x", 0, -size.w_m, size.w_m),
-        y: n("y", size.h_m / 2, -0.1, size.h_m * 1.5),
-        w: n("w", 0.3, 0.02, maxW),
-        h: n("h", 0.3, 0.02, maxW),
-        color: color4(p.color, `${at}.color`, "main"),
-        z: n("z", i, -50, 50),
-        pivot: "center"
-      };
-      if (typeof p.parent === "string") part.parent = p.parent;
-      if (p.r !== void 0) part.r = n("r", 0.3, 0, 1);
-      if (p.rot !== void 0) part.rot = n("rot", 0, -180, 180);
-      if (typeof p.shade === "boolean") part.shade = p.shade;
-      if (shape2 === "poly") {
-        const pts = Array.isArray(p.pts) ? p.pts.filter((q) => Array.isArray(q) && num(q[0]) !== void 0 && num(q[1]) !== void 0) : [];
-        if (pts.length < 3 || pts.length > MAX_PTS) fix(`${at}.pts`, pts.length);
-        part.pts = pts.length >= 3 ? pts.slice(0, MAX_PTS).map(([x, y]) => [clamp(x, -0.5, 0.5), clamp(y, -0.5, 0.5)]) : [[0, 0.5], [0.5, -0.5], [-0.5, -0.5]];
-      }
-      if (typeof p.pivot === "string" && p.pivot in PIVOTS) part.pivot = p.pivot;
-      else if (Array.isArray(p.pivot) && num(p.pivot[0]) !== void 0 && num(p.pivot[1]) !== void 0) part.pivot = [clamp(p.pivot[0], -1, 1), clamp(p.pivot[1], -1, 1)];
-      else if (p.pivot !== void 0) fix(`${at}.pivot`, p.pivot);
-      if (p.joint !== void 0) {
-        const j = p.joint ?? {};
-        if (JOINTS.includes(j.kind)) {
-          const kind = j.kind;
-          const jn = (k, dflt, lo, hi) => {
-            const v = num(j[k]);
-            return v === void 0 ? dflt : clamp(v, lo, hi);
-          };
-          part.joint = { kind, range: jn("range", kind === "bob" ? 3 : kind === "jaw" ? 25 : 20, 0, kind === "bob" ? 50 : 180) };
-          if (j.speed !== void 0) part.joint.speed = jn("speed", 1, 0, 5);
-          if (j.phase !== void 0) part.joint.phase = jn("phase", 0, 0, 1);
-        } else fix(`${at}.joint.kind`, j.kind);
-      }
-      if (p.detail !== void 0) {
-        const ds = Array.isArray(p.detail) ? p.detail : [];
-        if (ds.length > MAX_DETAILS) fix(`${at}.detail.length`, ds.length);
-        part.detail = ds.slice(0, MAX_DETAILS).flatMap((rd, k) => {
-          const d = rd ?? {};
-          if (!DETAILS.includes(d.type)) {
-            fix(`${at}.detail.${k}.type`, d.type);
-            return [];
-          }
-          const out = { type: d.type };
-          const dn = num(d.n);
-          if (dn !== void 0) out.n = Math.round(clamp(dn, 1, 12));
-          if (d.dir === "h" || d.dir === "v") out.dir = d.dir;
-          if (d.color !== void 0) out.color = color4(d.color, `${at}.detail.${k}.color`, "dark");
-          for (const c of ["x1", "y1", "x2", "y2"]) {
-            const v = num(d[c]);
-            if (v !== void 0) out[c] = clamp(v, -0.5, 0.5);
-          }
-          return [out];
-        });
-      }
-      return part;
-    });
+    const rules = { x: [-size.w_m, size.w_m], y: [-0.1, size.h_m * 1.5], yDefault: size.h_m / 2, maxW, colors: PALETTE_KEYS };
+    const parts2 = rawParts.slice(0, MAX_PARTS).map((rp, i) => normShapePart(rp, i, ids, fix, rules));
     if (!parts2.length) {
       fix("parts", "none");
       parts2.push({ id: "body", shape: "blob", x: 0, y: size.h_m / 2, w: size.w_m, h: size.h_m, color: "main", z: 0, pivot: "center" });
@@ -962,12 +967,12 @@ var YFPaint = (() => {
     ctx.restore();
     stroke(ctx, path, line, 6);
   };
-  var paintMouth = (ctx, line, mood, open) => {
+  var paintMouth = (ctx, line, mood, open, frown = 0) => {
     const talking = open > 0.1;
     const shape2 = talking ? openShape(mood) : mouthShape(mood);
     const o = talking ? open : 0.75;
     if (shape2 === "leaf") {
-      const d = DROOP[mood] ?? 0;
+      const d = frown ? (DROOP[mood] ?? 0) + frown : DROOP[mood] ?? 0;
       ctx.fillStyle = line;
       ctx.beginPath();
       ctx.moveTo(-19, 29 + d);
@@ -1184,16 +1189,79 @@ var YFPaint = (() => {
       }
     }
   };
+  var paintStyledEye = (ctx, line, eye, s, st) => {
+    if (eye === "wedge") return paintStyledEye(ctx, line, s < 0 ? "dot" : "shut", s, st);
+    if (eye === "shut" || eye === "line" || eye === "arc") return paintEye(ctx, line, eye, s);
+    const x = s * EX;
+    const cover = st.lids === "droopy" ? 0.5 : st.lids === "heavy" ? 0.32 : 0;
+    const top = EY + 1 - 15;
+    const lidY = top + 30 * cover;
+    const sag = st.lids === "droopy" ? 5 : 0;
+    const lid = () => {
+      ctx.moveTo(x - s * 19, lidY - sag * 0.4);
+      ctx.quadraticCurveTo(x, lidY - 3, x + s * 19, lidY + sag);
+    };
+    const almond = () => ctx.ellipse(x, EY + 1, 17, 15, 0, 0, Math.PI * 2);
+    const pupil = st.pupil ?? line;
+    ctx.save();
+    if (cover) {
+      ctx.beginPath();
+      lid();
+      ctx.lineTo(x + s * 40, EY + 60);
+      ctx.lineTo(x - s * 40, EY + 60);
+      ctx.closePath();
+      ctx.clip();
+    }
+    if (st.whites) {
+      ctx.fillStyle = st.whites;
+      ctx.beginPath();
+      almond();
+      ctx.fill();
+      if (st.veins) {
+        stroke(ctx, () => {
+          for (const k of [-1, 1]) {
+            ctx.moveTo(x + k * 16, EY + 2);
+            ctx.lineTo(x + k * 10, EY + 4 + k * 2);
+            ctx.lineTo(x + k * 7, EY + 1);
+          }
+        }, "#d0342c", 1.6);
+      }
+    }
+    if (st.glow) {
+      ctx.shadowColor = rgba(pupil, 0.9);
+      ctx.shadowBlur = 16;
+    }
+    if (st.whites && (eye === "half" || eye === "low")) {
+      ctx.fillStyle = pupil;
+      ctx.beginPath();
+      ctx.arc(x, EY + 3, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else paintEye(ctx, pupil, eye, s);
+    ctx.shadowBlur = 0;
+    if (st.whites) stroke(ctx, almond, line, 4);
+    ctx.restore();
+    if (cover) stroke(ctx, lid, line, 6.5);
+  };
   var paintFace = (ctx, spec, face, mouth = true) => {
     if (spec.kind === "robot") return paintScreen(ctx, spec, face, mouth);
     const k = LOOKS[face.mood];
     const shut = face.blink > 0.5 && k.eyes !== "shut" && k.eyes !== "line";
+    const st = spec.eye_style;
+    const scowl = st?.brow ?? 0;
     if (k.extra === "blush") paintExtra(ctx, spec.line, "blush");
     for (const s of [-1, 1]) {
-      paintEye(ctx, spec.line, shut ? "line" : k.eyes, s);
-      paintBrow(ctx, spec.line, s, BROW_Y[k.eyes] - (k.lift ?? 0), s > 0 ? k.browR ?? k.brow : k.brow);
+      const eye = shut ? "line" : k.eyes;
+      if (st) paintStyledEye(ctx, spec.line, eye, s, st);
+      else paintEye(ctx, spec.line, eye, s);
+      const y = BROW_Y[k.eyes] - (k.lift ?? 0);
+      const tilt = s > 0 ? k.browR ?? k.brow : k.brow;
+      if (st) paintBrow(ctx, spec.line, s, y + (st.lids ? 3 : 0), tilt + scowl);
+      else paintBrow(ctx, spec.line, s, y, tilt);
     }
-    if (mouth) paintMouth(ctx, spec.line, face.mood, face.open);
+    if (mouth) {
+      if (st?.frown) paintMouth(ctx, spec.line, face.mood, face.open, st.frown * 10);
+      else paintMouth(ctx, spec.line, face.mood, face.open);
+    }
     if (k.extra && k.extra !== "blush") paintExtra(ctx, spec.line, k.extra);
   };
   var paintScreen = (ctx, spec, face, mouth = true) => {
@@ -1231,8 +1299,66 @@ var YFPaint = (() => {
     ctx.restore();
   };
 
-  // engine/v4/src/char/parts/color.ts
+  // engine/v4/src/char/free.ts
+  var ANCHORS = ["head", "face", "torso", "handL", "handR", "legs"];
+  var MAX_CHAR_PARTS = 24;
+  var CHAR_COLORS = [...PALETTE_KEYS, "skin", "line"];
+  var LIDS = ["heavy", "droopy"];
+  var RULES = { x: [-1, 1], y: [-1, 1.2], yDefault: 0, maxW: 1.2, colors: CHAR_COLORS };
   var HEX2 = /^#[0-9a-f]{6}$/i;
+  var normCharParts = (raw) => {
+    const fixes = [];
+    const fix = (field, v) => fixes.push(`${field}=${typeof v === "object" ? JSON.stringify(v) : String(v)}`);
+    if (raw === void 0) return { parts: [], fixes };
+    const list = Array.isArray(raw) ? raw : [];
+    if (!Array.isArray(raw)) fix("parts", raw);
+    if (list.length > MAX_CHAR_PARTS) fix("parts.length", list.length);
+    const ids = /* @__PURE__ */ new Set();
+    const parts2 = list.slice(0, MAX_CHAR_PARTS).map((rp, i) => {
+      const p = rp && typeof rp === "object" ? rp : {};
+      const { parent: _p, joint: _j, pivot: _v, ...shape2 } = normShapePart(rp, i, ids, fix, RULES);
+      const at = `parts.${shape2.id}`;
+      for (const k of ["parent", "joint", "pivot"]) if (p[k] !== void 0) fix(`${at}.${k}`, p[k]);
+      let anchor = "torso";
+      if (ANCHORS.includes(p.anchor)) anchor = p.anchor;
+      else fix(`${at}.anchor`, p.anchor);
+      const out = { ...shape2, anchor };
+      if (typeof p.clip === "boolean") out.clip = p.clip;
+      else if (p.clip !== void 0) fix(`${at}.clip`, p.clip);
+      return out;
+    });
+    return { parts: parts2, fixes };
+  };
+  var normEyeStyle = (raw) => {
+    const fixes = [];
+    if (raw === void 0) return { fixes };
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { fixes: [`eye_style=${JSON.stringify(raw)}`] };
+    const o = raw;
+    const e = {};
+    const bad = (k) => fixes.push(`eye_style.${k}=${typeof o[k] === "object" ? JSON.stringify(o[k]) : String(o[k])}`);
+    for (const k of ["whites", "pupil"]) {
+      if (typeof o[k] === "string" && HEX2.test(o[k])) e[k] = o[k];
+      else if (o[k] !== void 0) bad(k);
+    }
+    if (LIDS.includes(o.lids)) e.lids = o.lids;
+    else if (o.lids !== void 0 && o.lids !== "none") bad("lids");
+    for (const k of ["glow", "veins"]) {
+      if (typeof o[k] === "boolean") e[k] = o[k];
+      else if (o[k] !== void 0) bad(k);
+    }
+    for (const [k, lo, hi] of [["brow", -0.4, 0.4], ["frown", 0, 1]]) {
+      const v = o[k];
+      if (typeof v === "number" && Number.isFinite(v)) {
+        e[k] = Math.min(hi, Math.max(lo, v));
+        if (e[k] !== v) bad(k);
+      } else if (v !== void 0) bad(k);
+    }
+    for (const k of Object.keys(o)) if (!["whites", "pupil", "lids", "glow", "veins", "brow", "frown"].includes(k)) bad(k);
+    return { eye_style: e, fixes };
+  };
+
+  // engine/v4/src/char/parts/color.ts
+  var HEX3 = /^#[0-9a-f]{6}$/i;
   var parts = (hex2) => [1, 3, 5].map((i) => parseInt(hex2.slice(i, i + 2), 16));
   var hex = (c) => `#${c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("")}`;
   var luma = (color4) => {
@@ -1240,18 +1366,271 @@ var YFPaint = (() => {
     return 0.299 * r + 0.587 * g + 0.114 * b;
   };
   var clear = (color4, min = 61) => {
-    if (!HEX2.test(color4) || luma(color4) >= min) return color4;
+    if (!HEX3.test(color4) || luma(color4) >= min) return color4;
     const k = Math.min(2.4, min / Math.max(1, luma(color4)));
     const c = parts(color4).map((v) => v * k);
     const add = Math.max(0, min + 1 - luma(hex(c)));
     return hex(c.map((v) => v + add));
   };
   var tone = (color4, k) => {
-    if (!HEX2.test(color4)) return color4;
+    if (!HEX3.test(color4)) return color4;
     const to = k > 0 ? [255, 255, 255] : [52, 42, 92];
     return hex(parts(color4).map((v, i) => v + (to[i] - v) * Math.abs(k)));
   };
-  var second = (color4) => HEX2.test(color4) && luma(color4) < 95 ? tone(color4, 0.28) : tone(color4, -0.26);
+  var second = (color4) => HEX3.test(color4) && luma(color4) < 95 ? tone(color4, 0.28) : tone(color4, -0.26);
+
+  // engine/v4/src/thing/paint.ts
+  var THING_REST = { t: 0, travel_m: 0, gait: 0, open: 0, mood: "neutral", blink: 0, turn: 0, facing: 1 };
+  var PX = 220;
+  var TAU = Math.PI * 2;
+  var DEG = Math.PI / 180;
+  var WHITE = "#fcf9f4";
+  var DARK = "#3a4366";
+  var I = [1, 0, 0, 1, 0, 0];
+  var mul = (A, B) => [
+    A[0] * B[0] + A[2] * B[1],
+    A[1] * B[0] + A[3] * B[1],
+    A[0] * B[2] + A[2] * B[3],
+    A[1] * B[2] + A[3] * B[3],
+    A[0] * B[4] + A[2] * B[5] + A[4],
+    A[1] * B[4] + A[3] * B[5] + A[5]
+  ];
+  var T = (x, y) => [1, 0, 0, 1, x, y];
+  var R = (a) => [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0];
+  var apply = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  var hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+  var rand = (seed) => () => {
+    seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
+    return seed / 4294967296;
+  };
+  var pivotPx = (p) => {
+    const [fx, fy] = typeof p.pivot === "string" ? PIVOTS[p.pivot] : p.pivot;
+    const [dx, dy] = apply(R((p.rot ?? 0) * DEG), fx * p.w * PX, -fy * p.h * PX);
+    return [p.x * PX + dx, -p.y * PX + dy];
+  };
+  var strideOf = (s) => s.rig.walk ?? Math.min(2.5, Math.max(0.35, s.size.h_m * 0.5));
+  var thingPose = (s, a) => {
+    const cycles = a.travel_m / strideOf(s);
+    const idle = s.rig.idle ?? 1;
+    const joints = /* @__PURE__ */ new Map();
+    let swings = 0;
+    for (const p of s.parts) {
+      const j = p.joint;
+      if (!j) continue;
+      const rng = j.range * DEG;
+      let angle = 0;
+      let dy = 0;
+      if (j.kind === "spin") {
+        angle = a.travel_m / Math.max(0.01, Math.min(p.w, p.h) / 2) + a.t * (j.speed ?? 0) * TAU;
+      } else if (j.kind === "swing") {
+        const phase = j.phase ?? swings++ % 2 * 0.5;
+        const still = j.speed ? Math.sin(TAU * (a.t * j.speed + phase)) * idle : 0;
+        angle = rng * (a.gait * Math.sin(TAU * (cycles + phase)) + (1 - a.gait) * still);
+      } else if (j.kind === "jaw") {
+        const [fx, fy] = typeof p.pivot === "string" ? PIVOTS[p.pivot] : p.pivot;
+        if (Math.abs(fx) >= Math.abs(fy) && fx !== 0) angle = a.open * rng * (fx < 0 ? 1 : -1);
+        else dy = a.open * p.h * PX * Math.min(0.7, j.range / 60);
+      } else if (j.kind === "bob") {
+        dy = -Math.sin(TAU * (a.t * (j.speed ?? 0.8) + (j.phase ?? 0))) * (j.range / 100) * PX * idle;
+      } else {
+        angle = Math.sin(TAU * (a.t * (j.speed ?? 1.2) * (1 + a.gait) + (j.phase ?? 0))) * rng * idle;
+      }
+      joints.set(p.id, { angle, dy });
+    }
+    const bob = s.rig.bob ?? 1;
+    const h = s.size.h_m * PX;
+    const rise = Math.sin(a.t * TAU / 2.8) * 8e-3 * h * bob * (1 - a.gait) + Math.abs(Math.cos(TAU * cycles)) * 0.025 * h * a.gait * (s.rig.type === "wheels" ? 0.3 : 1);
+    const rock = s.rig.type === "wheels" ? (s.rig.roll ?? 0.5) * a.gait * Math.sin(a.travel_m * 9) * 0.02 : 0;
+    return { joints, rise, rock };
+  };
+  var grounded = (p) => !p.parent && (p.joint?.kind === "spin" || p.joint?.kind === "swing");
+  var motions = (s, pose) => {
+    const byId = new Map(s.parts.map((p) => [p.id, p]));
+    const body = mul(T(0, -pose.rise), R(pose.rock));
+    const out = /* @__PURE__ */ new Map();
+    const of = (p) => {
+      const hit = out.get(p.id);
+      if (hit) return hit;
+      const up = p.parent ? of(byId.get(p.parent)) : grounded(p) ? I : body;
+      const j = pose.joints.get(p.id);
+      let m = up;
+      if (j) {
+        const [px, py] = pivotPx(p);
+        m = mul(m, mul(T(px, py + j.dy), mul(R(j.angle), T(-px, -py))));
+      }
+      out.set(p.id, m);
+      return m;
+    };
+    for (const p of s.parts) of(p);
+    return out;
+  };
+  var shapePath = (ctx, p, W, H) => {
+    const pts = (list, round) => {
+      const q = list.map(([x, y]) => [x * W, -y * H]);
+      const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+      if (round <= 0) {
+        q.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](x, y));
+      } else {
+        q.forEach((c, i) => {
+          const a = lerp(c, q[(i + q.length - 1) % q.length], round / 2);
+          const b = lerp(c, q[(i + 1) % q.length], round / 2);
+          ctx[i ? "lineTo" : "moveTo"](a[0], a[1]);
+          ctx.quadraticCurveTo(c[0], c[1], b[0], b[1]);
+        });
+      }
+      ctx.closePath();
+    };
+    switch (p.shape) {
+      case "ellipse":
+        return ctx.ellipse(0, 0, W / 2, H / 2, 0, 0, TAU);
+      case "rrect":
+        return ctx.roundRect(-W / 2, -H / 2, W, H, (p.r ?? 0.35) * Math.min(W, H) / 2);
+      case "capsule":
+        return ctx.roundRect(-W / 2, -H / 2, W, H, Math.min(W, H) / 2);
+      case "tri":
+        return pts([[0, 0.5], [0.5, -0.5], [-0.5, -0.5]], p.r ?? 0.15);
+      case "arc":
+        ctx.ellipse(0, H / 2, W / 2, H, 0, Math.PI, TAU);
+        return ctx.closePath();
+      case "poly":
+        return pts(p.pts ?? [[0, 0.5], [0.5, -0.5], [-0.5, -0.5]], p.r ?? 0);
+      default: {
+        const next = rand(hash(p.id));
+        const n = 9;
+        const lump = (p.r ?? 0.5) * 0.22;
+        const ring = Array.from({ length: n }, (_, i) => {
+          const ang = i / n * TAU + 0.3;
+          const k = 1 + lump * (next() * 2 - 1);
+          return [Math.cos(ang) * k / 2, Math.sin(ang) * k / 2];
+        });
+        return pts(ring, 1);
+      }
+    }
+  };
+  var resolve = (s, c) => c === "line" ? s.line : clear(c === "white" ? WHITE : c === "dark" ? DARK : s.palette[c] ?? c);
+  var paintDetails = (ctx, res, line, p, W, H) => {
+    for (const d of p.detail ?? []) {
+      const col = d.color ? res(d.color) : line;
+      if (d.type === "stripes") {
+        const n = d.n ?? 3;
+        const v = d.dir === "v";
+        const len = v ? W : H;
+        for (let i = 0; i < n; i++) {
+          const at = -len / 2 + (i + 0.5) * len / n;
+          if (d.color) {
+            const bw = len / (n * 2.2);
+            ctx.fillStyle = col;
+            if (v) ctx.fillRect(at - bw / 2, -H, bw, H * 2);
+            else ctx.fillRect(-W, at - bw / 2, W * 2, bw);
+          } else {
+            stroke(ctx, () => {
+              if (v) {
+                ctx.moveTo(at, -H);
+                ctx.lineTo(at, H);
+              } else {
+                ctx.moveTo(-W, at);
+                ctx.lineTo(W, at);
+              }
+            }, col, 4);
+          }
+        }
+      } else if (d.type === "dots") {
+        const n = d.n ?? 3;
+        const r = Math.max(2.5, Math.min(W / (3 * n), H * 0.14));
+        ctx.fillStyle = col;
+        for (let i = 0; i < n; i++) {
+          ctx.beginPath();
+          ctx.arc(-W / 2 + (i + 0.5) * W / n, 0, r, 0, TAU);
+          ctx.fill();
+        }
+      } else if (d.type === "spots") {
+        const next = rand(hash(`${p.id}spots`));
+        ctx.fillStyle = d.color ? col : res("second");
+        for (let i = 0; i < (d.n ?? 4); i++) {
+          const r = Math.min(W, H) * (0.08 + next() * 0.1);
+          ctx.beginPath();
+          ctx.ellipse((next() - 0.5) * W * 0.8, (next() - 0.5) * H * 0.8, r * 1.2, r, next() * 3, 0, TAU);
+          ctx.fill();
+        }
+      } else {
+        stroke(ctx, () => {
+          ctx.moveTo((d.x1 ?? -0.4) * W, -(d.y1 ?? 0) * H);
+          ctx.lineTo((d.x2 ?? 0.4) * W, -(d.y2 ?? 0) * H);
+        }, col, 5);
+      }
+    }
+  };
+  var normed = /* @__PURE__ */ new WeakMap();
+  var thingOf = (raw) => {
+    if (!raw || typeof raw !== "object") return normThing(raw);
+    let n = normed.get(raw);
+    if (!n) normed.set(raw, n = normThing(raw));
+    return n;
+  };
+  var reported = /* @__PURE__ */ new Set();
+  var paintThing = (ctx, raw, anim, light, id = "?", ink = 1) => ink === 1 ? paintThingAt(ctx, raw, anim, light, id, 1) : withInk(ink, () => paintThingAt(ctx, raw, anim, light, id, ink));
+  var paintThingAt = (ctx, raw, anim, light, id, ink) => {
+    const { spec: s, fixes } = thingOf(raw);
+    for (const f of fixes) {
+      const msg = `THING_FALLBACK ${id} ${f}`;
+      if (reported.has(msg)) continue;
+      reported.add(msg);
+      console.log(msg);
+    }
+    const card = thingCard(s);
+    const pose = thingPose(s, anim);
+    const moved = motions(s, pose);
+    const mirror = s.view === "side" && anim.facing < 0;
+    const side = mirror ? -light.side : light.side;
+    const hasJaw = s.parts.some((p) => p.joint?.kind === "jaw");
+    const order = s.parts.map((p, i) => ({ p, i })).sort((a, b) => a.p.z - b.p.z || a.i - b.i);
+    ctx.save();
+    ctx.translate(card.w / 2, card.foot);
+    if (mirror) ctx.scale(-1, 1);
+    for (const { p } of order) {
+      const W = p.w * PX;
+      const H = p.h * PX;
+      const m = mul(moved.get(p.id), mul(T(p.x * PX, -p.y * PX), R((p.rot ?? 0) * DEG)));
+      const lw = ink === 1 ? Math.min(LINE_W, Math.max(4, Math.min(W, H) / 3.5)) : Math.min(LINE_W, Math.max(4, Math.min(W, H) / ink / 3.5));
+      const path = () => {
+        ctx.save();
+        ctx.transform(...m);
+        shapePath(ctx, p, W, H);
+        ctx.restore();
+      };
+      const shaded = p.shade ?? Math.min(p.w, p.h) >= 0.12;
+      inked(ctx, path, resolve(s, p.color), s.line, lw, () => {
+        ctx.save();
+        ctx.transform(...m);
+        paintDetails(ctx, (c) => resolve(s, c), s.line, p, W, H);
+        ctx.restore();
+        if (!shaded) return;
+        const [cx, cy] = apply(m, 0, 0);
+        const a = Math.atan2(m[1], m[0]);
+        const hw = (Math.abs(W * Math.cos(a)) + Math.abs(H * Math.sin(a))) / 2;
+        const hh = (Math.abs(W * Math.sin(a)) + Math.abs(H * Math.cos(a))) / 2;
+        ctx.save();
+        ctx.translate(cx, 0);
+        shadeAcross(ctx, side, hw, cy - hh - 12, hh * 2 + 24);
+        ctx.restore();
+      });
+      const f = s.face;
+      if (f && f.part === p.id && f.style !== "none") {
+        const face = { mood: anim.mood, open: anim.open, blink: anim.blink };
+        ctx.save();
+        ctx.transform(...m);
+        ctx.translate(f.x * W, -f.y * H);
+        if (s.view === "front") {
+          ctx.translate(anim.turn * 25 * f.scale, 0);
+          ctx.scale(1 - 0.15 * Math.abs(anim.turn), 1);
+        }
+        ctx.scale(f.scale, f.scale);
+        paintFace(ctx, { kind: f.style === "screen" ? "robot" : void 0, line: s.line, eyes: s.palette.eyes }, face, f.mouth ?? !hasJaw);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  };
 
   // engine/v4/src/char/parts/extras.ts
   var badge = (ctx, spec, half) => {
@@ -2050,7 +2429,7 @@ var YFPaint = (() => {
 
   // engine/v4/src/char/size.ts
   var CARD_PX_PER_M = 220;
-  var R = 80;
+  var R2 = 80;
   var LEG = 124;
   var BODY = 112;
   var BY_AGE = {
@@ -2061,7 +2440,7 @@ var YFPaint = (() => {
   var byAge = (spec) => BY_AGE[spec.age ?? "adult"] ?? BY_AGE.adult;
   var headHeight = (spec) => {
     const a = byAge(spec);
-    return (spec.height ?? 1) * a.size * (a.leg + BODY + 66 + R * (a.head - 1) - a.stoop) / CARD_PX_PER_M;
+    return (spec.height ?? 1) * a.size * (a.leg + BODY + 66 + R2 * (a.head - 1) - a.stoop) / CARD_PX_PER_M;
   };
 
   // engine/v4/src/char/paint.ts
@@ -2073,6 +2452,7 @@ var YFPaint = (() => {
   var SHADE = "#d9d6ea";
   var KNOWN = {
     "top.type": Object.keys(TOPS),
+    "top.sleeves": ["long", "short", "none"],
     "bottom.type": ["pants", "shorts", "skirt"],
     "shoes.type": Object.keys(SHOES),
     "headwear.type": Object.keys(HEADWEAR),
@@ -2089,16 +2469,63 @@ var YFPaint = (() => {
     const v = field.split(".").reduce((o, k) => o?.[k], spec);
     return (Array.isArray(v) ? v : v ? [v] : []).map((x) => ({ field, value: String(x), known: values.includes(String(x)) }));
   });
-  var reported = /* @__PURE__ */ new Set();
+  var reported2 = /* @__PURE__ */ new Set();
   var headPath = (ctx, head) => {
-    if (head === "round") return ctx.ellipse(0, 0, R * 1.02, R * 0.98, 0, 0, Math.PI * 2);
-    if (head === "rect") return ctx.roundRect(-R, -R * 0.76, R * 2, R * 1.52, 24);
+    if (head === "round") return ctx.ellipse(0, 0, R2 * 1.02, R2 * 0.98, 0, 0, Math.PI * 2);
+    if (head === "rect") return ctx.roundRect(-R2, -R2 * 0.76, R2 * 2, R2 * 1.52, 24);
     for (let i = 0; i <= 64; i++) {
       const a = i / 64 * Math.PI * 2;
       const p = (v) => Math.sign(v) * Math.abs(v) ** (2 / 2.7);
-      ctx[i ? "lineTo" : "moveTo"](p(Math.cos(a)) * R * 0.98, p(Math.sin(a)) * R * 0.97);
+      ctx[i ? "lineTo" : "moveTo"](p(Math.cos(a)) * R2 * 0.98, p(Math.sin(a)) * R2 * 0.97);
     }
     ctx.closePath();
+  };
+  var freeCache = /* @__PURE__ */ new WeakMap();
+  var freeOf = (look) => {
+    if (look.parts === void 0 && look.eye_style === void 0) return void 0;
+    const hit = freeCache.get(look);
+    if (hit) return hit;
+    const ps = normCharParts(look.parts);
+    const es = normEyeStyle(look.eye_style);
+    const at = Object.fromEntries(["head", "face", "torso", "handL", "handR", "legs"].map((a) => [a, { back: [], front: [] }]));
+    ps.parts.map((p, i) => ({ p, i })).sort((a, b) => a.p.z - b.p.z || a.i - b.i).forEach(({ p }) => at[p.anchor][p.z < 0 ? "back" : "front"].push(p));
+    const free = { at, eye_style: es.eye_style, fixes: [...ps.fixes, ...es.fixes] };
+    freeCache.set(look, free);
+    return free;
+  };
+  var PX2 = 220;
+  var DEG2 = Math.PI / 180;
+  var DARK2 = "#3a4366";
+  var paintFree = (ctx, list, res, line, side) => {
+    for (const p of list) {
+      const W = p.w * PX2;
+      const H = p.h * PX2;
+      const a = (p.rot ?? 0) * DEG2;
+      const lw = Math.min(LINE_W, Math.max(4, Math.min(W, H) / 3.5));
+      const place = () => {
+        ctx.translate(p.x * PX2, -p.y * PX2);
+        ctx.rotate(a);
+      };
+      const path = () => {
+        ctx.save();
+        place();
+        shapePath(ctx, p, W, H);
+        ctx.restore();
+      };
+      inked(ctx, path, res(p.color), line, lw, () => {
+        ctx.save();
+        place();
+        paintDetails(ctx, res, line, p, W, H);
+        ctx.restore();
+        if (!(p.shade ?? Math.min(p.w, p.h) >= 0.12)) return;
+        const hw = (Math.abs(W * Math.cos(a)) + Math.abs(H * Math.sin(a))) / 2;
+        const hh = (Math.abs(W * Math.sin(a)) + Math.abs(H * Math.cos(a))) / 2;
+        ctx.save();
+        ctx.translate(p.x * PX2, -p.y * PX2);
+        shadeAcross(ctx, side, hw, -hh - 12, hh * 2 + 24);
+        ctx.restore();
+      });
+    }
   };
   var readable = (spec) => {
     const part = (p) => p && { ...p, ...p.color && { color: clear(p.color) }, ...p.color2 && { color2: clear(p.color2) } };
@@ -2115,11 +2542,19 @@ var YFPaint = (() => {
   var paintChar = (ctx, look, pose, face, light, id = "?") => {
     for (const p of knownParts(look)) {
       const msg = `CHAR_FALLBACK ${id} ${p.field}=${p.value}`;
-      if (p.known || reported.has(msg)) continue;
-      reported.add(msg);
+      if (p.known || reported2.has(msg)) continue;
+      reported2.add(msg);
+      console.log(msg);
+    }
+    const free = freeOf(look);
+    for (const f of free?.fixes ?? []) {
+      const msg = `CHAR_FALLBACK ${id} ${f}`;
+      if (reported2.has(msg)) continue;
+      reported2.add(msg);
       console.log(msg);
     }
     const spec = readable(look);
+    if (look.eye_style !== void 0) spec.eye_style = free?.eye_style;
     const robot = spec.kind === "robot";
     const line = spec.line;
     const half = { slim: 44, average: 49, broad: 57 }[spec.build ?? "average"] ?? 49;
@@ -2133,6 +2568,32 @@ var YFPaint = (() => {
     const shorts = !robot && spec.bottom?.type === "shorts";
     const skirt = !robot && spec.bottom?.type === "skirt";
     const bareLegs = shorts || skirt || !robot && top === "dress";
+    const res = (c) => {
+      if (c === "line") return line;
+      const named = {
+        main: spec.top.color,
+        second: spec.top.color2 ?? spec.bottom?.color ?? DARK2,
+        accent: spec.acc_color ?? "#e63946",
+        eyes: spec.eye_style?.pupil ?? "#d62828",
+        white: SKIN2,
+        skin: SKIN2,
+        dark: DARK2
+      };
+      return clear(named[c] ?? c);
+    };
+    const parts2 = (anchor, layer, lightSide = light.side, clipTo) => {
+      const list = free?.at[anchor][layer];
+      if (!list?.length) return;
+      const open = clipTo ? list.filter((p) => !p.clip) : list;
+      paintFree(ctx, open, res, line, lightSide);
+      if (!clipTo || open.length === list.length) return;
+      ctx.save();
+      ctx.beginPath();
+      clipTo();
+      ctx.clip();
+      paintFree(ctx, list.filter((p) => p.clip), res, line, lightSide);
+      ctx.restore();
+    };
     ctx.save();
     ctx.translate(CARD_W / 2, FOOT_Y);
     ctx.scale(size, size);
@@ -2140,6 +2601,7 @@ var YFPaint = (() => {
     const side = Math.abs(turn);
     const way = turn < 0 ? -1 : 1;
     const thin = 1 - 0.2 * side;
+    parts2("legs", "back");
     for (const s of side > 0.3 ? [way, -way] : [-1, 1]) {
       const phase = pose.stride * Math.PI * 2 + (s > 0 ? Math.PI : 0);
       const fx = s * 25 * (1 - 0.45 * side) + way * Math.sin(phase) * 26 * pose.gait;
@@ -2156,11 +2618,12 @@ var YFPaint = (() => {
       if (shorts) cuff(ctx, leg, 0.5, bottom, line, 38);
       (SHOES[spec.shoes?.type ?? "shoes"] ?? SHOES.shoes)(ctx, { x: fx, y: fy, toe: side > 0.3 ? way : s, leg, color: spec.shoes?.color, line });
     }
+    parts2("legs", "front");
     ctx.translate(0, -legLen);
     ctx.rotate(pose.lean);
     ctx.translate(0, -BODY - pose.breath);
     const toHead = () => {
-      ctx.translate(age.stoop * turn * 1.6, (robot ? -54 : -66) - R * (age.head - 1) + age.stoop);
+      ctx.translate(age.stoop * turn * 1.6, (robot ? -54 : -66) - R2 * (age.head - 1) + age.stoop);
       ctx.rotate(pose.headTilt);
       ctx.scale(age.head, age.head);
     };
@@ -2171,6 +2634,16 @@ var YFPaint = (() => {
       ctx.save();
       toHead();
       HAIR_BACK[style]?.(ctx, spec, { turn, hat });
+      ctx.restore();
+    }
+    if (free) {
+      ctx.save();
+      ctx.scale(thin * (half / 49), 1);
+      parts2("torso", "back");
+      ctx.restore();
+      ctx.save();
+      toHead();
+      parts2("head", "back");
       ctx.restore();
     }
     if (skirt) {
@@ -2191,7 +2664,9 @@ var YFPaint = (() => {
     }
     const seg = robot ? 36 : 47;
     const sleeve = !robot && top === "overalls" ? spec.top.color2 ?? "#f7f5f0" : spec.top.color;
-    const bareArms = !robot && SHORT_SLEEVES.includes(top);
+    const sleeves = spec.top.sleeves;
+    const bareArms = !robot && (sleeves ? sleeves !== "long" : SHORT_SLEEVES.includes(top));
+    const noSleeves = !robot && sleeves === "none";
     const arm2 = (s) => {
       const [lift, bend] = s < 0 ? pose.armL : pose.armR;
       const sx = s * half * 0.86 * (1 - 0.45 * side);
@@ -2207,15 +2682,33 @@ var YFPaint = (() => {
         [hx, hy]
       ];
       stroke(ctx, () => trace(ctx, limb), line, 20);
-      stroke(ctx, () => trace(ctx, limb), sleeve, 8.5);
-      if (bareArms) {
+      stroke(ctx, () => trace(ctx, limb), noSleeves ? SKIN2 : sleeve, 8.5);
+      if (bareArms && !noSleeves) {
         stroke(ctx, () => trace(ctx, firstPart([...limb].reverse(), 0.6)), SKIN2, 8.5);
         cuff(ctx, limb, 0.46, sleeve, line, 28);
+      }
+      const hand = s < 0 ? "handL" : "handR";
+      const toHand = () => {
+        ctx.translate(hx, hy);
+        ctx.rotate(-s * (lift + bend));
+        ctx.scale(s, 1);
+      };
+      if (free?.at[hand].back.length) {
+        ctx.save();
+        toHand();
+        parts2(hand, "back", light.side * s);
+        ctx.restore();
       }
       ctx.fillStyle = line;
       ctx.beginPath();
       ctx.arc(hx, hy, robot ? 13 : 15, 0, Math.PI * 2);
       ctx.fill();
+      if (free?.at[hand].front.length) {
+        ctx.save();
+        toHand();
+        parts2(hand, "front", light.side * s);
+        ctx.restore();
+      }
     };
     const behind = side > 0.3;
     if (behind) arm2(way);
@@ -2230,27 +2723,39 @@ var YFPaint = (() => {
     }, spec.top.color, line, LINE_W, () => {
       ctx.translate(turn * 17, 0);
       (robot ? shell : TOPS[top])?.(ctx, spec);
+      if (free?.at.torso.front.some((p) => p.clip)) {
+        ctx.save();
+        ctx.scale(half / 49, 1);
+        paintFree(ctx, free.at.torso.front.filter((p) => p.clip), res, line, light.side);
+        ctx.restore();
+      }
       ctx.translate(-turn * 17, 0);
       shadeAcross(ctx, light.side, half * flare, -12, BODY + hem + 30);
     });
     ctx.translate(turn * 15, 0);
     for (const x of spec.extras ?? []) EXTRAS[x]?.(ctx, spec, half);
+    if (free?.at.torso.front.some((p) => !p.clip)) {
+      ctx.save();
+      ctx.scale(half / 49, 1);
+      paintFree(ctx, free.at.torso.front.filter((p) => !p.clip), res, line, light.side);
+      ctx.restore();
+    }
     ctx.restore();
     arm2(behind ? -way : -1);
     if (!behind) arm2(1);
     toHead();
     inked(ctx, () => headPath(ctx, spec.head), SKIN2, line, LINE_W, () => {
       ctx.fillStyle = SHADE;
-      ctx.fillRect(-R * 1.2, -R * 1.2, R * 2.4, R * 2.4);
-      const g = ctx.createRadialGradient(light.side * R * 0.32, -R * 0.22, R * 0.75, light.side * R * 0.32, -R * 0.22, R * 1.28);
+      ctx.fillRect(-R2 * 1.2, -R2 * 1.2, R2 * 2.4, R2 * 2.4);
+      const g = ctx.createRadialGradient(light.side * R2 * 0.32, -R2 * 0.22, R2 * 0.75, light.side * R2 * 0.32, -R2 * 0.22, R2 * 1.28);
       g.addColorStop(0, SKIN2);
       g.addColorStop(1, rgba(SKIN2, 0));
       ctx.fillStyle = g;
-      ctx.fillRect(-R * 1.2, -R * 1.2, R * 2.4, R * 2.4);
+      ctx.fillRect(-R2 * 1.2, -R2 * 1.2, R2 * 2.4, R2 * 2.4);
     });
     if (robot) {
-      inked(ctx, () => ctx.roundRect(-5, -R * 0.76 - 22, 10, 20, 4), "#c9d1da", line, 5);
-      inked(ctx, () => ctx.arc(0, -R * 0.76 - 26, 8, 0, Math.PI * 2), "#e64639", line, 5);
+      inked(ctx, () => ctx.roundRect(-5, -R2 * 0.76 - 22, 10, 20, 4), "#c9d1da", line, 5);
+      inked(ctx, () => ctx.arc(0, -R2 * 0.76 - 26, 8, 0, Math.PI * 2), "#e64639", line, 5);
     }
     const toFace = () => {
       ctx.translate(turn * (robot ? 11 : 25), 0);
@@ -2282,272 +2787,31 @@ var YFPaint = (() => {
       HEADWEAR[spec.headwear?.type ?? "none"]?.(ctx, spec, turn);
       if (spec.extras?.includes("earrings")) earrings(ctx, spec, turn);
     }
+    parts2("head", "front", light.side, () => headPath(ctx, spec.head));
     toFace();
     if (!robot) {
       if (old) wrinkles(ctx, spec);
       for (const x of spec.extras ?? []) FACE_EXTRAS[x]?.(ctx, spec);
       if (!onJaw) beard2?.(ctx, spec);
     }
+    const faceX = turn * (robot ? 11 : 25);
+    const faceK = 1 - 0.15 * side;
+    const headClip = () => {
+      ctx.scale(1 / faceK, 1);
+      ctx.translate(-faceX, 0);
+      headPath(ctx, spec.head);
+      ctx.translate(faceX, 0);
+      ctx.scale(faceK, 1);
+    };
+    parts2("face", "back", light.side, headClip);
     paintFace(ctx, spec, face);
     if (!robot) GLASSES[spec.glasses ?? "none"]?.(ctx, spec);
+    parts2("face", "front", light.side, headClip);
     ctx.restore();
   };
 
   // engine/v4/src/char/spec.ts
   var LINE_DEFAULT = "#1b2a52";
-
-  // engine/v4/src/thing/paint.ts
-  var THING_REST = { t: 0, travel_m: 0, gait: 0, open: 0, mood: "neutral", blink: 0, turn: 0, facing: 1 };
-  var PX = 220;
-  var TAU = Math.PI * 2;
-  var DEG = Math.PI / 180;
-  var WHITE = "#fcf9f4";
-  var DARK = "#3a4366";
-  var I = [1, 0, 0, 1, 0, 0];
-  var mul = (A, B) => [
-    A[0] * B[0] + A[2] * B[1],
-    A[1] * B[0] + A[3] * B[1],
-    A[0] * B[2] + A[2] * B[3],
-    A[1] * B[2] + A[3] * B[3],
-    A[0] * B[4] + A[2] * B[5] + A[4],
-    A[1] * B[4] + A[3] * B[5] + A[5]
-  ];
-  var T = (x, y) => [1, 0, 0, 1, x, y];
-  var R2 = (a) => [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0];
-  var apply = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
-  var hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
-  var rand = (seed) => () => {
-    seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
-    return seed / 4294967296;
-  };
-  var pivotPx = (p) => {
-    const [fx, fy] = typeof p.pivot === "string" ? PIVOTS[p.pivot] : p.pivot;
-    const [dx, dy] = apply(R2((p.rot ?? 0) * DEG), fx * p.w * PX, -fy * p.h * PX);
-    return [p.x * PX + dx, -p.y * PX + dy];
-  };
-  var strideOf = (s) => s.rig.walk ?? Math.min(2.5, Math.max(0.35, s.size.h_m * 0.5));
-  var thingPose = (s, a) => {
-    const cycles = a.travel_m / strideOf(s);
-    const idle = s.rig.idle ?? 1;
-    const joints = /* @__PURE__ */ new Map();
-    let swings = 0;
-    for (const p of s.parts) {
-      const j = p.joint;
-      if (!j) continue;
-      const rng = j.range * DEG;
-      let angle = 0;
-      let dy = 0;
-      if (j.kind === "spin") {
-        angle = a.travel_m / Math.max(0.01, Math.min(p.w, p.h) / 2) + a.t * (j.speed ?? 0) * TAU;
-      } else if (j.kind === "swing") {
-        const phase = j.phase ?? swings++ % 2 * 0.5;
-        const still = j.speed ? Math.sin(TAU * (a.t * j.speed + phase)) * idle : 0;
-        angle = rng * (a.gait * Math.sin(TAU * (cycles + phase)) + (1 - a.gait) * still);
-      } else if (j.kind === "jaw") {
-        const [fx, fy] = typeof p.pivot === "string" ? PIVOTS[p.pivot] : p.pivot;
-        if (Math.abs(fx) >= Math.abs(fy) && fx !== 0) angle = a.open * rng * (fx < 0 ? 1 : -1);
-        else dy = a.open * p.h * PX * Math.min(0.7, j.range / 60);
-      } else if (j.kind === "bob") {
-        dy = -Math.sin(TAU * (a.t * (j.speed ?? 0.8) + (j.phase ?? 0))) * (j.range / 100) * PX * idle;
-      } else {
-        angle = Math.sin(TAU * (a.t * (j.speed ?? 1.2) * (1 + a.gait) + (j.phase ?? 0))) * rng * idle;
-      }
-      joints.set(p.id, { angle, dy });
-    }
-    const bob = s.rig.bob ?? 1;
-    const h = s.size.h_m * PX;
-    const rise = Math.sin(a.t * TAU / 2.8) * 8e-3 * h * bob * (1 - a.gait) + Math.abs(Math.cos(TAU * cycles)) * 0.025 * h * a.gait * (s.rig.type === "wheels" ? 0.3 : 1);
-    const rock = s.rig.type === "wheels" ? (s.rig.roll ?? 0.5) * a.gait * Math.sin(a.travel_m * 9) * 0.02 : 0;
-    return { joints, rise, rock };
-  };
-  var grounded = (p) => !p.parent && (p.joint?.kind === "spin" || p.joint?.kind === "swing");
-  var motions = (s, pose) => {
-    const byId = new Map(s.parts.map((p) => [p.id, p]));
-    const body = mul(T(0, -pose.rise), R2(pose.rock));
-    const out = /* @__PURE__ */ new Map();
-    const of = (p) => {
-      const hit = out.get(p.id);
-      if (hit) return hit;
-      const up = p.parent ? of(byId.get(p.parent)) : grounded(p) ? I : body;
-      const j = pose.joints.get(p.id);
-      let m = up;
-      if (j) {
-        const [px, py] = pivotPx(p);
-        m = mul(m, mul(T(px, py + j.dy), mul(R2(j.angle), T(-px, -py))));
-      }
-      out.set(p.id, m);
-      return m;
-    };
-    for (const p of s.parts) of(p);
-    return out;
-  };
-  var shapePath = (ctx, p, W, H) => {
-    const pts = (list, round) => {
-      const q = list.map(([x, y]) => [x * W, -y * H]);
-      const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-      if (round <= 0) {
-        q.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](x, y));
-      } else {
-        q.forEach((c, i) => {
-          const a = lerp(c, q[(i + q.length - 1) % q.length], round / 2);
-          const b = lerp(c, q[(i + 1) % q.length], round / 2);
-          ctx[i ? "lineTo" : "moveTo"](a[0], a[1]);
-          ctx.quadraticCurveTo(c[0], c[1], b[0], b[1]);
-        });
-      }
-      ctx.closePath();
-    };
-    switch (p.shape) {
-      case "ellipse":
-        return ctx.ellipse(0, 0, W / 2, H / 2, 0, 0, TAU);
-      case "rrect":
-        return ctx.roundRect(-W / 2, -H / 2, W, H, (p.r ?? 0.35) * Math.min(W, H) / 2);
-      case "capsule":
-        return ctx.roundRect(-W / 2, -H / 2, W, H, Math.min(W, H) / 2);
-      case "tri":
-        return pts([[0, 0.5], [0.5, -0.5], [-0.5, -0.5]], p.r ?? 0.15);
-      case "arc":
-        ctx.ellipse(0, H / 2, W / 2, H, 0, Math.PI, TAU);
-        return ctx.closePath();
-      case "poly":
-        return pts(p.pts ?? [[0, 0.5], [0.5, -0.5], [-0.5, -0.5]], p.r ?? 0);
-      default: {
-        const next = rand(hash(p.id));
-        const n = 9;
-        const lump = (p.r ?? 0.5) * 0.22;
-        const ring = Array.from({ length: n }, (_, i) => {
-          const ang = i / n * TAU + 0.3;
-          const k = 1 + lump * (next() * 2 - 1);
-          return [Math.cos(ang) * k / 2, Math.sin(ang) * k / 2];
-        });
-        return pts(ring, 1);
-      }
-    }
-  };
-  var resolve = (s, c) => c === "line" ? s.line : clear(c === "white" ? WHITE : c === "dark" ? DARK : s.palette[c] ?? c);
-  var paintDetails = (ctx, s, p, W, H) => {
-    for (const d of p.detail ?? []) {
-      const col = d.color ? resolve(s, d.color) : s.line;
-      if (d.type === "stripes") {
-        const n = d.n ?? 3;
-        const v = d.dir === "v";
-        const len = v ? W : H;
-        for (let i = 0; i < n; i++) {
-          const at = -len / 2 + (i + 0.5) * len / n;
-          if (d.color) {
-            const bw = len / (n * 2.2);
-            ctx.fillStyle = col;
-            if (v) ctx.fillRect(at - bw / 2, -H, bw, H * 2);
-            else ctx.fillRect(-W, at - bw / 2, W * 2, bw);
-          } else {
-            stroke(ctx, () => {
-              if (v) {
-                ctx.moveTo(at, -H);
-                ctx.lineTo(at, H);
-              } else {
-                ctx.moveTo(-W, at);
-                ctx.lineTo(W, at);
-              }
-            }, col, 4);
-          }
-        }
-      } else if (d.type === "dots") {
-        const n = d.n ?? 3;
-        const r = Math.max(2.5, Math.min(W / (3 * n), H * 0.14));
-        ctx.fillStyle = col;
-        for (let i = 0; i < n; i++) {
-          ctx.beginPath();
-          ctx.arc(-W / 2 + (i + 0.5) * W / n, 0, r, 0, TAU);
-          ctx.fill();
-        }
-      } else if (d.type === "spots") {
-        const next = rand(hash(`${p.id}spots`));
-        ctx.fillStyle = d.color ? col : resolve(s, "second");
-        for (let i = 0; i < (d.n ?? 4); i++) {
-          const r = Math.min(W, H) * (0.08 + next() * 0.1);
-          ctx.beginPath();
-          ctx.ellipse((next() - 0.5) * W * 0.8, (next() - 0.5) * H * 0.8, r * 1.2, r, next() * 3, 0, TAU);
-          ctx.fill();
-        }
-      } else {
-        stroke(ctx, () => {
-          ctx.moveTo((d.x1 ?? -0.4) * W, -(d.y1 ?? 0) * H);
-          ctx.lineTo((d.x2 ?? 0.4) * W, -(d.y2 ?? 0) * H);
-        }, col, 5);
-      }
-    }
-  };
-  var normed = /* @__PURE__ */ new WeakMap();
-  var thingOf = (raw) => {
-    if (!raw || typeof raw !== "object") return normThing(raw);
-    let n = normed.get(raw);
-    if (!n) normed.set(raw, n = normThing(raw));
-    return n;
-  };
-  var reported2 = /* @__PURE__ */ new Set();
-  var paintThing = (ctx, raw, anim, light, id = "?", ink = 1) => ink === 1 ? paintThingAt(ctx, raw, anim, light, id, 1) : withInk(ink, () => paintThingAt(ctx, raw, anim, light, id, ink));
-  var paintThingAt = (ctx, raw, anim, light, id, ink) => {
-    const { spec: s, fixes } = thingOf(raw);
-    for (const f of fixes) {
-      const msg = `THING_FALLBACK ${id} ${f}`;
-      if (reported2.has(msg)) continue;
-      reported2.add(msg);
-      console.log(msg);
-    }
-    const card = thingCard(s);
-    const pose = thingPose(s, anim);
-    const moved = motions(s, pose);
-    const mirror = s.view === "side" && anim.facing < 0;
-    const side = mirror ? -light.side : light.side;
-    const hasJaw = s.parts.some((p) => p.joint?.kind === "jaw");
-    const order = s.parts.map((p, i) => ({ p, i })).sort((a, b) => a.p.z - b.p.z || a.i - b.i);
-    ctx.save();
-    ctx.translate(card.w / 2, card.foot);
-    if (mirror) ctx.scale(-1, 1);
-    for (const { p } of order) {
-      const W = p.w * PX;
-      const H = p.h * PX;
-      const m = mul(moved.get(p.id), mul(T(p.x * PX, -p.y * PX), R2((p.rot ?? 0) * DEG)));
-      const lw = ink === 1 ? Math.min(LINE_W, Math.max(4, Math.min(W, H) / 3.5)) : Math.min(LINE_W, Math.max(4, Math.min(W, H) / ink / 3.5));
-      const path = () => {
-        ctx.save();
-        ctx.transform(...m);
-        shapePath(ctx, p, W, H);
-        ctx.restore();
-      };
-      const shaded = p.shade ?? Math.min(p.w, p.h) >= 0.12;
-      inked(ctx, path, resolve(s, p.color), s.line, lw, () => {
-        ctx.save();
-        ctx.transform(...m);
-        paintDetails(ctx, s, p, W, H);
-        ctx.restore();
-        if (!shaded) return;
-        const [cx, cy] = apply(m, 0, 0);
-        const a = Math.atan2(m[1], m[0]);
-        const hw = (Math.abs(W * Math.cos(a)) + Math.abs(H * Math.sin(a))) / 2;
-        const hh = (Math.abs(W * Math.sin(a)) + Math.abs(H * Math.cos(a))) / 2;
-        ctx.save();
-        ctx.translate(cx, 0);
-        shadeAcross(ctx, side, hw, cy - hh - 12, hh * 2 + 24);
-        ctx.restore();
-      });
-      const f = s.face;
-      if (f && f.part === p.id && f.style !== "none") {
-        const face = { mood: anim.mood, open: anim.open, blink: anim.blink };
-        ctx.save();
-        ctx.transform(...m);
-        ctx.translate(f.x * W, -f.y * H);
-        if (s.view === "front") {
-          ctx.translate(anim.turn * 25 * f.scale, 0);
-          ctx.scale(1 - 0.15 * Math.abs(anim.turn), 1);
-        }
-        ctx.scale(f.scale, f.scale);
-        paintFace(ctx, { kind: f.style === "screen" ? "robot" : void 0, line: s.line, eyes: s.palette.eyes }, face, f.mouth ?? !hasJaw);
-        ctx.restore();
-      }
-    }
-    ctx.restore();
-  };
 
   // engine/v4/src/tools/appPainter.ts
   var PARTS = {
@@ -2557,8 +2821,10 @@ var YFPaint = (() => {
     shoes: Object.keys(SHOES),
     facial_hair: Object.keys(FACIAL),
     glasses: Object.keys(GLASSES),
-    extras: [...Object.keys(EXTRAS), ...Object.keys(FACE_EXTRAS), "earrings"]
+    extras: [...Object.keys(EXTRAS), ...Object.keys(FACE_EXTRAS), "earrings"],
+    sleeves: ["long", "short", "none"]
   };
+  var CHAR_PART_KINDS = { anchors: ANCHORS, colors: CHAR_COLORS, lids: LIDS, max: MAX_CHAR_PARTS, shapes: SHAPES, details: DETAILS };
   var THING_KINDS = { shapes: SHAPES, joints: JOINTS, rigs: RIGS, faces: FACE_STYLES, details: DETAILS };
   var cardOf = (m) => {
     if (!isThing(m.char)) return { w: CARD_W, h: CARD_H, foot: FOOT_Y, scale: 2 };
