@@ -14,6 +14,7 @@ Quality: `draft` (first seconds, half size, no blur or reflections), `preview` (
 | Field | What |
 |---|---|
 | `marks` | where each one starts: `{"max": -0.9}`, metres, 0 = middle. Keep people 0.8 m or more apart |
+| (places) | `sketch.py` asks `v4bridge.stage_plan`: at most 4 people on stage at once (a job that would put 5 or more there stops before the voices, naming the line). When the people on stage change, everyone there goes to the places for that many (1: 0; 2: ±0.8; 3: -1.25/0/1.25; 4: -1.6..1.6, the old places), as extra `move` / `also` moves; the script's own move wins; a newcomer comes in on the side of someone leaving in the same line, else right, left, ... A cast where every member has `x` keeps it. `walk_out` leaves by the nearer side of the picture (`plan.ts`) |
 | beat `move` | x the speaker walks to on this line |
 | beat `look` | `camera`, `other`, `away`, `around`. Empty = at the one they talk to, with glances at the camera |
 | beat `react` | the listeners' face, from the key word on |

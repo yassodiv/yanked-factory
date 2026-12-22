@@ -105,6 +105,8 @@ export const planActing = (t: Timeline): ActTrack[] => {
     look(p, f0, to > from ? 1 : -1);
     return f1;
   };
+  /** Leaves by the nearer side of the picture: places are spread by who is on stage, so the mark's side can be the far one. */
+  const exit = (p: Person) => (p.c.x + p.at < 0 ? -1 : 1) * OFF - p.c.x;
   const glance = (p: Person, f: number, how: Look | null | undefined, turn: number) => {
     const d = toward(p) || 1;
     if (how === 'around') [-0.9, 0.9, -0.6, 0].forEach((v, i) => look(p, f + i * fr(16), v));
@@ -132,7 +134,7 @@ export const planActing = (t: Timeline): ActTrack[] => {
       const told = b.also?.find((a) => a.who === q.c.id);
       let from = s0 + fr(5);
       if (told?.action === 'walk_out') {
-        if (q.on) walk(q, s0 + fr(4), q.off);
+        if (q.on) walk(q, s0 + fr(4), exit(q));
         q.on = false;
         continue;
       }
@@ -169,7 +171,7 @@ export const planActing = (t: Timeline): ActTrack[] => {
     }
     if (b.words.length) k.talk.push({ f0: s0, f1: s0 + b.env.length, env: b.env });
     if (b.action === 'walk_out') {
-      walk(p, line, p.off);
+      walk(p, line, exit(p));
       p.on = false;
     }
 

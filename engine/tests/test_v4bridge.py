@@ -166,3 +166,82 @@ class GraphicsApi(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def pb(who, action="talk", **o):
+    return {"who": who, "say": "line", "action": action, **o}
+
+
+def spacing(where):
+    """The smallest distance between two people on stage in any beat."""
+    gaps = [b - a for w in where for a, b in zip(sorted(w.values()), sorted(w.values())[1:])]
+    return min(gaps) if gaps else 9
+
+
+class Stage(unittest.TestCase):
+    CAST6 = [{"id": c, "name": c.title()} for c in ("ray", "max", "bibi", "dex", "zed", "ola")]
+
+    def test_two_or_three_people_keep_the_old_places_and_no_extra_walks(self):
+        for ids, xs in ((["ray", "max"], [-0.8, 0.8]), (["ray", "max", "bibi"], [-1.25, 0.0, 1.25])):
+            beats = [pb(i) for i in ids] * 2
+            marks, out, _ = v4bridge.stage_plan([{"id": i} for i in ids], beats)
+            self.assertEqual([marks[i] for i in ids], xs)
+            self.assertEqual(out, beats)
+
+    def test_four_on_stage_keep_the_old_spread(self):
+        ids = ["ray", "max", "bibi", "dex"]
+        marks, _, _ = v4bridge.stage_plan([{"id": i} for i in ids], [pb(i) for i in ids])
+        self.assertAlmostEqual(marks["ray"], -1.6)
+        self.assertAlmostEqual(marks["dex"], 1.6)
+
+    def test_places_follow_who_is_on_stage_not_the_whole_cast(self):
+        beats = [pb("ray"), pb("max"), pb("bibi", "walk_in"), pb("ray"), pb("dex", "walk_in", also=[{"who": "ray", "action": "walk_out"}]),
+                 pb("max"), pb("zed", "walk_in", also=[{"who": "bibi", "action": "walk_out"}]), pb("dex"), pb("ola", "walk_in"), pb("zed"),
+                 pb("ray")]
+        # ola comes in while max, dex and zed are on: 4. ray comes back at the end: 5, so let max leave first
+        beats[9]["also"] = [{"who": "max", "action": "walk_out"}]
+        sets = v4bridge.on_stage([c["id"] for c in self.CAST6], beats)
+        self.assertLessEqual(max(map(len, sets)), 4)
+        marks, out, where = v4bridge.stage_plan(self.CAST6, beats)
+        self.assertEqual(len(where), len(beats))
+        self.assertEqual((marks["ray"], marks["max"]), (-0.8, 0.8))  # two on stage at the start, not six
+        self.assertGreaterEqual(spacing(where), 0.85)
+        for w, s in zip(where, sets):
+            self.assertLessEqual(len(w), 4)
+            xs = sorted(w.values())
+            self.assertEqual(xs, sorted(round(x, 3) for x in v4bridge.STAGE_LAYOUT[len(xs)]) if len(xs) == len(s) else xs)
+        # when bibi walks in, the two already there make room (an "also" move for the listener, a move for the speaker)
+        self.assertIn({"who": "ray", "move": -1.25}, out[2]["also"])
+        self.assertIn({"who": "max", "move": 0.0}, out[2]["also"])
+        self.assertNotIn("move", out[2])  # bibi walks in to her own mark
+        # the input beats are not changed
+        self.assertNotIn("also", beats[2])
+
+    def test_the_scripts_own_move_wins(self):
+        beats = [pb("ray", move=1.4), pb("max"), pb("bibi", "walk_in", also=[{"who": "max", "move": -1.4}])]
+        _, out, _ = v4bridge.stage_plan([{"id": i} for i in ("ray", "max", "bibi")], beats)
+        self.assertEqual(out[0]["move"], 1.4)
+        self.assertEqual([a for a in out[2]["also"] if a["who"] == "max"], [{"who": "max", "move": -1.4}])
+
+    def test_five_on_stage_is_stopped_with_the_line_number(self):
+        beats = [pb(c["id"]) for c in self.CAST6[:5]]
+        with self.assertRaises(RuntimeError) as e:
+            v4bridge.stage_plan(self.CAST6[:5], beats)
+        self.assertIn("Line 1 would put 5 people on stage", str(e.exception))
+        self.assertIn("At most 4", str(e.exception))
+
+    def test_someone_walking_out_still_counts_in_that_beat(self):
+        beats = [pb("ray"), pb("max"), pb("bibi"), pb("dex"), pb("zed", "walk_in", also=[{"who": "ray", "action": "walk_out"}])]
+        with self.assertRaises(RuntimeError) as e:
+            v4bridge.stage_plan(self.CAST6[:5], beats)
+        self.assertIn("Line 5", str(e.exception))
+        beats[3]["also"] = [{"who": "ray", "action": "walk_out"}]  # leaves one line earlier: fine
+        v4bridge.stage_plan(self.CAST6[:5], beats)
+
+    def test_a_late_speaker_without_walk_in_is_on_stage_from_the_start(self):
+        beats = [pb("ray"), pb("max"), pb("bibi"), pb("dex"), pb("zed")]
+        self.assertEqual(len(v4bridge.on_stage([c["id"] for c in self.CAST6[:5]], beats)[0]), 5)
+
+    def test_given_marks_are_kept(self):
+        marks, _, _ = v4bridge.stage_plan([{"id": "ray", "x": -1.0}, {"id": "max", "x": 1.0}], [pb("ray"), pb("max")])
+        self.assertEqual(marks, {"ray": -1.0, "max": 1.0})

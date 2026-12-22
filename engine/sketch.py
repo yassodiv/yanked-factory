@@ -442,10 +442,17 @@ def main():
     nar = job.get("narrator") or {}
     narr = {"id": NARRATOR, "name": "Narrator", "voice": nar.get("voice") or NARR_VOICE,
             "speed": max(0.8, min(1.3, float(nar.get("speed") or 1.05)))}
-    n = len(cast)
-    marks = {1: [0.0], 2: [-0.8, 0.8], 3: [-1.25, 0.0, 1.25]}.get(n) or [(-1.6 + 3.2 * i / (n - 1)) for i in range(n)]
-    for c, x in zip(cast, marks):
-        c["x"] = float(c["x"]) if v4 and c.get("x") is not None else x
+    if v4:  # at most 4 on stage at once, places spread by who is on stage at that moment (v4bridge.stage_plan)
+        from v4bridge import stage_plan
+
+        marks, beats, _ = stage_plan(cast, beats)
+        for c in cast:
+            c["x"] = marks[c["id"]]
+    else:
+        n = len(cast)
+        marks = {1: [0.0], 2: [-0.8, 0.8], 3: [-1.25, 0.0, 1.25]}.get(n) or [(-1.6 + 3.2 * i / (n - 1)) for i in range(n)]
+        for c, x in zip(cast, marks):
+            c["x"] = x
 
     say("STEP", "Loading voices")
     say("PROGRESS", 1)

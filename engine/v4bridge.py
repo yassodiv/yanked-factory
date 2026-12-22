@@ -155,3 +155,110 @@ def run_node(args, work, on_line=None):
         why = ["timed out"] if late.is_set() else []
         raise RuntimeError("v4 render failed: " + (" | ".join(why + reason + [l for l in said[-6:] if l not in reason]) or f"exit code {rc}"))
     return lines
+
+
+# ---------------------------------------------------------------- who stands where (engine v4)
+# Asked by Yasser 2026-12-21: more characters across a reel, but at most 4 on stage at once (5 people 0.8 m apart
+# crowd together, 6 overlap). People come and go with the beat fields the app already has (walk_in, walk_out,
+# "also" walk_out, a returning speaker hurries back), and the places are spread by who is on stage at that moment,
+# not by the size of the whole cast. The app (stageOf in app/index.html) counts the same way and blocks the render
+# before it is sent; this is the engine's own guard.
+MAX_ON_STAGE = 4
+STAGE_LAYOUT = {1: [0.0], 2: [-0.8, 0.8], 3: [-1.25, 0.0, 1.25], 4: [-1.6, -1.6 / 3, 1.6 / 3, 1.6]}  # 1-4 as before
+
+
+def on_stage(ids, beats):
+    """Who is on stage during each beat, the way engine/v4/src/act/plan.ts moves people: everyone whose first line
+    is not a walk_in starts on stage (also cast members with no lines); the speaker is always on (a walk_in, or a
+    quick return after leaving); an "also" with a move brings that person in. Someone who leaves in a beat still
+    counts in that beat, because they are still walking out while the next one walks in."""
+    first = {}
+    for b in beats:
+        first.setdefault(b["who"], b.get("action"))
+    on = {c for c in ids if first.get(c) != "walk_in"}
+    out = []
+    for b in beats:
+        during = set(on) | {b["who"]}
+        also = [a for a in b.get("also") or [] if isinstance(a, dict) and a.get("who") in ids and a.get("who") != b["who"]]
+        during |= {a["who"] for a in also if a.get("action") != "walk_out" and a.get("move") is not None}
+        out.append(during)
+        on = during - {a["who"] for a in also if a.get("action") == "walk_out"}
+        if b.get("action") == "walk_out":
+            on.discard(b["who"])
+    return out
+
+
+def stage_plan(cast, beats):
+    """Places for engine v4. Returns (marks {id: x}, beats with the extra walks, where {id: x} after each beat).
+    Raises a clear error when a beat would put more than MAX_ON_STAGE people on stage.
+    When the people on stage change, everyone on stage goes to the places for that many people (1-4: the same
+    places as before); newcomers join at the side they come in from (a new face comes in on the side of someone
+    leaving in the same beat, else new faces take turns: right, left, ...).
+    The script's own "move" for a person in that beat wins. A cast where every member has "x" keeps those marks."""
+    ids = [c["id"] for c in cast]
+    name = {c["id"]: c.get("name") or c["id"] for c in cast}
+    sets = on_stage(ids, beats)
+    for i, s in enumerate(sets):
+        if len(s) > MAX_ON_STAGE:
+            who = ", ".join(name[p] for p in ids if p in s)
+            raise RuntimeError(
+                f"Line {i + 1} would put {len(s)} people on stage at once ({who}). At most {MAX_ON_STAGE} fit: "
+                "let someone walk out first (walk_out) or bring the new one in later (walk_in).")
+    beats = [{**b, "also": [dict(a) for a in b.get("also") or [] if isinstance(a, dict)]} for b in beats]
+    if cast and all(c.get("x") is not None for c in cast):
+        return {c["id"]: float(c["x"]) for c in cast}, beats, []
+    mark, pos, side, order, where, prev, turn = {}, {}, {}, [], [], None, 0
+    for i, (b, s) in enumerate(zip(beats, sets)):
+        # someone told to walk out in this beat counts for the limit but gets no place: the rest spread out now
+        gone = [a.get("who") for a in b["also"] if a.get("action") == "walk_out"]
+        s = s - set(gone)
+        door = next((-1 if pos[p] < 0 else 1 for p in gone if pos.get(p) is not None), None)
+        order = [p for p in order if p in s]
+        for p in [p for p in ids if p in s and p not in order]:
+            if i == 0:
+                order.append(p)
+                continue
+            if p not in side:  # a new face takes the place of one who leaves now, or comes in right, left, right ...
+                side[p] = door or (1 if turn % 2 == 0 else -1)
+                turn += 0 if door else 1
+            order = order + [p] if side[p] > 0 else [p] + order
+        if s != prev:
+            for p, x in zip(order, STAGE_LAYOUT[len(order)]):
+                if p not in mark:  # their mark is the first place they stand: no walk needed to get there
+                    mark[p] = x
+                    side.setdefault(p, -1 if x < 0 else 1)
+                    if pos.get(p) is None and (p == b["who"] or i == 0):
+                        pos[p] = x
+                        continue
+                if pos.get(p) is not None and abs(pos[p] - x) < 0.05:
+                    continue
+                if pos.get(p) is None and p == b["who"] and abs(x - mark[p]) < 0.05 and b.get("move") is None:
+                    pos[p] = x  # coming back to their own mark: the engine walks them there anyway
+                    continue
+                if p == b["who"]:
+                    if b.get("move") is None:
+                        b["move"] = round(x, 3)
+                else:
+                    a = next((a for a in b["also"] if a.get("who") == p), None)
+                    if a is None:
+                        b["also"].append({"who": p, "move": round(x, 3)})
+                    elif a.get("action") != "walk_out" and a.get("move") is None:
+                        a["move"] = round(x, 3)
+                pos[p] = x
+        prev = s
+        if b.get("move") is not None:
+            pos[b["who"]] = float(b["move"])
+        for a in b["also"]:
+            if a.get("action") == "walk_out":
+                pos[a["who"]], side[a["who"]] = None, -1 if (pos.get(a["who"]) or 0) < 0 else 1
+            elif a.get("move") is not None:
+                pos[a["who"]] = float(a["move"])
+        where.append({p: pos[p] for p in s if pos.get(p) is not None})
+        if b.get("action") == "walk_out":
+            pos[b["who"]], side[b["who"]] = None, -1 if (pos.get(b["who"]) or 0) < 0 else 1
+    for p in ids:  # never on stage (cannot happen with the rules above): wait at the side
+        mark.setdefault(p, 0.0)
+    for b in beats:
+        if not b["also"]:
+            del b["also"]
+    return mark, beats, where

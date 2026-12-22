@@ -145,6 +145,14 @@ test('someone who is not speaking can be directed too', () => {
   expect(poseAt(track(t, 'ray'), t.frames - 1, REST).dx).toBeLessThan(-1.5);
 });
 
+test('someone who walks out leaves by the nearer side, not the side of their mark', () => {
+  // bot's mark is right (0.8); it is moved to the far left first, then walks out: it must leave on the left
+  const t = tl(beat('bot', 'Over here now', 0.5, { move: -1.4 }), beat('ray', 'Fine, go away', 3, { also: [{ who: 'bot', action: 'walk_out' }] }));
+  expect(0.8 + poseAt(track(t, 'bot'), t.frames - 1, REST).dx).toBeLessThan(-3);
+  const u = tl(beat('bot', 'Bye', 0.5, { action: 'walk_out' }), beat('ray', 'Good, now it is quiet', 5));
+  expect(0.8 + poseAt(track(u, 'bot'), u.frames - 1, REST).dx).toBeGreaterThan(3);
+});
+
 test('a long line gets a new gesture for later phrases, without passing through rest', () => {
   const k = track(tl(beat('ray', 'I fired twelve people today. Best manager in the company. Nobody does it better.', 0.5, { dur: 5 })), 'ray');
   expect(k.actions.length).toBeGreaterThanOrEqual(2);
