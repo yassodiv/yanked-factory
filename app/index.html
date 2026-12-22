@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="yf-build" content="b1797830000">
+<meta name="yf-build" content="b1797840000">
 <title>Yanked Factory</title>
 <meta name="claude:search" content="A control room for an animated cartoon sketch series posted by hand to Instagram, TikTok and YouTube Shorts. The Produce page walks one reel through six steps, each approved or rejected: idea, script, cast, render, final show, publish. The Cast page draws five recurring characters live with the same painter the video engine uses. Reels keeps views, followers and video files; More holds ideas, trends, autopilot, a business log and app updates. Cartoon ink look: mint ground, navy outlines, yellow bar. Also called a content pipeline or production board.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
@@ -528,7 +528,7 @@ var YFPaint = (() => {
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-  // src/tools/appPainter.ts
+  // engine/v4/src/tools/appPainter.ts
   var appPainter_exports = {};
   __export(appPainter_exports, {
     CARD_H: () => CARD_H,
@@ -536,12 +536,18 @@ var YFPaint = (() => {
     FOOT_Y: () => FOOT_Y,
     MOODS: () => MOODS,
     PARTS: () => PARTS,
+    THING_KINDS: () => THING_KINDS,
+    cardOf: () => cardOf,
     headY: () => headY,
+    isThing: () => isThing,
+    normThing: () => normThing,
     paint: () => paint,
-    specOf: () => specOf
+    paintThing: () => paintThing,
+    specOf: () => specOf,
+    thingCard: () => thingCard
   });
 
-  // src/act/motion.ts
+  // engine/v4/src/act/motion.ts
   var arm = (side, v) => side > 0 ? { armR: v } : { armL: v };
   var both = (v, more = {}) => ({ armL: v, armR: v, ...more });
   var ACTIONS = {
@@ -569,7 +575,7 @@ var YFPaint = (() => {
     cross_arms: () => both([0.62, -2.15])
   };
 
-  // src/char/moods.ts
+  // engine/v4/src/char/moods.ts
   var MOODS = [
     "neutral",
     "happy",
@@ -606,7 +612,233 @@ var YFPaint = (() => {
   };
   var moodFor = (face) => FACE_ALIAS[face ?? ""] ?? MOODS.find((m) => m === face) ?? "neutral";
 
-  // src/act/plan.ts
+  // engine/v4/src/thing/spec.ts
+  var THING_LINE = "#1b2a52";
+  var SHAPES = ["ellipse", "rrect", "poly", "capsule", "blob", "tri", "arc"];
+  var JOINTS = ["spin", "swing", "jaw", "bob", "wag"];
+  var RIGS = ["none", "wheels", "walker", "creature", "machine"];
+  var FACE_STYLES = ["human", "screen", "none"];
+  var DETAILS = ["stripes", "dots", "spots", "line"];
+  var PIVOTS = { center: [0, 0], top: [0, 0.5], bottom: [0, -0.5], left: [-0.5, 0], right: [0.5, 0] };
+  var PALETTE_KEYS = ["main", "second", "accent", "eyes", "white", "dark"];
+  var MAX_PARTS = 40;
+  var MAX_PTS = 12;
+  var MAX_DETAILS = 8;
+  var SIZE_LIMITS = { w: [0.3, 6], h: [0.3, 4] };
+  var BLOCKED = /godzilla|king ?kong|pikachu|pok[eé]mon|mickey|minnie|shrek|sonic|mario|luigi|yoda|grogu|groot|minion|stitch|totoro|sully|mike wazowski|cookie monster|elmo|transformer|optimus|bumblebee|mcqueen|herbie|batmobile|ferrari|lamborghini|porsche|tesla|bmw|mercedes|toyota|honda|nissan|ford|chevrolet|volkswagen|audi|lego|disney|pixar|marvel|nintendo/i;
+  var isThing = (s) => !!s && typeof s === "object" && s.kind === "thing";
+  var HEX = /^#[0-9a-f]{6}$/i;
+  var num = (v) => typeof v === "number" && Number.isFinite(v) ? v : void 0;
+  var clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  var DEFAULT_PALETTE = { main: "#ffb703", second: "#3a86ff", accent: "#e63946", eyes: "#3ef0ff" };
+  var normThing = (raw) => {
+    const fixes = [];
+    const fix = (field, v) => fixes.push(`${field}=${typeof v === "object" ? JSON.stringify(v) : String(v)}`);
+    const o = raw && typeof raw === "object" ? raw : {};
+    if (o.kind !== "thing") fix("kind", o.kind);
+    let name = typeof o.name === "string" && o.name.trim() ? o.name.trim().slice(0, 40) : "thing";
+    if (BLOCKED.test(name)) {
+      fix("name", name);
+      name = "thing";
+    }
+    const sz = o.size ?? {};
+    const dim = (k) => {
+      const v = num(sz[`${k}_m`]);
+      if (v === void 0) {
+        fix(`size.${k}_m`, sz[`${k}_m`]);
+        return 1;
+      }
+      const c = clamp(v, SIZE_LIMITS[k][0], SIZE_LIMITS[k][1]);
+      if (c !== v) fix(`size.${k}_m`, v);
+      return c;
+    };
+    const size = { w_m: dim("w"), h_m: dim("h") };
+    let view = "side";
+    if (o.view === "front" || o.view === "side") view = o.view;
+    else if (o.view !== void 0) fix("view", o.view);
+    const pal = o.palette ?? {};
+    const palette = { ...DEFAULT_PALETTE };
+    for (const k of Object.keys(DEFAULT_PALETTE)) {
+      if (typeof pal[k] === "string" && HEX.test(pal[k])) palette[k] = pal[k];
+      else if (pal[k] !== void 0) fix(`palette.${k}`, pal[k]);
+    }
+    const color4 = (v, field, dflt) => {
+      if (typeof v === "string" && (HEX.test(v) || PALETTE_KEYS.includes(v))) return v;
+      if (v !== void 0) fix(field, v);
+      return dflt;
+    };
+    const maxW = Math.max(size.w_m, size.h_m) * 1.5;
+    const rawParts = Array.isArray(o.parts) ? o.parts : [];
+    if (!Array.isArray(o.parts)) fix("parts", o.parts);
+    if (rawParts.length > MAX_PARTS) fix("parts.length", rawParts.length);
+    const ids = /* @__PURE__ */ new Set();
+    const parts2 = rawParts.slice(0, MAX_PARTS).map((rp, i) => {
+      const p = rp && typeof rp === "object" ? rp : {};
+      let id = typeof p.id === "string" && p.id.trim() ? p.id.trim().slice(0, 30) : `part${i + 1}`;
+      while (ids.has(id)) id = `${id}_${i + 1}`;
+      ids.add(id);
+      const at = `parts.${id}`;
+      let shape2 = "rrect";
+      if (SHAPES.includes(p.shape)) shape2 = p.shape;
+      else fix(`${at}.shape`, p.shape);
+      const n = (k, dflt, lo, hi) => {
+        const v = num(p[k]);
+        if (v === void 0) {
+          if (p[k] !== void 0) fix(`${at}.${k}`, p[k]);
+          return dflt;
+        }
+        const c = clamp(v, lo, hi);
+        if (c !== v) fix(`${at}.${k}`, v);
+        return c;
+      };
+      const part = {
+        id,
+        shape: shape2,
+        x: n("x", 0, -size.w_m, size.w_m),
+        y: n("y", size.h_m / 2, -0.1, size.h_m * 1.5),
+        w: n("w", 0.3, 0.02, maxW),
+        h: n("h", 0.3, 0.02, maxW),
+        color: color4(p.color, `${at}.color`, "main"),
+        z: n("z", i, -50, 50),
+        pivot: "center"
+      };
+      if (typeof p.parent === "string") part.parent = p.parent;
+      if (p.r !== void 0) part.r = n("r", 0.3, 0, 1);
+      if (p.rot !== void 0) part.rot = n("rot", 0, -180, 180);
+      if (typeof p.shade === "boolean") part.shade = p.shade;
+      if (shape2 === "poly") {
+        const pts = Array.isArray(p.pts) ? p.pts.filter((q) => Array.isArray(q) && num(q[0]) !== void 0 && num(q[1]) !== void 0) : [];
+        if (pts.length < 3 || pts.length > MAX_PTS) fix(`${at}.pts`, pts.length);
+        part.pts = pts.length >= 3 ? pts.slice(0, MAX_PTS).map(([x, y]) => [clamp(x, -0.5, 0.5), clamp(y, -0.5, 0.5)]) : [[0, 0.5], [0.5, -0.5], [-0.5, -0.5]];
+      }
+      if (typeof p.pivot === "string" && p.pivot in PIVOTS) part.pivot = p.pivot;
+      else if (Array.isArray(p.pivot) && num(p.pivot[0]) !== void 0 && num(p.pivot[1]) !== void 0) part.pivot = [clamp(p.pivot[0], -1, 1), clamp(p.pivot[1], -1, 1)];
+      else if (p.pivot !== void 0) fix(`${at}.pivot`, p.pivot);
+      if (p.joint !== void 0) {
+        const j = p.joint ?? {};
+        if (JOINTS.includes(j.kind)) {
+          const kind = j.kind;
+          const jn = (k, dflt, lo, hi) => {
+            const v = num(j[k]);
+            return v === void 0 ? dflt : clamp(v, lo, hi);
+          };
+          part.joint = { kind, range: jn("range", kind === "bob" ? 3 : kind === "jaw" ? 25 : 20, 0, kind === "bob" ? 50 : 180) };
+          if (j.speed !== void 0) part.joint.speed = jn("speed", 1, 0, 5);
+          if (j.phase !== void 0) part.joint.phase = jn("phase", 0, 0, 1);
+        } else fix(`${at}.joint.kind`, j.kind);
+      }
+      if (p.detail !== void 0) {
+        const ds = Array.isArray(p.detail) ? p.detail : [];
+        if (ds.length > MAX_DETAILS) fix(`${at}.detail.length`, ds.length);
+        part.detail = ds.slice(0, MAX_DETAILS).flatMap((rd, k) => {
+          const d = rd ?? {};
+          if (!DETAILS.includes(d.type)) {
+            fix(`${at}.detail.${k}.type`, d.type);
+            return [];
+          }
+          const out = { type: d.type };
+          const dn = num(d.n);
+          if (dn !== void 0) out.n = Math.round(clamp(dn, 1, 12));
+          if (d.dir === "h" || d.dir === "v") out.dir = d.dir;
+          if (d.color !== void 0) out.color = color4(d.color, `${at}.detail.${k}.color`, "dark");
+          for (const c of ["x1", "y1", "x2", "y2"]) {
+            const v = num(d[c]);
+            if (v !== void 0) out[c] = clamp(v, -0.5, 0.5);
+          }
+          return [out];
+        });
+      }
+      return part;
+    });
+    if (!parts2.length) {
+      fix("parts", "none");
+      parts2.push({ id: "body", shape: "blob", x: 0, y: size.h_m / 2, w: size.w_m, h: size.h_m, color: "main", z: 0, pivot: "center" });
+    }
+    const byId = new Map(parts2.map((p) => [p.id, p]));
+    for (const p of parts2) {
+      if (p.parent === void 0) continue;
+      if (!byId.has(p.parent) || p.parent === p.id) {
+        fix(`parts.${p.id}.parent`, p.parent);
+        delete p.parent;
+      }
+    }
+    for (const p of parts2) {
+      const seen = /* @__PURE__ */ new Set([p.id]);
+      for (let q = p.parent && byId.get(p.parent); q; q = q.parent ? byId.get(q.parent) : void 0) {
+        if (seen.has(q.id)) {
+          fix(`parts.${p.id}.parent`, p.parent);
+          delete p.parent;
+          break;
+        }
+        seen.add(q.id);
+      }
+    }
+    const rg = o.rig ?? {};
+    let type = "none";
+    if (RIGS.includes(rg.type)) type = rg.type;
+    else if (rg.type !== void 0) fix("rig.type", rg.type);
+    const rig = { type };
+    const rn = (k, lo, hi) => {
+      const v = num(rg[k]);
+      if (v !== void 0) rig[k] = clamp(v, lo, hi);
+      else if (rg[k] !== void 0) fix(`rig.${k}`, rg[k]);
+    };
+    rn("walk", 0.2, 4);
+    rn("roll", 0, 1);
+    rn("bob", 0, 2);
+    rn("idle", 0, 2);
+    const spec = { kind: "thing", name, line: THING_LINE, size, view, palette, parts: parts2, rig };
+    if (o.line !== void 0 && o.line !== THING_LINE) fix("line", o.line);
+    if (o.face !== void 0) {
+      const f = o.face ?? {};
+      const part = typeof f.part === "string" && byId.has(f.part) ? f.part : void 0;
+      if (!part) fix("face.part", f.part);
+      else {
+        let style = "human";
+        if (FACE_STYLES.includes(f.style)) style = f.style;
+        else if (f.style !== void 0) fix("face.style", f.style);
+        spec.face = {
+          part,
+          x: clamp(num(f.x) ?? 0, -0.5, 0.5),
+          y: clamp(num(f.y) ?? 0, -0.5, 0.5),
+          scale: clamp(num(f.scale) ?? 1, 0.2, 3),
+          style
+        };
+        if (typeof f.mouth === "boolean") spec.face.mouth = f.mouth;
+      }
+    }
+    return { spec, fixes };
+  };
+  var C = 220;
+  var thingCard = (s) => {
+    const pos = (p) => {
+      const [fx, fy] = typeof p.pivot === "string" ? PIVOTS[p.pivot] : p.pivot;
+      return { px: p.x + fx * p.w, py: p.y + fy * p.h };
+    };
+    let half = s.size.w_m / 2;
+    let top = s.size.h_m;
+    let low = 0;
+    for (const p of s.parts) {
+      const diag = Math.hypot(p.w, p.h) / 2;
+      const { px, py } = pos(p);
+      const reach = p.joint && p.joint.kind !== "bob" && p.joint.kind !== "spin" ? Math.hypot(p.x - px, p.y - py) + diag : diag;
+      const cx = p.joint && p.joint.kind !== "bob" && p.joint.kind !== "spin" ? px : p.x;
+      const cy = p.joint && p.joint.kind !== "bob" && p.joint.kind !== "spin" ? py : p.y;
+      half = Math.max(half, Math.abs(cx) + reach);
+      top = Math.max(top, cy + reach + (p.joint?.kind === "bob" ? p.joint.range / 100 : 0));
+      low = Math.min(low, cy - reach);
+    }
+    const pad = 0.12;
+    half = Math.min(half, s.size.w_m * 1.1 + 0.5) + pad;
+    top = Math.min(top, s.size.h_m * 1.6 + 0.5) + pad;
+    low = Math.max(low, -0.15) - pad;
+    const w = Math.ceil(half * 2 * C);
+    const h = Math.ceil((top - low) * C);
+    const foot = Math.round(h + low * C);
+    return { w, h, foot, scale: Math.min(2, 2048 / Math.max(w, h)) };
+  };
+
+  // engine/v4/src/act/plan.ts
   var TILTS = [9, -8, 12, -10, 8, -13].map((d) => d * Math.PI / 180);
   var ACTION_FACE = {
     laugh: "laugh",
@@ -622,16 +854,26 @@ var YFPaint = (() => {
     jump: "happy"
   };
 
-  // src/char/ink.ts
+  // engine/v4/src/char/ink.ts
   var rgba = (hex2, a) => `rgba(${[1, 3, 5].map((i) => parseInt(hex2.slice(i, i + 2), 16)).join(",")},${a})`;
   var LINE_W = 8.5;
+  var inkK = 1;
+  var withInk = (k, fn) => {
+    const was = inkK;
+    inkK = k;
+    try {
+      return fn();
+    } finally {
+      inkK = was;
+    }
+  };
   var inked = (ctx, path, fill, line, width = LINE_W, shade) => {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.strokeStyle = line;
-    ctx.lineWidth = width;
+    ctx.lineWidth = width * inkK;
     ctx.save();
-    ctx.translate(1.2, 2.8);
+    ctx.translate(1.2 * inkK, 2.8 * inkK);
     ctx.beginPath();
     path();
     ctx.stroke();
@@ -649,20 +891,27 @@ var YFPaint = (() => {
     ctx.beginPath();
     path();
     ctx.strokeStyle = line;
-    ctx.lineWidth = width;
+    ctx.lineWidth = width * inkK;
     ctx.stroke();
   };
   var stroke = (ctx, path, color4, width) => {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.strokeStyle = color4;
-    ctx.lineWidth = width;
+    ctx.lineWidth = width * inkK;
     ctx.beginPath();
     path();
     ctx.stroke();
   };
+  var shadeAcross = (ctx, side, half, top, h) => {
+    const g = ctx.createLinearGradient(side * half, 0, -side * half, 0);
+    g.addColorStop(0.45, "rgba(255,255,255,0)");
+    g.addColorStop(0.95, rgba("#4a4580", 0.42));
+    ctx.fillStyle = g;
+    ctx.fillRect(-half * 1.3, top, half * 2.6, h);
+  };
 
-  // src/char/mouth.ts
+  // engine/v4/src/char/mouth.ts
   var SHUT = {
     happy: "grin",
     greedy: "grin",
@@ -798,7 +1047,7 @@ var YFPaint = (() => {
     }
   };
 
-  // src/char/faces.ts
+  // engine/v4/src/char/faces.ts
   var LOOKS = {
     neutral: { eyes: "half", brow: 0.06 },
     happy: { eyes: "arc", brow: -0.12, lift: 3 },
@@ -935,8 +1184,8 @@ var YFPaint = (() => {
       }
     }
   };
-  var paintFace = (ctx, spec, face) => {
-    if (spec.kind === "robot") return paintScreen(ctx, spec, face);
+  var paintFace = (ctx, spec, face, mouth = true) => {
+    if (spec.kind === "robot") return paintScreen(ctx, spec, face, mouth);
     const k = LOOKS[face.mood];
     const shut = face.blink > 0.5 && k.eyes !== "shut" && k.eyes !== "line";
     if (k.extra === "blush") paintExtra(ctx, spec.line, "blush");
@@ -944,10 +1193,10 @@ var YFPaint = (() => {
       paintEye(ctx, spec.line, shut ? "line" : k.eyes, s);
       paintBrow(ctx, spec.line, s, BROW_Y[k.eyes] - (k.lift ?? 0), s > 0 ? k.browR ?? k.brow : k.brow);
     }
-    paintMouth(ctx, spec.line, face.mood, face.open);
+    if (mouth) paintMouth(ctx, spec.line, face.mood, face.open);
     if (k.extra && k.extra !== "blush") paintExtra(ctx, spec.line, k.extra);
   };
-  var paintScreen = (ctx, spec, face) => {
+  var paintScreen = (ctx, spec, face, mouth = true) => {
     const lit = spec.eyes ?? "#3ef0ff";
     const k = LOOKS[face.mood];
     ctx.fillStyle = spec.line;
@@ -973,15 +1222,17 @@ var YFPaint = (() => {
       ctx.restore();
     }
     const mh = 6 + 12 * face.open;
-    ctx.fillStyle = lit;
-    ctx.beginPath();
-    ctx.roundRect(-14, 26 - mh / 2, 28, mh, 3);
-    ctx.fill();
+    if (mouth) {
+      ctx.fillStyle = lit;
+      ctx.beginPath();
+      ctx.roundRect(-14, 26 - mh / 2, 28, mh, 3);
+      ctx.fill();
+    }
     ctx.restore();
   };
 
-  // src/char/parts/color.ts
-  var HEX = /^#[0-9a-f]{6}$/i;
+  // engine/v4/src/char/parts/color.ts
+  var HEX2 = /^#[0-9a-f]{6}$/i;
   var parts = (hex2) => [1, 3, 5].map((i) => parseInt(hex2.slice(i, i + 2), 16));
   var hex = (c) => `#${c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("")}`;
   var luma = (color4) => {
@@ -989,20 +1240,20 @@ var YFPaint = (() => {
     return 0.299 * r + 0.587 * g + 0.114 * b;
   };
   var clear = (color4, min = 61) => {
-    if (!HEX.test(color4) || luma(color4) >= min) return color4;
+    if (!HEX2.test(color4) || luma(color4) >= min) return color4;
     const k = Math.min(2.4, min / Math.max(1, luma(color4)));
     const c = parts(color4).map((v) => v * k);
     const add = Math.max(0, min + 1 - luma(hex(c)));
     return hex(c.map((v) => v + add));
   };
   var tone = (color4, k) => {
-    if (!HEX.test(color4)) return color4;
+    if (!HEX2.test(color4)) return color4;
     const to = k > 0 ? [255, 255, 255] : [52, 42, 92];
     return hex(parts(color4).map((v, i) => v + (to[i] - v) * Math.abs(k)));
   };
-  var second = (color4) => HEX.test(color4) && luma(color4) < 95 ? tone(color4, 0.28) : tone(color4, -0.26);
+  var second = (color4) => HEX2.test(color4) && luma(color4) < 95 ? tone(color4, 0.28) : tone(color4, -0.26);
 
-  // src/char/parts/extras.ts
+  // engine/v4/src/char/parts/extras.ts
   var badge = (ctx, spec, half) => {
     if (spec.kind !== "robot") {
       const x = half * 0.4;
@@ -1081,7 +1332,7 @@ var YFPaint = (() => {
   };
   var EXTRAS = { badge, tie, bowtie, scarf, backpack };
 
-  // src/char/parts/hair.ts
+  // engine/v4/src/char/parts/hair.ts
   var HAIR_COLOR = "#4a3a33";
   var color = (spec) => spec.hair?.color ?? HAIR_COLOR;
   var short = (ctx, spec) => {
@@ -1219,7 +1470,7 @@ var YFPaint = (() => {
   };
   var HAIR_BACK = { bun: bunBack, ponytail: ponytailBack, long: longBack };
 
-  // src/char/parts/facewear.ts
+  // engine/v4/src/char/parts/facewear.ts
   var color2 = (spec) => spec.hair?.color ?? HAIR_COLOR;
   var jaw = (ctx) => {
     ctx.moveTo(-130, -60);
@@ -1377,7 +1628,7 @@ var YFPaint = (() => {
     }
   };
 
-  // src/char/parts/headwear.ts
+  // engine/v4/src/char/parts/headwear.ts
   var color3 = (spec, fallback) => spec.headwear?.color ?? fallback;
   var dome = (ctx, w, h, base = -54) => {
     ctx.moveTo(-w, base);
@@ -1550,7 +1801,7 @@ var YFPaint = (() => {
   var HEADWEAR = { none: () => {
   }, army_helmet, hard_hat, cap, pilot_cap, chef_hat, beret, top_hat, beanie };
 
-  // src/char/parts/limbs.ts
+  // engine/v4/src/char/parts/limbs.ts
   var firstPart = (pts, t) => {
     const out = [];
     for (let row = pts; row.length; ) {
@@ -1617,7 +1868,7 @@ var YFPaint = (() => {
   };
   var SHOES = { shoes, boots, sneakers };
 
-  // src/char/parts/tops.ts
+  // engine/v4/src/char/parts/tops.ts
   var suit = (ctx, spec) => {
     const line = spec.line;
     ctx.fillStyle = spec.top.color2 ?? "#f7f5f0";
@@ -1797,7 +2048,7 @@ var YFPaint = (() => {
     ctx.fill();
   };
 
-  // src/char/size.ts
+  // engine/v4/src/char/size.ts
   var CARD_PX_PER_M = 220;
   var R = 80;
   var LEG = 124;
@@ -1813,7 +2064,7 @@ var YFPaint = (() => {
     return (spec.height ?? 1) * a.size * (a.leg + BODY + 66 + R * (a.head - 1) - a.stoop) / CARD_PX_PER_M;
   };
 
-  // src/char/paint.ts
+  // engine/v4/src/char/paint.ts
   var CARD_W = 448;
   var CARD_H = 576;
   var FOOT_Y = 548;
@@ -1848,13 +2099,6 @@ var YFPaint = (() => {
       ctx[i ? "lineTo" : "moveTo"](p(Math.cos(a)) * R * 0.98, p(Math.sin(a)) * R * 0.97);
     }
     ctx.closePath();
-  };
-  var shadeAcross = (ctx, side, half, top, h) => {
-    const g = ctx.createLinearGradient(side * half, 0, -side * half, 0);
-    g.addColorStop(0.45, "rgba(255,255,255,0)");
-    g.addColorStop(0.95, rgba("#4a4580", 0.42));
-    ctx.fillStyle = g;
-    ctx.fillRect(-half * 1.3, top, half * 2.6, h);
   };
   var readable = (spec) => {
     const part = (p) => p && { ...p, ...p.color && { color: clear(p.color) }, ...p.color2 && { color2: clear(p.color2) } };
@@ -2049,10 +2293,263 @@ var YFPaint = (() => {
     ctx.restore();
   };
 
-  // src/char/spec.ts
+  // engine/v4/src/char/spec.ts
   var LINE_DEFAULT = "#1b2a52";
 
-  // src/tools/appPainter.ts
+  // engine/v4/src/thing/paint.ts
+  var THING_REST = { t: 0, travel_m: 0, gait: 0, open: 0, mood: "neutral", blink: 0, turn: 0, facing: 1 };
+  var PX = 220;
+  var TAU = Math.PI * 2;
+  var DEG = Math.PI / 180;
+  var WHITE = "#fcf9f4";
+  var DARK = "#3a4366";
+  var I = [1, 0, 0, 1, 0, 0];
+  var mul = (A, B) => [
+    A[0] * B[0] + A[2] * B[1],
+    A[1] * B[0] + A[3] * B[1],
+    A[0] * B[2] + A[2] * B[3],
+    A[1] * B[2] + A[3] * B[3],
+    A[0] * B[4] + A[2] * B[5] + A[4],
+    A[1] * B[4] + A[3] * B[5] + A[5]
+  ];
+  var T = (x, y) => [1, 0, 0, 1, x, y];
+  var R2 = (a) => [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0];
+  var apply = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  var hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+  var rand = (seed) => () => {
+    seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
+    return seed / 4294967296;
+  };
+  var pivotPx = (p) => {
+    const [fx, fy] = typeof p.pivot === "string" ? PIVOTS[p.pivot] : p.pivot;
+    const [dx, dy] = apply(R2((p.rot ?? 0) * DEG), fx * p.w * PX, -fy * p.h * PX);
+    return [p.x * PX + dx, -p.y * PX + dy];
+  };
+  var strideOf = (s) => s.rig.walk ?? Math.min(2.5, Math.max(0.35, s.size.h_m * 0.5));
+  var thingPose = (s, a) => {
+    const cycles = a.travel_m / strideOf(s);
+    const idle = s.rig.idle ?? 1;
+    const joints = /* @__PURE__ */ new Map();
+    let swings = 0;
+    for (const p of s.parts) {
+      const j = p.joint;
+      if (!j) continue;
+      const rng = j.range * DEG;
+      let angle = 0;
+      let dy = 0;
+      if (j.kind === "spin") {
+        angle = a.travel_m / Math.max(0.01, Math.min(p.w, p.h) / 2) + a.t * (j.speed ?? 0) * TAU;
+      } else if (j.kind === "swing") {
+        const phase = j.phase ?? swings++ % 2 * 0.5;
+        const still = j.speed ? Math.sin(TAU * (a.t * j.speed + phase)) * idle : 0;
+        angle = rng * (a.gait * Math.sin(TAU * (cycles + phase)) + (1 - a.gait) * still);
+      } else if (j.kind === "jaw") {
+        const [fx, fy] = typeof p.pivot === "string" ? PIVOTS[p.pivot] : p.pivot;
+        if (Math.abs(fx) >= Math.abs(fy) && fx !== 0) angle = a.open * rng * (fx < 0 ? 1 : -1);
+        else dy = a.open * p.h * PX * Math.min(0.7, j.range / 60);
+      } else if (j.kind === "bob") {
+        dy = -Math.sin(TAU * (a.t * (j.speed ?? 0.8) + (j.phase ?? 0))) * (j.range / 100) * PX * idle;
+      } else {
+        angle = Math.sin(TAU * (a.t * (j.speed ?? 1.2) * (1 + a.gait) + (j.phase ?? 0))) * rng * idle;
+      }
+      joints.set(p.id, { angle, dy });
+    }
+    const bob = s.rig.bob ?? 1;
+    const h = s.size.h_m * PX;
+    const rise = Math.sin(a.t * TAU / 2.8) * 8e-3 * h * bob * (1 - a.gait) + Math.abs(Math.cos(TAU * cycles)) * 0.025 * h * a.gait * (s.rig.type === "wheels" ? 0.3 : 1);
+    const rock = s.rig.type === "wheels" ? (s.rig.roll ?? 0.5) * a.gait * Math.sin(a.travel_m * 9) * 0.02 : 0;
+    return { joints, rise, rock };
+  };
+  var grounded = (p) => !p.parent && (p.joint?.kind === "spin" || p.joint?.kind === "swing");
+  var motions = (s, pose) => {
+    const byId = new Map(s.parts.map((p) => [p.id, p]));
+    const body = mul(T(0, -pose.rise), R2(pose.rock));
+    const out = /* @__PURE__ */ new Map();
+    const of = (p) => {
+      const hit = out.get(p.id);
+      if (hit) return hit;
+      const up = p.parent ? of(byId.get(p.parent)) : grounded(p) ? I : body;
+      const j = pose.joints.get(p.id);
+      let m = up;
+      if (j) {
+        const [px, py] = pivotPx(p);
+        m = mul(m, mul(T(px, py + j.dy), mul(R2(j.angle), T(-px, -py))));
+      }
+      out.set(p.id, m);
+      return m;
+    };
+    for (const p of s.parts) of(p);
+    return out;
+  };
+  var shapePath = (ctx, p, W, H) => {
+    const pts = (list, round) => {
+      const q = list.map(([x, y]) => [x * W, -y * H]);
+      const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+      if (round <= 0) {
+        q.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](x, y));
+      } else {
+        q.forEach((c, i) => {
+          const a = lerp(c, q[(i + q.length - 1) % q.length], round / 2);
+          const b = lerp(c, q[(i + 1) % q.length], round / 2);
+          ctx[i ? "lineTo" : "moveTo"](a[0], a[1]);
+          ctx.quadraticCurveTo(c[0], c[1], b[0], b[1]);
+        });
+      }
+      ctx.closePath();
+    };
+    switch (p.shape) {
+      case "ellipse":
+        return ctx.ellipse(0, 0, W / 2, H / 2, 0, 0, TAU);
+      case "rrect":
+        return ctx.roundRect(-W / 2, -H / 2, W, H, (p.r ?? 0.35) * Math.min(W, H) / 2);
+      case "capsule":
+        return ctx.roundRect(-W / 2, -H / 2, W, H, Math.min(W, H) / 2);
+      case "tri":
+        return pts([[0, 0.5], [0.5, -0.5], [-0.5, -0.5]], p.r ?? 0.15);
+      case "arc":
+        ctx.ellipse(0, H / 2, W / 2, H, 0, Math.PI, TAU);
+        return ctx.closePath();
+      case "poly":
+        return pts(p.pts ?? [[0, 0.5], [0.5, -0.5], [-0.5, -0.5]], p.r ?? 0);
+      default: {
+        const next = rand(hash(p.id));
+        const n = 9;
+        const lump = (p.r ?? 0.5) * 0.22;
+        const ring = Array.from({ length: n }, (_, i) => {
+          const ang = i / n * TAU + 0.3;
+          const k = 1 + lump * (next() * 2 - 1);
+          return [Math.cos(ang) * k / 2, Math.sin(ang) * k / 2];
+        });
+        return pts(ring, 1);
+      }
+    }
+  };
+  var resolve = (s, c) => c === "line" ? s.line : clear(c === "white" ? WHITE : c === "dark" ? DARK : s.palette[c] ?? c);
+  var paintDetails = (ctx, s, p, W, H) => {
+    for (const d of p.detail ?? []) {
+      const col = d.color ? resolve(s, d.color) : s.line;
+      if (d.type === "stripes") {
+        const n = d.n ?? 3;
+        const v = d.dir === "v";
+        const len = v ? W : H;
+        for (let i = 0; i < n; i++) {
+          const at = -len / 2 + (i + 0.5) * len / n;
+          if (d.color) {
+            const bw = len / (n * 2.2);
+            ctx.fillStyle = col;
+            if (v) ctx.fillRect(at - bw / 2, -H, bw, H * 2);
+            else ctx.fillRect(-W, at - bw / 2, W * 2, bw);
+          } else {
+            stroke(ctx, () => {
+              if (v) {
+                ctx.moveTo(at, -H);
+                ctx.lineTo(at, H);
+              } else {
+                ctx.moveTo(-W, at);
+                ctx.lineTo(W, at);
+              }
+            }, col, 4);
+          }
+        }
+      } else if (d.type === "dots") {
+        const n = d.n ?? 3;
+        const r = Math.max(2.5, Math.min(W / (3 * n), H * 0.14));
+        ctx.fillStyle = col;
+        for (let i = 0; i < n; i++) {
+          ctx.beginPath();
+          ctx.arc(-W / 2 + (i + 0.5) * W / n, 0, r, 0, TAU);
+          ctx.fill();
+        }
+      } else if (d.type === "spots") {
+        const next = rand(hash(`${p.id}spots`));
+        ctx.fillStyle = d.color ? col : resolve(s, "second");
+        for (let i = 0; i < (d.n ?? 4); i++) {
+          const r = Math.min(W, H) * (0.08 + next() * 0.1);
+          ctx.beginPath();
+          ctx.ellipse((next() - 0.5) * W * 0.8, (next() - 0.5) * H * 0.8, r * 1.2, r, next() * 3, 0, TAU);
+          ctx.fill();
+        }
+      } else {
+        stroke(ctx, () => {
+          ctx.moveTo((d.x1 ?? -0.4) * W, -(d.y1 ?? 0) * H);
+          ctx.lineTo((d.x2 ?? 0.4) * W, -(d.y2 ?? 0) * H);
+        }, col, 5);
+      }
+    }
+  };
+  var normed = /* @__PURE__ */ new WeakMap();
+  var thingOf = (raw) => {
+    if (!raw || typeof raw !== "object") return normThing(raw);
+    let n = normed.get(raw);
+    if (!n) normed.set(raw, n = normThing(raw));
+    return n;
+  };
+  var reported2 = /* @__PURE__ */ new Set();
+  var paintThing = (ctx, raw, anim, light, id = "?", ink = 1) => ink === 1 ? paintThingAt(ctx, raw, anim, light, id, 1) : withInk(ink, () => paintThingAt(ctx, raw, anim, light, id, ink));
+  var paintThingAt = (ctx, raw, anim, light, id, ink) => {
+    const { spec: s, fixes } = thingOf(raw);
+    for (const f of fixes) {
+      const msg = `THING_FALLBACK ${id} ${f}`;
+      if (reported2.has(msg)) continue;
+      reported2.add(msg);
+      console.log(msg);
+    }
+    const card = thingCard(s);
+    const pose = thingPose(s, anim);
+    const moved = motions(s, pose);
+    const mirror = s.view === "side" && anim.facing < 0;
+    const side = mirror ? -light.side : light.side;
+    const hasJaw = s.parts.some((p) => p.joint?.kind === "jaw");
+    const order = s.parts.map((p, i) => ({ p, i })).sort((a, b) => a.p.z - b.p.z || a.i - b.i);
+    ctx.save();
+    ctx.translate(card.w / 2, card.foot);
+    if (mirror) ctx.scale(-1, 1);
+    for (const { p } of order) {
+      const W = p.w * PX;
+      const H = p.h * PX;
+      const m = mul(moved.get(p.id), mul(T(p.x * PX, -p.y * PX), R2((p.rot ?? 0) * DEG)));
+      const lw = ink === 1 ? Math.min(LINE_W, Math.max(4, Math.min(W, H) / 3.5)) : Math.min(LINE_W, Math.max(4, Math.min(W, H) / ink / 3.5));
+      const path = () => {
+        ctx.save();
+        ctx.transform(...m);
+        shapePath(ctx, p, W, H);
+        ctx.restore();
+      };
+      const shaded = p.shade ?? Math.min(p.w, p.h) >= 0.12;
+      inked(ctx, path, resolve(s, p.color), s.line, lw, () => {
+        ctx.save();
+        ctx.transform(...m);
+        paintDetails(ctx, s, p, W, H);
+        ctx.restore();
+        if (!shaded) return;
+        const [cx, cy] = apply(m, 0, 0);
+        const a = Math.atan2(m[1], m[0]);
+        const hw = (Math.abs(W * Math.cos(a)) + Math.abs(H * Math.sin(a))) / 2;
+        const hh = (Math.abs(W * Math.sin(a)) + Math.abs(H * Math.cos(a))) / 2;
+        ctx.save();
+        ctx.translate(cx, 0);
+        shadeAcross(ctx, side, hw, cy - hh - 12, hh * 2 + 24);
+        ctx.restore();
+      });
+      const f = s.face;
+      if (f && f.part === p.id && f.style !== "none") {
+        const face = { mood: anim.mood, open: anim.open, blink: anim.blink };
+        ctx.save();
+        ctx.transform(...m);
+        ctx.translate(f.x * W, -f.y * H);
+        if (s.view === "front") {
+          ctx.translate(anim.turn * 25 * f.scale, 0);
+          ctx.scale(1 - 0.15 * Math.abs(anim.turn), 1);
+        }
+        ctx.scale(f.scale, f.scale);
+        paintFace(ctx, { kind: f.style === "screen" ? "robot" : void 0, line: s.line, eyes: s.palette.eyes }, face, f.mouth ?? !hasJaw);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  };
+
+  // engine/v4/src/tools/appPainter.ts
   var PARTS = {
     hair: Object.keys(HAIR),
     headwear: Object.keys(HEADWEAR),
@@ -2062,7 +2559,13 @@ var YFPaint = (() => {
     glasses: Object.keys(GLASSES),
     extras: [...Object.keys(EXTRAS), ...Object.keys(FACE_EXTRAS), "earrings"]
   };
+  var THING_KINDS = { shapes: SHAPES, joints: JOINTS, rigs: RIGS, faces: FACE_STYLES, details: DETAILS };
+  var cardOf = (m) => {
+    if (!isThing(m.char)) return { w: CARD_W, h: CARD_H, foot: FOOT_Y, scale: 2 };
+    return thingCard(thingOf(m.char).spec);
+  };
   var specOf = (m) => {
+    if (isThing(m.char)) throw new Error(`${m.id} is a thing: use cardOf / paint`);
     const s = m.stick ?? {};
     const color4 = m.color ?? "#ffb703";
     return {
@@ -2073,8 +2576,19 @@ var YFPaint = (() => {
       ...m.char
     };
   };
-  var headY = (m) => FOOT_Y - headHeight(specOf(m)) * CARD_PX_PER_M;
+  var headY = (m) => isThing(m.char) ? thingHeadY(m.char) : FOOT_Y - headHeight(specOf(m)) * CARD_PX_PER_M;
+  var thingHeadY = (t) => {
+    const s = thingOf(t).spec;
+    const p = s.face && s.parts.find((x) => x.id === s.face.part);
+    return thingCard(s).foot - (p ? p.y + s.face.y * p.h : s.size.h_m * 0.6) * CARD_PX_PER_M;
+  };
   var paint = (ctx, m, look = {}) => {
+    if (isThing(m.char)) {
+      const mood = look.mood ? moodFor(look.mood) : "neutral";
+      const turn = look.turn ?? 0;
+      paintThing(ctx, m.char, { ...THING_REST, mood, open: look.open ?? 0, blink: look.blink ?? 0, turn, facing: turn < 0 ? -1 : 1, ...look.thing }, { side: -1 }, m.id);
+      return;
+    }
     const side = look.side ?? 1;
     const pose = { ...REST, ...look.action ? ACTIONS[look.action]?.(side) : {}, turn: look.turn ?? 0, breath: look.breath ?? 0 };
     const face = { mood: look.mood ? moodFor(look.mood) : ACTION_FACE[look.action ?? ""] ?? "neutral", open: look.open ?? 0, blink: look.blink ?? 0 };
