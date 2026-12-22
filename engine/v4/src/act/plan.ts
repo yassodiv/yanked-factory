@@ -2,6 +2,7 @@ import { walkAt } from './motion.ts';
 import { type Mood, moodFor } from '../char/moods.ts';
 import type { BeatV4, Look, Timeline } from '../timeline.ts';
 import { at30, sec } from '../time.ts';
+import { abilities } from '../thing/spec.ts';
 
 export type Face = { f: number; mood: Mood; tilt: number };
 export type Action = { f: number; name: string; wind: number; move: number; /** back to rest from here */ end: number; side: -1 | 1 };
@@ -72,13 +73,13 @@ export const planActing = (t: Timeline): ActTrack[] => {
       faces: [{ f: -minHold, mood: first ? beatMood(first) : 'neutral', tilt: 0 }],
     };
     if (enters) k.moves.push({ f0: -2, f1: -1, from: off, to: off });
-    return { c, k, off, robot: c.char.kind === 'robot', n: ci, at: enters ? off : 0, on: !enters };
+    return { c, k, off, can: abilities(c.char), n: ci, at: enters ? off : 0, on: !enters };
   });
   type Person = (typeof people)[number];
 
   const addFace = (p: Person, f: number, mood: Mood) => {
     if (f - p.k.faces.at(-1)!.f < minHold) return false;
-    p.k.faces.push({ f, mood, tilt: p.robot ? 0 : TILTS[p.n++ % TILTS.length] });
+    p.k.faces.push({ f, mood, tilt: p.can.canTilt ? TILTS[p.n++ % TILTS.length] : 0 });
     return true;
   };
   const look = (p: Person, f: number, turn: number) => {
@@ -175,12 +176,12 @@ export const planActing = (t: Timeline): ActTrack[] => {
       p.on = false;
     }
 
-    if (b.action === 'idle') return;
+    if (b.action === 'idle' || !p.can.hasArms) return; // things walk, roll and talk, but make no gestures
     const side = (toward(p) || (i % 2 ? 1 : -1)) as -1 | 1;
     const more = MORE[b.action] ?? MORE.default;
     const add = (f: number, name: string) => k.actions.push({ f, name, wind: fr(8), move: fr(5), end, side });
     add(starts[0] + fr(12), b.action);
-    if (p.robot) return;
+    if (!p.can.gestures) return;
     starts.slice(1).forEach((f) => {
       const last = k.actions.at(-1)!;
       if (f + fr(4) - last.f < fr(24) || line - f < fr(18)) return;

@@ -1,6 +1,7 @@
 import { walkAt } from '../act/motion.ts';
 import { OFF, planActing } from '../act/plan.ts';
 import { headHeight } from '../char/size.ts';
+import { isThing, normThing, thingFaceHeight } from '../thing/spec.ts';
 import type { SetInfo } from '../sets/data.ts';
 import type { Timeline } from '../timeline.ts';
 import { at30, sec } from '../time.ts';
@@ -114,7 +115,7 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
     let { dx } = walkAt(tracks[i], f);
     if (m && out(m.to)) dx = out(m.from) ? (moves.find((x) => x.f0 > f)?.to ?? 0) : m.from;
     else if (m && out(m.from) && f < m.f1) dx = m.to;
-    return [c.x + (out(dx) ? 0 : dx), headHeight(c.char), 0];
+    return [c.x + (out(dx) ? 0 : dx), isThing(c.char) ? thingFaceHeight(c.char) : headHeight(c.char), 0];
   };
   let auto = 0;
   let prev = '';
@@ -143,9 +144,15 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
     }
     prev = name;
     const side = (other ? Math.sign(other.x - s[0]) || 1 : i % 2 ? 1 : -1) as -1 | 1;
-    const xs = (f: number) => group.map((id) => head(id, f)[0]);
-    const apart = (f: number) => Math.max(...xs(f)) - Math.min(...xs(f));
-    const middle = (f: number) => (Math.max(...xs(f)) + Math.min(...xs(f))) / 2;
+    // a thing wider than a person stretches the shot to its ends (people count as a point, as always)
+    const extra = (id: string) => {
+      const c = t.cast.find((x) => x.id === id)?.char;
+      return isThing(c) ? Math.max(0, normThing(c).spec.size.w_m / 2 - 0.4) : 0;
+    };
+    const lo = (f: number) => Math.min(...group.map((id) => head(id, f)[0] - extra(id)));
+    const hi = (f: number) => Math.max(...group.map((id) => head(id, f)[0] + extra(id)));
+    const apart = (f: number) => hi(f) - lo(f);
+    const middle = (f: number) => (hi(f) + lo(f)) / 2;
     // room for the widest they stand during the shot
     const span = Math.max(...Array.from({ length: Math.ceil((f1 - f0) / step) + 1 }, (_, k) => apart(Math.min(f1, f0 + k * step))));
     const o: V3 = other ? head(other.id, f0) : [s[0] + 1, s[1], 0];

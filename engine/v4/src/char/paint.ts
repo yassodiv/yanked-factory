@@ -1,5 +1,5 @@
 import { type FaceState, paintFace } from './faces';
-import { LINE_W, inked, rgba, stroke } from './ink';
+import { LINE_W, inked, rgba, shadeAcross, stroke } from './ink';
 import { clear } from './parts/color';
 import { EXTRAS, backpackBack } from './parts/extras';
 import { FACE_EXTRAS, FACIAL, GLASSES, GLASSES_BACK, ON_JAW, earrings, wrinkles } from './parts/facewear';
@@ -74,14 +74,6 @@ const headPath = (ctx: CanvasRenderingContext2D, head: CharSpec['head']) => {
   ctx.closePath();
 };
 
-const shadeAcross = (ctx: CanvasRenderingContext2D, side: -1 | 1, half: number, top: number, h: number) => {
-  // dark edge on the side away from the light
-  const g = ctx.createLinearGradient(side * half, 0, -side * half, 0);
-  g.addColorStop(0.45, 'rgba(255,255,255,0)');
-  g.addColorStop(0.95, rgba('#4a4580', 0.42));
-  ctx.fillStyle = g;
-  ctx.fillRect(-half * 1.3, top, half * 2.6, h);
-};
 
 
 

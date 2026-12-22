@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import unittest
@@ -65,6 +66,41 @@ class MakeJob(unittest.TestCase):
         names = {make_job.slug(t) for t in ("\u0643\u0631\u0633\u064a", "\u0628\u0627\u0628", "a" * 50, "a" * 51, "One Chair")}
         self.assertEqual(len(names), 5)
         self.assertEqual(make_job.slug("One Chair"), "one_chair")
+
+    def thing(self, **k):
+        with open(os.path.join(make_job.HERE, "v4", "fixtures", "things", "car.json"), encoding="utf-8") as fh:
+            spec = json.load(fh)
+        return {"id": "putt", "name": "Putt-Putt", "char": {**spec, **k}}
+
+    def test_a_thing_can_join_the_cast_without_lines(self):
+        good = [beat("max" if i % 2 else "juno", "one two three four *five* six seven eight") for i in range(14)]
+        s = sketch(*good, cast=["max", "juno", self.thing()], marks={"max": -1.6, "juno": -0.4, "putt": 1.4})
+        self.assertEqual(make_job.problems(s), [])
+        j = make_job.build(s)
+        putt = j["cast"][2]
+        self.assertEqual((putt["id"], putt["x"], putt["char"]["kind"], putt["color"]), ("putt", 1.4, "thing", "#4cc9f0"))
+        self.assertNotIn("stick", putt)
+        # it may speak too
+        self.assertEqual(make_job.problems(sketch(*good, beat("putt", "Beep beep"), cast=["max", "juno", self.thing()],
+                                                  marks={"max": -1.6, "juno": -0.4, "putt": 1.4})), [])
+
+    def test_a_wide_thing_needs_room(self):
+        good = [beat("max" if i % 2 else "juno", "one two three four *five* six seven eight") for i in range(14)]
+        s = sketch(*good, cast=["max", "juno", self.thing()], marks={"max": -1.6, "juno": -0.4, "putt": 0.5})
+        self.assertIn("juno and putt stand on top of each other", "\n".join(make_job.problems(s)))
+
+    def test_thing_mistakes_are_named(self):
+        bad = self.thing(name="Godzilla", size={"w_m": 9, "h_m": 1}, rig={"type": "flying"},
+                         parts=[{"id": "a", "shape": "star", "x": 0, "y": 0, "w": 1, "h": 1, "color": "pink", "parent": "b"},
+                                {"id": "b", "shape": "ellipse", "x": 0, "y": 0, "w": 1, "h": 1, "color": "main", "parent": "a",
+                                 "joint": {"kind": "fly"}}],
+                         face={"part": "nope"})
+        text = "\n".join(make_job.problems(sketch(beat("max", "Hi"), cast=["max", bad])))
+        for want in ("known character or brand", "size.w_m must be 0.3-6", "rig.type 'flying'", "unknown shape 'star'",
+                     "color 'pink'", "unknown joint 'fly'", "go round in a loop", "face.part 'nope'"):
+            self.assertIn(want, text)
+        self.assertIn("char.kind must be 'thing'", "\n".join(make_job.problems(sketch(beat("max", "Hi"), cast=["max", {"id": "x", "char": {}}]))))
+        self.assertIn("has the id of a cast member", "\n".join(make_job.problems(sketch(beat("max", "Hi"), cast=["max", {**self.thing(), "id": "juno"}]))))
 
     def test_recorded_lines_survive_a_new_job(self):
         old = {"beats": [{"who": "max", "say": "Hi", "audio": "a.wav"}, {"who": "max", "say": "Gone", "audio": "b.wav"}]}

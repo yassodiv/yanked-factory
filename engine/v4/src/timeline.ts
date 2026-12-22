@@ -1,4 +1,5 @@
 import type { CharSpec } from './char/spec';
+import type { ThingSpec } from './thing/spec';
 import type { Fps } from './time';
 
 /** Written by engine/v4bridge.py (build_timeline): keep the two in step. */
@@ -35,7 +36,8 @@ export type BeatV4 = {
   env: number[];
 };
 
-export type CastV4 = { id: string; name: string; color: string; x: number; char: CharSpec };
+/** char is a person's look, or a thing (kind 'thing', see src/thing/spec.ts). */
+export type CastV4 = { id: string; name: string; color: string; x: number; char: CharSpec | ThingSpec };
 
 export type Timeline = {
   version: 1;

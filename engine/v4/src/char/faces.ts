@@ -151,9 +151,9 @@ const paintExtra = (ctx: CanvasRenderingContext2D, line: string, extra: Extra) =
   }
 };
 
-/** Paints around (0,0) = the middle of a head of radius 80. */
-export const paintFace = (ctx: CanvasRenderingContext2D, spec: CharSpec, face: FaceState) => {
-  if (spec.kind === 'robot') return paintScreen(ctx, spec, face);
+/** Paints around (0,0) = the middle of a head of radius 80. mouth = false leaves the mouth out (a thing with a jaw). */
+export const paintFace = (ctx: CanvasRenderingContext2D, spec: Pick<CharSpec, 'kind' | 'line' | 'eyes'>, face: FaceState, mouth = true) => {
+  if (spec.kind === 'robot') return paintScreen(ctx, spec, face, mouth);
   const k = LOOKS[face.mood];
   const shut = face.blink > 0.5 && k.eyes !== 'shut' && k.eyes !== 'line';
   if (k.extra === 'blush') paintExtra(ctx, spec.line, 'blush');
@@ -161,12 +161,12 @@ export const paintFace = (ctx: CanvasRenderingContext2D, spec: CharSpec, face: F
     paintEye(ctx, spec.line, shut ? 'line' : k.eyes, s);
     paintBrow(ctx, spec.line, s, BROW_Y[k.eyes] - (k.lift ?? 0), s > 0 ? (k.browR ?? k.brow) : k.brow);
   }
-  paintMouth(ctx, spec.line, face.mood, face.open);
+  if (mouth) paintMouth(ctx, spec.line, face.mood, face.open);
   if (k.extra && k.extra !== 'blush') paintExtra(ctx, spec.line, k.extra);
 };
 
 /** Robot face: a dark screen with lit eyes that slant or curve with the mood, and a bar for a mouth. */
-const paintScreen = (ctx: CanvasRenderingContext2D, spec: CharSpec, face: FaceState) => {
+const paintScreen = (ctx: CanvasRenderingContext2D, spec: Pick<CharSpec, 'line' | 'eyes'>, face: FaceState, mouth = true) => {
   const lit = spec.eyes ?? '#3ef0ff';
   const k = LOOKS[face.mood];
   ctx.fillStyle = spec.line;
@@ -192,9 +192,11 @@ const paintScreen = (ctx: CanvasRenderingContext2D, spec: CharSpec, face: FaceSt
     ctx.restore();
   }
   const mh = 6 + 12 * face.open;
-  ctx.fillStyle = lit;
-  ctx.beginPath();
-  ctx.roundRect(-14, 26 - mh / 2, 28, mh, 3);
-  ctx.fill();
+  if (mouth) {
+    ctx.fillStyle = lit;
+    ctx.beginPath();
+    ctx.roundRect(-14, 26 - mh / 2, 28, mh, 3);
+    ctx.fill();
+  }
   ctx.restore();
 };

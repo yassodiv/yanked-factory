@@ -1,0 +1,226 @@
+{
+ "kind": "thing",
+ "name": "Putt-Putt",
+ "line": "#1b2a52",
+ "size": {
+  "w_m": 2.4,
+  "h_m": 1.6
+ },
+ "view": "side",
+ "palette": {
+  "main": "#4cc9f0",
+  "second": "#bfe6f5",
+  "accent": "#ffd166",
+  "eyes": "#3ef0ff"
+ },
+ "rig": {
+  "type": "wheels",
+  "roll": 0.6
+ },
+ "parts": [
+  {
+   "id": "antenna",
+   "shape": "capsule",
+   "x": -0.7,
+   "y": 1.33,
+   "w": 0.05,
+   "h": 0.5,
+   "rot": -12,
+   "color": "dark",
+   "z": 0,
+   "pivot": "bottom",
+   "joint": {
+    "kind": "wag",
+    "range": 14,
+    "speed": 0.9
+   }
+  },
+  {
+   "id": "antenna_tip",
+   "parent": "antenna",
+   "shape": "ellipse",
+   "x": -0.65,
+   "y": 1.58,
+   "w": 0.12,
+   "h": 0.12,
+   "color": "accent",
+   "z": 0.5,
+   "pivot": "center"
+  },
+  {
+   "id": "cabin",
+   "shape": "arc",
+   "x": -0.1,
+   "y": 0.98,
+   "w": 1.55,
+   "h": 0.66,
+   "color": "main",
+   "z": 1,
+   "pivot": "center"
+  },
+  {
+   "id": "window",
+   "shape": "arc",
+   "x": 0.02,
+   "y": 1.02,
+   "w": 1.08,
+   "h": 0.44,
+   "color": "second",
+   "z": 1.5,
+   "pivot": "center",
+   "shade": false
+  },
+  {
+   "id": "body",
+   "shape": "rrect",
+   "x": 0,
+   "y": 0.56,
+   "w": 2.3,
+   "h": 0.6,
+   "r": 0.75,
+   "color": "main",
+   "z": 2,
+   "pivot": "center",
+   "detail": [
+    {
+     "type": "line",
+     "x1": -0.06,
+     "y1": 0.42,
+     "x2": -0.06,
+     "y2": -0.3
+    },
+    {
+     "type": "stripes",
+     "n": 1,
+     "color": "white"
+    }
+   ]
+  },
+  {
+   "id": "headlight",
+   "shape": "ellipse",
+   "x": 1.08,
+   "y": 0.62,
+   "w": 0.15,
+   "h": 0.2,
+   "color": "accent",
+   "z": 3,
+   "pivot": "center"
+  },
+  {
+   "id": "bumper_front",
+   "shape": "capsule",
+   "x": 1.12,
+   "y": 0.33,
+   "w": 0.24,
+   "h": 0.12,
+   "color": "white",
+   "z": 3,
+   "pivot": "center"
+  },
+  {
+   "id": "bumper_back",
+   "shape": "capsule",
+   "x": -1.12,
+   "y": 0.33,
+   "w": 0.24,
+   "h": 0.12,
+   "color": "white",
+   "z": 3,
+   "pivot": "center"
+  },
+  {
+   "id": "wheel_back",
+   "shape": "ellipse",
+   "x": -0.72,
+   "y": 0.3,
+   "w": 0.6,
+   "h": 0.6,
+   "color": "dark",
+   "z": 5,
+   "pivot": "center",
+   "joint": {
+    "kind": "spin",
+    "range": 0
+   }
+  },
+  {
+   "id": "hub_back",
+   "parent": "wheel_back",
+   "shape": "ellipse",
+   "x": -0.72,
+   "y": 0.3,
+   "w": 0.28,
+   "h": 0.28,
+   "color": "white",
+   "z": 6,
+   "pivot": "center",
+   "detail": [
+    {
+     "type": "line",
+     "x1": -0.42,
+     "y1": 0,
+     "x2": 0.42,
+     "y2": 0
+    },
+    {
+     "type": "line",
+     "x1": 0,
+     "y1": -0.42,
+     "x2": 0,
+     "y2": 0.42
+    }
+   ]
+  },
+  {
+   "id": "wheel_front",
+   "shape": "ellipse",
+   "x": 0.72,
+   "y": 0.3,
+   "w": 0.6,
+   "h": 0.6,
+   "color": "dark",
+   "z": 5,
+   "pivot": "center",
+   "joint": {
+    "kind": "spin",
+    "range": 0
+   }
+  },
+  {
+   "id": "hub_front",
+   "parent": "wheel_front",
+   "shape": "ellipse",
+   "x": 0.72,
+   "y": 0.3,
+   "w": 0.28,
+   "h": 0.28,
+   "color": "white",
+   "z": 6,
+   "pivot": "center",
+   "detail": [
+    {
+     "type": "line",
+     "x1": -0.42,
+     "y1": 0,
+     "x2": 0.42,
+     "y2": 0
+    },
+    {
+     "type": "line",
+     "x1": 0,
+     "y1": -0.42,
+     "x2": 0,
+     "y2": 0.42
+    }
+   ]
+  }
+ ],
+ "face": {
+  "part": "window",
+  "x": 0.12,
+  "y": 0.1,
+  "scale": 0.6,
+  "style": "human"
+ }
+}

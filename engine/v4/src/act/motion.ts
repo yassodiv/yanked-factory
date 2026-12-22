@@ -77,6 +77,14 @@ export const walkAt = (t: ActTrack, f: number) => {
   return { dx: Math.abs(dx) < 1e-9 ? 0 : dx, p, dist: Math.abs(dx - m.from) };
 };
 
+/** Metres walked so far over every walk up to a frame (always forward): what turns a thing's wheels and legs. */
+export const travelAt = (t: ActTrack, f: number) =>
+  t.moves.reduce((sum, m) => {
+    if (f < m.f0) return sum;
+    const p = Math.min(1, (f - m.f0) / Math.max(1, m.f1 - m.f0));
+    return sum + Math.abs((m.to - m.from) * p * (2 - p));
+  }, 0);
+
 /** Pose, face and sideways offset (metres from the mark) of one character at a frame. */
 export const poseAt = (t: ActTrack, f: number, base: Pose): { pose: Pose; face: FaceState; dx: number } => {
   const fps = t.fps ?? 30;

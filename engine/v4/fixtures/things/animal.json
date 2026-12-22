@@ -1,0 +1,194 @@
+{
+ "kind": "thing",
+ "name": "Pip",
+ "line": "#1b2a52",
+ "size": {
+  "w_m": 1.3,
+  "h_m": 1.05
+ },
+ "view": "side",
+ "palette": {
+  "main": "#e0a96d",
+  "second": "#b97a45",
+  "accent": "#e63946",
+  "eyes": "#3ef0ff"
+ },
+ "rig": {
+  "type": "walker",
+  "walk": 0.6
+ },
+ "parts": [
+  {
+   "id": "tail",
+   "shape": "capsule",
+   "x": -0.6,
+   "y": 0.7,
+   "w": 0.36,
+   "h": 0.1,
+   "rot": 35,
+   "color": "main",
+   "z": 0,
+   "pivot": "right",
+   "joint": {
+    "kind": "wag",
+    "range": 25,
+    "speed": 2
+   }
+  },
+  {
+   "id": "leg_back_far",
+   "shape": "capsule",
+   "x": -0.36,
+   "y": 0.18,
+   "w": 0.12,
+   "h": 0.36,
+   "color": "second",
+   "z": 1,
+   "pivot": "top",
+   "joint": {
+    "kind": "swing",
+    "range": 26,
+    "phase": 0.5
+   }
+  },
+  {
+   "id": "leg_front_far",
+   "shape": "capsule",
+   "x": 0.24,
+   "y": 0.18,
+   "w": 0.12,
+   "h": 0.36,
+   "color": "second",
+   "z": 1,
+   "pivot": "top",
+   "joint": {
+    "kind": "swing",
+    "range": 26,
+    "phase": 0
+   }
+  },
+  {
+   "id": "body",
+   "shape": "capsule",
+   "x": -0.05,
+   "y": 0.5,
+   "w": 0.95,
+   "h": 0.42,
+   "color": "main",
+   "z": 3,
+   "pivot": "center",
+   "detail": [
+    {
+     "type": "spots",
+     "n": 3,
+     "color": "white"
+    }
+   ]
+  },
+  {
+   "id": "collar",
+   "shape": "rrect",
+   "x": 0.32,
+   "y": 0.6,
+   "w": 0.09,
+   "h": 0.32,
+   "rot": 15,
+   "r": 1,
+   "color": "accent",
+   "z": 3.5,
+   "pivot": "center"
+  },
+  {
+   "id": "leg_back_near",
+   "shape": "capsule",
+   "x": -0.28,
+   "y": 0.18,
+   "w": 0.12,
+   "h": 0.36,
+   "color": "main",
+   "z": 4,
+   "pivot": "top",
+   "joint": {
+    "kind": "swing",
+    "range": 26,
+    "phase": 0
+   }
+  },
+  {
+   "id": "leg_front_near",
+   "shape": "capsule",
+   "x": 0.32,
+   "y": 0.18,
+   "w": 0.12,
+   "h": 0.36,
+   "color": "main",
+   "z": 4,
+   "pivot": "top",
+   "joint": {
+    "kind": "swing",
+    "range": 26,
+    "phase": 0.5
+   }
+  },
+  {
+   "id": "head",
+   "shape": "ellipse",
+   "x": 0.46,
+   "y": 0.82,
+   "w": 0.5,
+   "h": 0.44,
+   "color": "main",
+   "z": 5,
+   "pivot": "center"
+  },
+  {
+   "id": "snout",
+   "parent": "head",
+   "shape": "ellipse",
+   "x": 0.7,
+   "y": 0.74,
+   "w": 0.26,
+   "h": 0.2,
+   "color": "white",
+   "z": 6,
+   "pivot": "center"
+  },
+  {
+   "id": "nose",
+   "parent": "head",
+   "shape": "ellipse",
+   "x": 0.82,
+   "y": 0.78,
+   "w": 0.09,
+   "h": 0.07,
+   "color": "dark",
+   "z": 7,
+   "pivot": "center"
+  },
+  {
+   "id": "ear",
+   "parent": "head",
+   "shape": "ellipse",
+   "x": 0.34,
+   "y": 1.02,
+   "w": 0.13,
+   "h": 0.28,
+   "rot": -20,
+   "color": "second",
+   "z": 4.8,
+   "pivot": "bottom",
+   "joint": {
+    "kind": "wag",
+    "range": 10,
+    "speed": 0.7
+   }
+  }
+ ],
+ "face": {
+  "part": "head",
+  "x": 0.02,
+  "y": 0.1,
+  "scale": 0.45,
+  "style": "human"
+ }
+}

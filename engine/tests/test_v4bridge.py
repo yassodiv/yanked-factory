@@ -104,6 +104,15 @@ class Timeline(unittest.TestCase):
         t = self.build([sbeat("Hi", 0.12)], still=45)
         self.assertEqual(t["still"], 45)
 
+    def test_a_thing_keeps_its_own_spec(self):
+        thing = {"kind": "thing", "name": "Putt", "line": "#ff0000", "size": {"w_m": 2, "h_m": 1}, "parts": [{"id": "b", "shape": "rrect"}]}
+        cast = [{"id": "putt", "name": "Putt", "color": "#4cc9f0", "x": 0.8, "stick": {"seed": 3}, "char": thing}]
+        c = v4bridge.build_timeline({"set": "park"}, [sbeat("Hi", 0.12)], 3.0, 90, cast, "final")["cast"][0]["char"]
+        self.assertEqual(c, {**thing, "line": v4bridge.LINE})  # no top, head or stick fields mixed in
+        self.assertEqual(thing["line"], "#ff0000")  # the job is left alone
+        self.assertTrue(v4bridge.is_thing(cast[0]))
+        self.assertFalse(v4bridge.is_thing({"char": {"kind": "robot"}}))
+
     def test_char_block_wins_over_the_stick_look(self):
         bot = self.build([sbeat("Hi", 0.12)])["cast"][1]
         self.assertEqual((bot["char"]["kind"], bot["char"]["head"]), ("robot", "rect"))

@@ -2,7 +2,9 @@ import { useCallback } from 'react';
 import { AbsoluteFill } from 'remotion';
 import type { CastV4 } from '../timeline';
 import { NEUTRAL } from '../char/faces';
-import { CARD_H, CARD_SCALE, CARD_W, REST, paintChar } from '../char/paint';
+import { CARD_H, CARD_SCALE, CARD_W, FOOT_Y, REST, paintChar } from '../char/paint';
+import { THING_REST, paintThing, thingOf } from '../thing/paint';
+import { isThing, thingCard } from '../thing/spec';
 
 export type CharSheetProps = { cast: CastV4[]; lines: string[] };
 
@@ -23,7 +25,14 @@ const Card = ({ who, line, turn }: { who: CastV4; line: string; turn: number }) 
     if (!ctx) return;
     ctx.setTransform(CARD_SCALE, 0, 0, CARD_SCALE, 0, 0);
     ctx.clearRect(0, 0, CARD_W, CARD_H);
-    paintChar(ctx, { ...who.char, line }, { ...REST, turn }, NEUTRAL, { side: -1 }, who.id);
+    if (isThing(who.char)) {
+      // a thing on a character card: scaled down to fit when it is bigger
+      const card = thingCard(thingOf(who.char).spec);
+      const k = Math.min(1, CARD_W / card.w, CARD_H / card.h);
+      ctx.translate(CARD_W / 2 - (card.w * k) / 2, FOOT_Y - card.foot * k);
+      ctx.scale(k, k);
+      paintThing(ctx, who.char, { ...THING_REST, turn, facing: turn < 0 ? -1 : 1 }, { side: -1 }, who.id);
+    } else paintChar(ctx, { ...who.char, line }, { ...REST, turn }, NEUTRAL, { side: -1 }, who.id);
   }, [who, line, turn]);
   return <canvas ref={paint} width={CARD_W * CARD_SCALE} height={CARD_H * CARD_SCALE} style={{ width: 620, marginInline: -105 }} />;
 };

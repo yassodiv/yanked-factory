@@ -49,3 +49,13 @@ export const stroke = (ctx: CanvasRenderingContext2D, path: () => void, color: s
   path();
   ctx.stroke();
 };
+
+/** The painted shade: a violet dark edge on the side away from the light, across a shape of half-width `half`. */
+export const shadeAcross = (ctx: CanvasRenderingContext2D, side: -1 | 1, half: number, top: number, h: number) => {
+  // dark edge on the side away from the light
+  const g = ctx.createLinearGradient(side * half, 0, -side * half, 0);
+  g.addColorStop(0.45, 'rgba(255,255,255,0)');
+  g.addColorStop(0.95, rgba('#4a4580', 0.42));
+  ctx.fillStyle = g;
+  ctx.fillRect(-half * 1.3, top, half * 2.6, h);
+};

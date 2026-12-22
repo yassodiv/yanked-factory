@@ -12,9 +12,11 @@ import { SHOES } from '../char/parts/limbs';
 import { TOPS } from '../char/parts/tops';
 import { CARD_PX_PER_M } from '../char/size';
 import { type CharSpec, LINE_DEFAULT } from '../char/spec';
+import { THING_REST, type ThingAnim, paintThing, thingOf } from '../thing/paint';
+import { DETAILS, FACE_STYLES, JOINTS, RIGS, SHAPES, type ThingSpec, isThing, normThing, thingCard } from '../thing/spec';
 
-type Member = { id: string; color?: string; stick?: Partial<CharSpec>; char?: Partial<CharSpec> };
-type Look = { turn?: number; mood?: string; open?: number; blink?: number; action?: string; side?: -1 | 1; breath?: number };
+type Member = { id: string; color?: string; stick?: Partial<CharSpec>; char?: Partial<CharSpec> | ThingSpec };
+type Look = { turn?: number; mood?: string; open?: number; blink?: number; action?: string; side?: -1 | 1; breath?: number; thing?: Partial<ThingAnim> };
 
 /** Every costume part the painter can draw. */
 export const PARTS = {
@@ -27,9 +29,19 @@ export const PARTS = {
   extras: [...Object.keys(EXTRAS), ...Object.keys(FACE_EXTRAS), 'earrings'],
 };
 export { CARD_H, CARD_W, FOOT_Y, MOODS };
+/** Things: the same painter for any object. normThing is the validator (its rules are the generator's rules). */
+export { paintThing, normThing, thingCard, isThing };
+export const THING_KINDS = { shapes: SHAPES, joints: JOINTS, rigs: RIGS, faces: FACE_STYLES, details: DETAILS };
+
+/** The card a member is painted on, in card units: 448 x 576 (feet at 224, 548) for people, its own size for things. */
+export const cardOf = (m: Member) => {
+  if (!isThing(m.char)) return { w: CARD_W, h: CARD_H, foot: FOOT_Y, scale: 2 };
+  return thingCard(thingOf(m.char).spec);
+};
 
 /** Same rule as char_from_stick + char in engine/v4bridge.py. */
 export const specOf = (m: Member): CharSpec => {
+  if (isThing(m.char)) throw new Error(`${m.id} is a thing: use cardOf / paint`);
   const s = m.stick ?? {};
   const color = m.color ?? '#ffb703';
   return {
@@ -42,10 +54,23 @@ export const specOf = (m: Member): CharSpec => {
 };
 
 /** The middle of the head on the card, in card pixels from the top. */
-export const headY = (m: Member) => FOOT_Y - headHeight(specOf(m)) * CARD_PX_PER_M;
+export const headY = (m: Member) => isThing(m.char) ? thingHeadY(m.char) : FOOT_Y - headHeight(specOf(m)) * CARD_PX_PER_M;
 
-/** Paints one character on a 2D context that is already scaled to card units (448 x 576, feet at 224, 548). */
+const thingHeadY = (t: ThingSpec) => {
+  const s = thingOf(t).spec;
+  const p = s.face && s.parts.find((x) => x.id === s.face!.part);
+  return thingCard(s).foot - (p ? p.y + s.face!.y * p.h : s.size.h_m * 0.6) * CARD_PX_PER_M;
+};
+
+/** Paints one member on a 2D context that is already scaled to card units: cardOf(m) (448 x 576, feet at 224, 548
+ * for people). A thing (char.kind 'thing') goes to paintThing; look.thing moves its joints (t, travel_m, gait, open). */
 export const paint = (ctx: CanvasRenderingContext2D, m: Member, look: Look = {}) => {
+  if (isThing(m.char)) {
+    const mood = look.mood ? moodFor(look.mood) : 'neutral';
+    const turn = look.turn ?? 0;
+    paintThing(ctx, m.char, { ...THING_REST, mood, open: look.open ?? 0, blink: look.blink ?? 0, turn, facing: turn < 0 ? -1 : 1, ...look.thing }, { side: -1 }, m.id);
+    return;
+  }
   const side = look.side ?? 1;
   const pose: Pose = { ...REST, ...(look.action ? ACTIONS[look.action]?.(side) : {}), turn: look.turn ?? 0, breath: look.breath ?? 0 };
   const face: FaceState = { mood: look.mood ? moodFor(look.mood) : (ACTION_FACE[look.action ?? ''] ?? 'neutral'), open: look.open ?? 0, blink: look.blink ?? 0 };

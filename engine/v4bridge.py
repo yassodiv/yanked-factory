@@ -79,6 +79,19 @@ def char_from_stick(stick, color):
     return c
 
 
+def is_thing(member):
+    """A cast member whose char is a thing (any object drawn in the character style, v4/src/thing/spec.ts)."""
+    return isinstance(member.get("char"), dict) and member["char"].get("kind") == "thing"
+
+
+def char_of(member):
+    """The v4 look of a cast member. A thing keeps its own spec (only the outline colour is forced): the person
+    fields of char_from_stick must never be mixed into it."""
+    if is_thing(member):
+        return {**copy.deepcopy(member["char"]), "line": LINE}
+    return {**char_from_stick(member.get("stick"), member.get("color") or "#ffb703"), **(member.get("char") or {})}
+
+
 def tail_of(job):
     """Seconds after the last line. Short, so the reel loops; an A or B ending gives the viewer time to choose."""
     return 1.5 if job.get("ending") == "ab" else 0.45
@@ -110,7 +123,7 @@ def build_timeline(job, sbeats, total, nfr, cast, quality):
         "set": job.get("set") or "living", "mood": job.get("mood") or "",
         "props": [p for p in job.get("props") or [] if isinstance(p, dict)],
         "cast": [{"id": c["id"], "name": c.get("name") or c["id"], "color": c.get("color") or "#ffb703", "x": c["x"],
-                  "char": {**char_from_stick(c.get("stick"), c.get("color") or "#ffb703"), **(c.get("char") or {})}} for c in cast],
+                  "char": char_of(c)} for c in cast],
         "beats": beats, "hookTitle": job.get("hook_title") or "", "handle": job.get("handle") or "@yanked.x",
         "draftLabel": "DRAFT" if quality == "draft" else "",
     }

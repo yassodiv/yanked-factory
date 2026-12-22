@@ -1,7 +1,7 @@
 import { ThreeCanvas } from '@remotion/three';
 import { useMemo } from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
-import { poseAt } from './act/motion';
+import { poseAt, travelAt } from './act/motion';
 import { OFF, planActing } from './act/plan';
 import { camAt, planCamera } from './cam/plan';
 import { Captions } from './caps/Captions';
@@ -13,6 +13,7 @@ import { setFor } from './sets';
 import { SET_INFO } from './sets/data';
 import { Stage } from './Stage';
 import type { Timeline } from './timeline';
+import { isThing } from './thing/spec';
 
 export type SketchProps = { timeline: Timeline };
 
@@ -31,7 +32,11 @@ export const Sketch = ({ timeline: t }: SketchProps) => {
   const actors = t.cast
     .map((c, i) => {
       const { pose, face, dx } = poseAt(tracks[i], f, REST);
-      return { id: c.id, spec: c.char, pose, face, x: c.x + dx, z: 0 };
+      if (!isThing(c.char)) return { id: c.id, spec: c.char, pose, face, x: c.x + dx, z: 0 };
+      // a side-view thing points where it looks; looking at the camera, toward the middle of the stage
+      const facing = (pose.turn < 0 || (pose.turn === 0 && c.x + dx > 0) ? -1 : 1) as -1 | 1;
+      const thing = { t: f / (t.fps ?? 30), travel_m: travelAt(tracks[i], f), gait: pose.gait, open: face.open, mood: face.mood, blink: face.blink, turn: pose.turn, facing };
+      return { id: c.id, spec: c.char, pose, face, x: c.x + dx, z: 0, thing };
     })
     .filter((a) => Math.abs(a.x) < OFF - 0.05);
   const metered = t.cast.reduce((a, b) => (Math.abs(b.x - lead) < Math.abs(a.x - lead) ? b : a));
