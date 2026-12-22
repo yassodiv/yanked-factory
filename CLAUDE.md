@@ -8,7 +8,7 @@ Read `PLAN.md` first: current status, open items, decisions and failed approache
 - Claude never posts, comments or sends DMs. Posting is assisted only: the app copies the caption, opens the upload page and shows the file; Yasser presses Post.
 - Claude cannot approve reels. Yasser approves every reel himself.
 - Ask Yasser before publishing the app, pushing to GitHub, or sending anything anywhere.
-- Real public figures (historical or living) are allowed as cartoon parody characters in our house style (changed by Yasser 2026-12-18). Limits: no private individuals; no sexual content about real people; never present invented quotes or events as real news; no hate symbols or glorifying hate (satire only, the platforms strike it). Brands and copyrighted characters are still not allowed.
+- Real public figures (historical or living) are allowed as cartoon characters in our house style in any genre: parody, drama, true story, monster, action; not only parody (changed by Yasser 2026-12-18, widened 2026-12-22). Limits: no private individuals; no sexual content about real people; never present invented quotes or events as real news; never invent a crime or wrongdoing about a living person and present it as fact; in true stories the facts are real and the caption says what is made up; no hate symbols or glorifying hate (satire only, the platforms strike it). Brands and copyrighted characters are still not allowed.
 - Third-party reference skills Yasser owns (e.g. `master-animated-shorts`) may be copied into this private repo and their code reused; the repo must stay private (their licences forbid sharing).
 - Never promise income or views.
 - Treat Yasser's email and accounts as private.
