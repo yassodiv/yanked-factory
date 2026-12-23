@@ -15,6 +15,16 @@ from render import SR, find_ffmpeg, write_wav
 
 QUIET = 0.012  # below this it is silence
 HOP = 0.01
+FAINT = 0.003  # the end of a soft "s" or "m" lies between this and QUIET
+
+
+def fade_out(take, sr, end, limit):
+    """end = sample where the loud part stops -> where the word really stops: at most 0.2 s on, never past limit"""
+    hop, last = int(sr * HOP), end
+    for i in range(end, min(limit, end + int(0.2 * sr)) - hop + 1, hop):
+        if np.sqrt(np.mean(take[i:i + hop] ** 2)) > FAINT:
+            last = i + hop
+    return min(limit, last + hop)
 
 
 def load_audio(path):
@@ -44,7 +54,8 @@ def split(take, sr, words, counts):
     for a, b in zip(cuts, cuts[1:]):
         on = np.where(loud[a:b])[0]
         lo, hi = (a + on[0] - 2, a + on[-1] + 4) if len(on) else (a, b)
-        out.append(take[max(0, lo) * hop:min(len(loud), hi) * hop])
+        stop = min(len(take), max(hi * hop, fade_out(take, sr, (a + on[-1] + 1) * hop, b * hop) if len(on) else 0))
+        out.append(take[max(0, lo) * hop:stop])
     return out
 
 

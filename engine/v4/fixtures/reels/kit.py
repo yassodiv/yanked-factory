@@ -73,17 +73,27 @@ def b(speaker, say, **k):
 
 
 # ---- voices
+def brisk(clip, words, most=1.35):
+    """Acted lines come too slow for a reel (Dogs Can Talk: 60 s against 35 s). A slow line is played faster, same pitch."""
+    f = min(most, len(clip) / SR / (0.3 + 0.33 * words))
+    if f < 1.03:
+        return clip
+    r = subprocess.run([find_ffmpeg(), "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"atempo={f:.3f}", "-f", "f32le", "-"],
+                       input=clip.astype(np.float32).tobytes(), capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.float32).copy()
+
+
 def acted(reel, i, s, folder):
     """the scene with recorded lines from Gemini. reel["acting"] = {"voices": {who: voice}, "lines": {(scene, line): (style, text with tags or None)}}"""
     from gemini_voice import speak
     from render import write_wav as save
-    from split_take import QUIET, load_audio, tighten
+    from split_take import QUIET, fade_out, load_audio, tighten
     a, beats = reel["acting"], []
     for n, x in enumerate(s["beats"], 1):
         style, text = a["lines"].get((i, n), ("", None))
         clip = load_audio(speak(text or x["say"].replace("*", ""), a["voices"][x["who"]], style))
         on = np.where(np.abs(clip) > QUIET)[0]
-        clip = tighten(clip[max(0, on[0] - SR // 50):on[-1] + SR // 25], SR, 0.35)
+        clip = brisk(tighten(clip[max(0, on[0] - SR // 50):max(on[-1] + SR // 25, fade_out(clip, SR, int(on[-1]) + 1, len(clip)))], SR, 0.15), len(x["say"].split()))
         path = os.path.join(folder, f"line_{n:02d}.wav")
         save(path, clip)
         beats.append({**x, "audio": path})

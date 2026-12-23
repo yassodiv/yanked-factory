@@ -35,6 +35,16 @@ class Split(unittest.TestCase):
         self.assertAlmostEqual(len(out) / SR, 4.1 - 0.6, delta=0.06)
         self.assertAlmostEqual(float(np.sum(out > 0.1)), float(np.sum(clip > 0.1)), delta=SR * 0.02)
 
+    def test_a_soft_word_ending_is_not_cut_off(self):
+        take = sound((1, True), (1.2, False), (1, True), (0.5, False))
+        for end in (1.0, 3.2):  # 0.12 s of a soft "s" after each line
+            i = int(end * SR)
+            take[i:i + int(0.12 * SR)] = 0.006
+        out = split_take.split(take, SR, [{"t0": 0.0, "t1": 1.0}, {"t0": 2.2, "t1": 3.2}], [1, 1])
+        for clip in out:
+            self.assertGreaterEqual(int(np.sum(np.abs(clip - 0.006) < 1e-6)), int(0.12 * SR) - 240)
+            self.assertLess(len(clip) / SR, 1.25)
+
 
 if __name__ == "__main__":
     unittest.main()
