@@ -73,34 +73,17 @@ def b(speaker, say, **k):
 
 
 # ---- voices
-def brisk(clip, words, most=1.35):
-    """Acted lines come too slow for a reel (Dogs Can Talk: 60 s against 35 s). A slow line is played faster, same pitch."""
-    f = min(most, len(clip) / SR / (0.3 + 0.33 * words))
-    if f < 1.03:
-        return clip
-    r = subprocess.run([find_ffmpeg(), "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"atempo={f:.3f}", "-f", "f32le", "-"],
-                       input=clip.astype(np.float32).tobytes(), capture_output=True, check=True)
-    return np.frombuffer(r.stdout, np.float32).copy()
-
-
 def acted(reel, i, s, folder):
     """the scene with recorded lines from Gemini. reel["acting"] = {"voices": {who: voice}, "lines": {(scene, line): (style, text with tags or None)}}"""
     from gemini_voice import speak
     from render import write_wav as save
-    from split_take import QUIET, fade_out, load_audio, tighten
+    from acted import trim
+    from split_take import load_audio
     a, beats = reel["acting"], []
     for n, x in enumerate(s["beats"], 1):
         style, text = a["lines"].get((i, n), ("", None))
         clip = load_audio(speak(text or x["say"].replace("*", ""), a["voices"][x["who"]], style))
-        gain = 0.8 / np.max(np.abs(clip))  # a whispered line must not be taken for silence
-        clip = clip * gain
-        on = np.where(np.abs(clip) > QUIET)[0]
-        clip = clip[max(0, on[0] - SR // 50):max(on[-1] + SR // 25, fade_out(clip, SR, int(on[-1]) + 1, len(clip)))]
-        if (i, n) in a.get("calm", ()):  # a punch line that needs air: its own speed
-            clip = tighten(clip, SR, 0.5)
-        else:
-            clip = brisk(tighten(clip, SR, 0.15), len(x["say"].split()))
-        clip = clip / gain
+        clip = trim(clip, len(x["say"].split()), (i, n) in a.get("calm", ()))
         path = os.path.join(folder, f"line_{n:02d}.wav")
         save(path, clip)
         beats.append({**x, "audio": path})

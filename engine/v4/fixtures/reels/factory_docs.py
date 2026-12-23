@@ -141,8 +141,27 @@ NEW = [("sk09-dogs", 9, "Dogs Can Talk", "dogs", "In This Town: Dogs", "Yanked_0
        ("sk10-moon", 10, "Never Smile at the Moon", "moon", "In This Town: Never", "Yanked_05_NeverSmileAtTheMoon.mp4", "In this town you must not smile back at the moon. The new pizza guy works in customer service and cannot stop.", "The moon takes him, and now it says: Hi, how can I help you?"),
        ("sk11-adultfears", 11, "Adult Fears", "couch", "Adult Fears", "Yanked_06_AdultFears.mp4", "The monster under the couch cannot scare a 34 year old any more, so he tries bank and boss messages.", "The monster has a job problem too, and becomes as tired as Kevin."),
        ("sk12-plague", 12, "The Dancing Plague", "plague", "The Dancing Plague", "Yanked_07_TheDancingPlague.mp4", "True story, Strasbourg 1518: hundreds could not stop dancing and the city's cure was a stage and a band.", "To this day nobody knows for sure why, and then the doctor's foot starts.")]
+WAITING = {  # python factory_docs.py sk13-rain ...: finals that wait for Yasser's approval
+    "sk13-rain": (13, "Lies Make It Rain", "rain", "In This Town: Lies", "Yanked_08_InThisTown_LiesMakeItRain_NewVoice.mp4", "In this town a lie makes it rain on you. Tim is late and soaked, and honesty saves him.", "Then his boss says they are a family, and her own cloud opens."),
+    "sk14-hardstop": (14, "Hard Stop", "reaper", "Hard Stop", "Yanked_09_HardStop_NewVoice.mp4", "Death comes for Greg, but Greg has a hard stop at three and wants an agenda.", "Greg books Death into a weekly sync with no end date, and Death begs to be taken."),
+    "sk15-checkout": (15, "Self Checkout", "checkout", "Self Checkout", "Yanked_10_SelfCheckout_NewVoice.mp4", "Dan only wants milk, but the self checkout wants an employee.", "He ends in the uniform, saying the machine's first line."),
+}
+
+
+def waiting(eid):
+    global NOW
+    NOW = int(dt.datetime.now().timestamp() * 1000)
+    n, title, mod, head, file, premise, twist = WAITING[eid]
+    reel(eid, n, title, importlib.import_module(mod).REEL["scenes"], stage="approve", approved=None, mode="story", voices="gemini", premise=premise, twist=twist, spine="",
+         **captions(os.path.join(os.path.dirname(os.path.abspath(__file__)), "captions.md"), head), render={"status": "done", "file": file, "at": NOW, "error": None})
+
 
 if __name__ == "__main__":
+    import sys
+    if sys.argv[1:]:
+        for eid in sys.argv[1:]:
+            waiting(eid)
+        sys.exit()
     posted_reels()
     rooster()
     cap = os.path.join(os.path.dirname(os.path.abspath(__file__)), "captions.md")

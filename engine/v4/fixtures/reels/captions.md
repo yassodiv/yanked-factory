@@ -53,3 +53,40 @@ Description: True story: in 1518 a dancing plague hit Strasbourg, and the city's
 - The worst cases went by wagon to the shrine of Saint Vitus near Saverne and got red shoes; the plague faded.
 - Deaths: some chronicles say people died; the number is debated. The cause is still debated (stress and mass hysteria is the leading idea).
 - Made up: all dialogue, the name Hans, the mayor and doctor as single people, the soup, the doctor's foot.
+
+---
+Made 2026-12-23, waiting for approval. Written from the numbers: office reels kept the most people (YouTube 61% and 54% stayed), a narrator in the first line kept 31%.
+
+# In This Town: Lies Make It Rain (`rain.py`)
+## TikTok
+In this town, every lie makes it rain on you. How wet would your boss be? Send this to someone who was "stuck in traffic". #worklife #boss #animation #comedy #funny
+## Instagram
+"We're a family here." 🌧️
+Tag the coworker who would need a boat.
+New rule, new town every week. Follow to see the next one.
+#worklife #boss #animation #comedy #cartoon
+## YouTube Shorts
+Title: Every Lie Makes It Rain on You #Shorts
+Description: In this town, when you lie, it rains on you. Tim is late. His boss has bigger problems. Original animation by @yanked.x. #animation #comedy #office #worklife
+
+# Hard Stop (`reaper.py`)
+## TikTok
+Death came for Greg. Greg has a hard stop at three. Send this to someone who works too much. #worklife #corporate #animation #darkhumor #funny
+## Instagram
+He came to take a soul. He left with a weekly sync. 💀
+Send this to the friend who answers emails at midnight.
+#worklife #corporate #animation #comedy #cartoon
+## YouTube Shorts
+Title: Death Came for Him. He Asked for an Invite. #Shorts
+Description: The Grim Reaper comes for an office worker who is far too busy to die. Original animation by @yanked.x. #animation #comedy #office #worklife
+
+# Self Checkout (`checkout.py`)
+## TikTok
+He just wanted milk. The self checkout wanted an employee. Would you tip it? #selfcheckout #relatable #animation #comedy #funny
+## Instagram
+Would you like to leave a tip? 🥛
+Send this to someone who fights with the self checkout.
+#selfcheckout #relatable #animation #comedy #cartoon
+## YouTube Shorts
+Title: The Self Checkout Asked Him for a Tip #Shorts
+Description: A man wants to buy milk. The machine has other plans for him. Original animation by @yanked.x. #animation #comedy #relatable #cartoon

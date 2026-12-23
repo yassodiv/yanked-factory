@@ -487,6 +487,10 @@ def main():
     say("PROGRESS", 1)
     if v4:  # recorded lines are given relative to the job file
         beats = [{**b, "audio": os.path.join(work, b["audio"])} if b.get("audio") else b for b in beats]
+        if job.get("voices") == "gemini":  # acted voices (acted.py); without the field: Kokoro, on this laptop
+            from acted import act
+
+            beats = act(cast, narr, beats, work, say)
     clips = tts({"cast": cast + [narr], "beats": beats})
     if v4:
         import voicefx

@@ -117,6 +117,9 @@ Looked at 2026-12-22 (three half-size renders of the test job, contact sheets, s
 
 Looked at 2026-12-22 after the fixes (half-size stills of the test job with the new monster patched into its timeline, in `jobs\v4_story_test_bench\fx_*.png`, `fg_*.png`; ThingSheet of Brock and Grumbo in `jobs\fix_review\sheet.png`): the hero's outline is now as thin as Brock's; golden vs night at the same frame, the night hero is a darker, cooler brick orange that sits in the dark field; Grumbo at rest reads as a muzzle with a lower jaw, which drops on the voice; the top shot over "So today... He sat down anyway" now holds the hero, Brock and the bench, and the closing aerial keeps the bench in view (at its right edge by the end of the drift). Still open: in the closeobj shots the face sits left of centre and the snout fills the right half; the hero now stands off centre in aerial and top when the group is to one side.
 
+## Acted voices (job field `voices`)
+`"voices": "gemini"` makes every line with Gemini text to speech (`engine\acted.py`, through `engine\gemini_voice.py`); missing = Kokoro. Two speakers go in one request, lines are kept in `jobs\_voices`, so rendering the same lines again asks for nothing. Each speaker gets the Gemini voice nearest to their Kokoro voice, never shared. Beat `acting` = how it is said, else the face decides (`STYLE`). Slow lines are sped up (`brisk`), except with a `pause` of 0.4 or more. Free tier: 10 requests a day, new ones at 10:00 Cairo; at the limit, without a key or offline the render stops with a clear message before drawing. Tests: `test_acted.py`.
+
 ## Recorded voices
 `python engine\split_take.py <take.mp3> <job.json> <who> <folder>` cuts one take with all of a character's lines (in order, with pauses) into files and sets `audio` on the beats.
 
