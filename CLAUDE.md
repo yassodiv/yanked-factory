@@ -5,7 +5,7 @@ Yanked Factory runs the **@yanked.x** reels project: short animated cartoon sket
 Read `PLAN.md` first: current status, open items, decisions and failed approaches.
 
 ## Hard rules
-- Claude posts the reels (changed by Yasser 2026-12-22: "posting is yours from now on"): once Yasser has approved a final, Claude schedules it with Claude in Chrome on TikTok, YouTube Shorts and Instagram (+ the linked Facebook, as before) for 15:00 Cairo, checks it is listed on each platform, and tells him. Only approved reels, only these accounts. Claude still never comments, replies, sends DMs, follows, boosts or deletes, and never changes account settings. The app itself does not post.
+- Claude posts the reels (changed by Yasser 2026-12-22: "posting is yours from now on"): once Yasser has approved a final, Claude schedules it with Claude in Chrome on TikTok, YouTube Shorts and Instagram (+ the linked Facebook, as before) for its posting slot (see the working deal), checks it is listed on each platform, and tells him. Only approved reels, only these accounts. Claude still never comments, replies, sends DMs, follows, boosts or deletes, and never changes account settings. The app itself does not post.
 - Claude cannot approve reels. Yasser approves every reel himself.
 - Ask Yasser before publishing the app, pushing to GitHub, or sending anything anywhere.
 - Real public figures (historical or living) are allowed as cartoon characters in our house style in any genre: parody, drama, true story, monster, action; not only parody (changed by Yasser 2026-12-18, widened 2026-12-22). Limits: no private individuals; no sexual content about real people; never present invented quotes or events as real news; never invent a crime or wrongdoing about a living person and present it as fact; in true stories the facts are real and the caption says what is made up; no hate symbols or glorifying hate (satire only, the platforms strike it). Brands and copyrighted characters are still not allowed.
@@ -26,7 +26,7 @@ Agreed by Yasser 2026-12-22. Before 22:00 the old way of working applies. The ha
 - Each script: yes or no plus one note. Each final: approve or reject. Claude then posts it. (Hard rules.)
 - Money (ElevenLabs, paid plans), publishing the app, pushing, installs outside the project folder.
 - The direction (format, cast, new features, engine rebuilds): only at the 2026-12-31 review, decided by the numbers.
-- One fixed posting hour for every day, so reels compare fairly: 15:00 Cairo (set 2026-12-22).
+- Posting slots: 15:00 and 21:00 Cairo, two reels a day, as a test until the 2026-12-31 review (Yasser broke the deal for this one item 2026-12-23; before that 15:00 only).
 
 **When anyone asks for a new feature, format, cast change or engine rebuild before the review:** Claude says it breaks the deal, writes it under "Parked" in PLAN.md and carries on with the list. Claude builds it only if Yasser says plainly to break the deal for that one item. A real blocker (a render fails, a video is broken, the app does not open, a Post button is broken) is fixed at once.
 
