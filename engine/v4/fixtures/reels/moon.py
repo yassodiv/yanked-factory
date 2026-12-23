@@ -126,6 +126,25 @@ def sfx(m):
     m.put(ding(), m.cut(5), 0.2)
 
 
-REEL = {"name": "town_moon", "narrator": {"voice": "am_onyx", "speed": 1.1}, "scenes": SCENES, "sfx": sfx}
+GEMINI = {"voices": {N: "Charon", "milo": "Puck", "greta": "Gacrux", "moon": "Puck"}, "lines": {
+    (1, 1): ("campfire horror storyteller, low, slow, a hidden smile", None),
+    (1, 2): ("sunny delivery boy, far too cheerful", "Pizza's here! <chuckle> Beautiful night!"),
+    (1, 3): ("terrified old woman, urgent hiss", "<whispers> Stop smiling. It's looking."),
+    (2, 1): ("laughing it off, careless", "<chuckle> It's a moon. What's it going to do?"),
+    (2, 2): ("old widow, haunted, quiet", "<sigh> My husband smiled at it. Just to be polite."),
+    (2, 3): ("cheerful, no idea of the danger", None),
+    (2, 4): ("completely flat, deadpan", None),
+    (2, 5): ("calm storyteller, very dry", None),
+    (2, 6): ("panicking through a frozen customer service smile, fast", "<shout> I can't stop! I work in customer SERVICE!"),
+    (2, 7): ("furious old woman, shouting an order", "<shout> Then think of something SAD!"),
+    (3, 1): ("heartbroken, voice cracking, tiny", "<sob> My salary."),
+    (3, 2): ("tender storyteller, honestly moved", None),
+    (3, 3): ("tender storyteller, dry little punch line", None),
+    (3, 4): ("overjoyed, shouting, laughing", "Finally! <laugh> Somebody TIPS!"),
+    (3, 5): ("slow dawning horror, quiet", "<gasp> Milo. Your face."),
+    (4, 1): ("campfire horror storyteller, low, slow, final", None),
+    (5, 1): ("painfully cheerful customer service greeting, frozen smile", None),
+}}
+REEL = {"name": "town_moon", "gemini": GEMINI, "narrator": {"voice": "am_onyx", "speed": 1.1}, "scenes": SCENES, "sfx": sfx}
 if __name__ == "__main__":
     main(REEL)

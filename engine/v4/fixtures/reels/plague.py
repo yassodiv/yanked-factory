@@ -143,6 +143,29 @@ def sfx(m):
         m.put(thud(), m.at(7, 3) - 0.1 + i * 0.37, 0.28)
 
 
-REEL = {"name": "dancing_plague", "scenes": SCENES, "sfx": sfx}
+GEMINI = {"voices": {N: "Charon", "hans": "Zubenelgenubi", "troffea": "Aoede", "mayor": "Fenrir", "doctor": "Orus"}, "lines": {
+    (1, 1): ("true story narrator, intrigued, quick", None),
+    (1, 2): ("mild confused husband, gentle", None),
+    (1, 3): ("frightened, out of breath from dancing", "<pant> I can't STOP!"),
+    (1, 4): ("sincerely worried, quiet", None),
+    (2, 1): ("true story narrator, tension rising", None),
+    (2, 2): ("true story narrator, low, disbelief", None),
+    (2, 3): ("exhausted, crying, begging", "<sob> Please make it STOP!"),
+    (3, 1): ("panicking politician, very fast", None),
+    (3, 2): ("pompous doctor, utterly sure of himself", None),
+    (3, 3): ("hopeful, small", None),
+    (3, 4): ("pompous, slow, very pleased with himself", None),
+    (4, 1): ("true story narrator, cannot believe it, amused", None),
+    (4, 2): ("furious, out of breath, shouting", "<shout> Who hired a DRUMMER?!"),
+    (4, 3): ("nervous, hopeful", None),
+    (5, 1): ("true story narrator, grave, slow", None),
+    (5, 2): ("stern politician giving an order", None),
+    (6, 1): ("true story narrator, soft, relieved", None),
+    (7, 1): ("true story narrator, quiet, simple", None),
+    (7, 2): ("true story narrator, mysterious, intimate", None),
+    (7, 3): ("uneasy, slowly noticing something awful", None),
+    (7, 4): ("tiny, horrified", "<gasp> Oh no."),
+}}
+REEL = {"name": "dancing_plague", "gemini": GEMINI, "scenes": SCENES, "sfx": sfx}
 if __name__ == "__main__":
     main(REEL)

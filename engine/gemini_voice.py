@@ -9,9 +9,11 @@ import base64
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 BASE = os.environ.get("GEMINI_BASE", "https://generativelanguage.googleapis.com/v1beta")
@@ -47,21 +49,17 @@ def call(path, body=None, tries=4):
             time.sleep(min(65, float(e.headers.get("Retry-After") or 0) or 15 * (n + 1)))
 
 
-def speak(text, voice, style="", take=1):
-    """-> path of a wav file (24 kHz mono)"""
-    name = hashlib.sha256(json.dumps([MODEL, voice, style, text, take]).encode()).hexdigest()[:16]
-    path = os.path.join(CACHE, name + ".wav")
-    if os.path.exists(path):
-        return path
-    part = {"type": "text", "text": text}
-    if style:
-        part["annotations"] = [{"type": "speech_metadata", "style": style}]
-    r = call("interactions", {"model": MODEL, "input": [{"type": "user_input", "content": [part]}], "response_format": {"type": "audio"},
-                              "generation_config": {"speech_config": [{"voice": voice}]}})
+def kept(*key):
+    return os.path.join(CACHE, hashlib.sha256(json.dumps([MODEL, *key]).encode()).hexdigest()[:16] + ".wav")
+
+
+def ask(parts, speech_config, path):
+    r = call("interactions", {"model": MODEL, "input": [{"type": "user_input", "content": parts}], "response_format": {"type": "audio"},
+                              "generation_config": {"speech_config": speech_config}})
     found = [c["data"] for s in r.get("steps", []) if s.get("type") == "model_output" for c in s.get("content", []) if c.get("type") == "audio"]
     wav = base64.b64decode(found[-1]) if found else b""
     if wav[:4] != b"RIFF":
-        raise RuntimeError(f"No sound came back for: {text[:60]}")
+        raise RuntimeError(f"No sound came back for: {parts[0]['text'][:60]}")
     os.makedirs(CACHE, exist_ok=True)
     with open(path + ".part", "wb") as fh:
         fh.write(wav)
@@ -69,9 +67,53 @@ def speak(text, voice, style="", take=1):
     return path
 
 
+def speak(text, voice, style="", take=1):
+    """-> path of a wav file (24 kHz mono)"""
+    path = kept(voice, style, text, take)
+    if os.path.exists(path):
+        return path
+    part = {"type": "text", "text": text}
+    if style:
+        part["annotations"] = [{"type": "speech_metadata", "style": style}]
+    return ask([part], [{"voice": voice}], path)
+
+
+def speak_many(turns, take=1):
+    """[(speaker, voice, style, text)] of one or two speakers in ONE request (the free tier allows 10 requests a day, new ones
+    from midnight Pacific). The take is cut into its lines, each kept where speak() looks for it. -> [paths]"""
+    paths = [kept(v, st, t, take) for _, v, st, t in turns]
+    if all(os.path.exists(p) for p in paths):
+        return paths
+    from render import SR, write_wav
+    from split_take import load_audio, split
+    from words import word_times
+    voices = {who: v for who, v, _, _ in turns}
+    if len(voices) > 2:
+        raise ValueError("Gemini takes two speakers at most in one request")
+    whole = kept("many", [list(t) for t in turns], take)
+    if not os.path.exists(whole):
+        two = len(voices) == 2
+        parts = [{"type": "text", "text": t, "annotations": [{"type": "speech_metadata", **({"speaker": who} if two else {}), "style": st}]} for who, _, st, t in turns]
+        ask(parts, {"speakers": [{"speaker": w, "voice": v} for w, v in voices.items()]} if two else [{"voice": turns[0][1]}], whole)
+    said = [re.sub(r"<[^>]*>", " ", t).split() for *_, t in turns]
+    sound = load_audio(whole)
+    words = word_times(sound, SR, " ".join(w for line in said for w in line))
+    for path, clip in zip(paths, split(sound, SR, words, [len(x) for x in said])):
+        write_wav(path, clip)
+    return paths
+
+
 def main():
     if sys.argv[1:] == ["check"]:
-        for v in call("voices?type=prebuilt&page_size=100").get("voices", []):
+        sys.stdout.reconfigure(encoding="utf-8")
+        token, voices = "", []
+        while True:  # the list comes in pages
+            r = call("voices?type=prebuilt&page_size=100" + (f"&page_token={token}" if token else ""))
+            voices += r.get("voices", [])
+            token = urllib.parse.quote(r.get("next_page_token") or r.get("nextPageToken") or "")
+            if not token:
+                break
+        for v in voices:
             print(v.get("id"), "|", v.get("display_name"), "|", v.get("gender"), "|", v.get("pitch"), "|", (v.get("description") or "")[:90])
         return
     voice, out, style, text = sys.argv[1:5]

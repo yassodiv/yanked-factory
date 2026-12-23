@@ -77,6 +77,25 @@ def sfx(m):
     m.put(growl(0.7, 130), m.at(4, 1), 0.2)
 
 
-REEL = {"name": "adult_fears", "scenes": SCENES, "sfx": sfx}
+GEMINI = {"voices": {"kevin": "Umbriel", "morty": "Algenib", "pip": "Leda"}, "lines": {
+    (1, 1): ("huge terrifying monster, roaring", "<shout> I will eat your SOUL!"),
+    (1, 2): ("exhausted office worker, half asleep, not scared at all", "<sigh> Take a number. I have work tomorrow."),
+    (1, 3): ("wounded monster, small and hurt", None),
+    (1, 4): ("tired, flat, matter of fact", None),
+    (2, 1): ("sly monster trying something new, slow", None),
+    (2, 2): ("instantly awake, horrified", "<gasp> Wait. WHAT?!"),
+    (2, 3): ("surprised, then delighted, purring", None),
+    (2, 4): ("sadistic, savouring every word, sinister", None),
+    (2, 5): ("begging in pure terror, shouting", "<shout> No! Stop! PLEASE!"),
+    (2, 6): ("evil whisper with glee", "<whispers> The dentist remembers you."),
+    (3, 1): ("calm and suspicious, turning the tables", None),
+    (3, 2): ("ashamed monster, very quiet", "<sigh> Two hundred years ago."),
+    (3, 3): ("gently worried friend", None),
+    (3, 4): ("sudden panic, voice breaking", "<gasp> What's a PENSION?!"),
+    (3, 5): ("soft, kind, sorry for him", None),
+    (4, 1): ("tiny cute monster trying to roar, squeaky and fierce", "<shout> I will eat your SOULS!"),
+    (4, 2): ("exhausted, flat, dead inside", "<sigh> Take a number, kid."),
+}}
+REEL = {"name": "adult_fears", "gemini": GEMINI, "scenes": SCENES, "sfx": sfx}
 if __name__ == "__main__":
     main(REEL)

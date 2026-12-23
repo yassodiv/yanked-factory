@@ -90,6 +90,23 @@ def acted(reel, i, s, folder):
     return {**s, "beats": beats}
 
 
+def takes(reel):
+    """ask for every missing line of the reel in as few requests as possible: two speakers a request"""
+    from gemini_voice import kept, speak_many
+    a, by = reel["acting"], {}
+    for i, s in enumerate(reel["scenes"], 1):
+        for n, x in enumerate(s["beats"], 1):
+            style, text = a["lines"].get((i, n), ("", None))
+            v, text = a["voices"][x["who"]], text or x["say"].replace("*", "")
+            if not os.path.exists(kept(v, style, text, 1)):
+                by.setdefault(x["who"], []).append(((i, n), (str(x["who"] or "narrator"), v, style, text)))
+    ids = list(by)
+    for k in range(0, len(ids), 2):
+        turns = [t for _, t in sorted(sum((by[w] for w in ids[k:k + 2]), []))]
+        speak_many(turns)
+        print(reel["name"], "take:", len(turns), "lines,", " + ".join(str(w) for w in ids[k:k + 2]), flush=True)
+
+
 # ---- render
 def render(reel, i, s, quality):
     d = os.path.join(ROOT, "jobs", reel["name"], f"s{i}")
@@ -232,6 +249,9 @@ def main(reel):
     args = sys.argv[1:]
     if "gemini" in args:  # acted voices, in a folder of its own: the first version stays
         reel = {**reel, "name": reel["name"] + "_gemini", "acting": reel["gemini"]}
+        takes(reel)
+        if "takes" in args:
+            return
     if "sheet" in args:
         return sheet(reel)
     q = "final" if "final" in args else "preview"
