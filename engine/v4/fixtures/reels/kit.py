@@ -92,8 +92,15 @@ def acted(reel, i, s, folder):
     for n, x in enumerate(s["beats"], 1):
         style, text = a["lines"].get((i, n), ("", None))
         clip = load_audio(speak(text or x["say"].replace("*", ""), a["voices"][x["who"]], style))
+        gain = 0.8 / np.max(np.abs(clip))  # a whispered line must not be taken for silence
+        clip = clip * gain
         on = np.where(np.abs(clip) > QUIET)[0]
-        clip = brisk(tighten(clip[max(0, on[0] - SR // 50):max(on[-1] + SR // 25, fade_out(clip, SR, int(on[-1]) + 1, len(clip)))], SR, 0.15), len(x["say"].split()))
+        clip = clip[max(0, on[0] - SR // 50):max(on[-1] + SR // 25, fade_out(clip, SR, int(on[-1]) + 1, len(clip)))]
+        if (i, n) in a.get("calm", ()):  # a punch line that needs air: its own speed
+            clip = tighten(clip, SR, 0.5)
+        else:
+            clip = brisk(tighten(clip, SR, 0.15), len(x["say"].split()))
+        clip = clip / gain
         path = os.path.join(folder, f"line_{n:02d}.wav")
         save(path, clip)
         beats.append({**x, "audio": path})

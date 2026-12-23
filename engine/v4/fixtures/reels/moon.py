@@ -126,7 +126,7 @@ def sfx(m):
     m.put(ding(), m.cut(5), 0.2)
 
 
-GEMINI = {"voices": {N: "Charon", "milo": "Puck", "greta": "Gacrux", "moon": "Puck"}, "lines": {
+GEMINI = {"voices": {N: "Charon", "milo": "Puck", "greta": "Gacrux", "moon": "Puck"}, "calm": {(3, 5)}, "lines": {
     (1, 1): ("campfire horror storyteller, low, slow, a hidden smile", None),
     (1, 2): ("sunny delivery boy, far too cheerful", "Pizza's here! <chuckle> Beautiful night!"),
     (1, 3): ("terrified old woman, urgent hiss", "<whispers> Stop smiling. It's looking."),
