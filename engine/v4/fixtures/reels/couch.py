@@ -63,7 +63,7 @@ SCENES = [
         b("kevin", "Come here. *Sit* down.", face="sad", action="wave", cam="two", react="sob"),
     ]},
     {**ROOM, "music": "tense", "cast": [morty(-0.6), who("pip", BABY, 0.95, "af_sky", 1.1, "#35b88a", "Pip")], "beats": [
-        b("pip", "I will eat your *souls*!", face="rage", look="camera", cam="close", react="bored", card="3:00 AM"),
+        b("pip", "*I* will eat your souls!", face="rage", look="camera", cam="close", react="bored", card="3:00 AM"),
         b("morty", "Take a *number*, kid.", face="tired", look="camera", cam="wide", react="shock", pause=0.4),
     ]},
 ]
@@ -77,7 +77,7 @@ def sfx(m):
     m.put(growl(0.7, 130), m.at(4, 1), 0.2)
 
 
-GEMINI = {"voices": {"kevin": "Umbriel", "morty": "Algenib", "pip": "Leda"}, "lines": {
+GEMINI = {"voices": {"kevin": "Umbriel", "morty": "Algenib", "pip": "Leda"}, "calm": {(3, 5)}, "lines": {
     (1, 1): ("huge terrifying monster, roaring", "<shout> I will eat your SOUL!"),
     (1, 2): ("exhausted office worker, half asleep, not scared at all", "<sigh> Take a number. I have work tomorrow."),
     (1, 3): ("wounded monster, small and hurt", None),

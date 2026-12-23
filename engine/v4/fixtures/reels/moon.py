@@ -102,7 +102,7 @@ SCENES = [
     ]},
     {**NIGHT, "music": "chill", "hero": sky("sad"), "cast": [milo(-0.75), greta(0.85)], "beats": [
         b("milo", "My *salary*.", action="sad", face="sob", cam="close", pause=0.3),
-        b(N, "And for the first time ever, the moon felt *bad* for someone.", show="", cam="orbithero"),
+        b(N, "And for the first time ever, the moon felt *bad* for someone.", show="", cam="lowhero"),
         b(N, "So it left a *tip*.", show="milo", action="surprised", face="shock", cam="wide", fx=[{"do": "drop", "what": "money_pile", "x": 0.05, "y": 0.7, "stay": True}]),
         b("milo", "Finally! Somebody *tips*!", action="jump", face="laugh", cam="close", react="shock"),
         b("greta", "Milo. Your *face*.", action="talk", face="scared", cam="face"),
@@ -120,7 +120,7 @@ def sfx(m):
     m.put(growl(2.4, 50), m.cut(1) + 0.05, 0.16)
     m.put(growl(1.6, 46), m.end(2, 4) + 0.15, 0.3)
     m.put(thud(), m.end(2, 4) + 0.15, 0.4)
-    m.put(ding(), m.at(3, 3) + 0.9, 0.25)
+    m.put(ding(), m.at(3, 3) + 0.35, 0.25)
     m.put(growl(1.6, 50), m.at(3, 5) + 0.3, 0.22)
     m.put(thud(), m.cut(4), 0.5)
     m.put(ding(), m.cut(5), 0.2)

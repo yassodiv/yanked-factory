@@ -98,7 +98,7 @@ def also(*ids):
 
 SCENES = [
     {**FIELD, "mood": "day", "music": "bouncy", "hook_title": "She couldn't stop DANCING", "hero": TOWN, "cast": [troffea(-0.7), who("hans", HANS, 0.95, "am_fenrir", 1.08, "#4f7a4a")], "beats": [
-        b(N, "In 1518, this woman started dancing in the street. There was no *music*.", show="troffea", action="groove", face="scared", cam="push", card="Strasbourg, 1518"),
+        b(N, "In *1518*, this woman started dancing in the street. There was no music.", show="troffea", action="groove", face="scared", cam="push", card="Strasbourg, 1518"),
         b("hans", "Darling? The soup is *ready*.", action="talk", face="confused", cam="two", also=also("troffea")),
         b("troffea", "I can't *stop*!", action="groove", face="scared", cam="close"),
         b("hans", "Is it the *soup*?", face="worried", cam="face", look="camera", also=also("troffea")),
@@ -128,9 +128,9 @@ SCENES = [
     ]},
     {**FIELD, "mood": "golden", "music": "chill", "hero": TOWN, "cast": [troffea(-0.85, True), doctor(0.85)], "beats": [
         b(N, "And it *stopped*.", show="troffea", face="happy", action="idle", cam="close"),
-        b(N, "To this day, nobody knows for sure *why*.", show="doctor", face="confused", action="shrug", cam="push"),
+        b(N, "To this day, nobody knows for sure *why*.", show="doctor", face="confused", action="shrug", cam="close"),
         b("troffea", "Doctor? Your *foot*.", action="point", face="shock", cam="two", also=also("doctor")),
-        b("doctor", "Oh *no*.", action="groove", face="scared", look="camera", cam="face"),
+        b("doctor", "Oh *no*.", action="groove", face="scared", look="camera", cam="wide", pause=0.4),
     ]},
 ]
 
@@ -138,7 +138,7 @@ SCENES = [
 def sfx(m):
     m.put(thud(), m.at(3, 4) - 0.1, 0.35)
     m.put(thud(), m.cut(5), 0.45)
-    m.put(ding(), m.at(6, 1) + 1.6, 0.2)
+    m.put(ding(), m.word(6, 1, -1), 0.2)
     for i in range(6):  # his foot
         m.put(thud(), m.at(7, 3) - 0.1 + i * 0.37, 0.28)
 

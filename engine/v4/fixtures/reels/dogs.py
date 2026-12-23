@@ -81,7 +81,7 @@ SCENES = [
         b("biscuit", "And one more thing. The *vacuum*.", face="worried", look="camera", cam="push", card="0:09", react="squint"),
         b("nina", "What about the *vacuum*?", action="think", face="worried", cam="close"),
         b("biscuit", "It never hurt anyone. I was *rude*.", face="sob", cam="close", react="sad"),
-        b("dave", "Time's up! Good boy! *Good* boy!", action="groove", face="laugh", cam="two", card="0:00", react="bored"),
+        b("dave", "*Time's* up! Good boy! Good boy!", action="groove", face="laugh", cam="two", card="0:00", react="bored"),
     ]},
     {**ROOM, "music": "sneaky", "cast": [dave(-0.85), who("cat", CAT, 0.75, "bf_emma", 0.95, "#8b90ad", "Duchess")], "beats": [
         b("dave", "At least the *cat* can't talk.", action="talk", face="smug", cam="two", look="camera"),
@@ -94,7 +94,7 @@ SCENES = [
 def sfx(m):
     m.put(bark(), m.at(1, 2) - 0.5, 0.25)
     m.put(ding(), m.at(1, 5) - 0.25, 0.12)
-    for i in range(8):
+    for i in range(int((m.at(3, 4) - 0.3 - m.at(3, 1)) / 0.5) + 1):  # the clock runs until time is up
         m.put(tick(), m.at(3, 1) + 0.5 * i, 0.12)
     m.put(ding(), m.at(3, 4) - 0.15, 0.3)
     m.put(bark(), m.end(3, 4) - 0.1, 0.25)

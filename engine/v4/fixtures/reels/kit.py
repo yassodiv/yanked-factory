@@ -196,6 +196,10 @@ class Mix:
         x = self.tls[scene - 1]["beats"][line - 1]
         return self.cut(scene) + x["s0"] + x["dur"]
 
+    def word(self, scene, line, n):
+        """when the n-th word of a line is said (0 = first, -1 = last)"""
+        return self.at(scene, line) + self.tls[scene - 1]["beats"][line - 1]["words"][n]["t0"]
+
     def put(self, w, t, level):
         if w is None:
             return
