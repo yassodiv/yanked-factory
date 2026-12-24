@@ -183,13 +183,26 @@ class Mix:
         """when the n-th word of a line is said (0 = first, -1 = last)"""
         return self.at(scene, line) + self.tls[scene - 1]["beats"][line - 1]["words"][n]["t0"]
 
-    def put(self, w, t, level):
+    def put(self, w, t, level, under=None):
+        """under = how much of the sound is left while somebody speaks (0.1 = -20 dB). Always give it to rain, wind, thunder: noise hides consonants"""
         if w is None:
             return
         a = max(0, int(t * SR))
         k = min(len(w), len(self.mix) - a)
         if k > 0:
-            self.mix[a:a + k] += w[:k] * level
+            w = w[:k] * level
+            self.mix[a:a + k] += w if under is None else w * self.gaps(under)[a:a + k]
+
+    def gaps(self, low):
+        """1 where nobody speaks, `low` under a line, with 0.12 s ramps that are finished before the first word"""
+        g = np.ones(len(self.mix), np.float32)
+        for i, tl in enumerate(self.tls, 1):
+            for n, x in enumerate(tl["beats"], 1):
+                if x["dur"] > 0:
+                    g[max(0, int((self.at(i, n) - 0.12) * SR)):int((self.end(i, n) + 0.12) * SR)] = low
+        k = int(0.12 * SR)
+        c = np.cumsum(np.concatenate([np.full(k, g[0]), g, np.full(k, g[-1])]), dtype=np.float64)
+        return ((c[2 * k:] - c[:-2 * k]) / (2 * k))[:len(g)].astype(np.float32)
 
 
 def join(reel, quality):

@@ -1,5 +1,5 @@
-"""In This Town #3: every lie makes it rain on the liar. Two speakers, no narrator: the fight is the first line."""
-from kit import P, b, ding, main, np, person, poly, SR, thing, thud, who
+"""In This Town #3: every lie makes it rain on the liar. The town and its rule first (scenes 1-3), then the situation. The lie always comes before its rain."""
+from kit import N, P, b, ding, main, np, person, poly, SR, thing, thud, who
 
 
 def cloud(name, big):
@@ -35,17 +35,62 @@ def boss(x, wet=False):
     return who("boss", person(**BOSS, parts=DROPS if wet else []), x, "af_bella", 1.08, "#c2355a", "Ms. Pike")
 
 
+def bragger(x):
+    c = person("squircle", build="broad", height=1.04, hair={"style": "short", "color": "#2f2a3f"}, facial_hair="moustache", top={"type": "tshirt", "color": "#2fa36b"},
+               bottom={"type": "shorts", "color": "#38406b"}, shoes={"type": "sneakers", "color": "#ffffff"}, parts=DROPS)
+    return who("bragger", c, x, name="Neighbour")
+
+
+def friend(x):
+    c = person("round", build="average", height=0.97, hair={"style": "curly", "color": "#6b3a2a"}, top={"type": "tshirt", "color": "#ff7a59"},
+               bottom={"type": "pants", "color": "#3a4a86"}, shoes={"type": "sneakers", "color": "#ffffff"})
+    return who("friend", c, x, name="Friend")
+
+
+# a home haircut: a slanted fringe and tufts that stick out
+CUT = [poly("fringe", [(-0.4, 0.42), (0.4, 0.42), (0.4, 0.3), (0.2, 0.33), (0.08, 0.2), (-0.06, 0.26), (-0.2, 0.1), (-0.4, 0.06)], "#e8842c", 7, anchor="head", r=0.03),
+       poly("tuftL", [(-0.3, 0.42), (-0.62, 0.62), (-0.34, 0.24)], "#e8842c", -1, anchor="head", r=0.03),
+       poly("tuftT", [(0.02, 0.44), (0.12, 0.78), (0.24, 0.42)], "#e8842c", -1, anchor="head", r=0.03),
+       poly("tuftR", [(0.34, 0.36), (0.6, 0.34), (0.38, 0.16)], "#e8842c", -1, anchor="head", r=0.03)]
+
+
+def wife(x):
+    c = person("round", build="slim", height=0.98, hair={"style": "short", "color": "#e8842c"}, top={"type": "tshirt", "color": "#8a5bd6"},
+               bottom={"type": "pants", "color": "#2c3358"}, shoes={"type": "sneakers", "color": "#ffffff"}, parts=CUT)
+    return who("wife", c, x, "af_sarah", 1.1, "#8a5bd6", "Wife")
+
+
+def husband(x, wet=False):
+    c = person("squircle", build="average", height=1.05, hair={"style": "short", "color": "#3b2a20"}, facial_hair="stubble", top={"type": "shirt", "color": "#4fa3e0"},
+               bottom={"type": "pants", "color": "#38406b"}, shoes={"type": "shoes", "color": "#2c3358"}, parts=DROPS if wet else [])
+    return who("husband", c, x, "am_michael", 1.1, "#4fa3e0", "Husband")
+
+
 def rain(x, big=False, cid="cloud"):
     return who(cid, BIG if big else SMALL, x, name="Cloud")
 
 
 ROOM = {"set": "office", "mood": "day"}
+HOME = {"set": "living", "mood": "indoor_warm"}
 L, R = -0.8, 0.8
 SCENES = [
-    {**ROOM, "music": "sneaky", "hook_title": "In this town, lies make it RAIN", "cast": [boss(L), tim(R, True), rain(R)], "beats": [
-        b("boss", "Why are you *late*, Tim?", action="cross_arms", face="squint", cam="wide", react="embarrassed"),
+    {"set": "street", "mood": "day", "music": "sneaky", "hook_title": "Lies make it RAIN here", "cast": [bragger(-0.62), friend(0.72), rain(-0.62)], "beats": [
+        b(N, "In this town, if you *lie*, it *rains* on you.", show="bragger", action="talk", face="smug", cam="wide", react="bored"),
+    ]},
+    {**HOME, "music": "sneaky", "cast": [wife(L), husband(R)], "beats": [
+        b("wife", "Do you like my *haircut*?", action="clap", face="laugh", cam="two", react="scared"),
+        b("husband", "I *love* it!", action="talk", face="worried", look="camera", cam="close"),
+    ]},
+    {**HOME, "music": "sneaky", "cast": [wife(L), husband(R, True), rain(R, True)], "beats": [
+        b("wife", "*Wow*.", action="cross_arms", face="squint", cam="two", pause=0.3, react="embarrassed"),
+    ]},
+    {**ROOM, "music": "sneaky", "cast": [boss(L), tim(R)], "beats": [
+        b(N, "And today, Tim needs an *excuse*.", show="tim", face="scared", look="camera", cam="close"),
+        b("boss", "Why are you *late*, Tim?", action="cross_arms", face="squint", cam="two", react="embarrassed"),
         b("tim", "There was *traffic*.", action="shrug", face="smug", cam="two", react="bored"),
-        b("boss", "You live *upstairs*.", action="point", face="bored", cam="close", react="scared"),
+    ]},
+    {**ROOM, "music": "sneaky", "cast": [boss(L), tim(R, True), rain(R)], "beats": [
+        b("boss", "You live *upstairs*.", action="point", face="bored", cam="two", react="scared"),
     ]},
     {**ROOM, "music": "tense", "cast": [boss(L), tim(R, True), rain(R, True)], "beats": [
         b("tim", "My alarm didn't *ring*!", action="talk", face="worried", cam="two", react="squint"),
@@ -91,31 +136,38 @@ def thunder(dur=1.7):
 
 
 def sfx(m):
-    ends = [*(m.cut(i) for i in range(2, 7)), m.end(6, 1) + 0.6]
-    for scene, level in ((1, 0.14), (2, 0.24), (4, 0.14), (5, 0.24), (6, 0.3)):
-        m.put(rain_sound(ends[scene - 1] - m.cut(scene), level > 0.2), m.cut(scene), level)
-    for t in (m.cut(2) - 0.05, m.cut(5) - 0.05, m.end(5, 4) - 0.05, m.cut(6)):
-        m.put(thunder(), t, 0.5)
-    m.put(ding(), m.at(3, 1) - 0.2, 0.14)
+    """rain and thunder are noise: they fill the gaps and go far down under every line (his note, 2026-12-24)"""
+    ends = [*(m.cut(i) for i in range(2, len(SCENES) + 1)), m.end(len(SCENES), 1) + 0.6]
+    for scene, level in ((1, 0.1), (3, 0.2), (5, 0.1), (6, 0.18), (8, 0.1), (9, 0.18), (10, 0.2)):
+        m.put(rain_sound(ends[scene - 1] - m.cut(scene), level > 0.15), m.cut(scene), level, under=0.1)
+    for scene in (3, 5, 6, 9, 10):
+        m.put(thunder(), m.cut(scene) - 0.05, 0.4, under=0.12)
+    m.put(thunder(), m.end(9, 4) + 0.02, 0.4, under=0.12)
+    m.put(ding(), m.at(7, 1) - 0.2, 0.14)
 
 
-GEMINI = {"voices": {"tim": "Puck", "boss": "Kore"}, "calm": {(5, 4), (6, 1)}, "lines": {
-    (1, 1): ("cold boss, slow, suspicious", None),
-    (1, 2): ("bad liar, much too casual", "Uh. There was traffic."),
-    (1, 3): ("flat, deadpan, unimpressed", None),
-    (2, 1): ("bad liar getting desperate, higher and faster", None),
-    (2, 2): ("amused, enjoying it", None),
-    (2, 3): ("breaking down, confessing everything in a panic, shouting", "<shout> Okay! I was awake! I was on my PHONE! For two HOURS!"),
-    (3, 1): ("amazed, relieved, quiet", "<gasp> Oh. It stopped."),
-    (3, 2): ("fake warm corporate speech, too sweet", None),
-    (4, 1): ("slowly noticing, suspicious", None),
-    (4, 2): ("caught, trying to stay calm", "<chuckle> That's just the pipes."),
-    (5, 1): ("smug, he has her now", None),
-    (5, 2): ("bad liar, very bright and very fast", None),
-    (5, 3): ("suddenly worried, quiet", None),
-    (5, 4): ("frozen fake smile, far too cheerful", "<laugh> What layoffs?"),
-    (6, 1): ("dead inside, flat, defeated", "<sigh> Well. I love working here."),
+GEMINI = {"voices": {N: "Charon", "wife": "Aoede", "husband": "Fenrir", "tim": "Puck", "boss": "Kore"}, "calm": {(9, 4), (10, 1)}, "lines": {
+    (1, 1): ("a dry local explaining normal weather, matter of fact, quick", None),
+    (2, 1): ("excited and proud, fishing for a compliment", None),
+    (2, 2): ("terrible liar, far too bright, voice too high", "I LOVE it!"),
+    (3, 1): ("flat, deeply offended, slow", None),
+    (4, 1): ("dry storyteller, amused, a little sorry for him", None),
+    (4, 2): ("cold boss, slow, suspicious", None),
+    (4, 3): ("bad liar, much too casual", "Uh. There was traffic."),
+    (5, 1): ("flat, deadpan, unimpressed", None),
+    (6, 1): ("bad liar getting desperate, higher and faster", None),
+    (6, 2): ("amused, enjoying it", None),
+    (6, 3): ("breaking down, confessing everything in a panic, shouting", "<shout> Okay! I was awake! I was on my PHONE! For two HOURS!"),
+    (7, 1): ("amazed, relieved, quiet", "<gasp> Oh. It stopped."),
+    (7, 2): ("fake warm corporate speech, too sweet", None),
+    (8, 1): ("slowly noticing, suspicious", None),
+    (8, 2): ("caught, trying to stay calm", "<chuckle> That's just the pipes."),
+    (9, 1): ("smug, he has her now", None),
+    (9, 2): ("bad liar, very bright and very fast", None),
+    (9, 3): ("suddenly worried, quiet", None),
+    (9, 4): ("frozen fake smile, far too cheerful", "<laugh> What layoffs?"),
+    (10, 1): ("dead inside, flat, defeated", "<sigh> Well. I love working here."),
 }}
-REEL = {"name": "town_rain", "gemini": GEMINI, "scenes": SCENES, "sfx": sfx}
+REEL = {"name": "town_rain", "gemini": GEMINI, "narrator": {"voice": "am_onyx", "speed": 1.14}, "scenes": SCENES, "sfx": sfx}
 if __name__ == "__main__":
     main(REEL)
