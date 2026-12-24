@@ -54,7 +54,7 @@ def reel(eid, n, title, scenes, **k):
     for s in scenes:
         for c in s.get("cast", []):
             cast.setdefault(c["id"], guest(c, eid))
-        beats += [{kk: v for kk, v in x.items() if v is not None} for x in s["beats"]]
+        beats += [{kk: v for kk, v in x.items() if v is not None} for x in s["beats"] if x.get("say")]
     s0 = scenes[0]
     doc = {"id": eid, "kind": "sketch", "n": n, "title": title, "beats": beats, "cast": list(cast), "guests": cast, "costumes": {}, "props": [], "set": s0.get("set", "office"),
            "mood": s0.get("mood", ""), "music": s0.get("music") if s0.get("music") in ("bouncy", "sneaky", "chill", "tense", "funky") else "bouncy", "hookTitle": s0.get("hook_title", ""), "hook": beats[0]["say"].replace("*", ""),
