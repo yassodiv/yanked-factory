@@ -1,6 +1,13 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-23, 22:00 (app b1798056000 live; three new reels made, waiting for approval)
+Last updated: 2026-12-25 (app b1798056000 live; six reels scheduled to Sun 27 21:00; making the Monday reels)
+
+## NIGHT 2026-12-25 (Yasser: "push, open all the accounts and see what is up, today 3 PM one reel and 9 PM another and so on until every reel made is scheduled, then start Monday's reels")
+1. [x] Pushed 03824ba (engine-v4).
+2. [x] **All accounts read 2026-12-25 00:40. The schedule was already as he wants, nothing moved:** the same six on TikTok, YouTube (GMT+2, each time opened) and Instagram: Fri 25 Moon 15:00, Adult Fears 21:00; Sat 26 Plague 15:00, Lies Make It Rain 21:00; Sun 27 Hard Stop 15:00, Self Checkout 21:00. Not checked: Facebook (Chrome is not signed in there).
+   - Finished files that were never posted and are not scheduled: Yanked_01_InThisCity, 02_BibiCancelsMax, 02_NumberNineIs, 02_The3PMPigeon (his "WTF", old cast, old voices). Never approved: needs his word.
+3. Numbers 2026-12-25 00:35 (views TT / YT / IG): Dogs after 9.5 h 356 / 1,194 / 1,776; TT 13.2 s average, 17.3% to the end; YT 49.8% stayed, 34 s average of 49. Rooster 1,145 / 572 / 352.
+4. [ ] **Two new reels for Mon 2026-12-28 15:00 and 21:00** (one In This Town, one work or everyday). Finals wait for his approval.
 
 ## EVENING 2026-12-23 (Yasser: "push, start the new scripts, update the app with all the numbers and new features")
 His answers: scripts go straight to the final video, finals wait for his approval; the lines of all new reels may go to Gemini (free tier only); publish the app and push after testing.
