@@ -81,6 +81,9 @@ def acted(reel, i, s, folder):
     from split_take import load_audio
     a, beats = reel["acting"], []
     for n, x in enumerate(s["beats"], 1):
+        if not x["say"]:  # a silent beat: room for a sound or a look
+            beats.append(x)
+            continue
         style, text = a["lines"].get((i, n), ("", None))
         clip = load_audio(speak(text or x["say"].replace("*", ""), a["voices"][x["who"]], style))
         clip = trim(clip, len(x["say"].split()), (i, n) in a.get("calm", ()))
@@ -96,6 +99,8 @@ def takes(reel):
     a, by = reel["acting"], {}
     for i, s in enumerate(reel["scenes"], 1):
         for n, x in enumerate(s["beats"], 1):
+            if not x["say"]:
+                continue
             style, text = a["lines"].get((i, n), ("", None))
             v, text = a["voices"][x["who"]], text or x["say"].replace("*", "")
             if not os.path.exists(kept(v, style, text, 1)):
@@ -198,7 +203,7 @@ class Mix:
         g = np.ones(len(self.mix), np.float32)
         for i, tl in enumerate(self.tls, 1):
             for n, x in enumerate(tl["beats"], 1):
-                if x["dur"] > 0:
+                if x["dur"] > 0 and x.get("words"):
                     g[max(0, int((self.at(i, n) - 0.12) * SR)):int((self.end(i, n) + 0.12) * SR)] = low
         k = int(0.12 * SR)
         c = np.cumsum(np.concatenate([np.full(k, g[0]), g, np.full(k, g[-1])]), dtype=np.float64)
@@ -216,7 +221,7 @@ def join(reel, quality):
         raw = subprocess.run([ff, "-v", "error", "-i", os.path.join(d, "mix.wav"), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout
         v = np.frombuffer(raw, np.float32)[:n]
         v = np.pad(v, (0, n - len(v)))
-        speech = [(x["s0"], x["s0"] + x["dur"]) for x in tl["beats"] if x["dur"] > 0]
+        speech = [(x["s0"], x["s0"] + x["dur"]) for x in tl["beats"] if x["dur"] > 0 and x.get("words")]
         rms = float(np.sqrt(np.mean(np.concatenate([v[int(a * SR):int(z * SR)] for a, z in speech]) ** 2)))
         bed = music_bed((n + 2) / SR, s["music"], reel.get("seed", 7), speech, speech[-1] if i == len(scenes) else None, 0.12)
         cuts.append(sum(len(x) for x in voices))

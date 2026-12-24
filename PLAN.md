@@ -7,7 +7,11 @@ Last updated: 2026-12-25 (app b1798056000 live; six reels scheduled to Sun 27 21
 2. [x] **All accounts read 2026-12-25 00:40. The schedule was already as he wants, nothing moved:** the same six on TikTok, YouTube (GMT+2, each time opened) and Instagram: Fri 25 Moon 15:00, Adult Fears 21:00; Sat 26 Plague 15:00, Lies Make It Rain 21:00; Sun 27 Hard Stop 15:00, Self Checkout 21:00. Not checked: Facebook (Chrome is not signed in there).
    - Finished files that were never posted and are not scheduled: Yanked_01_InThisCity, 02_BibiCancelsMax, 02_NumberNineIs, 02_The3PMPigeon (his "WTF", old cast, old voices). Never approved: needs his word.
 3. Numbers 2026-12-25 00:35 (views TT / YT / IG): Dogs after 9.5 h 356 / 1,194 / 1,776; TT 13.2 s average, 17.3% to the end; YT 49.8% stayed, 34 s average of 49. Rooster 1,145 / 572 / 352.
-4. [ ] **Two new reels for Mon 2026-12-28 15:00 and 21:00** (one In This Town, one work or everyday). Finals wait for his approval.
+4. [x] **Two new reels for Mon 2026-12-28 made, NOT scheduled: each waits for his approval.** Gemini voices, all lines understood by whisper, frames checked, big sounds sit between lines.
+   - 11 "The Debt Goose" (`goose.py`, In This Town, rule shown twice first) 43.0 s, -15.0 LUFS. App record `sk16-goose`. Proposed 21:00.
+   - 12 "The Volcano Interview" (`volcano.py`) 42.2 s, -14.8 LUFS. App record `sk17-volcano`. Proposed 15:00.
+   - Reserves from the writers' round: "My Tooth Is Leaving Me", "Happy People Float" (too close to the rain reel for now).
+   - Lessons: a beat's `pause` is silence AFTER the line; for a sound before the first line of a scene use a silent beat (`say=""`, `kit.py` supports it now). Captions sit on the lower body, so a small character must be about 1.3 m tall to stay visible. A big face part (moustache) goes at y -0.1 or lower from the face, or it hides the eyes.
 
 ## EVENING 2026-12-23 (Yasser: "push, start the new scripts, update the app with all the numbers and new features")
 His answers: scripts go straight to the final video, finals wait for his approval; the lines of all new reels may go to Gemini (free tier only); publish the app and push after testing.

@@ -145,6 +145,8 @@ WAITING = {  # python factory_docs.py sk13-rain ...: finals that wait for Yasser
     "sk13-rain": (13, "Lies Make It Rain", "rain", "In This Town: Lies", "Yanked_08_InThisTown_LiesMakeItRain_NewVoice.mp4", "In this town a lie makes it rain on you (shown first on the street and at home). Tim is late, lies and gets soaked, and honesty saves him.", "Then his boss says they are a family, and her own cloud opens."),
     "sk14-hardstop": (14, "Hard Stop", "reaper", "Hard Stop", "Yanked_09_HardStop_NewVoice.mp4", "Death comes for Greg, but Greg has a hard stop at three and wants an agenda.", "Greg books Death into a weekly sync with no end date, and Death begs to be taken."),
     "sk15-checkout": (15, "Self Checkout", "checkout", "Self Checkout", "Yanked_10_SelfCheckout_NewVoice.mp4", "Dan only wants milk, but the self checkout wants an employee.", "He ends in the uniform, saying the machine's first line."),
+    "sk16-goose": (16, "The Debt Goose", "goose", "In This Town: The Debt", "Yanked_11_InThisTown_TheDebtGoose.mp4", "In this town a goose follows you if you owe money, and it looks like the person you owe. Rob visits Sam to borrow more.", "The biggest goose is behind Sam's own curtain: the bank's. Now Sam needs goose food."),
+    "sk17-volcano": (17, "The Volcano Interview", "volcano", "The Volcano Interview", "Yanked_12_TheVolcanoInterview.mp4", "A nervous volcano wants an office job, and pressure makes him erupt on the interviewer's plant.", "That is why customer service needs him. First day: 'Sir? What town are you in?'"),
 }
 
 

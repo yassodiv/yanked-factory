@@ -90,3 +90,29 @@ Send this to someone who fights with the self checkout.
 ## YouTube Shorts
 Title: The Self Checkout Asked Him for a Tip #Shorts
 Description: A man wants to buy milk. The machine has other plans for him. Original animation by @yanked.x. #animation #comedy #relatable #cartoon
+
+---
+Made 2026-12-25 for Mon 2026-12-28, waiting for approval. Picked from six scripts by three writers and one judge.
+
+# In This Town: The Debt Goose (`goose.py`)
+## TikTok
+In this town, if you owe money, a goose follows you. Send this to the friend who still owes you. They know. #money #animation #comedy #relatable #funny
+## Instagram
+Big debt, big goose. 🪿
+Send this to the friend who still owes you. No message needed.
+New rule, new town every week. Follow to see the next one.
+#money #mortgage #animation #comedy #cartoon
+## YouTube Shorts
+Title: If You Owe Money, a Goose Follows You #Shorts
+Description: In this town, debt has feathers. Rob owes Sam fifty dollars. Sam has something behind the curtain. Original animation by @yanked.x. #animation #comedy #money #cartoon
+
+# The Volcano Interview (`volcano.py`)
+## TikTok
+He has a 300 year gap in his resume. Would you hire him? Send this to someone who works in customer service. #jobinterview #customerservice #animation #comedy #funny
+## Instagram
+He handles pressure. Badly. 🌋
+Tag the coworker who needs him on their team.
+#jobinterview #customerservice #worklife #animation #comedy
+## YouTube Shorts
+Title: She Interviewed a Volcano for Customer Service #Shorts
+Description: Vern is nervous, he really needs this job, and there is a gap in his resume. Original animation by @yanked.x. #animation #comedy #office #worklife
