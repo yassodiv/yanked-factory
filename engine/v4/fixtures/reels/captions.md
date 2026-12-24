@@ -55,7 +55,7 @@ Description: True story: in 1518 a dancing plague hit Strasbourg, and the city's
 - Made up: all dialogue, the name Hans, the mayor and doctor as single people, the soup, the doctor's foot.
 
 ---
-Made 2026-12-23, waiting for approval. Written from the numbers: office reels kept the most people (YouTube 61% and 54% stayed), a narrator in the first line kept 31%.
+Made 2026-12-23, approved and scheduled 2026-12-24. Written from the numbers: office reels kept the most people (YouTube 61% and 54% stayed), a narrator in the first line kept 31%.
 
 # In This Town: Lies Make It Rain (`rain.py`)
 ## TikTok
