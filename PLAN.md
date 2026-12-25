@@ -1,6 +1,6 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-26 (app b1798228800 live; reels scheduled to Tue 29 21:00; next: reels for Wed 30)
+Last updated: 2026-12-26 (app b1798228800 live; reels scheduled to Tue 29; NEW SLOTS 17:00 and 23:00; next: TikTok times, then reels for Wed 30)
 
 ## NIGHT 2026-12-25 (Yasser: "push, open all the accounts and see what is up, today 3 PM one reel and 9 PM another and so on until every reel made is scheduled, then start Monday's reels")
 1. [x] Pushed 03824ba (engine-v4).
@@ -20,7 +20,11 @@ Last updated: 2026-12-26 (app b1798228800 live; reels scheduled to Tue 29 21:00;
    - Reserve: "Grandma Made You a Sweater".
    - Engine: a group shot (`two`/`wide`) asked for twice in a row now stays a group shot (`cam\plan.ts`; before, the second one jumped to a face). Things: `face.whites` = eyeballs that move with the look, for a face on a dark part. The app's painter block does not have `whites` yet: run `build_painter.mjs` before the next app update.
    - Lessons: a silent beat needs 1.4 s or more to get its own shot (shortest shot 1.33 s); in a wide shot keep things within x -1.05..1.05 when two people stand close; loose eyeball parts do not follow the look.
-   - Next: reels for Wed 2026-12-30 (15:00 and 21:00 are empty).
+   - Next: reels for Wed 2026-12-30 (17:00 and 23:00 are empty).
+9. [ ] **NEW SLOTS 17:00 and 23:00 Cairo, for everything scheduled and from now on** (Yasser 2026-12-26). Order and days unchanged: 15:00 became 17:00, 21:00 became 23:00.
+   - [x] YouTube: all 8 reels (Sat 26 to Tue 29) moved, "Changes saved" on each. Instagram: all 8 moved, seen in the calendar.
+   - [ ] TikTok: all 8 still at 15:00 / 21:00. TikTok says "Scheduled posts cannot be edited"; the only way is to delete each scheduled post and upload it again at the new time. Needs Yasser's yes (deleting is not Claude's by the hard rules). Upload copies are in `jobs\upload_*`. After that: new TikTok ids and times in the app records.
+   - App: `SLOTS` is [17,23] in `app\index.html`, NOT published, needs his yes (run `build_painter.mjs` first, see 8).
 4. [x] **Two new reels for Mon 2026-12-28 made.** Gemini voices, all lines understood by whisper, frames checked, big sounds sit between lines.
    - 11 "The Debt Goose" (`goose.py`, In This Town, rule shown twice first) 43.0 s, -15.0 LUFS. App record `sk16-goose`. Proposed 21:00.
    - 12 "The Volcano Interview" (`volcano.py`) 42.2 s, -14.8 LUFS. App record `sk17-volcano`. Proposed 15:00.
@@ -51,7 +55,7 @@ His answers: scripts go straight to the final video, finals wait for his approva
 5. [x] **Dogs Can Talk (Gemini voices) approved 2026-12-23 and scheduled for Thu 2026-12-24 15:00**, seen listed on TikTok, YouTube (youtube.com/shorts/Ra19srbOFI8) and Instagram (+ Facebook switched on). Next: after 15:00 check it is live, add the Instagram link to `sk09-dogs`.
    - Upload copy: `jobs\upload_dogs\dogs_can_talk.mp4` (2-pass, 5.2 MB, SSIM 0.982). Instagram needs up to 90 s on "Scheduling": wait for "Your reel has been scheduled" before leaving the page (the first try was lost that way). Listing: instagram.com/scheduled_content/.
 6. [x] **Moon, Adult Fears and Plague (Gemini voices) approved 2026-12-23 and scheduled**, seen listed on TikTok, YouTube and Instagram (+ Facebook switched on): Moon Fri 2026-12-25 15:00, Adult Fears Fri 2026-12-25 21:00, Plague Sat 2026-12-26 15:00. App records `sk10-moon`, `sk11-adultfears`, `sk12-plague` updated; Instagram links to add once live.
-7. [ ] **TWO REELS A DAY, 15:00 and 21:00 Cairo, as a test until the 2026-12-31 review.** Yasser broke the deal for this one item (2026-12-23: "agreed, break the deal and schedule the three in these slots"). Filled up to Sun 2026-12-27 21:00; next empty slot: **Mon 2026-12-28 15:00**, then two a day. Each new reel needs his approval. Gemini free tier: 10 requests a day, 2-3 per reel. Compare the hours by numbers at the review.
+7. [ ] (Hours changed 2026-12-26 to 17:00 and 23:00, see the top.) **TWO REELS A DAY, 15:00 and 21:00 Cairo, as a test until the 2026-12-31 review.** Yasser broke the deal for this one item (2026-12-23: "agreed, break the deal and schedule the three in these slots"). Filled up to Sun 2026-12-27 21:00; next empty slot: **Mon 2026-12-28 15:00**, then two a day. Each new reel needs his approval. Gemini free tier: 10 requests a day, 2-3 per reel. Compare the hours by numbers at the review.
    - Chrome upload note: `file_upload` often answers "never delivered" although the file arrived; take a screenshot before trying again. On Instagram wait for "Your reel has been scheduled" (up to 90 s). TikTok's list may need a refresh.
 - **VOICE DECIDED (Yasser 2026-12-23): Gemini, "clearly the best".** Chatterbox stays out of the engine (backup only).
 - **Voices (Yasser 2026-12-22: "the voice is not good", then "can we get the same result with something free?").** Researched and fact-checked, nothing installed, sent or bought. Arena scores (general preference, not acting): Eleven v4 1341, Gemini 3.8 Flash TTS 1287, Ming-3.0-tts-0.5B 1174 (local, MIT, 4 GB fit not proven), Kokoro 1060.

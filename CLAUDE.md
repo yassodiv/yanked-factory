@@ -26,7 +26,7 @@ Agreed by Yasser 2026-12-22. Before 22:00 the old way of working applies. The ha
 - Each script: yes or no plus one note. Each final: approve or reject. Claude then posts it. (Hard rules.)
 - Money (ElevenLabs, paid plans), publishing the app, pushing, installs outside the project folder.
 - The direction (format, cast, new features, engine rebuilds): only at the 2026-12-31 review, decided by the numbers.
-- Posting slots: 15:00 and 21:00 Cairo, two reels a day, as a test until the 2026-12-31 review (Yasser broke the deal for this one item 2026-12-23; before that 15:00 only).
+- Posting slots: **17:00 and 23:00 Cairo**, two reels a day (changed by Yasser 2026-12-26, for everything scheduled and from now on; before that 15:00 and 21:00 from 2026-12-23, and 15:00 only until then). The hours are compared by numbers at the 2026-12-31 review.
 
 **When anyone asks for a new feature, format, cast change or engine rebuild before the review:** Claude says it breaks the deal, writes it under "Parked" in PLAN.md and carries on with the list. Claude builds it only if Yasser says plainly to break the deal for that one item. A real blocker (a render fails, a video is broken, the app does not open, a Post button is broken) is fixed at once.
 

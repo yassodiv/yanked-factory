@@ -152,7 +152,7 @@ Black Crown's audit scores next to the real numbers, on Reels > Numbers (`render
 - **Voices** `e.voices`: `'gemini'` (acted, `engine\acted.py`) or missing = the laptop's own voices (Kokoro). The Render step has the choice (`voxField`, `DO.vox`). New reels start with Gemini (Yasser chose it 2026-12-23; `acct.voxDef: 'kokoro'` turns that off). Only the **full** render sends `voices: 'gemini'` in `job.json`; preview and still use the built-in voices, so they cost no Gemini request. It is in `renderKey` only when it is gemini, so older reels keep their approval.
 - A line may carry `acting` ("whispering, scared"): written by the stager, editable under each line, passed to the engine. Without it the face decides.
 - Action `groove` (real dancing) is in `ACTIONS`, also as an `also` direction.
-- **Slots**: `SLOTS` 15:00 and 21:00 Cairo (`cairoTime`, right in summer time too). `slotPlan(n)` = the next slots with the reel posted within an hour of each, shown on Reels; `nextFree()` is shown on Publish. A test until the 2026-12-31 review.
+- **Slots**: `SLOTS` 17:00 and 23:00 Cairo (`cairoTime`, right in summer time too). `slotPlan(n)` = the next slots with the reel posted within an hour of each, shown on Reels; `nextFree()` is shown on Publish. A test until the 2026-12-31 review.
 - **Scheduled reels** have links and `postedAt` in the future. `firstPost` gives that time, `liveAt(e)` only once it has come: counts, streak, week, business facts and the numbers table use `liveAt`, `statusOf` says "Scheduled, goes live ...".
 - YouTube's "stayed to watch" is `stats.yt.stay` (%), typed on Numbers and given to the idea and audit prompts.
 
