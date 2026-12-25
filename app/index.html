@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="yf-build" content="b1798228800">
+<meta name="yf-build" content="b1798239557">
 <title>Yanked Factory</title>
 <meta name="claude:search" content="A control room for an animated cartoon sketch series posted by hand to Instagram, TikTok and YouTube Shorts. The Produce page walks one reel through six steps, each approved or rejected: idea, script, cast, render, final show, publish. The Cast page draws five recurring characters live with the same painter the video engine uses. Reels keeps views, followers and video files; More holds ideas, trends, autopilot, a business log and app updates. Cartoon ink look: mint ground, navy outlines, yellow bar. Also called a content pipeline or production board.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
@@ -818,6 +818,8 @@ var YFPaint = (() => {
           style
         };
         if (typeof f.mouth === "boolean") spec.face.mouth = f.mouth;
+        if (typeof f.whites === "string" && HEX.test(f.whites)) spec.face.whites = f.whites;
+        else if (f.whites !== void 0) fix("face.whites", f.whites);
       }
     }
     return { spec, fixes };
@@ -1636,6 +1638,17 @@ var YFPaint = (() => {
           ctx.scale(1 - 0.15 * Math.abs(anim.turn), 1);
         }
         ctx.scale(f.scale, f.scale);
+        if (f.whites) {
+          for (const k of [-27, 27]) {
+            ctx.beginPath();
+            ctx.ellipse(k, -8, 22, 24, 0, 0, Math.PI * 2);
+            ctx.fillStyle = f.whites;
+            ctx.fill();
+            ctx.strokeStyle = s.line;
+            ctx.lineWidth = 5;
+            ctx.stroke();
+          }
+        }
         paintFace(ctx, { kind: f.style === "screen" ? "robot" : void 0, line: s.line, eyes: s.palette.eyes }, face, f.mouth ?? !hasJaw);
         ctx.restore();
       }

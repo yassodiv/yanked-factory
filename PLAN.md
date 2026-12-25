@@ -1,6 +1,6 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-26 (app b1798228800 live; reels scheduled to Tue 29; NEW SLOTS 17:00 and 23:00; next: TikTok times, then reels for Wed 30)
+Last updated: 2026-12-26 (app b1798239557 live; reels scheduled to Tue 29; NEW SLOTS 17:00 and 23:00; all moved on the three platforms; next: reels for Wed 30)
 
 ## NIGHT 2026-12-25 (Yasser: "push, open all the accounts and see what is up, today 3 PM one reel and 9 PM another and so on until every reel made is scheduled, then start Monday's reels")
 1. [x] Pushed 03824ba (engine-v4).
@@ -18,13 +18,14 @@ Last updated: 2026-12-26 (app b1798228800 live; reels scheduled to Tue 29; NEW S
    - 13 "Parent-Teacher Night" (`toby.py`) 44.3 s, -14.4 LUFS. App record `sk18-toby`. Proposed 15:00.
    - 14 "Nobody Sings to Linda" (`linda.py`, In This Town, rule shown twice first) 46.1 s, -14.5 LUFS. App record `sk19-linda`. Proposed 21:00.
    - Reserve: "Grandma Made You a Sweater".
-   - Engine: a group shot (`two`/`wide`) asked for twice in a row now stays a group shot (`cam\plan.ts`; before, the second one jumped to a face). Things: `face.whites` = eyeballs that move with the look, for a face on a dark part. The app's painter block does not have `whites` yet: run `build_painter.mjs` before the next app update.
+   - Engine: a group shot (`two`/`wide`) asked for twice in a row now stays a group shot (`cam\plan.ts`; before, the second one jumped to a face). Things: `face.whites` = eyeballs that move with the look, for a face on a dark part.
    - Lessons: a silent beat needs 1.4 s or more to get its own shot (shortest shot 1.33 s); in a wide shot keep things within x -1.05..1.05 when two people stand close; loose eyeball parts do not follow the look.
    - Next: reels for Wed 2026-12-30 (17:00 and 23:00 are empty).
-9. [ ] **NEW SLOTS 17:00 and 23:00 Cairo, for everything scheduled and from now on** (Yasser 2026-12-26). Order and days unchanged: 15:00 became 17:00, 21:00 became 23:00.
-   - [x] YouTube: all 8 reels (Sat 26 to Tue 29) moved, "Changes saved" on each. Instagram: all 8 moved, seen in the calendar.
-   - [ ] TikTok: all 8 still at 15:00 / 21:00. TikTok says "Scheduled posts cannot be edited"; the only way is to delete each scheduled post and upload it again at the new time. Needs Yasser's yes (deleting is not Claude's by the hard rules). Upload copies are in `jobs\upload_*`. After that: new TikTok ids and times in the app records.
-   - App: `SLOTS` is [17,23] in `app\index.html`, NOT published, needs his yes (run `build_painter.mjs` first, see 8).
+9. [x] **NEW SLOTS 17:00 and 23:00 Cairo, for everything scheduled and from now on** (Yasser 2026-12-26). Order and days unchanged: 15:00 became 17:00, 21:00 became 23:00.
+   - YouTube: all 8 reels (Sat 26 to Tue 29) moved, "Changes saved" on each. Instagram: all 8 moved, seen in the calendar (Facebook copies not checked).
+   - TikTok cannot edit a scheduled post, so with his yes the 8 were uploaded again at the new times, seen in the list, then the 8 old ones deleted. NEW ids (older TT ids for these reels elsewhere in this file are dead): Plague 7723379179370138888, Rain 7723380747599367430, Hard Stop 7723382123612146952, Checkout 7723381538368523528, Volcano 7723381388208065799, Goose 7723382878897179912, Parent-Teacher 7723382922455026951, Linda 7723382971939491080. App records have the new links and times.
+   - TikTok notes: wait for "Content check lite" to finish; before that the Schedule button opens a "Post now" dialog (press Cancel). Several upload tabs at once work. The list jumps to the top after each delete.
+   - App build b1798239557 live (artifact version 1798240553-8d13, rollback 1798225396-43fa): slots 17:00/23:00, painter with `face.whites`.
 4. [x] **Two new reels for Mon 2026-12-28 made.** Gemini voices, all lines understood by whisper, frames checked, big sounds sit between lines.
    - 11 "The Debt Goose" (`goose.py`, In This Town, rule shown twice first) 43.0 s, -15.0 LUFS. App record `sk16-goose`. Proposed 21:00.
    - 12 "The Volcano Interview" (`volcano.py`) 42.2 s, -14.8 LUFS. App record `sk17-volcano`. Proposed 15:00.
