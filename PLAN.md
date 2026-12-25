@@ -95,6 +95,8 @@ Who decides what: `CLAUDE.md`, section "Working deal". In short: Claude owns tec
 - Best Manager is posted as the 47 s file with the free-plan ElevenLabs voice (no commercial licence): subscribe to Starter and make the voice again, or replace the file.
 
 ### Parked by the deal (asked after 22:00 or not started by then)
+- **Three original characters (asked 2026-12-26, proposal only, not in the cast):** Wick (dark facts, disasters), Quill (history, wars, mistakes), Norbert (comedy, nonsense). Specs and picture in `jobs\designs3\` (not in git). Cast change = decided at the review.
+- **Why our reels look cheaper than the skill's samples (compared 2026-12-26):** light, brightness and cut rate are on target. The gap is the sets (flat colours, no surface relief, no dense scatter, the same three rooms, painted flat backdrops), the camera (96% of asked shots in the last six reels are close/face/two/wide), plain costumes, big coloured captions, and too strong colour in Rooster/Plague (43-44 vs 28 in Toby). First test proposed: one location built fully by the skill's set sheet.
 
 ## FACTORY REBUILT 2026-12-20 (Yasser: clean the old data, new look, one workflow, do not wait for my OK)
 His OK covered everything in this task: deleting old data, publishing the app, pushing. It does not cover posting or approving reels.
