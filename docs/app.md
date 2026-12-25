@@ -181,3 +181,7 @@ Data (artifact db, one record per page):
 - Offline sync: notebooks and pages are pushed when their `rev` changed since offline mode started (trash, restore, pin and order do not change `updated`); deletes made offline are kept in `offGone` and sent when the database connects. Both live in memory only: a reload before the database connects loses that list (same as the other offline changes).
 - A page whose notebook no longer exists (deleted for ever on another device) is listed in Trash; Restore moves it into a "Recovered" notebook (made if needed). Only once notebooks have loaded (`nbsIn`) or in offline mode.
 - Top bar at 821-1180 px: the nav is tighter and `#status` (offline / saved / engine) shrinks to 190 px, up to 3 lines at 13 px; it is hidden only below 821 px, as before.
+
+## In This Town: the intro first (2026-12-25, build b1798228800)
+- `TOWN_RULE`: the reel opens by telling what is strange about the place while the picture shows it, then the situation starts (Yasser 2026-12-24). The audit judges it the same way, and the 5 first lines (`hookLab`) all state the rule, up to 18 words, no cold open.
+- The painter block was behind the engine: `groove` now also shows in the app's previews.

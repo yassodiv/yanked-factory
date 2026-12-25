@@ -1,6 +1,6 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-25 21:00 (app b1798056000 live; reels scheduled to Mon 28 21:00; next: reels for Tue 29 onward)
+Last updated: 2026-12-25 21:00 (app b1798228800 live; reels scheduled to Mon 28 21:00; next: reels for Tue 29 onward)
 
 ## NIGHT 2026-12-25 (Yasser: "push, open all the accounts and see what is up, today 3 PM one reel and 9 PM another and so on until every reel made is scheduled, then start Monday's reels")
 1. [x] Pushed 03824ba (engine-v4).
@@ -12,6 +12,7 @@ Last updated: 2026-12-25 21:00 (app b1798056000 live; reels scheduled to Mon 28 
    - Adult Fears went live 21:00 on all three (IG DhYetatxVWN). App records `sk10-moon`, `sk11-adultfears` have all three links.
    - Chrome tools: one browser_batch per site (a batch that mixes sites is refused).
    - Next: reels for Tue 2026-12-29 onward; the commits of 25 Dec are local, ask before pushing.
+6. [x] **App build b1798228800 live** (artifact version 1798225396-43fa, rollback 1798055640-2b36; Yasser asked for push + publish 2026-12-25): In This Town intro first in the writer, the first lines and the audit; `groove` in the previews. Tested in the browser pane with a stub for Claude (the prompts were read, no real script written). Pushed to engine-v4.
 4. [x] **Two new reels for Mon 2026-12-28 made.** Gemini voices, all lines understood by whisper, frames checked, big sounds sit between lines.
    - 11 "The Debt Goose" (`goose.py`, In This Town, rule shown twice first) 43.0 s, -15.0 LUFS. App record `sk16-goose`. Proposed 21:00.
    - 12 "The Volcano Interview" (`volcano.py`) 42.2 s, -14.8 LUFS. App record `sk17-volcano`. Proposed 15:00.
