@@ -1,6 +1,6 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-26 (app b1798228800 live; reels scheduled to Mon 28 21:00; Tue 29 reels made and waiting for approval)
+Last updated: 2026-12-26 (app b1798228800 live; reels scheduled to Tue 29 21:00; next: reels for Wed 30)
 
 ## NIGHT 2026-12-25 (Yasser: "push, open all the accounts and see what is up, today 3 PM one reel and 9 PM another and so on until every reel made is scheduled, then start Monday's reels")
 1. [x] Pushed 03824ba (engine-v4).
@@ -14,13 +14,13 @@ Last updated: 2026-12-26 (app b1798228800 live; reels scheduled to Mon 28 21:00;
    - Next: reels for Tue 2026-12-29 onward; the commits of 25 Dec are local, ask before pushing.
 6. [x] **App build b1798228800 live** (artifact version 1798225396-43fa, rollback 1798055640-2b36; Yasser asked for push + publish 2026-12-25): In This Town intro first in the writer, the first lines and the audit; `groove` in the previews. Tested in the browser pane with a stub for Claude (the prompts were read, no real script written). Pushed to engine-v4.
 7. **The GitHub repo is PUBLIC** (since it was made 2026-12-13; earlier notes that call it private are wrong). Yasser was asked twice on 2026-12-25, also told that `engine/v4/src/light/lightkit.tsx` is licensed code that may not be shared, and chose to leave it public. Do not change it or ask again; copy no more licensed skill code into the repo. No keys or email found in the history.
-8. [x] **Two reels for Tue 2026-12-29 made, NOT scheduled: each needs Yasser's approval** (sent to him 2026-12-26). Gemini voices, lines checked with whisper, frames checked.
+8. [x] **Two reels for Tue 2026-12-29 made, approved by Yasser 2026-12-26 and scheduled**, seen listed on TikTok and Instagram, YouTube confirmed each (Facebook switch on, the Facebook copy itself not checked): 13 at 15:00 (TT 7723373743032126738, YT ocgTiNKRG64), 14 at 21:00 (TT 7723374579879562504, YT sWh-NVgvg4Q). Gemini voices, lines checked with whisper, frames checked.
    - 13 "Parent-Teacher Night" (`toby.py`) 44.3 s, -14.4 LUFS. App record `sk18-toby`. Proposed 15:00.
    - 14 "Nobody Sings to Linda" (`linda.py`, In This Town, rule shown twice first) 46.1 s, -14.5 LUFS. App record `sk19-linda`. Proposed 21:00.
    - Reserve: "Grandma Made You a Sweater".
    - Engine: a group shot (`two`/`wide`) asked for twice in a row now stays a group shot (`cam\plan.ts`; before, the second one jumped to a face). Things: `face.whites` = eyeballs that move with the look, for a face on a dark part. The app's painter block does not have `whites` yet: run `build_painter.mjs` before the next app update.
    - Lessons: a silent beat needs 1.4 s or more to get its own shot (shortest shot 1.33 s); in a wide shot keep things within x -1.05..1.05 when two people stand close; loose eyeball parts do not follow the look.
-   - Next after his yes: upload copies, schedule on the three platforms, then reels for Wed 2026-12-30.
+   - Next: reels for Wed 2026-12-30 (15:00 and 21:00 are empty).
 4. [x] **Two new reels for Mon 2026-12-28 made.** Gemini voices, all lines understood by whisper, frames checked, big sounds sit between lines.
    - 11 "The Debt Goose" (`goose.py`, In This Town, rule shown twice first) 43.0 s, -15.0 LUFS. App record `sk16-goose`. Proposed 21:00.
    - 12 "The Volcano Interview" (`volcano.py`) 42.2 s, -14.8 LUFS. App record `sk17-volcano`. Proposed 15:00.
