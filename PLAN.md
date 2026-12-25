@@ -1,13 +1,17 @@
 # PLAN — Yanked Factory (@yanked.x reels)
 
-Last updated: 2026-12-25 (app b1798056000 live; six reels scheduled to Sun 27 21:00; making the Monday reels)
+Last updated: 2026-12-25 21:00 (app b1798056000 live; reels scheduled to Mon 28 21:00; next: reels for Tue 29 onward)
 
 ## NIGHT 2026-12-25 (Yasser: "push, open all the accounts and see what is up, today 3 PM one reel and 9 PM another and so on until every reel made is scheduled, then start Monday's reels")
 1. [x] Pushed 03824ba (engine-v4).
 2. [x] **All accounts read 2026-12-25 00:40. The schedule was already as he wants, nothing moved:** the same six on TikTok, YouTube (GMT+2, each time opened) and Instagram: Fri 25 Moon 15:00, Adult Fears 21:00; Sat 26 Plague 15:00, Lies Make It Rain 21:00; Sun 27 Hard Stop 15:00, Self Checkout 21:00. Not checked: Facebook (Chrome is not signed in there).
    - Finished files that were never posted and are not scheduled: Yanked_01_InThisCity, 02_BibiCancelsMax, 02_NumberNineIs, 02_The3PMPigeon (his "WTF", old cast, old voices). Never approved: needs his word.
 3. Numbers 2026-12-25 00:35 (views TT / YT / IG): Dogs after 9.5 h 356 / 1,194 / 1,776; TT 13.2 s average, 17.3% to the end; YT 49.8% stayed, 34 s average of 49. Rooster 1,145 / 572 / 352.
-4. [x] **Two new reels for Mon 2026-12-28 made, NOT scheduled: each waits for his approval.** Gemini voices, all lines understood by whisper, frames checked, big sounds sit between lines.
+5. [x] **11 and 12 approved by Yasser 2026-12-25 and scheduled for Mon 2026-12-28**, seen listed on TikTok, YouTube and Instagram (Facebook switch on, the Facebook copy itself not checked): 12 Volcano 15:00 (TT 7723314910242884882, YT r28lNzjQg6w), 11 Goose 21:00 (TT 7723315467972087048, YT J4qlLde9h6s). App records at stage numbers; Instagram links to add once live. Upload copies: `jobs\upload_volcano`, `upload_goose`.
+   - Moon went live 15:00 on all three (IG DhX1edjRiK1). After 6 h: TT 300 / YT 1,319 / IG 250 views; YT 64.7% average viewed.
+   - Chrome tools: one browser_batch per site (a batch that mixes sites is refused).
+   - Next: reels for Tue 2026-12-29 onward; the commits of 25 Dec are local, ask before pushing.
+4. [x] **Two new reels for Mon 2026-12-28 made.** Gemini voices, all lines understood by whisper, frames checked, big sounds sit between lines.
    - 11 "The Debt Goose" (`goose.py`, In This Town, rule shown twice first) 43.0 s, -15.0 LUFS. App record `sk16-goose`. Proposed 21:00.
    - 12 "The Volcano Interview" (`volcano.py`) 42.2 s, -14.8 LUFS. App record `sk17-volcano`. Proposed 15:00.
    - Reserves from the writers' round: "My Tooth Is Leaving Me", "Happy People Float" (too close to the rain reel for now).
