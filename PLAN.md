@@ -9,6 +9,7 @@ Last updated: 2026-12-25 21:00 (app b1798056000 live; reels scheduled to Mon 28 
 3. Numbers 2026-12-25 00:35 (views TT / YT / IG): Dogs after 9.5 h 356 / 1,194 / 1,776; TT 13.2 s average, 17.3% to the end; YT 49.8% stayed, 34 s average of 49. Rooster 1,145 / 572 / 352.
 5. [x] **11 and 12 approved by Yasser 2026-12-25 and scheduled for Mon 2026-12-28**, seen listed on TikTok, YouTube and Instagram (Facebook switch on, the Facebook copy itself not checked): 12 Volcano 15:00 (TT 7723314910242884882, YT r28lNzjQg6w), 11 Goose 21:00 (TT 7723315467972087048, YT J4qlLde9h6s). App records at stage numbers; Instagram links to add once live. Upload copies: `jobs\upload_volcano`, `upload_goose`.
    - Moon went live 15:00 on all three (IG DhX1edjRiK1). After 6 h: TT 300 / YT 1,319 / IG 250 views; YT 64.7% average viewed.
+   - Adult Fears went live 21:00 on all three (IG DhYetatxVWN). App records `sk10-moon`, `sk11-adultfears` have all three links.
    - Chrome tools: one browser_batch per site (a batch that mixes sites is refused).
    - Next: reels for Tue 2026-12-29 onward; the commits of 25 Dec are local, ask before pushing.
 4. [x] **Two new reels for Mon 2026-12-28 made.** Gemini voices, all lines understood by whisper, frames checked, big sounds sit between lines.
