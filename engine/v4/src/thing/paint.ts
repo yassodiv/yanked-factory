@@ -291,6 +291,17 @@ const paintThingAt = (ctx: CanvasRenderingContext2D, raw: unknown, anim: ThingAn
         ctx.scale(1 - 0.15 * Math.abs(anim.turn), 1);
       }
       ctx.scale(f.scale, f.scale);
+      if (f.whites) {
+        for (const k of [-27, 27]) { // where char/faces.ts puts the eyes
+          ctx.beginPath();
+          ctx.ellipse(k, -8, 22, 24, 0, 0, Math.PI * 2);
+          ctx.fillStyle = f.whites;
+          ctx.fill();
+          ctx.strokeStyle = s.line;
+          ctx.lineWidth = 5;
+          ctx.stroke();
+        }
+      }
       paintFace(ctx, { kind: f.style === 'screen' ? 'robot' : undefined, line: s.line, eyes: s.palette.eyes }, face, f.mouth ?? !hasJaw);
       ctx.restore();
     }

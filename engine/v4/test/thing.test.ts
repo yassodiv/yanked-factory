@@ -199,3 +199,11 @@ test('the camera looks at a thing\'s face, and a thing with no lines just stays'
   expect(abilities({ ...person, kind: 'robot' })).toEqual({ hasArms: true, hasHead: true, canTilt: false, gestures: false });
   expect(abilities(car as ThingSpec)).toMatchObject({ hasArms: false, canTilt: false, gestures: false });
 });
+
+test('eyeballs behind the eyes of a dark face: a colour is kept, anything else is named', () => {
+  const raw = (whites: unknown) => ({ kind: 'thing', name: 'Hole', size: { w_m: 1, h_m: 1 }, view: 'front', parts: [{ id: 'a', shape: 'ellipse', x: 0, y: 0.5, w: 1, h: 1, color: 'main', z: 1 }], face: { part: 'a', whites } });
+  expect(normThing(raw('#ffffff')).spec.face?.whites).toBe('#ffffff');
+  const bad = normThing(raw('white'));
+  expect(bad.spec.face?.whites).toBeUndefined();
+  expect(bad.fixes).toContain('face.whites=white');
+});

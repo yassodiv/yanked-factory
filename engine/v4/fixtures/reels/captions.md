@@ -116,3 +116,29 @@ Tag the coworker who needs him on their team.
 ## YouTube Shorts
 Title: She Interviewed a Volcano for Customer Service #Shorts
 Description: Vern is nervous, he really needs this job, and there is a gap in his resume. Original animation by @yanked.x. #animation #comedy #office #worklife
+
+---
+Made 2026-12-25 for Tue 2026-12-29, waiting for approval. From the same writers' round.
+
+# Parent-Teacher Night (`toby.py`)
+## TikTok
+Her son ate the class hamster. And the cage. And the desk. Send this to a teacher who needs a holiday. #teacher #school #animation #comedy #funny
+## Instagram
+He's not a bad kid. He's just always hungry. 🕳️
+Tag a teacher who has met this mom.
+#teacherlife #school #momlife #animation #comedy
+## YouTube Shorts
+Title: Her Son Ate the Teacher's Desk #Shorts
+Description: Parent-teacher night for Toby, a shy little black hole. His mom is very proud of him. Original animation by @yanked.x. #animation #comedy #school #cartoon
+
+# In This Town: Nobody Sings to Linda (`linda.py`)
+## TikTok
+In this town you only get older when someone sings Happy Birthday to you. Would you let them sing? Send this to someone who hates their birthday. #birthday #worklife #animation #comedy #funny
+## Instagram
+Twenty-nine for thirty years. Then Omar brought a cake. 🎂
+Send this to someone who hates their birthday.
+New rule, new town every week. Follow to see the next one.
+#birthday #worklife #retirement #animation #comedy
+## YouTube Shorts
+Title: You Only Get Older When They Sing to You #Shorts
+Description: In this town, Happy Birthday is a dangerous song. Linda has been twenty-nine for thirty years, and her coworker has practiced. Original animation by @yanked.x. #animation #comedy #office #cartoon

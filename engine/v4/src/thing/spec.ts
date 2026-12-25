@@ -69,7 +69,8 @@ export type ThingSpec = {
   /** walk: metres per stride (two steps); roll: body rock while rolling 0-1; bob: idle breathing 0-2; idle: idle motion 0-2 */
   rig: { type: RigType; walk?: number; roll?: number; bob?: number; idle?: number };
   /** x, y: fractions of the face part's box; scale 1 = a character's face */
-  face?: { part: string; x: number; y: number; scale: number; style: (typeof FACE_STYLES)[number]; mouth?: boolean };
+  face?: { part: string; x: number; y: number; scale: number; style: (typeof FACE_STYLES)[number]; mouth?: boolean;
+    /** colour of round eyeballs behind the eyes, for a face on a dark part (they move with the look) */ whites?: string };
 };
 
 export type AnySpec = CharSpec | ThingSpec;
@@ -277,6 +278,8 @@ export const normThing = (raw: unknown): { spec: ThingSpec; fixes: string[] } =>
         style,
       };
       if (typeof f.mouth === 'boolean') spec.face.mouth = f.mouth;
+      if (typeof f.whites === 'string' && HEX.test(f.whites)) spec.face.whites = f.whites;
+      else if (f.whites !== undefined) fix('face.whites', f.whites);
     }
   }
   return { spec, fixes };

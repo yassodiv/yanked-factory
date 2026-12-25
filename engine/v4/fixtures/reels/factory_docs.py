@@ -147,6 +147,8 @@ WAITING = {  # python factory_docs.py sk13-rain ...: finals that wait for Yasser
     "sk15-checkout": (15, "Self Checkout", "checkout", "Self Checkout", "Yanked_10_SelfCheckout_NewVoice.mp4", "Dan only wants milk, but the self checkout wants an employee.", "He ends in the uniform, saying the machine's first line."),
     "sk16-goose": (16, "The Debt Goose", "goose", "In This Town: The Debt", "Yanked_11_InThisTown_TheDebtGoose.mp4", "In this town a goose follows you if you owe money, and it looks like the person you owe. Rob visits Sam to borrow more.", "The biggest goose is behind Sam's own curtain: the bank's. Now Sam needs goose food."),
     "sk17-volcano": (17, "The Volcano Interview", "volcano", "The Volcano Interview", "Yanked_12_TheVolcanoInterview.mp4", "A nervous volcano wants an office job, and pressure makes him erupt on the interviewer's plant.", "That is why customer service needs him. First day: 'Sir? What town are you in?'"),
+    "sk18-toby": (18, "Parent-Teacher Night", "toby", "Parent-Teacher Night", "Yanked_13_ParentTeacherNight.mp4", "Toby is a shy little black hole with a school bag. His teacher complains, his mom is proud, and the classroom disappears.", "He hugs the teacher goodbye. She speaks from inside him: the husband says hi, and mom only wants her car keys."),
+    "sk19-linda": (19, "Nobody Sings to Linda", "linda", "In This Town: Nobody", "Yanked_14_InThisTown_NobodySingsToLinda.mp4", "In this town you only get older when someone sings Happy Birthday to you. Linda has been twenty-nine for thirty years, then Omar brings a cake.", "At sixty she finds out she can retire at sixty-five and makes him finish the song. Omar gets her work."),
 }
 
 

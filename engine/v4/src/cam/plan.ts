@@ -182,6 +182,9 @@ export const planCamera = (t: Timeline, info: SetInfo): Shot[] => {
       // a shot on one face must not run over somebody else's line
       const asked = name === 'sweep' && b.cam === 'sweep'; // a reveal may run a little into the next line
       if (!asked && (name === 'sweep' || !SHARED.includes(name) || name === prev)) name = prev === 'two' ? 'wide' : 'two';
+    } else if (name === prev && other && (name === 'two' || name === 'wide')) {
+      // a group shot asked for twice in a row stays a group shot: a joke that needs everybody must not jump to one face
+      name = prev === 'two' ? 'wide' : 'two';
     } else if ((!IDEAS[name] && !STORY[name]) || name === prev) {
       do name = AUTO[auto++ % AUTO.length]; while (name === prev || (!other && (name === 'over' || name === 'two')));
     }
